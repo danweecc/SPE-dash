@@ -25,6 +25,10 @@ pub struct Config {
     /// /dev/ttyUSB0 on Linux. Also changeable from the dashboard's port menu (saved here).
     pub serial_port: String,
     pub baud_rate: u32,
+    /// Which protocol the amp speaks: "fa" (1.3K-FA, 1.5K-FA, 2K-FA at baudRate), "1k" (the
+    /// original 1K-FA, always 9600 baud) or "auto": while no amp has answered yet, alternate
+    /// between the two every few unanswered requests; the first answer saves the result here.
+    pub amp_protocol: String,
     /// "::" listens on IPv6 and IPv4; "0.0.0.0" IPv4 only; "127.0.0.1" this machine only.
     pub http_host: String,
     pub http_port: u16,
@@ -60,6 +64,7 @@ impl Default for Config {
         Self {
             serial_port: if cfg!(windows) { "COM3" } else { "/dev/ttyUSB0" }.into(),
             baud_rate: 115_200,
+            amp_protocol: "auto".into(),
             http_host: "::".into(),
             http_port: 8080,
             poll_ms: PollMs::default(),
@@ -153,8 +158,17 @@ pub fn load(path: &Path) -> Result<(Config, String), String> {
         return Ok((cfg, note));
     }
     let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
-    let cfg: Config = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut cfg: Config = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+    keep_older_installs_on_fa(&mut cfg, &text);
     Ok((cfg, format!("settings from {}", path.display())))
+}
+
+/// A settings file from before ampProtocol existed belongs to a 1.3K/1.5K/2K-FA (nothing else
+/// worked then): keep it on that protocol rather than trying 9600 baud whenever the amp is off.
+fn keep_older_installs_on_fa(cfg: &mut Config, text: &str) {
+    if serde_json::from_str::<Value>(text).is_ok_and(|v| v.get("ampProtocol").is_none()) {
+        cfg.amp_protocol = "fa".into();
+    }
 }
 
 /// The amp's port on a first run: the only USB serial port, if there is exactly one
@@ -180,6 +194,16 @@ pub fn save_serial_port(path: &Path, port: &str) -> Result<(), String> {
     write_json(path, &v)
 }
 
+/// Saves the detected amp protocol ("fa" or "1k"), keeping everything else as it is on disk.
+pub fn save_amp_protocol(path: &Path, proto: &str) -> Result<(), String> {
+    let mut v: Value = std::fs::read_to_string(path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_else(|| serde_json::json!({}));
+    v["ampProtocol"] = Value::String(proto.into());
+    write_json(path, &v)
+}
+
 pub fn write_json(path: &Path, v: &Value) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
@@ -200,6 +224,13 @@ mod tests {
         let c: Config = serde_json::from_str(old).unwrap();
         assert_eq!((c.serial_port.as_str(), c.http_port, c.poll_ms.standby), ("COM1", 8080, 1000));
         assert_eq!(c.lcd_tick_ms, 300); // missing keys take the defaults
+        assert_eq!(c.amp_protocol, "auto");
+        let mut c: Config = serde_json::from_str(old).unwrap();
+        keep_older_installs_on_fa(&mut c, old);
+        assert_eq!(c.amp_protocol, "fa"); // an existing file without the key: no protocol probing
+        let mut c: Config = serde_json::from_str(r#"{ "ampProtocol": "auto" }"#).unwrap();
+        keep_older_installs_on_fa(&mut c, r#"{ "ampProtocol": "auto" }"#);
+        assert_eq!(c.amp_protocol, "auto");
     }
 
     #[test]

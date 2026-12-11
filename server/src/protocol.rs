@@ -1,5 +1,6 @@
 //! SPE Expert 1.3K-FA / 1.5K-FA / 2K-FA serial protocol.
-//! (The older 1K-FA speaks a different, binary protocol at 9600 baud and is not supported.)
+//! (The older 1K-FA speaks a different, binary protocol at 9600 baud: see proto1k.rs. Its
+//! STATUS packets are recognized here too, and decoded into the same Status.)
 //! Reference: SPE "Application Programmer's Guide" Rev 1.1 (15.10.2015).
 //!
 //! Host -> amp : 55 55 55 CNT DATA... CHK      (CHK = sum(DATA) & 0xFF)
@@ -160,6 +161,8 @@ pub struct LevelWatts {
 
 pub fn profile(id: &str) -> Profile {
     let (name, low, mid, high, antennas, current, known) = match id {
+        // 1K-FA: HALF (600 W) and FULL (1 kW); it has no MID. Model ID of our own (it sends none).
+        "10K" => ("SPE EXPERT 1K-FA", 600.0, 600.0, 1000.0, 4, 50.0, true),
         "13K" => ("SPE EXPERT 1.3K-FA", 500.0, 900.0, 1300.0, 4, 50.0, true),
         "15K" => ("SPE EXPERT 1.5K-FA", 500.0, 1000.0, 1500.0, 4, 60.0, true),
         "15T" => ("SPE EXPERT 1.5K-FA TAURUS", 500.0, 1000.0, 1500.0, 4, 60.0, true),
@@ -243,6 +246,12 @@ pub struct Status {
     pub alarm: String,
     pub alarm_text: String,
     pub raw: String,
+    /// 1K-FA only: its STATUS has a TUNE flag (the newer models need the LCD frames for that).
+    #[serde(skip)]
+    pub tune: Option<bool>,
+    /// 1K-FA only, in OPERATE: PA gain in dB (it reports this instead of SWR).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gain: Option<f64>,
 }
 
 /// Parse the 67-byte CSV payload (starts with a comma).
@@ -302,6 +311,8 @@ pub fn parse_status(text: &str) -> Option<Status> {
         alarm: f[19].into(),
         alarm_text: alarm(f[19]),
         raw: text.into(),
+        tune: None,
+        gain: None,
     })
 }
 
@@ -385,6 +396,24 @@ impl Parser {
                     } else {
                         out.push(Frame::Bad("checksum", self.buf[..need].to_vec()));
                         self.buf.drain(..3); // resync
+                    }
+                }
+                crate::proto1k::STATUS_CNT => {
+                    let need = crate::proto1k::STATUS_LEN;
+                    if self.buf.len() < need {
+                        return;
+                    }
+                    let data = &self.buf[4..need - 1];
+                    let sum = data.iter().fold(0u8, |a, &b| a.wrapping_add(b));
+                    if sum == self.buf[need - 1] {
+                        out.push(match crate::proto1k::parse_status(data) {
+                            Some(st) => Frame::Status(st),
+                            None => Frame::Bad("unparseable 1K-FA status", data.to_vec()),
+                        });
+                        self.buf.drain(..need);
+                    } else {
+                        out.push(Frame::Bad("checksum", self.buf[..need].to_vec()));
+                        self.buf.drain(..3);
                     }
                 }
                 0x01 => {
@@ -530,6 +559,21 @@ mod tests {
         assert_eq!(out[1], Frame::Ack(0x09));
         assert_eq!(out[2], Frame::Lcd { tune_led: true, text: "Standby".into() });
         assert_eq!(out.len(), 3);
+    }
+
+    #[test]
+    fn parser_takes_1k_fa_status_packets() {
+        let mut bytes = crate::proto1k::tests::status_packet(0x02, 0x01, 4, 0, 0, 0, 33, 0, 0, 480, 0);
+        bytes.extend([0xaa, 0xaa, 0xaa, 0x01, 0x06, 0x06]); // 1K-FA ACK
+        let mut out = Vec::new();
+        let mut p = Parser::default();
+        for c in bytes.chunks(5) {
+            p.push(c, &mut out);
+        }
+        assert!(matches!(&out[0], Frame::Status(s) if s.model == "10K" && s.operate && s.voltage == 48.0));
+        assert_eq!(out[1], Frame::Ack(0x06));
+        let one = profile("10K");
+        assert_eq!((one.level_watts.low, one.level_watts.high), (600.0, 1000.0));
     }
 
     #[test]

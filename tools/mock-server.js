@@ -2,12 +2,13 @@
 // Serves the dashboard from public/ and plays a scripted amp state over the same WebSocket
 // and HTTP API as spe-server, so the web page and the native app (SPE Dash) both work with it.
 //
-//   node tools/mock-server.js [scenario] [--model 13K|15K|15T|20K] [--port 8099]
+//   node tools/mock-server.js [scenario] [--model 10K|13K|15K|15T|20K] [--port 8099]
 //
 // Scenarios: standby, operate, tx, highswr, warning, alarm, offline, closed, tune
 // (tune plays ARMED -> TUNING -> TUNE DONE, restarting for each new connection).
 // Switch while running: GET /mock/<scenario>, or GET /mock/model/<id> for another amp model
-// (the 2K-FA reports bank "x" and three heatsink temperatures; the others one).
+// (the 2K-FA reports bank "x" and three heatsink temperatures; the others one; 10K is the
+// 1K-FA as spe-server reports it: no bank or ATU field, HALF / FULL power).
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -36,7 +37,11 @@ function S(o) {
   const st = { ...base, ...o, model, profile: prof };
   st.power = Math.round(st.power * k);
   if (st.current) st.current = +(st.current * k).toFixed(1);
-  if (two) st.bank = 'x'; // the 2K-FA has no memory banks
+  if (two || model === '10K') st.bank = 'x'; // no memory banks
+  if (model === '10K') {
+    Object.assign(st, { atu: '', atuText: '', level: st.level === 'L' ? 'L' : 'H', levelText: st.level === 'L' ? 'HALF' : 'FULL' });
+    if (st.operate && st.tx) st.gain = 16.4;
+  }
   else { st.tempLower = 0; st.tempCombiner = 0; } // one heatsink sensor
   return st;
 }

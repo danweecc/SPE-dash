@@ -3,11 +3,11 @@
   const $ = (id) => document.getElementById(id);
   // Model scales come from the server with each status (st.profile). This table is only for
   // a server too old to send them: watts at LOW/MID/MAX per model.
-  const OLD_LEVELS = { '13K': [500, 900, 1300], '15K': [500, 1000, 1500], '15T': [500, 1000, 1500], '20K': [500, 1000, 2000] };
+  const OLD_LEVELS = { '10K': [600, 600, 1000], '13K': [500, 900, 1300], '15K': [500, 1000, 1500], '15T': [500, 1000, 1500], '20K': [500, 1000, 2000] };
   function profileOf(st) {
     if (st.profile) return st.profile;
     const [L, M, H] = OLD_LEVELS[st.model] || [500, 1000, 1500];
-    const name = `SPE EXPERT ${st.model.replace('13K', '1.3K').replace(/^15[KT]$/, '1.5K').replace('20K', '2K')}-FA`;
+    const name = `SPE EXPERT ${st.model.replace('10K', '1K').replace('13K', '1.3K').replace(/^15[KT]$/, '1.5K').replace('20K', '2K')}-FA`;
     return { name, levelWatts: { L, M, H }, currentScale: { '15K': 60, '15T': 60, '20K': 80 }[st.model] || 50, voltageScale: 60, tempWarn: 60, tempHot: 75 };
   }
   let maxW = 1500;
@@ -111,6 +111,10 @@
     const fs = Math.ceil((lw[st.level] || lw.H) / 100) * 100;
     if (fs !== maxW) { maxW = fs; buildScale(); }
     $('model').textContent = prof.name;
+    // The 1K-FA's power key toggles HALF / FULL.
+    const pb = document.querySelector('button[data-cmd="power"]');
+    pb.lastChild.textContent = st.model === '10K' ? ' HALF/FULL' : ' L/M/H';
+    pb.title = st.model === '10K' ? 'Power mode HALF / FULL' : 'Power level LOW / MID / HIGH';
     $('model').title = prof.known === false ? `Model ID ${st.model} is new to this dashboard: meter scales are a guess` : `Model ID ${st.model}`;
 
     tuneStatus(live, st, m);

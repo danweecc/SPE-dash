@@ -7,7 +7,8 @@ band, antenna, power level, power on/off) from any PC, Mac, Linux box or phone o
 Built and tested with the **SPE Expert 1.3K-FA**. The **1.5K-FA** (and 1.5K-FA Taurus) and the
 **2K-FA** use the same serial protocol: the dashboard recognizes the model the amp reports and sets
 its power scale, power levels and meters to match. Those models are tested against a simulator
-only, not a real amp yet. The older **1K-FA** uses a different protocol and is not supported.
+only, not a real amp yet. The original **1K-FA** speaks an older protocol (9600 baud, binary);
+spe-server detects and supports it too, also tested against a simulator only.
 
 ![The dashboard while transmitting](docs/images/web-transmit.png)
 

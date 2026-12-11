@@ -6,6 +6,7 @@
 
 use crate::config::{self, Config};
 use crate::log;
+use crate::proto1k;
 use crate::protocol::{self, Frame, Parser, Status};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -76,6 +77,15 @@ fn epoch_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
 
+/// The configured protocol: Some(true) = 1K-FA, Some(false) = the newer models, None = auto.
+fn cfg_proto(cfg: &Config) -> Option<bool> {
+    match cfg.amp_protocol.to_ascii_lowercase().as_str() {
+        "1k" => Some(true),
+        "fa" => Some(false),
+        _ => None,
+    }
+}
+
 fn reply(ok: Result<(), String>) -> Value {
     match ok {
         Ok(()) => json!({ "ok": true }),
@@ -114,14 +124,33 @@ struct Amp {
     last_broadcast: Instant,
     /// Current run of failed writes: (count, since). Logged at the start and the end only.
     write_fail_run: Option<(u64, Instant)>,
+    /// Talking the original 1K-FA's protocol (9600 baud, binary STATUS) instead of the newer one.
+    one_k: bool,
+    /// ampProtocol "auto" and no amp has answered yet: alternate protocols (see timed_out).
+    auto: bool,
+    /// Unanswered requests in a row while offline, for the auto switch.
+    silent: u32,
+    /// Each protocol's first auto try is logged; later rounds (amp off) are not.
+    auto_logged: [bool; 2],
+    /// Opens the serial port (a simulated amp in the tests).
+    opener: Opener,
 }
+
+type Opener = fn(&str, u32) -> serialport::Result<Box<dyn serialport::SerialPort>>;
+
+fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::SerialPort>> {
+    serialport::new(path, baud).timeout(Duration::from_millis(10)).open()
+}
+
+/// ampProtocol "auto": unanswered requests (while no amp has answered) before trying the other
+/// protocol. At the offline poll rate (2 s) that's about 12 s on each.
+const AUTO_SWITCH_AFTER: u32 = 6;
 
 const REFRESH: Duration = Duration::from_secs(5);
 
 impl Amp {
     fn new(cfg: Config, cfg_path: PathBuf, out: Arc<Out>) -> Self {
         Self {
-            cfg,
             cfg_path,
             out,
             port: None,
@@ -145,7 +174,21 @@ impl Amp {
             next_watchdog: Instant::now(),
             last_broadcast: Instant::now(),
             write_fail_run: None,
+            one_k: cfg_proto(&cfg) == Some(true),
+            auto: cfg_proto(&cfg).is_none(),
+            silent: 0,
+            auto_logged: [false; 2],
+            opener: open_serial,
+            cfg,
         }
+    }
+
+    fn baud(&self) -> u32 {
+        if self.one_k { proto1k::BAUD } else { self.cfg.baud_rate }
+    }
+
+    fn proto_name(&self) -> &'static str {
+        if self.one_k { "1K-FA protocol" } else { "1.3K/1.5K/2K-FA protocol" }
     }
 
     fn run(mut self, rx: Receiver<Ctl>) {
@@ -164,43 +207,48 @@ impl Amp {
                     }
                 }
             }
-            let now = Instant::now();
-            if self.port.is_none() {
-                if self.reopen_at.is_none_or(|t| now >= t) {
-                    self.open_port();
-                } else {
-                    std::thread::sleep(Duration::from_millis(20));
-                }
-                continue;
-            }
-            // Reads block for up to the port timeout (10 ms): the loop's tick.
-            let res = self.port.as_mut().unwrap().read(&mut buf);
-            match res {
-                Ok(n) if n > 0 => {
-                    self.stats.rx_bytes += n as u64;
-                    let mut frames = Vec::new();
-                    self.parser.push(&buf[..n], &mut frames);
-                    for f in frames {
-                        self.on_frame(f);
-                    }
-                }
-                Ok(_) => {}
-                Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {}
-                Err(e) => {
-                    log!("serial error: {e}");
-                    self.closed();
-                    continue;
-                }
-            }
-            self.timers(Instant::now());
+            self.tick(&mut buf);
         }
+    }
+
+    /// One turn of the loop: open the port if due, read what arrived (blocking for up to the
+    /// port timeout, 10 ms), run the timers.
+    fn tick(&mut self, buf: &mut [u8]) {
+        let now = Instant::now();
+        if self.port.is_none() {
+            if self.reopen_at.is_none_or(|t| now >= t) {
+                self.open_port();
+            } else {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            return;
+        }
+        let res = self.port.as_mut().unwrap().read(buf);
+        match res {
+            Ok(n) if n > 0 => {
+                self.stats.rx_bytes += n as u64;
+                let mut frames = Vec::new();
+                self.parser.push(&buf[..n], &mut frames);
+                for f in frames {
+                    self.on_frame(f);
+                }
+            }
+            Ok(_) => {}
+            Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {}
+            Err(e) => {
+                log!("serial error: {e}");
+                self.closed();
+                return;
+            }
+        }
+        self.timers(Instant::now());
     }
 
     // ---------- port ----------
 
     fn open_port(&mut self) {
         let path = self.cfg.serial_port.clone();
-        match serialport::new(&path, self.cfg.baud_rate).timeout(Duration::from_millis(10)).open() {
+        match (self.opener)(&path, self.baud()) {
             Err(e) => {
                 // Retried every 3 s: logged once per new error, not on every retry.
                 if e.description != self.port_error {
@@ -219,7 +267,7 @@ impl Amp {
                 self.port = Some(p);
                 self.port_open = true;
                 self.port_error.clear();
-                log!("opened {path} @ {}", self.cfg.baud_rate);
+                log!("opened {path} @ {} ({}{})", self.baud(), self.proto_name(), if self.auto { ", detecting" } else { "" });
                 if self.cfg.disable_rcu_on_connect {
                     self.write(&protocol::packet(protocol::RCU_OFF));
                 }
@@ -335,7 +383,7 @@ impl Amp {
         }
         let (kind, code, name) = match self.queue.pop_front() {
             Some((code, name)) => (Kind::Cmd, code, name),
-            None => (Kind::Status, protocol::STATUS, "status".to_string()),
+            None => (Kind::Status, if self.one_k { proto1k::POLL } else { protocol::STATUS }, "status".to_string()),
         };
         let now = Instant::now();
         self.send(Pending { kind, code, name, tries: 0, sent_at: now, deadline: now });
@@ -346,7 +394,11 @@ impl Amp {
         req.sent_at = Instant::now();
         let t = if req.kind == Kind::Cmd { self.cfg.cmd_ack_timeout_ms } else { self.cfg.response_timeout_ms };
         req.deadline = req.sent_at + Duration::from_millis(t);
-        self.write(&protocol::packet(req.code));
+        if self.one_k && req.kind == Kind::Cmd {
+            self.write(&proto1k::key_packet(req.code));
+        } else {
+            self.write(&protocol::packet(req.code));
+        }
         self.pending = Some(req);
     }
 
@@ -365,6 +417,11 @@ impl Amp {
         // Not while it's offline (off): the next poll comes soon enough, and a missed reply
         // then says nothing about the link.
         if !self.online {
+            self.silent += 1;
+            if self.auto && self.silent >= AUTO_SWITCH_AFTER {
+                self.switch_protocol();
+                return;
+            }
             return self.schedule_poll(None);
         }
         self.stats.missed += 1;
@@ -378,7 +435,14 @@ impl Amp {
         if name == "power_on" {
             return self.power_on();
         }
-        let Some(code) = protocol::key_code(name) else { return Err(format!("unknown command {name}")) };
+        let code = if self.one_k { proto1k::key_code(name) } else { protocol::key_code(name) };
+        let Some(code) = code else {
+            return Err(if self.one_k && protocol::key_code(name).is_some() {
+                format!("{name} is not available on the 1K-FA")
+            } else {
+                format!("unknown command {name}")
+            });
+        };
         if !self.port_open {
             return Err("serial port not open".into());
         }
@@ -436,6 +500,9 @@ impl Amp {
     // the amp transmits in STANDBY (or always in STANDBY with watchTuneLedInStandby).
 
     fn watch_lcd(&mut self, ms: u64) {
+        if self.one_k {
+            return; // the 1K-FA's STATUS carries the TUNE flag itself
+        }
         let until = Instant::now() + Duration::from_millis(ms);
         self.lcd_until = Some(self.lcd_until.map_or(until, |u| u.max(until)));
         if self.lcd_at.is_none() {
@@ -462,12 +529,30 @@ impl Amp {
 
     // ---------- incoming ----------
 
+    /// ampProtocol "auto", nothing answered: try the other protocol (reopening at its baud rate).
+    fn switch_protocol(&mut self) {
+        self.one_k = !self.one_k;
+        self.silent = 0;
+        let i = self.one_k as usize;
+        if !self.auto_logged[i] {
+            self.auto_logged[i] = true;
+            log!("no answer: trying the {} at {} baud", self.proto_name(), self.baud());
+        }
+        self.port = None; // closes it
+        self.parser.clear();
+        self.pending = None;
+        self.poll_at = None;
+        self.reopen_at = Some(Instant::now() + Duration::from_millis(200));
+    }
+
     fn on_frame(&mut self, f: Frame) {
+        self.silent = 0;
         match f {
             Frame::Status(st) => self.on_status(st),
             Frame::Ack(code) => {
                 self.stats.acks += 1;
-                if self.pending.as_ref().is_some_and(|p| p.kind == Kind::Cmd && p.code == code) {
+                let one_k = self.one_k;
+                if self.pending.as_ref().is_some_and(|p| p.kind == Kind::Cmd && (p.code == code || (one_k && code == proto1k::ACK))) {
                     let p = self.pending.take().unwrap();
                     let ms = p.sent_at.elapsed().as_millis() as u64;
                     self.stats.last_ack_ms = Some(ms);
@@ -505,6 +590,28 @@ impl Amp {
         self.last_seen_at = Some(Instant::now());
         if self.pending.as_ref().is_some_and(|p| p.kind == Kind::Status) {
             self.pending = None;
+        } else if self.one_k && self.pending.as_ref().is_some_and(|p| p.kind == Kind::Cmd) {
+            // With the console update off, the 1K-FA answers a key with STATUS, not an ACK.
+            let p = self.pending.take().unwrap();
+            self.stats.acks += 1;
+            let ms = p.sent_at.elapsed().as_millis() as u64;
+            self.stats.last_ack_ms = Some(ms);
+            log!("cmd {} answered in {ms} ms (try {})", p.name, p.tries);
+        }
+        let is_1k = st.tune.is_some();
+        if self.auto && is_1k == self.one_k {
+            self.auto = false;
+            let proto = if self.one_k { "1k" } else { "fa" };
+            log!("detected the {} (saved as ampProtocol \"{proto}\")", self.proto_name());
+            if let Err(e) = config::save_amp_protocol(&self.cfg_path, proto) {
+                log!("could not save the settings file: {e}");
+            }
+        }
+        if let Some(t) = st.tune {
+            if self.tune_led != Some(t) {
+                self.tune_led = Some(t);
+                log!("TUNE {}", if t { "on" } else { "off" });
+            }
         }
         let changed = self.status.as_ref().is_none_or(|s| s.raw != st.raw) || !self.online;
         if self.off_watch_until.is_some_and(|t| Instant::now() < t) && st.warning == "R" {
@@ -517,7 +624,7 @@ impl Amp {
             self.online = true;
             log!("amplifier online: {} ({}){}", st.profile.name, st.model, if st.profile.known { "" } else { ", unknown model: meter scales guessed" });
         }
-        if !st.operate && (st.tx || self.cfg.watch_tune_led_in_standby) {
+        if !self.one_k && !st.operate && (st.tx || self.cfg.watch_tune_led_in_standby) {
             // transmitting in STANDBY: a tune may be running
             let ms = if st.tx { 3000 } else { self.cfg.poll_ms.standby * 2 + 500 };
             self.watch_lcd(ms);
@@ -591,5 +698,150 @@ impl Amp {
 
     fn send_all(&self, v: Value) {
         let _ = self.out.feed.send(v.to_string());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! The request loop against a simulated 1K-FA on a fake serial port.
+    use super::*;
+    use serialport::{ClearBuffer, DataBits, FlowControl, Parity, SerialPort, StopBits};
+
+    /// What the simulated amp has received and will send back.
+    #[derive(Default)]
+    struct Sim {
+        baud: u32,
+        operate: bool,
+        rx: Vec<u8>,
+        tx: VecDeque<u8>,
+        keys: Vec<u8>,
+    }
+    static SIM: Mutex<Option<Sim>> = Mutex::new(None);
+
+    fn status(operate: bool) -> Vec<u8> {
+        crate::proto1k::tests::status_packet(if operate { 0x12 } else { 0x10 }, 0, 4, 0, 0, 0, 30, 0, 0, 0, 0)
+    }
+
+    struct FakePort;
+    impl Read for FakePort {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            let mut g = SIM.lock().unwrap();
+            let s = g.as_mut().unwrap();
+            if s.tx.is_empty() {
+                drop(g);
+                std::thread::sleep(Duration::from_millis(2));
+                return Err(std::io::ErrorKind::TimedOut.into());
+            }
+            let n = buf.len().min(s.tx.len());
+            for b in buf.iter_mut().take(n) {
+                *b = s.tx.pop_front().unwrap();
+            }
+            Ok(n)
+        }
+    }
+    impl Write for FakePort {
+        fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+            let mut g = SIM.lock().unwrap();
+            let s = g.as_mut().unwrap();
+            if s.baud != crate::proto1k::BAUD {
+                return Ok(b.len()); // a 1K-FA hears only noise at another baud rate
+            }
+            s.rx.extend_from_slice(b);
+            // 55 55 55 CNT DATA.. CHK
+            while s.rx.len() >= 4 && s.rx.len() >= 5 + s.rx[3] as usize {
+                let n = s.rx[3] as usize;
+                let data: Vec<u8> = s.rx[4..4 + n].to_vec();
+                s.rx.drain(..5 + n);
+                match data.as_slice() {
+                    [0x81] => {}
+                    [0x10, k] => {
+                        s.keys.push(*k);
+                        if *k == 0x1c {
+                            s.operate = !s.operate;
+                        }
+                    }
+                    _ => continue,
+                }
+                let st = status(s.operate);
+                s.tx.extend(st);
+            }
+            Ok(b.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    impl SerialPort for FakePort {
+        fn name(&self) -> Option<String> { Some("SIM".into()) }
+        fn baud_rate(&self) -> serialport::Result<u32> { Ok(SIM.lock().unwrap().as_ref().unwrap().baud) }
+        fn data_bits(&self) -> serialport::Result<DataBits> { Ok(DataBits::Eight) }
+        fn flow_control(&self) -> serialport::Result<FlowControl> { Ok(FlowControl::None) }
+        fn parity(&self) -> serialport::Result<Parity> { Ok(Parity::None) }
+        fn stop_bits(&self) -> serialport::Result<StopBits> { Ok(StopBits::One) }
+        fn timeout(&self) -> Duration { Duration::from_millis(10) }
+        fn set_baud_rate(&mut self, _: u32) -> serialport::Result<()> { Ok(()) }
+        fn set_data_bits(&mut self, _: DataBits) -> serialport::Result<()> { Ok(()) }
+        fn set_flow_control(&mut self, _: FlowControl) -> serialport::Result<()> { Ok(()) }
+        fn set_parity(&mut self, _: Parity) -> serialport::Result<()> { Ok(()) }
+        fn set_stop_bits(&mut self, _: StopBits) -> serialport::Result<()> { Ok(()) }
+        fn set_timeout(&mut self, _: Duration) -> serialport::Result<()> { Ok(()) }
+        fn write_request_to_send(&mut self, _: bool) -> serialport::Result<()> { Ok(()) }
+        fn write_data_terminal_ready(&mut self, _: bool) -> serialport::Result<()> { Ok(()) }
+        fn read_clear_to_send(&mut self) -> serialport::Result<bool> { Ok(false) }
+        fn read_data_set_ready(&mut self) -> serialport::Result<bool> { Ok(false) }
+        fn read_ring_indicator(&mut self) -> serialport::Result<bool> { Ok(false) }
+        fn read_carrier_detect(&mut self) -> serialport::Result<bool> { Ok(false) }
+        fn bytes_to_read(&self) -> serialport::Result<u32> { Ok(0) }
+        fn bytes_to_write(&self) -> serialport::Result<u32> { Ok(0) }
+        fn clear(&self, _: ClearBuffer) -> serialport::Result<()> { Ok(()) }
+        fn try_clone(&self) -> serialport::Result<Box<dyn SerialPort>> { Ok(Box::new(FakePort)) }
+        fn set_break(&self) -> serialport::Result<()> { Ok(()) }
+        fn clear_break(&self) -> serialport::Result<()> { Ok(()) }
+    }
+
+    fn open_sim(_: &str, baud: u32) -> serialport::Result<Box<dyn SerialPort>> {
+        SIM.lock().unwrap().as_mut().unwrap().baud = baud;
+        Ok(Box::new(FakePort))
+    }
+
+    #[test]
+    fn auto_detects_a_1k_fa_and_runs_its_keys() {
+        *SIM.lock().unwrap() = Some(Sim::default());
+        let dir = std::env::temp_dir().join(format!("spe-amp-test-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let cfg_path = dir.join("config.json");
+        std::fs::write(&cfg_path, r#"{ "serialPort": "SIM" }"#).unwrap();
+        let mut cfg = Config::default();
+        cfg.serial_port = "SIM".into();
+        cfg.response_timeout_ms = 15;
+        cfg.poll_ms = config::PollMs { tx: 20, operate: 20, standby: 20, offline: 10 };
+        let (feed, _) = broadcast::channel(64);
+        let out = Arc::new(Out { latest: Mutex::new(String::new()), feed });
+        let mut amp = Amp::new(cfg, cfg_path.clone(), out);
+        amp.opener = open_sim;
+        assert!(amp.auto && !amp.one_k);
+        let mut buf = [0u8; 256];
+        let until = |amp: &mut Amp, buf: &mut [u8], what: &dyn Fn(&Amp) -> bool| {
+            let t = Instant::now();
+            while !what(amp) {
+                assert!(t.elapsed() < Duration::from_secs(5), "timed out");
+                amp.tick(buf);
+            }
+        };
+        // Starts on the newer models' protocol at 115200, gets no answer, moves to the 1K-FA's.
+        until(&mut amp, &mut buf, &|a| a.online);
+        assert!(amp.one_k && !amp.auto);
+        assert_eq!(SIM.lock().unwrap().as_ref().unwrap().baud, 9600);
+        let st = amp.status.as_ref().unwrap();
+        assert_eq!((st.model.as_str(), st.band.as_str(), st.operate), ("10K", "20m", false));
+        assert_eq!(amp.tune_led, Some(false));
+        let saved = std::fs::read_to_string(&cfg_path).unwrap();
+        assert!(saved.contains(r#""ampProtocol": "1k""#), "{saved}");
+        // OPERATE goes out as KEY_ON + 0x1C, and the STATUS that answers it shows OPERATE.
+        amp.run_command("operate").unwrap();
+        until(&mut amp, &mut buf, &|a| a.status.as_ref().is_some_and(|s| s.operate));
+        assert_eq!(SIM.lock().unwrap().as_ref().unwrap().keys, vec![0x1c]);
+        assert!(amp.run_command("backlight_on").unwrap_err().contains("not available on the 1K-FA"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
