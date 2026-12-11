@@ -5,6 +5,7 @@
 
 mod amp;
 mod config;
+mod proto1k;
 mod protocol;
 mod web;
 

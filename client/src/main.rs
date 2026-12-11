@@ -541,6 +541,7 @@ impl eframe::App for App {
         let model = vstr(&st["model"]);
         let prof = &st["profile"];
         let (old_levels, old_name, old_amps): ([f32; 3], &str, f32) = match model.as_str() {
+            "10K" => ([600.0, 600.0, 1000.0], "SPE EXPERT 1K-FA", 50.0),
             "13K" => ([500.0, 900.0, 1300.0], "SPE EXPERT 1.3K-FA", 50.0),
             "15K" => ([500.0, 1000.0, 1500.0], "SPE EXPERT 1.5K-FA", 60.0),
             "15T" => ([500.0, 1000.0, 1500.0], "SPE EXPERT 1.5K-FA TAURUS", 60.0),
@@ -858,7 +859,7 @@ impl eframe::App for App {
                             });
                         };
                         keys(ui, &self.net, &[("INPUT", "input"), ("BAND −", "band_down"), ("BAND +", "band_up"), ("ANT", "antenna"),
-                            (if self.prefs.compact { "POWER" } else { "POWER L/M/H" }, "power")], p.panel2);
+                            (if self.prefs.compact { "POWER" } else if model == "10K" { "POWER HALF/FULL" } else { "POWER L/M/H" }, "power")], p.panel2);
 
                         ui.horizontal(|ui| {
                             let w = row_w(ui, 2, g);

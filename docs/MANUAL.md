@@ -133,6 +133,7 @@ Dashboard" scheduled task and firewall rule for a copy in this folder.
   | 1.3K-FA | 500 W | 900 W | 1300 W |
   | 1.5K-FA (and Taurus) | 500 W | 1000 W | 1500 W |
   | 2K-FA | 500 W | 1000 W | 2000 W |
+  | 1K-FA | HALF 600 W | | FULL 1000 W |
 - **SWR ANT**: the SWR at the antenna connector. **SWR ATU**: the SWR the amplifier sees after
   the tuner. Both bars run from 1.0 to 3.0, turn amber at 1.5 and red at 2.0. They show `—`
   when the amp isn't transmitting.
@@ -144,7 +145,12 @@ Dashboard" scheduled task and firewall rule for a copy in this folder.
 
 **BAND**, **INPUT** (1 or 2), **ANTENNA** (TX antenna, plus the RX antenna if a separate one is
 selected), **ATU** (ATU ON, BYPASS, TUNABLE ANT …), **POWER LVL** (LOW, MID, HIGH) and **BANK**
-(memory bank A or B; the 2K-FA has no banks and shows `—`).
+(memory bank A or B; the 2K-FA and 1K-FA have no banks and show `—`).
+
+On the **1K-FA**, POWER LVL shows HALF or FULL and the POWER key toggles between them; the ATU
+tile shows `—` (it doesn't report the tuner state), BACKLIGHT ON/OFF aren't available, and in
+OPERATE the SWR is worked out from forward and reflected power (the amp reports its gain there
+instead of SWR).
 
 ### Footer
 
@@ -370,7 +376,8 @@ defaults, and the file is created with the defaults when it doesn't exist.
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `serialPort` | `COM3` | the amp's port (`/dev/ttyUSB0` on Linux). The dashboard's port menu changes and saves it |
-| `baudRate` | 115200 | |
+| `baudRate` | 115200 | for the 1.3K-FA, 1.5K-FA and 2K-FA (the 1K-FA always uses 9600) |
+| `ampProtocol` | `auto` | `fa` for the 1.3K-FA, 1.5K-FA and 2K-FA; `1k` for the original 1K-FA. With `auto`, until an amp answers the server alternates between the two (about 12 s each), then saves what it found here. A settings file from an older version, without this key, stays on `fa` |
 | `httpHost` | `::` | listen address: `::` = all addresses (IPv6 and IPv4), `127.0.0.1` = this computer only |
 | `httpPort` | 8080 | dashboard and WebSocket port |
 | `pollMs` | tx 150, operate 300, standby 1000, offline 2000 | status poll interval in each state |
