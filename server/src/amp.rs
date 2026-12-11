@@ -515,7 +515,7 @@ impl Amp {
         }
         if !self.online {
             self.online = true;
-            log!("amplifier online: {}", st.model);
+            log!("amplifier online: {} ({}){}", st.profile.name, st.model, if st.profile.known { "" } else { ", unknown model: meter scales guessed" });
         }
         if !st.operate && (st.tx || self.cfg.watch_tune_led_in_standby) {
             // transmitting in STANDBY: a tune may be running

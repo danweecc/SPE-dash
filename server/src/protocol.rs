@@ -1,4 +1,5 @@
 //! SPE Expert 1.3K-FA / 1.5K-FA / 2K-FA serial protocol.
+//! (The older 1K-FA speaks a different, binary protocol at 9600 baud and is not supported.)
 //! Reference: SPE "Application Programmer's Guide" Rev 1.1 (15.10.2015).
 //!
 //! Host -> amp : 55 55 55 CNT DATA... CHK      (CHK = sum(DATA) & 0xFF)
@@ -112,9 +113,83 @@ fn num(s: &str) -> f64 {
     (1..=end).rev().find_map(|n| s[..n].parse::<f64>().ok()).filter(|v| v.is_finite()).unwrap_or(0.0)
 }
 
+/// The ID field: two digits and a letter: 13K, 15K, 20K, or 15T (1.5K-FA Taurus).
 fn is_model(s: &str) -> bool {
     let b = s.as_bytes();
-    b.len() == 3 && b[0].is_ascii_digit() && b[1].is_ascii_digit() && b[2] == b'K'
+    b.len() == 3 && b[0].is_ascii_digit() && b[1].is_ascii_digit() && b[2].is_ascii_uppercase()
+}
+
+/// What the dashboards need to know about a model, sent with every status so the
+/// web page and the native app scale their meters the same way.
+/// Watts per level from SPE's user manuals and spetlc.com; current scales are meter
+/// ranges (about 1.3x the full-power draw at 48 V), not limits the amp enforces.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Profile {
+    /// Front-panel name, e.g. "SPE EXPERT 1.5K-FA".
+    pub name: String,
+    /// Output at MAX (H), MID (M) and LOW (L), in watts.
+    pub level_watts: LevelWatts,
+    pub antennas: u8,
+    /// Full scale of the PA current meter, in amps.
+    #[serde(serialize_with = "js_num")]
+    pub current_scale: f64,
+    /// Full scale of the PA voltage meter, in volts.
+    #[serde(serialize_with = "js_num")]
+    pub voltage_scale: f64,
+    /// Heatsink temperature (°C) where the meter turns amber, and red. The amps start
+    /// stepping MAX -> MID -> LOW on their own at about 76 °C (2K-FA manual).
+    #[serde(serialize_with = "js_num")]
+    pub temp_warn: f64,
+    #[serde(serialize_with = "js_num")]
+    pub temp_hot: f64,
+    /// False for an ID this build doesn't know: the values are a guess.
+    pub known: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LevelWatts {
+    #[serde(rename = "L", serialize_with = "js_num")]
+    pub low: f64,
+    #[serde(rename = "M", serialize_with = "js_num")]
+    pub mid: f64,
+    #[serde(rename = "H", serialize_with = "js_num")]
+    pub high: f64,
+}
+
+pub fn profile(id: &str) -> Profile {
+    let (name, low, mid, high, antennas, current, known) = match id {
+        "13K" => ("SPE EXPERT 1.3K-FA", 500.0, 900.0, 1300.0, 4, 50.0, true),
+        "15K" => ("SPE EXPERT 1.5K-FA", 500.0, 1000.0, 1500.0, 4, 60.0, true),
+        "15T" => ("SPE EXPERT 1.5K-FA TAURUS", 500.0, 1000.0, 1500.0, 4, 60.0, true),
+        "20K" => ("SPE EXPERT 2K-FA", 500.0, 1000.0, 2000.0, 6, 80.0, true),
+        // Unknown ID: scale from its digits (e.g. "18K" -> 1.8 kW), with 2K-FA-style levels.
+        _ => {
+            let kw = id.get(..2).and_then(|d| d.parse::<f64>().ok()).unwrap_or(15.0) / 10.0;
+            let high = (kw * 1000.0).clamp(500.0, 3000.0);
+            return Profile {
+                name: format!("SPE EXPERT {id}"),
+                level_watts: LevelWatts { low: 500.0, mid: (high * 0.5).max(500.0).round(), high },
+                antennas: 6,
+                current_scale: (high / 25.0).ceil(),
+                voltage_scale: 60.0,
+                temp_warn: 60.0,
+                temp_hot: 75.0,
+                known: false,
+            };
+        }
+    };
+    Profile {
+        name: name.into(),
+        level_watts: LevelWatts { low, mid, high },
+        antennas,
+        current_scale: current,
+        voltage_scale: 60.0,
+        temp_warn: 60.0,
+        temp_hot: 75.0,
+        known,
+    }
 }
 
 /// Numbers as JavaScript prints them: whole values without ".0" (the clients show some as-is).
@@ -131,6 +206,8 @@ pub fn js_num<S: serde::Serializer>(v: &f64, s: S) -> Result<S::Ok, S::Error> {
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     pub model: String,
+    /// Per-model scales and limits, from the ID (see `profile`).
+    pub profile: Profile,
     pub operate: bool,
     pub tx: bool,
     pub bank: String,
@@ -187,6 +264,7 @@ pub fn parse_status(text: &str) -> Option<Status> {
     let level = f[9];
     Some(Status {
         model: id.into(),
+        profile: profile(id),
         operate: opby == "O",
         tx: rxtx == "T",
         bank: f[4].into(),
@@ -396,6 +474,31 @@ mod tests {
         assert_eq!(v["swrAnt"].to_string(), "1.03");
         assert_eq!(v["bandCode"], "03");
         assert_eq!(v["txAntenna"].to_string(), "1");
+    }
+
+    #[test]
+    fn profiles_follow_the_model_id() {
+        let two = parse_status(",20K,O,T,x,1,10,6a,0r,M,0980, 1.20, 1.25, 47.5, 38.0, 41, 39, 36,N,N,").unwrap();
+        assert_eq!(two.model, "20K");
+        assert_eq!(two.profile.name, "SPE EXPERT 2K-FA");
+        assert_eq!((two.profile.level_watts.mid, two.profile.level_watts.high, two.profile.antennas), (1000.0, 2000.0, 6));
+        assert_eq!((two.bank.as_str(), two.band.as_str(), two.tx_antenna), ("x", "6m", 6.0));
+        assert_eq!((two.temp_upper, two.temp_lower, two.temp_combiner), (41.0, 39.0, 36.0));
+        let one5 = parse_status(",15K,S,R,B,2,05,2a,0r,H,0000, 0.00, 0.00, 0.0, 0.0, 28,000,000,N,N,").unwrap();
+        assert_eq!((one5.profile.level_watts.low, one5.profile.level_watts.mid, one5.profile.level_watts.high), (500.0, 1000.0, 1500.0));
+        // Live 1.3K-FA reply read from SER10 on 2026-12-11 (amp just switched off: no band).
+        let one3 = parse_status(",13K,S,R,A,1,03,1a,0r,L,0000, 0.00, 0.00, 3.7, 0.0, 30,000,000,B,N,").unwrap();
+        assert_eq!((one3.warning_text.as_str(), one3.profile.name.as_str()), ("NO VALID BAND", "SPE EXPERT 1.3K-FA"));
+        assert_eq!((one3.profile.level_watts.mid, one3.profile.level_watts.high, one3.profile.antennas), (900.0, 1300.0, 4));
+        // The 1.5K-FA Taurus reports 15T: it used to be rejected as "not a status".
+        let taurus = parse_status(",15T,S,R,A,1,05,1a,0r,H,0000, 0.00, 0.00, 0.0, 0.0, 28,000,000,N,N,").unwrap();
+        assert!(taurus.profile.known && taurus.profile.name.contains("TAURUS"));
+        let odd = profile("18K");
+        assert!(!odd.known);
+        assert_eq!(odd.level_watts.high, 1800.0);
+        let v = serde_json::to_value(&two).unwrap();
+        assert_eq!(v["profile"]["levelWatts"]["M"].to_string(), "1000");
+        assert_eq!(v["profile"]["currentScale"].to_string(), "80");
     }
 
     #[test]

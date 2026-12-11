@@ -537,10 +537,28 @@ impl eframe::App for App {
             ctx.request_repaint();
         }
 
+        // Model scales: from the server's per-model profile (newer spe-server), else from the ID.
         let model = vstr(&st["model"]);
-        let rated = match model.as_str() { "13K" => 1300.0, "20K" => 2000.0, _ => 1500.0 };
-        let lvl = match vstr(&st["level"]).as_str() { "L" => 0.5, "M" => 0.75, _ => 1.0 };
-        let max_w = ((rated * lvl) / 100.0f32).ceil() * 100.0;
+        let prof = &st["profile"];
+        let (old_levels, old_name, old_amps): ([f32; 3], &str, f32) = match model.as_str() {
+            "13K" => ([500.0, 900.0, 1300.0], "SPE EXPERT 1.3K-FA", 50.0),
+            "15K" => ([500.0, 1000.0, 1500.0], "SPE EXPERT 1.5K-FA", 60.0),
+            "15T" => ([500.0, 1000.0, 1500.0], "SPE EXPERT 1.5K-FA TAURUS", 60.0),
+            "20K" => ([500.0, 1000.0, 2000.0], "SPE EXPERT 2K-FA", 80.0),
+            _ => ([500.0, 1000.0, 1500.0], "SPE EXPERT", 60.0),
+        };
+        let pnum = |k: &str, dflt: f32| if prof[k].is_number() { vnum(&prof[k]) } else { dflt };
+        let lw = &prof["levelWatts"];
+        let level = vstr(&st["level"]);
+        let level_w = match level.as_str() {
+            "L" => if lw["L"].is_number() { vnum(&lw["L"]) } else { old_levels[0] },
+            "M" => if lw["M"].is_number() { vnum(&lw["M"]) } else { old_levels[1] },
+            _ => if lw["H"].is_number() { vnum(&lw["H"]) } else { old_levels[2] },
+        };
+        let max_w = (level_w / 100.0f32).ceil() * 100.0;
+        let title = if prof["name"].is_string() { vstr(&prof["name"]) } else { old_name.to_string() };
+        let (amp_scale, volt_scale) = (pnum("currentScale", old_amps), pnum("voltageScale", 60.0));
+        let (temp_warn, temp_hot) = (pnum("tempWarn", 60.0), pnum("tempHot", 75.0));
 
         // ---------- header ----------
         let mut used_h = 0.0f32; // panel heights + body content, to fit the window to it
@@ -549,13 +567,7 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing = Vec2::new(d.gap * 0.6, d.gap * 0.5);
                 ui.horizontal_wrapped(|ui| {
-                    let title = match model.as_str() {
-                        "13K" => "SPE EXPERT 1.3K-FA",
-                        "15K" => "SPE EXPERT 1.5K-FA",
-                        "20K" => "SPE EXPERT 2K-FA",
-                        _ => "SPE EXPERT",
-                    };
-                    ui.label(RichText::new(title).size(d.font).color(p.text).family(bold()));
+                    ui.label(RichText::new(&title).size(d.font).color(p.text).family(bold()));
                     let conn = if !ws_up {
                         if ever_up { "NO SERVER".to_string() } else { "CONNECTING".to_string() }
                     } else if !port_open {
@@ -733,11 +745,11 @@ impl eframe::App for App {
                         ui.columns(3, |c| {
                             let (v, i) = (num("voltage"), num("current"));
                             meter_label(&mut c[0], &p, d, "V PA", &format!("{v:.1}"), "V", false, "");
-                            bar(&mut c[0], &p, d.bar, pct(v, 0.0, 60.0), p.blue);
+                            bar(&mut c[0], &p, d.bar, pct(v, 0.0, volt_scale), p.blue);
                             meter_label(&mut c[1], &p, d, "I PA", &format!("{i:.1}"), "A", false, "");
-                            bar(&mut c[1], &p, d.bar, pct(i, 0.0, if model == "20K" { 60.0 } else { 50.0 }), p.violet);
+                            bar(&mut c[1], &p, d.bar, pct(i, 0.0, amp_scale), p.violet);
                             meter_label(&mut c[2], &p, d, "TEMP", &format!("{}°", temp.round()), "", false, "");
-                            let tc = if temp >= 75.0 { p.red } else if temp >= 60.0 { p.amber } else { p.green };
+                            let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
                             bar(&mut c[2], &p, d.bar, pct(temp, 0.0, 90.0), tc);
                         });
                     });
