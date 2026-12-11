@@ -4,9 +4,10 @@ A fast, modern remote dashboard for the **SPE Expert 1.3K-FA** linear amplifier.
 power, SWR, voltage, current and temperature live, and press the amp's keys (OPERATE, TUNE,
 band, antenna, power level, power on/off) from any PC, Mac, Linux box or phone on your network.
 
-Built and tested with the **SPE Expert 1.3K-FA**. Other SPE Expert models (such as the 1.5K-FA
-and 2K-FA) use the same serial protocol, and the code already knows their power ratings, so the
-project may be made to work with them, but they haven't been tested.
+Built and tested with the **SPE Expert 1.3K-FA**. The **1.5K-FA** (and 1.5K-FA Taurus) and the
+**2K-FA** use the same serial protocol: the dashboard recognizes the model the amp reports and sets
+its power scale, power levels and meters to match. Those models are tested against a simulator
+only, not a real amp yet. The older **1K-FA** uses a different protocol and is not supported.
 
 ![The dashboard while transmitting](docs/images/web-transmit.png)
 

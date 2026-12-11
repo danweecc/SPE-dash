@@ -112,7 +112,7 @@ Dashboard" scheduled task and firewall rule for a copy in this folder.
 
 | Item | What it shows |
 | --- | --- |
-| **SPE EXPERT 1.3K-FA** | the model the amp reports |
+| **SPE EXPERT 1.3K-FA** | the model the amp reports (1.3K-FA, 1.5K-FA, 1.5K-FA Taurus or 2K-FA); the meters below scale to it |
 | **ONLINE** pill | the link to the amp: green ONLINE, red when the amp doesn't answer or the port is closed (see [section 7](#7-warnings-alarms-and-connection-states)). Hover over it for link statistics: the share of unanswered requests over the last minute and the totals since the server started |
 | Port menu | the serial port the server uses. Open it to pick another; the list is refreshed each time (USB plugged in or out) and the choice is saved |
 | **AUTO / DARK / LIGHT** | theme ([section 8](#8-themes-and-compact-view)) |
@@ -126,19 +126,25 @@ Dashboard" scheduled task and firewall rule for a copy in this folder.
 ![Meters while transmitting](images/web-transmit.png)
 
 - **OUTPUT**: output power in watts, with a peak marker that holds for 1.5 s and then falls
-  back smoothly (`pk` shows its value). The full scale follows the power level: on the
-  1.3K-FA, LOW 700 W, MID 1000 W, HIGH 1300 W.
+  back smoothly (`pk` shows its value). The full scale follows the model and its power level:
+
+  | Model | LOW | MID | HIGH |
+  | --- | --- | --- | --- |
+  | 1.3K-FA | 500 W | 900 W | 1300 W |
+  | 1.5K-FA (and Taurus) | 500 W | 1000 W | 1500 W |
+  | 2K-FA | 500 W | 1000 W | 2000 W |
 - **SWR ANT**: the SWR at the antenna connector. **SWR ATU**: the SWR the amplifier sees after
   the tuner. Both bars run from 1.0 to 3.0, turn amber at 1.5 and red at 2.0. They show `—`
   when the amp isn't transmitting.
-- **V PA** and **I PA**: PA supply voltage and current.
+- **V PA** and **I PA**: PA supply voltage (0 to 60 V) and current (0 to 50 A on the 1.3K-FA,
+  60 A on the 1.5K-FA, 80 A on the 2K-FA).
 - **TEMP**: the highest of the amp's temperature sensors; amber from 60°, red from 75°.
 
 ### Information tiles
 
 **BAND**, **INPUT** (1 or 2), **ANTENNA** (TX antenna, plus the RX antenna if a separate one is
 selected), **ATU** (ATU ON, BYPASS, TUNABLE ANT …), **POWER LVL** (LOW, MID, HIGH) and **BANK**
-(memory bank A or B).
+(memory bank A or B; the 2K-FA has no banks and shows `—`).
 
 ### Footer
 

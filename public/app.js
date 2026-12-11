@@ -1,7 +1,15 @@
 'use strict';
 (() => {
   const $ = (id) => document.getElementById(id);
-  const MAXW = { '13K': 1300, '15K': 1500, '20K': 2000 };
+  // Model scales come from the server with each status (st.profile). This table is only for
+  // a server too old to send them: watts at LOW/MID/MAX per model.
+  const OLD_LEVELS = { '13K': [500, 900, 1300], '15K': [500, 1000, 1500], '15T': [500, 1000, 1500], '20K': [500, 1000, 2000] };
+  function profileOf(st) {
+    if (st.profile) return st.profile;
+    const [L, M, H] = OLD_LEVELS[st.model] || [500, 1000, 1500];
+    const name = `SPE EXPERT ${st.model.replace('13K', '1.3K').replace(/^15[KT]$/, '1.5K').replace('20K', '2K')}-FA`;
+    return { name, levelWatts: { L, M, H }, currentScale: { '15K': 60, '15T': 60, '20K': 80 }[st.model] || 50, voltageScale: 60, tempWarn: 60, tempHot: 75 };
+  }
   let maxW = 1500;
   let ws, retry = 0, last = null;
   let peak = 0, peakAt = 0;
@@ -98,11 +106,12 @@
     $('foot').title = m.server ? `spe-server ${m.server.version}, built ${m.server.built}` : 'Old Node.js server (server.js)';
 
     if (!st) return;
-    // Full-scale follows the selected power level (LOW/MID/HIGH ≈ 50/75/100 % of rating).
-    const rated = MAXW[st.model] || 1500;
-    const fs = Math.ceil((rated * ({ L: 0.5, M: 0.75 }[st.level] || 1)) / 100) * 100;
+    // Full scale follows the selected power level: the model's watts at LOW / MID / MAX.
+    const prof = profileOf(st), lw = prof.levelWatts;
+    const fs = Math.ceil((lw[st.level] || lw.H) / 100) * 100;
     if (fs !== maxW) { maxW = fs; buildScale(); }
-    $('model').textContent = `SPE EXPERT ${st.model.replace('K', '')}K-FA`.replace('13K', '1.3K').replace('15K', '1.5K').replace('20K', '2K');
+    $('model').textContent = prof.name;
+    $('model').title = prof.known === false ? `Model ID ${st.model} is new to this dashboard: meter scales are a guess` : `Model ID ${st.model}`;
 
     tuneStatus(live, st, m);
     const op = $('opmode');
@@ -143,13 +152,13 @@
       cls($('b-' + k), { hi: v >= 1.5, bad: v >= 2.0 });
     }
     $('v-voltage').textContent = st.voltage.toFixed(1);
-    setBar('b-voltage', pct(st.voltage, 0, 60));
+    setBar('b-voltage', pct(st.voltage, 0, prof.voltageScale));
     $('v-current').textContent = st.current.toFixed(1);
-    setBar('b-current', pct(st.current, 0, st.model === '20K' ? 60 : 50));
+    setBar('b-current', pct(st.current, 0, prof.currentScale));
     const t = Math.max(st.tempUpper, st.tempLower, st.tempCombiner);
     $('v-temp').textContent = Math.round(t);
     setBar('b-temp', pct(t, 0, 90));
-    cls($('b-temp'), { hi: t >= 60, bad: t >= 75 });
+    cls($('b-temp'), { hi: t >= prof.tempWarn, bad: t >= prof.tempHot });
 
     $('i-band').textContent = st.band;
     $('i-input').textContent = st.input;

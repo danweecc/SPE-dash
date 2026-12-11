@@ -2,21 +2,25 @@
 // Serves the dashboard from public/ and plays a scripted amp state over the same WebSocket
 // and HTTP API as spe-server, so the web page and the native app (SPE Dash) both work with it.
 //
-//   node tools/mock-server.js [scenario] [--port 8099]
+//   node tools/mock-server.js [scenario] [--model 13K|15K|15T|20K] [--port 8099]
 //
 // Scenarios: standby, operate, tx, highswr, warning, alarm, offline, closed, tune
 // (tune plays ARMED -> TUNING -> TUNE DONE, restarting for each new connection).
-// Switch while running: GET /mock/<scenario>.
+// Switch while running: GET /mock/<scenario>, or GET /mock/model/<id> for another amp model
+// (the 2K-FA reports bank "x" and three heatsink temperatures; the others one).
 'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
+const { profile } = require('../lib/protocol');
 
 const args = process.argv.slice(2);
 const portArg = args.indexOf('--port');
 const PORT = portArg >= 0 ? Number(args[portArg + 1]) : 8099;
-let scenario = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--port') || 'standby';
+const modelArg = args.indexOf('--model');
+let model = modelArg >= 0 ? args[modelArg + 1] : '13K';
+let scenario = args.find((a, i) => !a.startsWith('--') && !['--port', '--model'].includes(args[i - 1])) || 'standby';
 const PUBLIC = path.join(__dirname, '..', 'public');
 
 const base = {
@@ -25,8 +29,20 @@ const base = {
   rxAntenna: '0r', swrAnt: 0, swrAtu: 0, tempCombiner: 31, tempLower: 30, tempUpper: 33, tx: false,
   txAntenna: 1, voltage: 48.2, warning: 'N', warningText: '',
 };
-const S = (o) => ({ ...base, ...o });
-const STATES = {
+// Per model: the ID, its profile, and what that model reports differently. Output power in the
+// scenarios is scaled from the 1.3K-FA figures to the model's rating.
+function S(o) {
+  const prof = profile(model), k = prof.levelWatts.H / 1300, two = model === '20K';
+  const st = { ...base, ...o, model, profile: prof };
+  st.power = Math.round(st.power * k);
+  if (st.current) st.current = +(st.current * k).toFixed(1);
+  if (two) st.bank = 'x'; // the 2K-FA has no memory banks
+  else { st.tempLower = 0; st.tempCombiner = 0; } // one heatsink sensor
+  return st;
+}
+let STATES, TUNE;
+function build() {
+STATES = {
   standby: { status: S({}) },
   operate: { status: S({ operate: true }) },
   tx: { status: S({ operate: true, tx: true, power: 1085, swrAnt: 1.32, swrAtu: 1.06, voltage: 46.9, current: 31.8, tempUpper: 47, tempLower: 44 }) },
@@ -36,11 +52,13 @@ const STATES = {
   offline: { status: S({}), online: false },
   closed: { status: null, online: false, portOpen: false, portError: 'Access denied' },
 };
-const TUNE = [
+TUNE = [
   [0, { status: S({ level: 'L', levelText: 'LOW' }), tuneLed: true }],
   [1200, { status: S({ level: 'L', levelText: 'LOW', tx: true, power: 22, swrAtu: 1.85, swrAnt: 2.1, voltage: 48.0, current: 2.1 }), tuneLed: true }],
   [2400, { status: S({ level: 'L', levelText: 'LOW', tx: true, power: 24, swrAtu: 1.12, swrAnt: 1.95, voltage: 48.0, current: 2.2 }), tuneLed: false }],
 ];
+}
+build();
 
 function frame(st) {
   return {
@@ -70,6 +88,13 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   const json = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+  if (url.pathname.startsWith('/mock/model/')) {
+    model = url.pathname.slice(12).toUpperCase();
+    build();
+    current = frame(STATES[scenario] || STATES.standby);
+    wss.clients.forEach(play);
+    return json({ model, scenario });
+  }
   if (url.pathname.startsWith('/mock/')) {
     scenario = url.pathname.slice(6);
     wss.clients.forEach(play);
@@ -89,4 +114,4 @@ server.on('upgrade', (req, sock, head) => {
   if (new URL(req.url, 'http://x').pathname !== '/ws') return sock.destroy();
   wss.handleUpgrade(req, sock, head, (ws) => wss.emit('connection', ws, req));
 });
-server.listen(PORT, '127.0.0.1', () => console.log(`demo dashboard: http://localhost:${PORT}/  (scenario ${scenario})`));
+server.listen(PORT, '127.0.0.1', () => console.log(`demo dashboard: http://localhost:${PORT}/  (scenario ${scenario}, model ${model})`));
