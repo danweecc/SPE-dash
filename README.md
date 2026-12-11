@@ -1,0 +1,137 @@
+# SPE Expert Dashboard
+
+A fast, modern remote dashboard for the **SPE Expert 1.3K-FA** linear amplifier. Watch output
+power, SWR, voltage, current and temperature live, and press the amp's keys (OPERATE, TUNE,
+band, antenna, power level, power on/off) from any PC, Mac, Linux box or phone on your network.
+
+Built and tested with the **SPE Expert 1.3K-FA**. Other SPE Expert models (such as the 1.5K-FA
+and 2K-FA) use the same serial protocol, and the code already knows their power ratings, so the
+project may be made to work with them, but they haven't been tested.
+
+![The dashboard while transmitting](docs/images/web-transmit.png)
+
+## Why
+
+The goal is a fast and reliable way to monitor and control the amplifier remotely, with a much
+more modern client than SPE's own *Term 1.3K* (KTerm) software. KTerm mirrors the amp's
+front-panel LCD as a picture, runs only on the Windows PC the amp is plugged into, and streams
+LCD bitmaps over the serial line the whole time it is open.
+
+This project reads the amp's decoded status instead and puts it on a clean, responsive screen
+that works across the network:
+
+- **Fast**: the amp answers a status poll in about 30 ms. While transmitting it is polled every
+  150 ms, and clients get an update the moment a value changes.
+- **Reliable**: the server owns the serial port, retries missed status replies, never resends a
+  key (the amp's keys are toggles), and copes with the amp, the USB cable or a client going away.
+- **Modern clients**: a web page for any current browser, and a native app for Windows, macOS
+  and Linux (including Raspberry Pi), with light and dark themes, a compact view and audio alerts.
+
+## How it works
+
+```
+ SPE Expert ──USB (serial)── server computer ──── network ───┬── web browser: http://<server>:8080
+ 1.3K-FA                     spe-server, port 8080           ├── SPE Dash app (Windows / Mac / Linux)
+                                                             └── phone or tablet browser
+```
+
+- **`spe-server`** runs on the computer that is connected to the amplifier's USB port. It polls
+  the amp, decodes its status, and serves the dashboard on **port 8080**: the web page, a small
+  HTTP API and a WebSocket (`/ws`) that pushes every change. It runs as a background service
+  from boot. One server per amplifier.
+- **Clients** connect over the network: any browser at `http://<server-ip>:8080`, or the native
+  **SPE Dash** app. Any number of clients can be open at once and they all show the same state.
+
+## Features
+
+- Live meters: output power with peak hold (the scale follows the LOW / MID / HIGH power level),
+  antenna and ATU SWR, PA voltage and current, temperature.
+- Band, input, antenna, ATU, power level and memory bank at a glance.
+- All the amp's keys, including the tuner and menu keys (L/C, DISPLAY, CAT, SET, arrows,
+  backlight), plus POWER ON (it pulses the USB control lines, as KTerm does) and SWITCH OFF.
+- **Guided TUNE**: follows the front-panel TUNE LED through *armed*, *tuning* and *done*, shows
+  the live SWR, and tells you when to stop transmitting and which SWR the tuner reached.
+- **Audio alerts**: high SWR, amp dropped to STANDBY, amp on / off, band change, tune finished.
+- The amp's own warnings and alarms shown as a banner.
+- Light, dark or follow-the-system theme, and a compact layout for a small corner window.
+- Serial port picked from a menu in the page; the choice is saved on the server.
+- Installers for Windows, macOS, Linux PCs and Raspberry Pi. The server is one ~2 MB program
+  with the web page built in, and nothing else to install.
+
+| Native app | Compact view | Light theme |
+| --- | --- | --- |
+| ![SPE Dash app while transmitting](docs/images/native-transmit.png) | ![Compact web view](docs/images/web-compact.png) | ![SPE Dash app, light theme](docs/images/native-standby-light.png) |
+
+## Install
+
+Download the installers from the [Releases](../../releases) page. There are two parts:
+
+| System | Server (on the computer wired to the amp) | App (any computer) |
+| --- | --- | --- |
+| Windows | `spe-server-setup-<ver>.exe` | `spe-dash-setup-<ver>.exe` |
+| macOS | `spe-server-<ver>.pkg` | `SPE-Dash-<ver>.dmg` |
+| Linux PC | `spe-server_<ver>_amd64.deb` | `spe-dash_<ver>_amd64.deb` |
+| Raspberry Pi (64-bit OS) | `spe-server_<ver>_arm64.deb` | `spe-dash_<ver>_arm64.deb` |
+
+1. Install the **server** on the computer connected to the amplifier's USB port. It starts at
+   boot and, if exactly one USB serial port is present, uses it.
+2. Open `http://<that computer's IP>:8080` in a browser, or install the **app** and enter the
+   same address under **MENU → SERVER**.
+3. If the dashboard shows the wrong port, pick the amp's port from the menu next to *ONLINE*.
+
+The **[user manual](docs/MANUAL.md)** explains every part of the screen, the controls, the tune
+procedure, the alerts and sounds, the settings, the launchers and troubleshooting.
+
+## Security
+
+The server has **no login**: anyone who can reach port 8080 can key the amplifier. Keep it on
+your home network and don't forward the port from the internet, or set
+`"httpHost": "127.0.0.1"` to allow only the server computer itself. See the
+[manual](docs/MANUAL.md#security).
+
+## Building from source
+
+| Part | Folder | How |
+| --- | --- | --- |
+| Server | `server/` (Rust) | `cargo build --release`, or `server\build.cmd` / `server/build.sh` |
+| App | `client/` (Rust, egui) | `client\build.cmd` (Windows), `client/build-mac.sh` (Mac) |
+| Installers | `installers/` | `installers\windows\build-windows.cmd`, `installers/linux/build-linux.sh`, `installers/mac/build-mac-installers.sh` |
+
+You need Rust from [rustup.rs](https://rustup.rs). The web page lives in `public/` (plain HTML,
+CSS and JavaScript, no libraries) and is built into the server. To try the page and the app
+without an amplifier, run the demo server, `node tools/mock-server.js tx` (after `npm install`),
+and open `http://localhost:8099`. More in the manual's
+[Building from source](docs/MANUAL.md#building-from-source) section.
+
+## Acknowledgements
+
+This project relies on these documents, programs and projects:
+
+- **SPE Expert Application Programmer's Guide** (Rev. 1.1) from SPE, which documents the
+  amplifier's serial protocol: the frames, the STATUS command and the key codes.
+- **SPE Term 1.3K (KTerm)**, the reference for how the amp behaves, and whose power-on sequence
+  on the USB control lines the dashboard reproduces.
+- **VSPE** (Virtual Serial Ports Emulator) by Eterlogic, for sharing the amp's port with KTerm
+  during development.
+- **Rust** and these crates. Server: [axum](https://github.com/tokio-rs/axum),
+  [tokio](https://tokio.rs), [serialport](https://github.com/serialport/serialport-rs),
+  [serde](https://serde.rs) and serde_json, [include_dir](https://github.com/Michael-F-Bryan/include_dir),
+  [socket2](https://github.com/rust-lang/socket2). App: [egui / eframe](https://github.com/emilk/egui)
+  with [wgpu](https://wgpu.rs), [tungstenite](https://github.com/snapview/tungstenite-rs),
+  [ureq](https://github.com/algesten/ureq), [rodio](https://github.com/RustAudio/rodio),
+  [image](https://github.com/image-rs/image), [chrono](https://github.com/chronotope/chrono),
+  windows-sys and libc.
+- **Node.js** with [serialport](https://serialport.io) and [ws](https://github.com/websockets/ws),
+  for the original server (`server.js`), the diagnostic tools and the demo server.
+- The browsers' **Web Audio API**, which generates the alert tones (no sound files).
+- [Inno Setup](https://jrsoftware.org/isinfo.php) for the Windows installers, and
+  [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild) with [Zig](https://ziglang.org)
+  for the Linux builds.
+
+SPE, Expert and 1.3K-FA are names of SPE s.r.l. This project is independent and is not
+affiliated with or endorsed by SPE. Use it at your own risk: it can switch your amplifier on and
+off and put it into OPERATE.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

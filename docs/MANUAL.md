@@ -1,0 +1,494 @@
+# SPE Expert Dashboard: user manual
+
+This manual covers installing the server and the clients, every part of the dashboard, the tune
+procedure, the alerts and sounds, the settings, and troubleshooting. The screenshots were taken
+with the built-in demo server (`tools/mock-server.js`), so the values in them are examples.
+
+Contents
+
+1. [How the parts fit together](#1-how-the-parts-fit-together)
+2. [Installing](#2-installing)
+3. [The dashboard screen](#3-the-dashboard-screen)
+4. [Controls](#4-controls)
+5. [Tuning](#5-tuning)
+6. [Alerts and sounds](#6-alerts-and-sounds)
+7. [Warnings, alarms and connection states](#7-warnings-alarms-and-connection-states)
+8. [Themes and compact view](#8-themes-and-compact-view)
+9. [The native app (SPE Dash)](#9-the-native-app-spe-dash)
+10. [Browser launchers](#10-browser-launchers)
+11. [Server settings](#11-server-settings)
+12. [Security](#security)
+13. [Troubleshooting](#13-troubleshooting)
+14. [Building from source](#building-from-source)
+15. [How it talks to the amplifier](#15-how-it-talks-to-the-amplifier)
+16. [HTTP API](#16-http-api)
+
+---
+
+## 1. How the parts fit together
+
+```
+ SPE Expert ──USB (serial)── server computer ──── network ───┬── web browser: http://<server>:8080
+ 1.3K-FA                     spe-server, port 8080           ├── SPE Dash app (Windows / Mac / Linux)
+                                                             └── phone or tablet browser
+```
+
+- The **server** (`spe-server`) runs on the computer whose USB port is connected to the
+  amplifier's USB port. It is the only program that talks to the amp. It polls the amp's status,
+  sends key presses, and serves the dashboard on port **8080**.
+- **Clients** show the dashboard: a web browser pointed at `http://<server-ip>:8080`, or the
+  native **SPE Dash** app. Clients can run on the server computer itself or anywhere on the
+  network, and as many as you like can be open at once. Every client sees the same state, and a
+  key pressed in one shows its effect in all of them.
+
+The amp's USB port is a serial port (115200 baud, 8N1): `COM3` or similar on Windows,
+`/dev/ttyUSB0` on Linux, `/dev/cu.usbserial-…` on a Mac.
+
+## 2. Installing
+
+### The server
+
+Install it on the computer connected to the amplifier. Download the installer for that system
+from the project's Releases page:
+
+| System | Installer | Runs as | Settings and log |
+| --- | --- | --- | --- |
+| Windows | `spe-server-setup-<ver>.exe` (needs admin) | scheduled task "SPE Dashboard" (SYSTEM), plus a firewall rule | `C:\ProgramData\SPE Dashboard\config.json`, `logs\` |
+| macOS | `spe-server-<ver>.pkg` | launchd daemon `local.spe-server` | `/Library/Application Support/SPE Dashboard/` |
+| Linux PC | `spe-server_<ver>_amd64.deb` | systemd service `spe-server` (own user, group `dialout`) | `/var/lib/spe-server/`; also `journalctl -u spe-server` |
+| Raspberry Pi (64-bit OS) | `spe-server_<ver>_arm64.deb` | as Linux | as Linux |
+
+The server starts at boot (before anyone logs in) and restarts itself if it stops.
+
+- **First run**: with exactly one USB serial port present, the server uses it. Otherwise pick
+  the port in the dashboard's port menu (it's saved). The Windows installer also asks for the
+  serial port and the dashboard port.
+- **Linux**: `sudo apt install ./spe-server_<ver>_arm64.deb` (apt fetches anything missing).
+  Remove with `sudo apt remove spe-server`; `purge` also deletes the settings. The server runs
+  on any Linux.
+- **Mac**: remove the server with `sudo spe-server-uninstall`. The Mac files aren't notarized:
+  the first time, right-click > Open, or allow them in System Settings > Privacy & Security.
+
+After editing `config.json` by hand, restart the server:
+
+| System | Restart command |
+| --- | --- |
+| Windows (admin) | `Restart-ScheduledTask "SPE Dashboard"`, or reboot |
+| macOS | `sudo launchctl kickstart -k system/local.spe-server` |
+| Linux | `sudo systemctl restart spe-server` |
+
+### The clients
+
+- **Browser**: nothing to install. Open `http://<server-ip>:8080`. On the server computer
+  itself, `http://localhost:8080` works.
+- **SPE Dash app**: `spe-dash-setup-<ver>.exe` (Windows, no admin needed), `SPE-Dash-<ver>.dmg`
+  (Mac), `spe-dash_<ver>_amd64.deb` / `_arm64.deb` (Linux, needs glibc 2.30 or later: Ubuntu
+  20.04+, Debian 11+, Raspberry Pi OS bullseye or bookworm). After the first start, enter the
+  server's address under **MENU → SERVER** (see [section 9](#9-the-native-app-spe-dash)).
+
+Use the server's **IP address** rather than its name if your router's DNS doesn't answer for
+local names. A `.local` name then resolves only through mDNS, which can return an IPv6
+link-local address other computers can't reach, and the page stays blank or shows "refused to
+connect". Reserve the server's IP address in the router so it doesn't change.
+
+### Running without installing
+
+The server is a single program with the web page built in. Copy `spe-server.exe` (or the Linux
+or Mac binary) anywhere and run it; on its first run it writes `config.json` next to itself
+with the default settings:
+
+```powershell
+.\spe-server.exe          # then open http://localhost:8080, or http://<this-pc>:8080 from the network
+```
+
+On Windows, `install-server.ps1` (run in an admin PowerShell) registers the same "SPE
+Dashboard" scheduled task and firewall rule for a copy in this folder.
+
+## 3. The dashboard screen
+
+![The dashboard in STANDBY](images/web-standby.png)
+
+### Header
+
+| Item | What it shows |
+| --- | --- |
+| **SPE EXPERT 1.3K-FA** | the model the amp reports |
+| **ONLINE** pill | the link to the amp: green ONLINE, red when the amp doesn't answer or the port is closed (see [section 7](#7-warnings-alarms-and-connection-states)). Hover over it for link statistics: the share of unanswered requests over the last minute and the totals since the server started |
+| Port menu | the serial port the server uses. Open it to pick another; the list is refreshed each time (USB plugged in or out) and the choice is saved |
+| **AUTO / DARK / LIGHT** | theme ([section 8](#8-themes-and-compact-view)) |
+| **COMPACT / FULL SIZE** | layout ([section 8](#8-themes-and-compact-view)) |
+| **SOUND ON / OFF** | audio alerts ([section 6](#6-alerts-and-sounds)) |
+| Mode chip | **OPERATE** (red), **STANDBY** (green, blinks after an unexpected drop to STANDBY), **ARMED** / **TUNING** (amber, blinking) |
+| **RX / TX** | red **TX** while the amp is transmitting |
+
+### Meters
+
+![Meters while transmitting](images/web-transmit.png)
+
+- **OUTPUT**: output power in watts, with a peak marker that holds for 1.5 s and then falls
+  back smoothly (`pk` shows its value). The full scale follows the power level: on the
+  1.3K-FA, LOW 700 W, MID 1000 W, HIGH 1300 W.
+- **SWR ANT**: the SWR at the antenna connector. **SWR ATU**: the SWR the amplifier sees after
+  the tuner. Both bars run from 1.0 to 3.0, turn amber at 1.5 and red at 2.0. They show `—`
+  when the amp isn't transmitting.
+- **V PA** and **I PA**: PA supply voltage and current.
+- **TEMP**: the highest of the amp's temperature sensors; amber from 60°, red from 75°.
+
+### Information tiles
+
+**BAND**, **INPUT** (1 or 2), **ANTENNA** (TX antenna, plus the RX antenna if a separate one is
+selected), **ATU** (ATU ON, BYPASS, TUNABLE ANT …), **POWER LVL** (LOW, MID, HIGH) and **BANK**
+(memory bank A or B).
+
+### Footer
+
+The serial port, when anything last changed, and the server's version (hover for its build
+time). The server pushes updates only when a value changes, so "last change" tells you how
+fresh the screen is.
+
+## 4. Controls
+
+All keys act exactly like the amp's own front-panel keys. A key is sent once; the screen shows
+its effect about 60 ms later. Keys are greyed out while the amp is off or the port is closed.
+
+| Button | Key | Notes |
+| --- | --- | --- |
+| **GO OPERATE / GO STANDBY** | OPERATE | the label says what pressing it will do; the mode chip in the header shows the current mode |
+| **TUNE** | TUNE | only in STANDBY and with no signal present; see [section 5](#5-tuning) |
+| **INPUT** | INPUT | switch between input 1 and 2 |
+| **BAND −** / **BAND +** | band keys | |
+| **ANT** | ANT | step through the antennas |
+| **POWER L/M/H** | POWER | step through LOW, MID, HIGH |
+| **POWER ON** | (control lines) | only enabled while the amp is off |
+| **SWITCH OFF** | OFF | asks for confirmation first |
+
+Open **Tuner / menu keys** for the rest of the front panel:
+
+![Tuner / menu keys and audio alerts opened](images/web-keys-open.png)
+
+**L −**, **L +**, **C −**, **C +** (manual tuner adjustment), **DISPLAY**, **CAT**, **◀**, **▶**,
+**SET** (the amp's menu), **BACKLIGHT ON** and **BACKLIGHT OFF**.
+
+### Power on and off
+
+- **POWER ON**: the amp's protocol has no "on" command. Like SPE's own software, the server
+  pulses the USB port's control lines (DTR high then low with RTS high, wait 1 s, then DTR high
+  and RTS low, then both released). The amp answers about 3 s later and the dashboard plays the
+  power-on chime.
+- **SWITCH OFF** sends the OFF key after you confirm.
+- The amp **refuses to switch off while something holds it on**, such as KTerm with the port
+  open, or an external controller on the amp's other serial port. It then reports warning R
+  ("POWER SWITCH HELD BY REMOTE") and the dashboard shows "OFF refused".
+- After opening the port, the server lowers DTR and RTS (Windows raises DTR when a port is
+  opened), so the dashboard itself never holds the amp on.
+
+## 5. Tuning
+
+The amp's TUNE key is a toggle, works only in STANDBY, and arms the tuner only while no signal is
+present. The amp's status reply has no "tuning" flag, so around a tune the server also reads the
+amp's LCD data to follow the front-panel **TUNE LED**. The dashboard walks you through it:
+
+| Step | What you see |
+| --- | --- |
+| 1. Press **TUNE** in STANDBY | the mode chip blinks **ARMED** and the button becomes **CANCEL TUNE** |
+| 2. Send a carrier from the radio within about 3 s | the chip shows **TUNING** and the button shows the live ATU SWR, e.g. "TUNING… SWR 1.85" |
+| 3. The tuner finishes | two rising notes and a green banner **TUNE DONE · STOP TRANSMITTING · SWR ATU x · ANT y** while your carrier is still on |
+
+| Armed | Tuning (native app) | Done |
+| --- | --- | --- |
+| ![Armed](images/web-tune-armed.png) | ![Tuning](images/native-tuning.png) | ![Done](images/web-tune-done.png) |
+
+Other outcomes, shown as a banner for 12 seconds:
+
+| Banner | Meaning | Sound |
+| --- | --- | --- |
+| TUNE ENDED · SWR ATU x TOO HIGH | the tuner finished above your SWR warning threshold | warning |
+| TUNE CANCELLED | you pressed CANCEL TUNE | none |
+| TUNE TIMED OUT: NO SIGNAL RECEIVED | no carrier within about 3 s, so the amp cancelled | warning |
+| TUNE FAILED: NO POWER FROM THE RADIO | the amp saw no drive power | warning |
+| TUNE DIDN'T ARM (IT ARMS ONLY WITH NO SIGNAL PRESENT) | TUNE pressed while a signal was present | none |
+| STILL TUNING AFTER 20 S · SWR ATU x | the tune is taking long (e.g. SWR reads infinite); it keeps following | warning |
+| TUNE STOPPED: AMP NOT RESPONDING | the amp stopped answering during a tune | warning |
+
+TUNE is greyed out in OPERATE ("press GO STANDBY first") and while transmitting, except to
+cancel. A tune started from the amp's front panel is shown once the carrier is on.
+
+## 6. Alerts and sounds
+
+Sounds are generated by the client (the browser's Web Audio API, or the app's own audio), so
+there are no sound files, no dialogs, and nothing blocks the screen.
+
+| Event | Sound |
+| --- | --- |
+| **High SWR** while transmitting: ATU SWR at or above your threshold (default 2.0), antenna SWR at or above 5.0, or an SWR warning or alarm from the amp | two-tone beep, repeated every second while it lasts |
+| **Dropped to STANDBY** while the amp stays on | three quick beeps, and the STANDBY chip blinks |
+| **Amp on** (starts answering) | rising three-note chime |
+| **Amp off** (stops answering, about 4 s after switch-off) | falling three-note chime |
+| **Band change** | short click |
+| **Tune done** | two rising notes |
+| Tune failed, timed out or ended with high SWR | warning beep |
+
+![High SWR while transmitting](images/web-high-swr.png)
+
+Details:
+
+- **Dropped to STANDBY** is silent if you pressed GO STANDBY in that same window within the last
+  5 seconds; a press from another window, KTerm or a hardware controller still beeps. A tune never
+  triggers it (the amp drops to STANDBY for a tune).
+- **Amp on/off**: the dashboard can't tell "switched off" from "stopped answering", so a lost
+  link also plays the off chime. There's no chime when a page loads, when you switch ports, or
+  when the server restarts.
+- **Band change** doesn't click on page load or when the amp comes online.
+- The **SOUND** button switches all alerts off and on (on by default). Under **Audio alerts**
+  (web page) or **MENU → AUDIO** (app) you can choose the ATU SWR threshold (1.5, 1.8, 2.0, 2.5,
+  3.0) and play each sound with the **TEST** buttons. A test also switches alerts on, so a test
+  you hear means alerts will play. Settings are kept per browser, or per app installation.
+
+### Browsers that block sound
+
+Browsers block audio until you interact with a page. If audio is still blocked, the dashboard
+shows an amber bar ("The browser is holding audio alerts until you click or press a key on this
+page") and the SOUND button turns amber; the first click or key press anywhere starts audio. To
+skip that step, allow autoplay for the dashboard's address:
+
+- **Edge**: `edge://settings/content/mediaAutoplay`, set to *Allow*, or add the dashboard's
+  address under *Allow*.
+- **Firefox**: padlock in the address bar → *Permissions* → *Autoplay* → *Allow Audio and Video*.
+- **Chrome**: use one of the launchers in [section 10](#10-browser-launchers), which start a
+  separate Chrome profile that allows audio without a click. The native app has no such limit.
+
+## 7. Warnings, alarms and connection states
+
+The amp's own warnings appear in an amber banner and its alarms in a red one, with the amp's
+text:
+
+| Warning | Alarm |
+| --- | --- |
+| ![Warning banner](images/web-warning.png) | ![Alarm banner](images/web-alarm.png) |
+
+The pill next to the model name shows the link to the amp:
+
+| Pill | Meaning |
+| --- | --- |
+| **ONLINE** (green) | the amp is answering |
+| **NO RESPONSE** (red) | the port is open but the amp doesn't answer: it's off, or the cable is unplugged. **POWER ON** is enabled |
+| **COM3: Access denied** (red) | the server can't open the port; another program holds it |
+| **COM3 CLOSED** (red) | the port isn't open |
+| **NO SERVER** (red) | the client lost the server; it reconnects by itself |
+
+| Amp off | Port held by another program |
+| --- | --- |
+| ![Amp not responding](images/web-offline.png) | ![Port error](images/web-port-error.png) |
+
+## 8. Themes and compact view
+
+- The theme button cycles **AUTO** (follow the system's light or dark setting; the default) →
+  **DARK** → **LIGHT**. In AUTO the screen switches when the system does.
+- **COMPACT** switches to a small layout for a window tucked into a corner of the screen:
+  smaller text and buttons, thin bars, one narrow column (about 420 × 450 pixels). **FULL SIZE**
+  switches back.
+- Both choices are remembered per browser (or by the app).
+
+| Light theme | Compact, dark | Compact, light |
+| --- | --- | --- |
+| ![Light theme](images/web-transmit-light.png) | ![Compact dark](images/web-compact.png) | ![Compact light](images/web-compact-light.png) |
+
+## 9. The native app (SPE Dash)
+
+**SPE Dash** shows the same dashboard in its own window, without a browser. It's written in Rust
+with egui and connects to the server over the same WebSocket, so the server still has to run on
+the computer wired to the amp.
+
+| Dark | Light | Compact |
+| --- | --- | --- |
+| ![SPE Dash transmitting](images/native-transmit.png) | ![SPE Dash standby, light](images/native-standby-light.png) | ![SPE Dash compact](images/native-compact.png) |
+
+- Same layout, themes, compact view, keys and sounds as the web page. Sounds work without a
+  click.
+- The **MENU** button in the header opens three tabs: **KEYS** (the tuner and menu keys; the menu
+  stays open while you press, so L and C can be stepped repeatedly), **AUDIO** (SWR threshold
+  and sound tests) and **SERVER** (the server address; type it and press CONNECT or Enter).
+- Window size, position and settings are saved by the app (Windows `%APPDATA%\spe-dash`,
+  Mac `~/Library/Application Support/spe-dash`).
+- **Closing with the program that started it**: if the app was started by a program that shows a
+  window (an SDR program, for example), it closes when that program closes its window or exits.
+  Started from Explorer, a shortcut, or a launcher that exits right away, it just stays open.
+  `--no-follow` turns this off.
+- On the Mac, programs whose file picker shows every app as a folder can run
+  `/Applications/SPE Dash.app/Contents/Resources/spe-dash.sh` instead; it closes along with them.
+  For a launcher that runs `.sh` files, `SPE-Dash.sh` in this folder does the same.
+
+Command-line options:
+
+| Option | Effect |
+| --- | --- |
+| `--server=http://host:port` | server to connect to (remembered). Default: the last one used, else `http://localhost:8080` |
+| `--theme=auto\|dark\|light` | set and remember the theme |
+| `--compact`, `--full` | set and remember the layout |
+| `--no-follow` | don't close together with the program that started it |
+| `--screenshot=file.png` | testing: save the window after 4 s and quit |
+
+The app renders with wgpu (Direct3D on Windows, Metal on the Mac, Vulkan or OpenGL on Linux).
+
+## 10. Browser launchers
+
+These scripts open the web dashboard in its own Chrome app window (no address bar), with a
+separate Chrome profile that allows sound without a click, and remember the window's size and
+position per computer. Your normal Chrome profile is not affected.
+
+All of them read the server address from **`server-url.txt`** next to the script (one line,
+such as `http://192.168.1.50:8080`). This file is yours and is not part of the repository;
+without it they open `http://localhost:8080`.
+
+| Script | System | Use |
+| --- | --- | --- |
+| `app.bat` | Windows | open the dashboard. `app.bat reset` closes this profile's Chrome first, `app.bat debug` shows what it launches and whether the server answers, `app.bat session` stays running while the dashboard is open |
+| `make-shortcut.ps1` | Windows | creates an **SPE Dashboard** shortcut on the Desktop and in the Start menu (no admin) |
+| `SPE-Dashboard.exe` | Windows | for programs that start the dashboard and close it at the end of a session: stays running while the window is open; closing or killing it closes the dashboard. Source in `launcher/`, built with `launcher\build.cmd` (uses the C# compiler that ships with Windows). `--url=` overrides the address |
+| `app-session.ps1` | Windows | the same, for programs that run PowerShell (`powershell.exe -File app-session.ps1`) |
+| `SPE-Dashboard.command`, `SPE-Dashboard.sh` | Mac | open the dashboard; `--session` keeps running while it's open |
+| `make-mac-app.sh` | Mac | builds **SPE Dashboard.app** in `~/Applications` that does the same as `app.bat` |
+
+How the window size is kept: Chrome doesn't remember an app window's size, and a page can't
+resize its own window. So the launchers open the page with `?win=<computer name>`; the page
+reports its size and position to the server whenever you move or resize it (`windows.json` on
+the server), and the launcher reads them back before opening Chrome. Theme, compact view, sound
+and SWR threshold of such windows are also kept on the server (`prefs.json`).
+
+## 11. Server settings
+
+`config.json` sits next to the program (installed servers: see the table in
+[section 2](#2-installing)), or wherever `--config <file>` points. Missing keys take the
+defaults, and the file is created with the defaults when it doesn't exist.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `serialPort` | `COM3` | the amp's port (`/dev/ttyUSB0` on Linux). The dashboard's port menu changes and saves it |
+| `baudRate` | 115200 | |
+| `httpHost` | `::` | listen address: `::` = all addresses (IPv6 and IPv4), `127.0.0.1` = this computer only |
+| `httpPort` | 8080 | dashboard and WebSocket port |
+| `pollMs` | tx 150, operate 300, standby 1000, offline 2000 | status poll interval in each state |
+| `responseTimeoutMs` / `maxRetries` | 150 / 3 | wait for a status reply, and quick retries |
+| `cmdTries` / `cmdAckTimeoutMs` / `afterCmdMs` | 1 / 150 / 60 | keys are never resent; read-back delay after a key is acknowledged |
+| `offlineAfterMs` | 4000 | no reply for this long = amp offline |
+| `lcdTickMs` | 300 | LCD-frame interval while following the TUNE LED |
+| `watchTuneLedInStandby` | false | follow the TUNE LED all the time in STANDBY, so a front-panel TUNE shows ARMED |
+| `disableRcuOnConnect` | false | send RCU_OFF on connect (leave off while KTerm shares the port) |
+| `logFile` | `logs/server.log` | `""` = console only; the previous run's log is kept as `server.old.log` |
+| `publicDir` | `""` | serve the page from this folder instead of the built-in copy |
+| `debug` | false | log bad frames as hex |
+
+Command-line options override the file for one run: `--port 8090`, `--host 127.0.0.1`,
+`--serial COM5`, `--config D:\spe\config.json`. `--list-ports` lists the serial ports, `--save`
+writes the settings file and exits, `--version` prints the version, and `--help` lists every
+option.
+
+### Sharing the port with KTerm
+
+To run SPE's KTerm at the same time, put a port splitter such as VSPE between them and point the
+server at the splitter's port. While KTerm is open it puts the amp in remote (RCU) mode and the
+amp streams LCD images (about 7 per second) to everyone on the port; the dashboard ignores them.
+In that mode the amp drops about 20% of its replies (it still carries out every command), which
+is why status polls are retried and keys are never resent. If KTerm leaves remote mode on after
+it exits, set `"disableRcuOnConnect": true` (not while KTerm is open: its display would freeze).
+Power-on through a splitter depends on it passing the control lines through; only the direct USB
+port has been tested.
+
+## Security
+
+The server has **no login and no encryption**. Anyone who can reach its port can switch the
+amplifier on and off, put it into OPERATE, and change bands and antennas.
+
+- Keep the server on your home network. Don't forward port 8080 from your router to the internet.
+- For remote access from outside, use a VPN into your home network.
+- To allow only the server computer itself, set `"httpHost": "127.0.0.1"`.
+
+## 13. Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| Page blank or "refused to connect" from another computer | use the server's IP address rather than its name (see [section 2](#the-clients)); check the firewall (the Windows installer adds a rule) |
+| Pill shows "COMx: Access denied" | another program holds the port (KTerm, a splitter's background service). Close it, or pick the splitter's port in the port menu |
+| Pill shows "NO RESPONSE" | the amp is off or the USB cable is unplugged; press POWER ON or check the cable. Hover over the pill for link statistics |
+| Wrong port selected | open the port menu next to the pill and pick the amp's port |
+| No sound in the browser | click anywhere on the page once, allow autoplay for the address, or use a launcher or the native app ([section 6](#browsers-that-block-sound)) |
+| Port 8080 already in use | another program (or a second copy of the server) uses it; stop it, or set `httpPort` |
+| Need more detail | the server log: `logs/server.log` next to the program, `C:\ProgramData\SPE Dashboard\logs\` (Windows install), or `journalctl -u spe-server` (Linux) |
+
+## Building from source
+
+You need Rust from [rustup.rs](https://rustup.rs) for the server and the app.
+
+| What | Command | Notes |
+| --- | --- | --- |
+| Server, Windows | `server\build.cmd` | needs the Visual Studio C++ build tools |
+| Server, Linux / Mac | `server/build.sh` | |
+| App, Windows | `client\build.cmd` | writes `SPE-Dash.exe` in the project folder |
+| App, Mac | `bash client/build-mac.sh` | needs Apple's command line tools (`xcode-select --install`); creates `~/Applications/SPE Dash.app` |
+| Windows installers | `installers\windows\build-windows.cmd` | needs Rust, the VS C++ tools and Inno Setup 6 |
+| Linux installers | `bash installers/linux/build-linux.sh` | on Ubuntu or WSL; run `setup-build-tools.sh` once. Makes the four .deb files |
+| Mac installers | `bash installers/mac/build-mac-installers.sh` | makes the .pkg and the .dmg |
+
+The build scripts keep the build folders outside the project folder, and strip local paths
+from the binaries. Versions come from `server/Cargo.toml` and `client/Cargo.toml`; the app
+shows its version in the footer, the server with `--version` and in its log.
+
+The web page (`public/`) is plain HTML, CSS and JavaScript with no libraries, and is built into
+the server, so rebuild the server after changing it, or set `publicDir` to `public` to serve the
+folder directly while you work on it.
+
+### Demo server
+
+`tools/mock-server.js` serves the dashboard with a scripted amplifier, for trying out the page
+and the app and for screenshots. Run `npm install` once, then:
+
+```
+node tools/mock-server.js tx          # then open http://localhost:8099
+```
+
+Scenarios: `standby`, `operate`, `tx`, `highswr`, `warning`, `alarm`, `offline`, `closed`,
+`tune` (plays armed → tuning → done for each new connection). Switch while it runs by opening
+`http://localhost:8099/mock/<scenario>`. Point the app at it with
+`SPE-Dash.exe --server=http://localhost:8099`.
+
+### Node.js server
+
+`server.js` is the original server in Node.js and behaves the same way (`npm install`, then
+`node server.js`). `install-autostart.ps1` and `uninstall-autostart.ps1` register it as the same
+Windows scheduled task. The `tools/` folder has diagnostics that talk to the amp directly (stop
+the server first): `probe` (raw dump), `latency` (reply timing), `watch` (change log),
+`toggletest` (OPERATE reliability), `powertest` (control-line power-on) and `rcuwatch` (TUNE LED
+and screen text).
+
+## 15. How it talks to the amplifier
+
+Based on the SPE Expert Application Programmer's Guide (Rev. 1.1):
+
+- The server polls with the **STATUS** command (0x90). The amp replies in about 32 ms with a
+  75-byte comma-separated frame of decoded values: mode, TX, band, input, antenna and ATU, power
+  level, output power, ATU and antenna SWR, voltage, current, temperatures, warning and alarm
+  codes. No LCD image data is requested for normal operation.
+- Polling adapts to the state: every 150 ms while transmitting, 300 ms in OPERATE, 1 s in
+  STANDBY, 2 s while the amp doesn't answer. A missed reply is requested again at once.
+- Keys are sent as `55 55 55 01 <code> <code>`, one at a time, and are never resent: they are
+  toggles, and a resend would undo the press. The status read 60 ms later shows their effect.
+- Around a tune, the server requests the amp's 371-byte LCD frames (one per RCU_ON request,
+  every 0.3 s) only to read the front-panel TUNE LED, and passes it on as `tuneLed`. It does that
+  only after a TUNE key, while the LED is on, and while the amp transmits in STANDBY.
+- Clients get updates over the WebSocket only when a value changes, plus a refresh every few
+  seconds with fresh link counters.
+
+Source layout: `server/src/` (`protocol.rs` frames and codes, `amp.rs` serial loop, `web.rs`
+HTTP and WebSocket, `config.rs` settings), `client/src/` (the native app), `public/` (the web
+page), `lib/protocol.js` and `server.js` (the Node.js server), `installers/` (installer
+scripts and service files).
+
+## 16. HTTP API
+
+| Request | Result |
+| --- | --- |
+| `GET /api/status` | the latest decoded status as JSON |
+| `GET /api/ports` | the available serial ports |
+| `POST /api/port` with `{"path":"COM3"}` | switch to that port (and save it) |
+| `POST /api/cmd/<name>` | press a key: `operate tune input band_down band_up antenna power l_minus l_plus c_minus c_plus display cat left right set backlight_on backlight_off switch_off power_on` |
+| WebSocket `/ws` | pushes `{"type":"status", …}` on every change; send `{"cmd":"<name>"}` to press a key |

@@ -1,0 +1,21 @@
+[package]
+name = "spe-server"
+version = "0.3.0"
+edition = "2021"
+description = "SPE Expert amplifier dashboard server (standalone; the web page is built in)"
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "ws", "query"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time"] }
+# No libudev on Linux: ports are listed from /sys instead, so the program has no system deps.
+serialport = { version = "4", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+include_dir = "0.7"
+socket2 = "0.5"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

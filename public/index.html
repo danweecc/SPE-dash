@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPE Expert Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#171b22">
+<script>
+// Settings opened by a launcher (?win=<PC name>) are also kept on the server, because the
+// launchers close Chrome from outside and its local storage may not have been written yet.
+window.speWin = (() => { const k = new URLSearchParams(location.search).get('win'); return k && /^[\w.-]{1,40}$/.test(k) ? k : null; })();
+window.speSavePrefs = () => {
+  if (!speWin) return;
+  const o = {};
+  for (const k of ['spe.theme', 'spe.compact', 'spe.sound', 'spe.swrThr']) { const v = localStorage.getItem(k); if (v !== null) o[k] = v; }
+  fetch('/api/prefs/' + speWin, { method: 'POST', body: JSON.stringify(o), keepalive: true }).catch(() => {});
+};
+if (speWin) {
+  try { // synchronous on purpose: the theme must be known before the first paint
+    const x = new XMLHttpRequest();
+    x.open('GET', '/api/prefs/' + speWin, false);
+    x.send();
+    const o = x.status === 200 ? JSON.parse(x.responseText) : {};
+    for (const k in o) localStorage.setItem(k, o[k]);
+  } catch (e) { /* server not answering: use what this browser has */ }
+}
+if (localStorage.getItem('spe.compact') === '1') document.documentElement.classList.add('compact');
+// Theme: 'auto' (follow the system, default), 'dark' or 'light'. Applied before first paint.
+window.speTheme = {
+  get: () => localStorage.getItem('spe.theme') || 'auto',
+  apply() {
+    const pref = this.get();
+    const t = pref === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
+    document.documentElement.dataset.theme = t;
+    const m = document.querySelector('meta[name=theme-color]');
+    if (m) m.content = t === 'light' ? '#ffffff' : '#171b22';
+  },
+};
+speTheme.apply();
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => speTheme.apply());
+// Also re-check now and then, in case a system switch doesn't fire the change event.
+addEventListener('focus', () => speTheme.apply());
+setInterval(() => speTheme.apply(), 5000);
+</script>
+</head>
+<body>
+<header>
+  <div class="title"><span id="model">SPE EXPERT</span><span id="conn" class="pill off">CONNECTING</span>
+    <select id="portSel" title="Serial port"><option>…</option></select></div>
+  <div class="modes">
+    <button id="themeBtn" class="sound" title="Theme: follow the system, dark or light">AUTO</button>
+    <button id="compactBtn" class="sound" title="Switch between full-size and compact (half-size) view">COMPACT</button>
+    <button id="soundBtn" class="sound" title="Audio alerts">SOUND ON</button>
+    <span id="opmode" class="mode">—</span>
+    <span id="txrx" class="mode">RX</span>
+  </div>
+</header>
+
+<div id="audioHint" class="hint hidden">🔇 The browser is holding audio alerts until you click or press a key on this page.</div>
+<div id="banner" class="banner hidden"></div>
+
+<main>
+  <section class="meters">
+    <div class="meter big">
+      <div class="mlabel">OUTPUT <span class="mval"><b id="v-power">0</b> W <small id="v-peak"></small></span></div>
+      <div class="bar"><div id="b-power" class="fill pwr"></div><div id="pk-power" class="peak"></div></div>
+      <div class="scale" id="s-power"></div>
+    </div>
+    <div class="meter">
+      <div class="mlabel">SWR ANT <span class="mval"><b id="v-swrAnt">—</b></span></div>
+      <div class="bar"><div id="b-swrAnt" class="fill swr"></div></div>
+    </div>
+    <div class="meter">
+      <div class="mlabel">SWR ATU <span class="mval"><b id="v-swrAtu">—</b></span></div>
+      <div class="bar"><div id="b-swrAtu" class="fill swr"></div></div>
+    </div>
+    <div class="trio">
+      <div class="meter">
+        <div class="mlabel">V PA <span class="mval"><b id="v-voltage">0.0</b> V</span></div>
+        <div class="bar"><div id="b-voltage" class="fill v"></div></div>
+      </div>
+      <div class="meter">
+        <div class="mlabel">I PA <span class="mval"><b id="v-current">0.0</b> A</span></div>
+        <div class="bar"><div id="b-current" class="fill a"></div></div>
+      </div>
+      <div class="meter">
+        <div class="mlabel">TEMP <span class="mval"><b id="v-temp">0</b>°</span></div>
+        <div class="bar"><div id="b-temp" class="fill t"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="info">
+    <div class="tile"><label>BAND</label><b id="i-band">—</b></div>
+    <div class="tile"><label>INPUT</label><b id="i-input">—</b></div>
+    <div class="tile"><label>ANTENNA</label><b id="i-ant">—</b></div>
+    <div class="tile"><label>ATU</label><b id="i-atu">—</b></div>
+    <div class="tile"><label>POWER<span class="long"> LVL</span></label><b id="i-level">—</b></div>
+    <div class="tile"><label>BANK</label><b id="i-bank">—</b></div>
+  </section>
+
+  <section class="controls">
+    <div class="row main">
+      <button data-cmd="operate" id="btn-oper" class="primary">OPERATE</button>
+      <button data-cmd="tune" class="warn">TUNE</button>
+    </div>
+    <div class="row">
+      <button data-cmd="input">INPUT</button>
+      <button data-cmd="band_down">BAND −</button>
+      <button data-cmd="band_up">BAND +</button>
+      <button data-cmd="antenna">ANT</button>
+      <button data-cmd="power" title="Power level LOW / MID / HIGH">POWER<span class="long"> L/M/H</span></button>
+    </div>
+    <details>
+      <summary>Tuner / menu keys</summary>
+      <div class="row">
+        <button data-cmd="l_minus">L −</button>
+        <button data-cmd="l_plus">L +</button>
+        <button data-cmd="c_minus">C −</button>
+        <button data-cmd="c_plus">C +</button>
+      </div>
+      <div class="row">
+        <button data-cmd="display">DISPLAY</button>
+        <button data-cmd="cat">CAT</button>
+        <button data-cmd="left">◀</button>
+        <button data-cmd="right">▶</button>
+        <button data-cmd="set">SET</button>
+      </div>
+      <div class="row">
+        <button data-cmd="backlight_on">BACKLIGHT ON</button>
+        <button data-cmd="backlight_off">BACKLIGHT OFF</button>
+      </div>
+    </details>
+    <details>
+      <summary>Audio alerts</summary>
+      <div class="row">
+        <label class="swrthr">ATU SWR warning ≥
+          <select id="swrThr">
+            <option>1.5</option><option>1.8</option><option>2.0</option><option>2.5</option><option>3.0</option>
+          </select>
+        </label>
+        <button id="testClick" type="button">TEST CLICK</button>
+        <button id="testWarn" type="button">TEST WARNING</button>
+        <button id="testOn" type="button">TEST ON</button>
+        <button id="testOff" type="button">TEST OFF</button>
+        <button id="testStby" type="button">TEST STANDBY</button>
+        <button id="testTuned" type="button">TEST TUNED</button>
+      </div>
+    </details>
+    <div class="row power">
+      <button data-cmd="power_on" class="on">POWER ON</button>
+      <button data-cmd="switch_off" class="danger" data-confirm="Switch the amplifier OFF?">SWITCH OFF</button>
+    </div>
+  </section>
+</main>
+
+<footer><span id="foot"></span></footer>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

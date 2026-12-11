@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0e1116"/>
+  <rect x="40" y="40" width="432" height="432" rx="72" fill="#171b22" stroke="#2b313c" stroke-width="8"/>
+  <!-- power meter bars -->
+  <rect x="96" y="300" width="56" height="112" rx="10" fill="#2c8f4f"/>
+  <rect x="176" y="250" width="56" height="162" rx="10" fill="#3ccf6e"/>
+  <rect x="256" y="190" width="56" height="222" rx="10" fill="#3ccf6e"/>
+  <rect x="336" y="120" width="56" height="292" rx="10" fill="#f0b429"/>
+  <text x="96" y="168" font-family="Segoe UI, Arial, sans-serif" font-size="92" font-weight="800"
+        fill="#e6e9ef" letter-spacing="4">SPE</text>
+</svg>

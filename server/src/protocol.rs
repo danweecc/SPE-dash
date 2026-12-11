@@ -1,0 +1,453 @@
+//! SPE Expert 1.3K-FA / 1.5K-FA / 2K-FA serial protocol.
+//! Reference: SPE "Application Programmer's Guide" Rev 1.1 (15.10.2015).
+//!
+//! Host -> amp : 55 55 55 CNT DATA... CHK      (CHK = sum(DATA) & 0xFF)
+//! Amp  -> host: AA AA AA CNT DATA... CHK...
+//!   ACK    : AA AA AA 01 <cmd> <cmd>
+//!   STATUS : AA AA AA 43 <67 ASCII CSV bytes> <chk lo> <chk hi> [, CR LF]
+//!   LCD    : AA AA AA 6A <367 bytes>: one screen per RCU_ON (0x80) request, 371 bytes in all
+//!            (measured 2026-12-03; nothing more until the next RCU_ON). Text is ASCII - 0x20.
+//!            Payload byte 4, bit 0x40 CLEAR = front-panel TUNE LED on (armed or tuning;
+//!            from vu2cpl/spe-remote, confirmed on this amp).
+
+use serde::Serialize;
+
+pub const STATUS: u8 = 0x90;
+pub const RCU_ON: u8 = 0x80;
+pub const RCU_OFF: u8 = 0x81;
+pub const LCD_FRAME_LEN: usize = 371;
+
+/// Key commands the clients may send, by name (power_on is handled separately: no serial command).
+pub fn key_code(name: &str) -> Option<u8> {
+    Some(match name {
+        "input" => 0x01,
+        "band_down" => 0x02,
+        "band_up" => 0x03,
+        "antenna" => 0x04,
+        "l_minus" => 0x05,
+        "l_plus" => 0x06,
+        "c_minus" => 0x07,
+        "c_plus" => 0x08,
+        "tune" => 0x09,
+        "switch_off" => 0x0a,
+        "power" => 0x0b, // power level L/M/H
+        "display" => 0x0c,
+        "operate" => 0x0d, // toggles OPERATE / STANDBY
+        "cat" => 0x0e,
+        "left" => 0x0f,
+        "right" => 0x10,
+        "set" => 0x11,
+        "backlight_on" => 0x82,
+        "backlight_off" => 0x83,
+        _ => return None,
+    })
+}
+
+pub fn packet(code: u8) -> [u8; 6] {
+    [0x55, 0x55, 0x55, 0x01, code, code]
+}
+
+fn band(code: &str) -> Option<&'static str> {
+    Some(match code {
+        "00" => "160m",
+        "01" => "80m",
+        "02" => "60m",
+        "03" => "40m",
+        "04" => "30m",
+        "05" => "20m",
+        "06" => "17m",
+        "07" => "15m",
+        "08" => "12m",
+        "09" => "10m",
+        "10" => "6m",
+        "11" => "4m",
+        _ => return None,
+    })
+}
+
+fn warning(c: &str) -> String {
+    match c {
+        "M" => "ALARM AMPLIFIER",
+        "A" => "NO SELECTED ANTENNA",
+        "S" => "SWR ANTENNA",
+        "B" => "NO VALID BAND",
+        "P" => "POWER LIMIT EXCEEDED",
+        "O" => "OVERHEATING",
+        "Y" => "ATU NOT AVAILABLE",
+        "W" => "TUNING WITH NO POWER",
+        "K" => "ATU BYPASSED",
+        "R" => "POWER SWITCH HELD BY REMOTE",
+        "T" => "COMBINER OVERHEATING",
+        "C" => "COMBINER FAULT",
+        "N" => "",
+        _ => return format!("WARNING {c}"),
+    }
+    .into()
+}
+
+fn alarm(c: &str) -> String {
+    match c {
+        "S" => "SWR EXCEEDING LIMITS",
+        "A" => "AMPLIFIER PROTECTION",
+        "D" => "INPUT OVERDRIVING",
+        "H" => "EXCESS OVERHEATING",
+        "C" => "COMBINER FAULT",
+        "N" => "",
+        _ => return format!("ALARM {c}"),
+    }
+    .into()
+}
+
+/// Like JavaScript's parseFloat: the longest numeric prefix, 0 if none.
+fn num(s: &str) -> f64 {
+    let s = s.trim();
+    let mut end = 0;
+    for (i, c) in s.char_indices() {
+        if c.is_ascii_digit() || c == '.' || ((c == '-' || c == '+') && i == 0) {
+            end = i + 1;
+        } else {
+            break;
+        }
+    }
+    (1..=end).rev().find_map(|n| s[..n].parse::<f64>().ok()).filter(|v| v.is_finite()).unwrap_or(0.0)
+}
+
+fn is_model(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 3 && b[0].is_ascii_digit() && b[1].is_ascii_digit() && b[2] == b'K'
+}
+
+/// Numbers as JavaScript prints them: whole values without ".0" (the clients show some as-is).
+pub fn js_num<S: serde::Serializer>(v: &f64, s: S) -> Result<S::Ok, S::Error> {
+    if v.fract() == 0.0 && v.abs() < 1e15 {
+        s.serialize_i64(*v as i64)
+    } else {
+        s.serialize_f64(*v)
+    }
+}
+
+/// Decoded STATUS reply. Field names match the JSON the clients read.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Status {
+    pub model: String,
+    pub operate: bool,
+    pub tx: bool,
+    pub bank: String,
+    #[serde(serialize_with = "js_num")]
+    pub input: f64,
+    pub band_code: String,
+    pub band: String,
+    #[serde(serialize_with = "js_num")]
+    pub tx_antenna: f64,
+    pub atu: String,
+    pub atu_text: String,
+    pub rx_antenna: String,
+    pub level: String,
+    pub level_text: String,
+    #[serde(serialize_with = "js_num")]
+    pub power: f64,
+    #[serde(serialize_with = "js_num")]
+    pub swr_atu: f64,
+    #[serde(serialize_with = "js_num")]
+    pub swr_ant: f64,
+    #[serde(serialize_with = "js_num")]
+    pub voltage: f64,
+    #[serde(serialize_with = "js_num")]
+    pub current: f64,
+    #[serde(serialize_with = "js_num")]
+    pub temp_upper: f64,
+    #[serde(serialize_with = "js_num")]
+    pub temp_lower: f64,
+    #[serde(serialize_with = "js_num")]
+    pub temp_combiner: f64,
+    pub warning: String,
+    pub warning_text: String,
+    pub alarm: String,
+    pub alarm_text: String,
+    pub raw: String,
+}
+
+/// Parse the 67-byte CSV payload (starts with a comma).
+pub fn parse_status(text: &str) -> Option<Status> {
+    let all: Vec<&str> = text.split(',').map(str::trim).collect();
+    // Normally all[0] is '' (leading comma) and the ID is all[1]; locate the ID
+    // defensively in case a firmware shifts the layout by a field.
+    let at = all.iter().take(4).position(|s| is_model(s))?;
+    let f: Vec<&str> = if at == 0 { std::iter::once("").chain(all.iter().copied()).collect() } else { all[at - 1..].to_vec() };
+    if f.len() < 20 {
+        return None;
+    }
+    let (id, opby, rxtx) = (f[1], f[2], f[3]);
+    if !is_model(id) || !matches!(opby, "S" | "O") || !matches!(rxtx, "R" | "T") {
+        return None;
+    }
+    let tx_ant = f[7];
+    let atu: String = tx_ant.chars().nth(1).map(String::from).unwrap_or_default();
+    let level = f[9];
+    Some(Status {
+        model: id.into(),
+        operate: opby == "O",
+        tx: rxtx == "T",
+        bank: f[4].into(),
+        input: num(f[5]),
+        band_code: f[6].into(),
+        band: band(f[6]).map(String::from).unwrap_or_else(|| f[6].into()),
+        tx_antenna: tx_ant.chars().next().map(|c| num(&c.to_string())).unwrap_or(0.0),
+        atu_text: match atu.as_str() {
+            "t" => "TUNABLE ANT",
+            "b" => "ATU BYPASS",
+            "a" => "ATU ON",
+            _ => "",
+        }
+        .into(),
+        atu,
+        rx_antenna: f[8].into(),
+        level: level.into(),
+        level_text: match level {
+            "L" => "LOW",
+            "M" => "MID",
+            "H" => "HIGH",
+            l => l,
+        }
+        .into(),
+        power: num(f[10]),
+        swr_atu: num(f[11]),
+        swr_ant: num(f[12]),
+        voltage: num(f[13]),
+        current: num(f[14]),
+        temp_upper: num(f[15]),
+        temp_lower: num(f[16]),
+        temp_combiner: num(f[17]),
+        warning: f[18].into(),
+        warning_text: warning(f[18]),
+        alarm: f[19].into(),
+        alarm_text: alarm(f[19]),
+        raw: text.into(),
+    })
+}
+
+/// Readable text on an LCD screen: printable runs (byte + 0x20) of 3+ characters, " / "-joined.
+pub fn lcd_text(p: &[u8]) -> String {
+    let mut runs = Vec::new();
+    let mut cur = String::new();
+    let mut flush = |cur: &mut String| {
+        let t = cur.trim();
+        if t.len() >= 3 {
+            runs.push(t.to_string());
+        }
+        cur.clear();
+    };
+    for &b in p {
+        let c = b.wrapping_add(0x20);
+        if (0x20..0x7f).contains(&c) && (c.is_ascii_alphanumeric() || b" .:%-+/".contains(&c)) {
+            cur.push(c as char);
+        } else {
+            flush(&mut cur);
+        }
+    }
+    flush(&mut cur);
+    runs.join(" / ")
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Frame {
+    Status(Status),
+    Ack(u8),
+    Lcd { tune_led: bool, text: String },
+    /// Why, and the bytes (for the debug log).
+    Bad(&'static str, Vec<u8>),
+}
+
+/// Streaming frame splitter.
+#[derive(Default)]
+pub struct Parser {
+    buf: Vec<u8>,
+}
+
+impl Parser {
+    pub fn clear(&mut self) {
+        self.buf.clear();
+    }
+
+    pub fn push(&mut self, chunk: &[u8], out: &mut Vec<Frame>) {
+        self.buf.extend_from_slice(chunk);
+        loop {
+            let Some(i) = self.find_sync() else {
+                // keep the last 2 bytes in case a sync sequence is split across chunks
+                let keep = self.buf.len().min(2);
+                self.buf.drain(..self.buf.len() - keep);
+                return;
+            };
+            self.buf.drain(..i);
+            if self.buf.len() < 4 {
+                return;
+            }
+            match self.buf[3] {
+                0x43 => {
+                    let need = 4 + 67 + 2;
+                    if self.buf.len() < need {
+                        return;
+                    }
+                    let data = &self.buf[4..71];
+                    let sum: u32 = data.iter().map(|&b| b as u32).sum();
+                    let ok = self.buf[71] == (sum & 0xff) as u8 && self.buf[72] == ((sum >> 8) & 0xff) as u8;
+                    if ok {
+                        let text: String = data.iter().map(|&b| b as char).collect(); // latin1
+                        out.push(match parse_status(&text) {
+                            Some(st) => Frame::Status(st),
+                            None => Frame::Bad("unparseable status", data.to_vec()),
+                        });
+                        // Trailer: the guide's example shows "<chk>,CRLF"; consume ',', CR, LF if present.
+                        let mut end = need;
+                        while end < self.buf.len() && end < need + 3 && matches!(self.buf[end], 0x2c | 0x0d | 0x0a) {
+                            end += 1;
+                        }
+                        self.buf.drain(..end);
+                    } else {
+                        out.push(Frame::Bad("checksum", self.buf[..need].to_vec()));
+                        self.buf.drain(..3); // resync
+                    }
+                }
+                0x01 => {
+                    if self.buf.len() < 6 {
+                        return;
+                    }
+                    if self.buf[4] == self.buf[5] {
+                        out.push(Frame::Ack(self.buf[4]));
+                    }
+                    self.buf.drain(..6);
+                }
+                0x6a => {
+                    if self.buf.len() < LCD_FRAME_LEN {
+                        return;
+                    }
+                    let p = &self.buf[4..LCD_FRAME_LEN];
+                    out.push(Frame::Lcd { tune_led: p[4] & 0x40 == 0, text: lcd_text(p) });
+                    self.buf.drain(..LCD_FRAME_LEN);
+                }
+                _ => {
+                    // Unknown frame: skip the sync and resync on the next AA AA AA.
+                    self.buf.drain(..3);
+                }
+            }
+        }
+    }
+
+    fn find_sync(&self) -> Option<usize> {
+        let b = &self.buf;
+        let mut i = 0;
+        while i + 2 < b.len() {
+            if b[i] == 0xaa && b[i + 1] == 0xaa && b[i + 2] == 0xaa {
+                // skip runs longer than 3 (take the last 3 AAs)
+                let mut j = i;
+                while j + 3 < b.len() && b[j + 3] == 0xaa {
+                    j += 1;
+                }
+                return Some(j);
+            }
+            i += 1;
+        }
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A real reply recorded 2026-12-03 (STANDBY, RX, 40m, 25 °C).
+    const RAW: &str = ",13K,S,R,A,1,03,1a,0r,L,0000, 0.00, 0.00, 0.0, 0.0, 25,000,000,N,N,";
+
+    fn status_frame(text: &str) -> Vec<u8> {
+        let mut data = text.as_bytes().to_vec();
+        data.resize(67, b' ');
+        let sum: u32 = data.iter().map(|&b| b as u32).sum();
+        let mut f = vec![0xaa, 0xaa, 0xaa, 0x43];
+        f.extend(&data);
+        f.extend([(sum & 0xff) as u8, (sum >> 8) as u8, b',', 0x0d, 0x0a]);
+        f
+    }
+
+    #[test]
+    fn parses_recorded_status() {
+        let st = parse_status(RAW).unwrap();
+        assert_eq!(st.model, "13K");
+        assert!(!st.operate && !st.tx);
+        assert_eq!((st.band.as_str(), st.input, st.tx_antenna), ("40m", 1.0, 1.0));
+        assert_eq!((st.atu.as_str(), st.atu_text.as_str()), ("a", "ATU ON"));
+        assert_eq!((st.level_text.as_str(), st.temp_upper), ("LOW", 25.0));
+        assert_eq!((st.warning_text.as_str(), st.alarm_text.as_str()), ("", ""));
+    }
+
+    #[test]
+    fn parses_tx_values() {
+        let st = parse_status(",13K,S,T,A,1,03,1a,0r,L,0005, 1.00, 1.03, 0.0, 0.4, 25,000,000,W,N,").unwrap();
+        assert!(st.tx);
+        assert_eq!((st.power, st.swr_atu, st.swr_ant, st.current), (5.0, 1.0, 1.03, 0.4));
+        assert_eq!(st.warning_text, "TUNING WITH NO POWER");
+    }
+
+    #[test]
+    fn json_matches_node() {
+        let v = serde_json::to_value(parse_status(",13K,S,T,A,1,03,1a,0r,L,0005, 1.00, 1.03, 0.0, 0.4, 25,000,000,W,N,").unwrap()).unwrap();
+        assert_eq!(v["input"].to_string(), "1");
+        assert_eq!(v["power"].to_string(), "5");
+        assert_eq!(v["swrAnt"].to_string(), "1.03");
+        assert_eq!(v["bandCode"], "03");
+        assert_eq!(v["txAntenna"].to_string(), "1");
+    }
+
+    #[test]
+    fn num_is_like_parse_float() {
+        assert_eq!(num("0005"), 5.0);
+        assert_eq!(num(" 1.03"), 1.03);
+        assert_eq!(num("--.--"), 0.0);
+        assert_eq!(num("12abc"), 12.0);
+        assert_eq!(num(""), 0.0);
+    }
+
+    #[test]
+    fn splits_frames_across_chunks() {
+        let mut bytes = status_frame(RAW);
+        bytes.extend([0xaa, 0xaa, 0xaa, 0x01, 0x09, 0x09]); // TUNE ack
+        let mut lcd = vec![0u8; LCD_FRAME_LEN];
+        lcd[..4].copy_from_slice(&[0xaa, 0xaa, 0xaa, 0x6a]);
+        lcd[8] = 0x00; // TUNE LED on
+        for (i, c) in "Standby".bytes().enumerate() {
+            lcd[20 + i] = c - 0x20;
+        }
+        bytes.extend(&lcd);
+        let mut p = Parser::default();
+        let mut out = Vec::new();
+        for chunk in bytes.chunks(17) {
+            p.push(chunk, &mut out);
+        }
+        assert!(matches!(&out[0], Frame::Status(s) if s.raw == format!("{RAW:<67}")));
+        assert_eq!(out[1], Frame::Ack(0x09));
+        assert_eq!(out[2], Frame::Lcd { tune_led: true, text: "Standby".into() });
+        assert_eq!(out.len(), 3);
+    }
+
+    #[test]
+    fn bad_checksum_resyncs() {
+        let mut bytes = status_frame(RAW);
+        bytes[71] ^= 0xff;
+        bytes.extend(status_frame(RAW));
+        let mut p = Parser::default();
+        let mut out = Vec::new();
+        p.push(&bytes, &mut out);
+        assert!(matches!(out[0], Frame::Bad("checksum", _)));
+        assert!(matches!(out[1], Frame::Status(_)));
+    }
+
+    #[test]
+    fn lcd_led_off_when_bit_set() {
+        let mut lcd = vec![0u8; LCD_FRAME_LEN];
+        lcd[..4].copy_from_slice(&[0xaa, 0xaa, 0xaa, 0x6a]);
+        lcd[8] = 0x40;
+        let mut out = Vec::new();
+        Parser::default().push(&lcd, &mut out);
+        assert!(matches!(out[0], Frame::Lcd { tune_led: false, .. }));
+    }
+}

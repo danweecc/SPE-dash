@@ -1,0 +1,11 @@
+#!/bin/bash
+# Removes the SPE dashboard server. Run:  sudo spe-server-uninstall
+# Keeps the settings in /Library/Application Support/SPE Dashboard (delete that folder too
+# to remove everything).
+set -e
+[ "$(id -u)" = 0 ] || { echo "Run with sudo:  sudo spe-server-uninstall"; exit 1; }
+launchctl bootout system/local.spe-server 2>/dev/null || true
+rm -f /Library/LaunchDaemons/local.spe-server.plist /usr/local/bin/spe-server /usr/local/bin/spe-server-uninstall \
+  /Library/LaunchDaemons/._local.spe-server.plist /usr/local/bin/._spe-server-uninstall
+pkgutil --forget local.spe-server >/dev/null 2>&1 || true
+echo "SPE dashboard server removed. Settings kept in /Library/Application Support/SPE Dashboard."

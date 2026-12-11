@@ -1,0 +1,16 @@
+{
+  "name": "spe-dash",
+  "version": "1.0.0",
+  "description": "Web dashboard for SPE Expert 1.3K/1.5K/2K-FA amplifiers",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "The SPE-dash authors",
+  "license": "MIT",
+  "dependencies": {
+    "serialport": "^13.0.0",
+    "ws": "^8.23.0"
+  }
+}

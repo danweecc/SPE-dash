@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SPE Dashboard
+GenericName=Amplifier dashboard
+Comment=Status and keys for the SPE Expert amplifier
+Exec=spe-dash
+Icon=spe-dash
+Terminal=false
+Categories=HamRadio;Utility;
+StartupWMClass=spe-dash

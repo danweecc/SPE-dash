@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+[ -d /run/systemd/system ] && systemctl daemon-reload || true
+# "apt purge" also removes the settings and the log.
+if [ "$1" = purge ]; then
+  rm -rf /var/lib/private/spe-server /var/lib/spe-server
+fi

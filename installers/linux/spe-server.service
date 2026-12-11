@@ -1,0 +1,21 @@
+[Unit]
+Description=SPE Expert amplifier dashboard server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Settings, page settings and the log live in /var/lib/spe-server (config.json, logs/).
+ExecStart=/usr/bin/spe-server --config /var/lib/spe-server/config.json
+# Its own throwaway user, allowed to use serial ports (group dialout) and nothing else.
+DynamicUser=yes
+SupplementaryGroups=dialout
+StateDirectory=spe-server
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

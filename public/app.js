@@ -1,0 +1,446 @@
+'use strict';
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const MAXW = { '13K': 1300, '15K': 1500, '20K': 2000 };
+  let maxW = 1500;
+  let ws, retry = 0, last = null;
+  let peak = 0, peakAt = 0;
+  const PEAK_HOLD_MS = 1500, PEAK_DECAY_W_PER_S = 800;
+
+  function connect() {
+    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    ws.onopen = () => { retry = 0; linkSamples = []; };
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.type === 'status') render(m);
+      else if (m.type === 'cmd' && !m.ok) flash(m.error);
+    };
+    ws.onclose = () => {
+      setConn(false, 'NO SERVER');
+      setTimeout(connect, Math.min(5000, 500 * 2 ** retry++));
+    };
+  }
+
+  function setConn(ok, text, title = '') {
+    const c = $('conn');
+    c.className = 'pill ' + (ok ? 'ok' : 'off');
+    c.textContent = text;
+    c.title = title;
+  }
+
+  // Link quality between the server and the amp: the share of requests the amp didn't answer,
+  // from the server's cumulative counters over about a minute (shown on the pill's tooltip).
+  let linkSamples = []; // [ms, frames, missed]
+  function linkTrack(stats) {
+    if (!stats || typeof stats.frames !== 'number') return;
+    const now = Date.now(), prev = linkSamples[linkSamples.length - 1];
+    if (prev && (stats.frames < prev[1] || stats.missed < prev[2])) linkSamples = []; // server restarted
+    linkSamples.push([now, stats.frames, stats.missed]);
+    // Keep the newest sample that is at least a minute old as the baseline.
+    while (linkSamples.length > 2 && now - linkSamples[1][0] >= 60000) linkSamples.shift();
+  }
+  function linkText(m) {
+    const a = linkSamples[0], b = linkSamples[linkSamples.length - 1], st = m.stats || {};
+    const df = b ? b[1] - a[1] : 0, dm = b ? b[2] - a[2] : 0;
+    let t = df + dm > 0
+      ? `Amp link: ${Math.round((dm * 100) / (df + dm))}% of requests unanswered over the last ` +
+        `${Math.round((b[0] - a[0]) / 1000)} s (${df} replies)\n` +
+        '(Some loss is normal while KTerm shares the port: missed replies are retried.)'
+      : 'Amp link: measuring…';
+    if (typeof st.frames === 'number') {
+      t += `\nSince the server started: ${st.frames} replies, ${st.missed} missed`;
+      if (st.badFrames) t += `, ${st.badFrames} garbled`;
+      if (st.noAck != null) t += `, ${st.noAck} keys without ACK`;
+      if (st.writeFails) t += `, ${st.writeFails} writes failed`;
+    }
+    return t + (m.tuneLed == null ? '\nTUNE LED: not watched now' : '\nTUNE LED: watched');
+  }
+
+  function pct(v, lo, hi) { return Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100)); }
+  function setBar(id, p) { $(id).style.width = p.toFixed(1) + '%'; }
+  function cls(el, map) { for (const [k, on] of Object.entries(map)) el.classList.toggle(k, !!on); }
+
+  function buildScale() {
+    const steps = 5, s = $('s-power');
+    s.innerHTML = '';
+    for (let i = 0; i <= steps; i++) {
+      const span = document.createElement('span');
+      span.textContent = Math.round((maxW / steps) * i);
+      s.appendChild(span);
+    }
+  }
+
+  let lastKey = '', lastChange = '';
+  function render(m) {
+    last = m;
+    // The server also resends every few seconds (fresh counters): "last change" is when
+    // anything but the counters changed.
+    const key = JSON.stringify({ ...m, stats: 0, lastSeen: 0 });
+    if (key !== lastKey) { lastKey = key; lastChange = new Date().toLocaleTimeString(); }
+    const st = m.status;
+    const live = m.online && st;
+    powerCue(m);
+    linkTrack(m.stats);
+    setConn(live, !m.portOpen ? (m.portError ? `${m.serialPort}: ${m.portError.replace(/^Opening \S+: /, '')}` : `${m.serialPort} CLOSED`)
+      : live ? 'ONLINE' : 'NO RESPONSE', m.portOpen ? linkText(m) : '');
+    const sel = $('portSel');
+    if (document.activeElement !== sel && sel.value !== m.serialPort) {
+      if (![...sel.options].some((o) => o.value === m.serialPort)) loadPorts();
+      else sel.value = m.serialPort;
+    }
+    document.querySelectorAll('button[data-cmd]').forEach((b) => {
+      // POWER ON is only useful while the amp is off; every other key needs it on.
+      b.disabled = !m.portOpen || (b.dataset.cmd === 'power_on' ? live : !live);
+    });
+    $('foot').textContent = `${m.serialPort} · updates pushed on change · ` +
+      `last change ${lastChange} · ` +
+      (m.server ? `server ${m.server.version}` : 'Node.js server');
+    $('foot').title = m.server ? `spe-server ${m.server.version}, built ${m.server.built}` : 'Old Node.js server (server.js)';
+
+    if (!st) return;
+    // Full-scale follows the selected power level (LOW/MID/HIGH ≈ 50/75/100 % of rating).
+    const rated = MAXW[st.model] || 1500;
+    const fs = Math.ceil((rated * ({ L: 0.5, M: 0.75 }[st.level] || 1)) / 100) * 100;
+    if (fs !== maxW) { maxW = fs; buildScale(); }
+    $('model').textContent = `SPE EXPERT ${st.model.replace('K', '')}K-FA`.replace('13K', '1.3K').replace('15K', '1.5K').replace('20K', '2K');
+
+    tuneStatus(live, st, m);
+    const op = $('opmode');
+    const phase = live ? tunePhase() : '', tuning = !!phase;
+    op.textContent = phase === 'armed' ? 'ARMED' : tuning ? 'TUNING' : st.operate ? 'OPERATE' : 'STANDBY';
+    cls(op, { tuning, oper: live && !tuning && st.operate, stby: live && !tuning && !st.operate });
+    const tx = $('txrx');
+    tx.textContent = st.tx ? 'TX' : 'RX';
+    cls(tx, { tx: live && st.tx });
+    const ob = $('btn-oper');
+    // Label the button with the action, worded so it can't be read as the current mode
+    // (the mode chip in the header shows that).
+    ob.textContent = st.operate ? 'GO STANDBY' : 'GO OPERATE';
+    ob.title = st.operate ? 'Amp is in OPERATE: switch to STANDBY' : 'Amp is in STANDBY: switch to OPERATE';
+    cls(ob, { isoper: st.operate });
+    const tb = document.querySelector('button[data-cmd="tune"]');
+    tb.textContent = phase === 'armed' ? 'CANCEL TUNE' // TUNE is a toggle; the chip shows ARMED
+      : tuning ? (st.swrAtu > 0 ? `TUNING… SWR ${st.swrAtu.toFixed(2)}` : `TUNING… ${Math.floor((performance.now() - tune.tuningAt) / 1000)} s`) : 'TUNE';
+    cls(tb, { tuning });
+    // The amp ignores TUNE in OPERATE: only offer it in STANDBY.
+    // Nor with a signal present (it won't arm), unless cancelling or tuning.
+    const txBusy = st.tx && !tuning;
+    if (st.operate || txBusy) tb.disabled = true;
+    tb.title = !live ? '' : st.operate ? 'TUNE works only in STANDBY: press GO STANDBY first'
+      : txBusy ? 'Stop transmitting first: TUNE arms only with no signal present' : '';
+
+    // power + peak hold
+    const now = performance.now();
+    if (st.power >= peak) { peak = st.power; peakAt = now; }
+    $('v-power').textContent = Math.round(st.power);
+    setBar('b-power', pct(st.power, 0, maxW));
+    updatePeak();
+
+    for (const k of ['swrAnt', 'swrAtu']) {
+      const v = st[k];
+      $('v-' + k).textContent = v > 0 ? v.toFixed(2) : '—';
+      setBar('b-' + k, v > 0 ? pct(v, 1, 3) : 0);
+      cls($('b-' + k), { hi: v >= 1.5, bad: v >= 2.0 });
+    }
+    $('v-voltage').textContent = st.voltage.toFixed(1);
+    setBar('b-voltage', pct(st.voltage, 0, 60));
+    $('v-current').textContent = st.current.toFixed(1);
+    setBar('b-current', pct(st.current, 0, st.model === '20K' ? 60 : 50));
+    const t = Math.max(st.tempUpper, st.tempLower, st.tempCombiner);
+    $('v-temp').textContent = Math.round(t);
+    setBar('b-temp', pct(t, 0, 90));
+    cls($('b-temp'), { hi: t >= 60, bad: t >= 75 });
+
+    $('i-band').textContent = st.band;
+    $('i-input').textContent = st.input;
+    $('i-ant').textContent = st.txAntenna + (st.rxAntenna && st.rxAntenna !== '0r' ? ` / RX ${st.rxAntenna}` : '');
+    // Compact view hides the words the tile's label already says: "ATU ON" -> "ON",
+    // "ATU BYPASS" -> "BYPASS", "TUNABLE ANT" -> "TUNABLE".
+    const atuEl = $('i-atu'), atu = st.atuText || st.atu || '—';
+    atuEl.textContent = '';
+    for (const [i, word] of atu.split(' ').entries()) {
+      const s = document.createElement('span');
+      s.textContent = (i ? ' ' : '') + word;
+      if (atu.includes(' ') && (word === 'ATU' || word === 'ANT')) s.className = 'long';
+      atuEl.appendChild(s);
+    }
+    $('i-level').textContent = st.levelText;
+    $('i-bank').textContent = st.bank === 'x' ? '—' : st.bank;
+
+    audioCues(live, st);
+
+    const b = $('banner');
+    if (live && st.alarmText) { b.className = 'banner alarm'; b.textContent = 'ALARM: ' + st.alarmText; }
+    else if (tuneResult) { b.className = 'banner ' + (tuneResult.ok ? 'ok' : 'warn'); b.textContent = tuneResult.text; }
+    else if (live && st.warningText) { b.className = 'banner warn'; b.textContent = 'WARNING: ' + st.warningText; }
+    else b.className = 'banner hidden';
+  }
+
+  // ---- audio cues (non-blocking: tones are scheduled on the audio thread) ----
+  // Power on/off: the amp starting or stopping to answer while the serial port stays open.
+  // Ignored: page load, port switches/reopen (first 5 s after the port opens), server restarts.
+  let prevLive = null, portOpenedAt = 0;
+  function powerCue(m) {
+    const nowLive = !!(m.online && m.status);
+    if (!m.portOpen) { prevLive = null; portOpenedAt = 0; return; }
+    if (!portOpenedAt) portOpenedAt = performance.now();
+    const settled = performance.now() - portOpenedAt > 5000;
+    if (prevLive !== null && settled && nowLive !== prevLive) {
+      if (nowLive) SpeSound.powerOn(); else SpeSound.powerOff();
+    }
+    prevLive = nowLive;
+  }
+
+  // ---- TUNE follow-up ---- (same rules as the native client, net.rs)
+  // STATUS has no tune flag; the server adds tuneLed, the front-panel TUNE LED from the LCD frames:
+  //   LED on + RX = armed (waiting for a carrier); LED on + TX = tuning (ATU SWR changes live);
+  //   LED off + TX = finished while the carrier is still on: stop transmitting;
+  //   LED off + RX before any TX = cancelled (TUNE is a toggle) or timed out.
+  // tuneLed is null while the server isn't reading LCD frames; a server without the field gets
+  // the older guess: ARMED from the key press, done when TX returns to RX.
+  const TUNE_LONG_MS = 20000, LED_CONFIRM_MS = 2500, ARM_WAIT_MS = 30000;
+  let tuneResult = null, tuneTimer = null, tuneResultId = 0, ledMode = false;
+  let tune;
+  const tuneActive = () => !!(tune.led || tune.pressed);
+  const tunePhase = () => (!tuneActive() ? '' : tune.tuningAt ? 'tuning' : 'armed');
+  const freshTune = (o = {}) => ({ pressed: 0, led: false, txSeen: false, rf: false, noPower: false, tuningAt: 0, swr: [0, 0], longWarned: false, cancelAt: 0, ...o });
+  tune = freshTune();
+  function tuneTimerOn(on) {
+    if (on && !tuneTimer) tuneTimer = setInterval(tuneTick, 500); // also refreshes the button
+    if (!on && tuneTimer) { clearInterval(tuneTimer); tuneTimer = null; }
+  }
+  function tuneKey() {
+    // A press while the LED is on cancels (the LED going off reports it). Without LED: keep
+    // following a tune that is running.
+    if (tune.led) tune.cancelAt = performance.now();
+    else if (!(tune.pressed && tune.txSeen)) tune = freshTune({ pressed: performance.now() });
+    tuneTimerOn(true);
+    if (last) render(last);
+  }
+  function tuneEvent(e) {
+    if (!e) return;
+    if (e.end) { tune = freshTune(); tuneTimerOn(false); }
+    tuneResult = { text: e.text, ok: e.ok };
+    const id = ++tuneResultId;
+    if (!e.quiet) { if (e.ok) SpeSound.tuneDone(); else SpeSound.warn(); }
+    setTimeout(() => { if (id === tuneResultId) { tuneResult = null; if (last) render(last); } }, 12000);
+  }
+  const ev = (text, ok, end = true) => ({ text, ok, end, quiet: false });
+  const note = (text) => ({ text, ok: false, end: true, quiet: true });
+  function tuneTrack(st) {
+    if (!st.tx) return;
+    tune.txSeen = true;
+    if (st.warning === 'W') tune.noPower = true;
+    if (st.power > 0) { tune.rf = true; tune.tuningAt ||= performance.now(); tune.swr = [st.swrAtu, st.swrAnt]; }
+  }
+  function tuneResultEv(txNow) {
+    const [atu, ant] = tune.swr;
+    if (!tune.rf || tune.noPower) return ev('TUNE FAILED: NO POWER FROM THE RADIO', false);
+    const stop = txNow ? ' · STOP TRANSMITTING' : '';
+    if (atu >= swrThreshold()) return ev(`TUNE ENDED · SWR ATU ${atu.toFixed(2)} TOO HIGH${stop}`, false);
+    return ev(`TUNE DONE${stop} · SWR ATU ${atu.toFixed(2)} · ANT ${ant.toFixed(2)}`, true);
+  }
+  function tuneStatus(live, st, m) {
+    if (!live) {
+      const was = tuneActive();
+      tune = freshTune(); tuneTimerOn(false);
+      if (was) tuneEvent(ev('TUNE STOPPED: AMP NOT RESPONDING', false));
+      return;
+    }
+    ledMode = 'tuneLed' in m;
+    if (!ledMode) {
+      if (!tune.pressed) return;
+      tuneTrack(st);
+      if (st.tx || !tune.txSeen) return;
+      return tuneEvent(tuneResultEv(false));
+    }
+    if (m.tuneLed === true) {
+      if (!tune.led) tune = freshTune({ led: true }); // new tune: this window, another, or the front panel
+      tuneTimerOn(true);
+      tuneTrack(st);
+    } else if (m.tuneLed === false && tune.led) {
+      tuneTrack(st);
+      tuneEvent(tune.txSeen ? tuneResultEv(st.tx)
+        : performance.now() - tune.cancelAt < 2000 ? note('TUNE CANCELLED')
+        // The amp drops the armed state ~3 s after arming without a carrier.
+        : ev('TUNE TIMED OUT: NO SIGNAL RECEIVED', false));
+    }
+  }
+  function tuneTick() {
+    const now = performance.now();
+    if (tune.pressed && !tune.led && !tune.txSeen) {
+      if (ledMode && now - tune.pressed > LED_CONFIRM_MS) tuneEvent(note("TUNE DIDN'T ARM (IT ARMS ONLY WITH NO SIGNAL PRESENT)"));
+      else if (!ledMode && now - tune.pressed > ARM_WAIT_MS) tuneEvent(note(`NO TRANSMISSION ${ARM_WAIT_MS / 1000} S AFTER TUNE`));
+    }
+    if (tune.tuningAt && tuneActive() && !tune.longWarned && now - tune.tuningAt > TUNE_LONG_MS) {
+      tune.longWarned = true; // the tune isn't abandoned
+      tuneEvent(ev(`STILL TUNING AFTER ${TUNE_LONG_MS / 1000} S · SWR ATU ${tune.swr[0].toFixed(2)}`, false, false));
+    }
+    if (!tuneActive()) tuneTimerOn(false);
+    if (last) render(last);
+  }
+
+  let prevBand = null, swrTimer = null, prevOperate = null, userOperateAt = -1e9;
+  const swrThreshold = () => Number($('swrThr').value);
+  const ANT_SWR_LIMIT = 5.0; // fixed antenna-SWR warning level
+  function audioCues(live, st) {
+    // Band change click (not on page load or when the amp comes back online).
+    if (!live) prevBand = null;
+    else {
+      if (prevBand !== null && st.bandCode !== prevBand) SpeSound.click();
+      prevBand = st.bandCode;
+    }
+    // OPERATE -> STANDBY while the amp stays on, unless this page just pressed the key.
+    if (!live) prevOperate = null;
+    else {
+      if (tuneActive()) userOperateAt = performance.now(); // the amp drops to STANDBY for a tune
+      if (prevOperate === true && !st.operate && performance.now() - userOperateAt > 5000) SpeSound.standby();
+      prevOperate = !!st.operate;
+    }
+    // High SWR while transmitting: ATU SWR (what the amp sees) at the chosen threshold, or
+    // antenna SWR at 5.0 (the tuner handles lower values); or the amp's own SWR warning/alarm.
+    const swrHigh = live && ((st.tx && (st.swrAtu >= swrThreshold() || st.swrAnt >= ANT_SWR_LIMIT)) || st.warning === 'S' || st.alarm === 'S');
+    if (swrHigh && !swrTimer) {
+      SpeSound.warn();
+      swrTimer = setInterval(() => SpeSound.warn(), 1000); // repeat while the condition lasts
+    } else if (!swrHigh && swrTimer) {
+      clearInterval(swrTimer);
+      swrTimer = null;
+    }
+  }
+
+  // Sound toggle (on by default). If the browser is still blocking audio, the first
+  // click or key press anywhere on the page starts it.
+  const sb = $('soundBtn');
+  let readyAtPress = false; // audio state when the current click began
+  const unlockFromGesture = () => { readyAtPress = SpeSound.state().ready; SpeSound.unlock(); };
+  document.addEventListener('pointerdown', unlockFromGesture, true);
+  document.addEventListener('keydown', unlockFromGesture, true);
+  sb.addEventListener('click', () => {
+    const { enabled } = SpeSound.state();
+    // A click that merely unblocked audio keeps it on; otherwise the button toggles.
+    if (enabled && !readyAtPress) return;
+    SpeSound.setEnabled(!enabled);
+  });
+  SpeSound.onChange(({ enabled, ready }) => {
+    sb.textContent = enabled ? 'SOUND ON' : 'SOUND OFF';
+    cls(sb, { on: enabled && ready, locked: enabled && !ready });
+    sb.title = enabled && !ready ? 'Browser is blocking audio: click anywhere on the page' : 'Audio alerts';
+    $('audioHint').classList.toggle('hidden', !(enabled && !ready));
+  });
+  // Compact view: the whole page at half size (remembered per browser; applied in <head>
+  // before first paint, so the page doesn't jump on load).
+  const cb = $('compactBtn');
+  const showCompact = () => {
+    const on = document.documentElement.classList.contains('compact');
+    cb.textContent = on ? 'FULL SIZE' : 'COMPACT';
+  };
+  cb.addEventListener('click', () => {
+    const on = document.documentElement.classList.toggle('compact');
+    localStorage.setItem('spe.compact', on ? '1' : '0');
+    speSavePrefs();
+    showCompact();
+  });
+  showCompact();
+
+  // Theme button: AUTO (follow the system) -> DARK -> LIGHT -> AUTO. Remembered per browser.
+  const tb = $('themeBtn');
+  const themeLabel = { auto: 'AUTO', dark: 'DARK', light: 'LIGHT' };
+  const showTheme = () => {
+    const p = speTheme.get();
+    tb.textContent = themeLabel[p] || 'AUTO';
+    tb.title = p === 'auto' ? 'Theme follows the system (click: dark)' : p === 'dark' ? 'Dark theme (click: light)' : 'Light theme (click: follow the system)';
+  };
+  tb.addEventListener('click', () => {
+    const next = { auto: 'dark', dark: 'light', light: 'auto' }[speTheme.get()] || 'auto';
+    localStorage.setItem('spe.theme', next);
+    speSavePrefs();
+    speTheme.apply();
+    showTheme();
+  });
+  showTheme();
+
+  // Remember this window's size and position for app.bat (it opens the page with
+  // ?win=<PC name>). There is no "window moved" event, so check every 2 s.
+  const winKey = new URLSearchParams(location.search).get('win');
+  if (winKey && /^[\w.-]{1,40}$/.test(winKey)) {
+    let last = '';
+    setInterval(() => {
+      const b = { w: outerWidth, h: outerHeight, x: screenX, y: screenY };
+      const s = JSON.stringify(b);
+      // Skip a minimised window (Windows parks it at -32000). Not document.hidden: Chrome
+      // also reports a window that is merely covered by another as hidden.
+      if (s === last || b.x < -10000 || b.y < -10000 || b.w < 200 || b.h < 150) return;
+      if (!last) { last = s; return; } // the launch size itself needn't be saved
+      last = s;
+      fetch(`/api/window/${winKey}`, { method: 'POST', body: s }).catch(() => {});
+    }, 2000);
+  }
+
+  $('swrThr').value = localStorage.getItem('spe.swrThr') || '2.0';
+  $('swrThr').addEventListener('change', (e) => { localStorage.setItem('spe.swrThr', e.target.value); speSavePrefs(); });
+  $('testClick').addEventListener('click', () => SpeSound.test('click'));
+  $('testWarn').addEventListener('click', () => SpeSound.test('warn'));
+  $('testOn').addEventListener('click', () => SpeSound.test('powerOn'));
+  $('testOff').addEventListener('click', () => SpeSound.test('powerOff'));
+  $('testStby').addEventListener('click', () => SpeSound.test('standby'));
+  $('testTuned').addEventListener('click', () => SpeSound.test('tuneDone'));
+
+  // Peak marker decays smoothly only while it is above the live value.
+  function updatePeak() {
+    const cur = last && last.status ? last.status.power : 0;
+    const now = performance.now();
+    if (peak > cur && now - peakAt > PEAK_HOLD_MS) {
+      peak = Math.max(cur, peak - PEAK_DECAY_W_PER_S / 60);
+    }
+    $('pk-power').style.left = `calc(${pct(peak, 0, maxW).toFixed(1)}% - 1px)`;
+    $('v-peak').textContent = peak > 0 ? `pk ${Math.round(peak)}` : '';
+    if (peak > cur) requestAnimationFrame(updatePeak);
+  }
+
+  function flash(msg) {
+    const b = $('banner');
+    b.className = 'banner warn';
+    b.textContent = msg;
+    setTimeout(() => last && render(last), 5000);
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-cmd]');
+    if (!btn || btn.disabled) return;
+    if (btn.dataset.confirm && !confirm(btn.dataset.confirm)) return;
+    if (btn.dataset.cmd === 'operate' || btn.dataset.cmd === 'tune') userOperateAt = performance.now();
+    if (btn.dataset.cmd === 'tune') tuneKey();
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ cmd: btn.dataset.cmd }));
+    btn.classList.add('busy');
+    setTimeout(() => btn.classList.remove('busy'), 250);
+  });
+
+  // ---- serial port selector ----
+  async function loadPorts() {
+    const sel = $('portSel');
+    try {
+      const r = await (await fetch('/api/ports', { cache: 'no-store' })).json();
+      sel.innerHTML = '';
+      for (const p of r.ports) {
+        const o = document.createElement('option');
+        o.value = p.path;
+        o.textContent = p.label && p.label !== p.path ? p.label : p.path;
+        sel.appendChild(o);
+      }
+      sel.value = r.current;
+    } catch { /* server unreachable; keep old list */ }
+  }
+  $('portSel').addEventListener('focus', loadPorts); // refresh list when opened (USB plug/unplug)
+  $('portSel').addEventListener('change', async (e) => {
+    const path = e.target.value;
+    const r = await (await fetch('/api/port', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ path }) })).json();
+    if (!r.ok) flash(r.error);
+    e.target.blur();
+  });
+
+  buildScale();
+  loadPorts();
+  connect();
+})();

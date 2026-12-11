@@ -1,0 +1,4 @@
+#!/bin/bash
+# Stop a running server before its program is replaced.
+launchctl bootout system/local.spe-server 2>/dev/null || true
+exit 0

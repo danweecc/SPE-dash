@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+target/
+dist/
+
+# Built programs (attach installers to a GitHub Release instead)
+/*.exe
+launcher/*.exe
+
+# Local, per-machine files (not part of the project)
+logs/
+config.json
+prefs.json
+windows.json
+server-url.txt
+
+# OS and sync clutter
+._*
+.DS_Store
+Thumbs.db
+*conflicted copy*
+*.tmp

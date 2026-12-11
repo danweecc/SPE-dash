@@ -1,0 +1,964 @@
+//! SPE Expert Dashboard: native window (egui), no browser. Connects to the dashboard server
+//! (server.js) over its WebSocket and shows the same screen as the web page.
+//!
+//! Arguments: --server=http://host:port (default: the last one used, else localhost:8080),
+//!            --no-follow (don't close together with the program that started it),
+//!            --theme=auto|dark|light, --compact, --full (set and remember those),
+//!            --screenshot=file.png (testing: save the window 4 s after start, then quit).
+
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
+mod net;
+mod parent;
+mod sound;
+
+use eframe::egui::{
+    self, Align, Align2, Color32, CornerRadius, FontId, Frame, Layout, Margin, RichText, Sense, Stroke, Vec2,
+};
+use net::{vnum, vstr, Net, Settings, TuneView};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use sound::Cue;
+use std::sync::atomic::Ordering;
+use std::sync::mpsc::Sender;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+const DEFAULT_SERVER: &str = "http://localhost:8080";
+
+// ---------- colours (same palette as style.css) ----------
+
+#[derive(Clone, Copy)]
+struct Pal {
+    bg: Color32,
+    panel: Color32,
+    panel2: Color32,
+    line: Color32,
+    hover_line: Color32,
+    text: Color32,
+    dim: Color32,
+    green: Color32,
+    green_lo: Color32,
+    amber: Color32,
+    red: Color32,
+    blue: Color32,
+    cyan: Color32,
+    violet: Color32,
+    peak: Color32,
+    green_ink: Color32,
+    amber_ink: Color32,
+    red_ink: Color32,
+    on_green: Color32,
+    on_amber: Color32,
+    ok_bg: Color32,
+    ok_line: Color32,
+    warn_bg: Color32,
+    warn_line: Color32,
+    bad_bg: Color32,
+    alarm_bg: Color32,
+    tune_bg: Color32,
+    tune_line: Color32,
+    on_bg: Color32,
+    on_line: Color32,
+    danger_bg: Color32,
+    danger_line: Color32,
+}
+
+const fn h(x: u32) -> Color32 {
+    Color32::from_rgb((x >> 16) as u8, (x >> 8) as u8, x as u8)
+}
+
+const DARK: Pal = Pal {
+    bg: h(0x0e1116), panel: h(0x171b22), panel2: h(0x1f242d), line: h(0x2b313c), hover_line: h(0x4a5466),
+    text: h(0xe6e9ef), dim: h(0x8a93a3),
+    green: h(0x3ccf6e), green_lo: h(0x2c8f4f), amber: h(0xf0b429), red: h(0xef4d4d),
+    blue: h(0x4aa3ff), cyan: h(0x34c6d3), violet: h(0x8f7cff), peak: h(0xffffff),
+    green_ink: h(0x3ccf6e), amber_ink: h(0xf0b429), red_ink: h(0xef4d4d),
+    on_green: h(0x06210f), on_amber: h(0x2a1d00),
+    ok_bg: h(0x183d27), ok_line: h(0x2a6a42), warn_bg: h(0x4a3a0a), warn_line: h(0x8a6b12),
+    bad_bg: h(0x3d1a1a), alarm_bg: h(0x5a1414),
+    tune_bg: h(0x3d3212), tune_line: h(0x6b5718), on_bg: h(0x12304d), on_line: h(0x1f5486),
+    danger_bg: h(0x4a1616), danger_line: h(0x8a2a2a),
+};
+
+const LIGHT: Pal = Pal {
+    bg: h(0xeef1f5), panel: h(0xffffff), panel2: h(0xe8ecf1), line: h(0xcfd6df), hover_line: h(0x95a1b1),
+    text: h(0x161a20), dim: h(0x5b6575),
+    green: h(0x22a456), green_lo: h(0x7fd39f), amber: h(0xe8a200), red: h(0xdc3c3c),
+    blue: h(0x2f7fd8), cyan: h(0x1aa2b4), violet: h(0x7a63f0), peak: h(0x161a20),
+    green_ink: h(0x137a3c), amber_ink: h(0x8a5a00), red_ink: h(0xb42828),
+    on_green: h(0xffffff), on_amber: h(0x2a1d00),
+    ok_bg: h(0xdcf3e4), ok_line: h(0x8fd3a8), warn_bg: h(0xfbefd2), warn_line: h(0xe0b34a),
+    bad_bg: h(0xfbe1e1), alarm_bg: h(0xc62f2f),
+    tune_bg: h(0xfbefd2), tune_line: h(0xe0b34a), on_bg: h(0xdcebfb), on_line: h(0x8fb8e6),
+    danger_bg: h(0xfbe1e1), danger_line: h(0xe59a9a),
+};
+
+// ---------- sizes: full and compact ----------
+
+struct Dims {
+    font: f32,
+    small: f32,
+    label: f32,
+    val: f32,
+    big: f32,
+    tile: f32,
+    main_h: f32,
+    btn_h: f32,
+    hdr_btn_h: f32,
+    bar: f32,
+    big_bar: f32,
+    gap: f32,
+    pad: f32,
+    radius: u8,
+}
+
+const FULL: Dims = Dims {
+    font: 15.0, small: 11.0, label: 12.0, val: 18.0, big: 30.0, tile: 20.0,
+    main_h: 58.0, btn_h: 44.0, hdr_btn_h: 28.0, bar: 14.0, big_bar: 26.0, gap: 12.0, pad: 12.0, radius: 9,
+};
+const COMPACT: Dims = Dims {
+    font: 13.0, small: 9.5, label: 10.5, val: 14.0, big: 20.0, tile: 13.0,
+    main_h: 28.0, btn_h: 23.0, hdr_btn_h: 20.0, bar: 7.0, big_bar: 12.0, gap: 6.0, pad: 7.0, radius: 6,
+};
+
+// ---------- saved settings ----------
+
+#[derive(Serialize, Deserialize, Clone)]
+#[serde(default)]
+struct Prefs {
+    theme: String, // auto | dark | light
+    compact: bool,
+    sound: bool,
+    swr_thr: f32,
+    server: String,
+}
+impl Default for Prefs {
+    fn default() -> Self {
+        Self { theme: "auto".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into() }
+    }
+}
+
+fn normalize_server(s: &str) -> String {
+    let s = s.trim().trim_end_matches('/');
+    if s.contains("://") { s.to_string() } else { format!("http://{s}") }
+}
+
+struct App {
+    prefs: Prefs,
+    net: Net,
+    settings: Arc<Settings>,
+    snd: Sender<Cue>,
+    server_edit: String,
+    peak: f32,
+    peak_at: Instant,
+    last_frame: Instant,
+    confirm_off: bool,
+    dark_applied: Option<bool>,
+    shot: Option<(String, Instant, bool)>,
+    menu_tab: usize,
+}
+
+impl App {
+    fn new(cc: &eframe::CreationContext<'_>, a: Args) -> Self {
+        let (server_arg, follow) = (a.server, a.follow);
+        let mut prefs: Prefs = cc.storage.and_then(|s| eframe::get_value(s, eframe::APP_KEY)).unwrap_or_default();
+        if let Some(t) = a.theme {
+            prefs.theme = t;
+        }
+        if let Some(c) = a.compact {
+            prefs.compact = c;
+        }
+        if let Some(s) = server_arg {
+            prefs.server = s;
+        }
+        prefs.server = normalize_server(&prefs.server);
+        setup_fonts(&cc.egui_ctx);
+        let settings = Arc::new(Settings::new(prefs.sound, prefs.swr_thr));
+        let snd = sound::start();
+        let net = Net::start(prefs.server.clone(), settings.clone(), snd.clone(), cc.egui_ctx.clone());
+        net.refresh_ports(&cc.egui_ctx);
+        if follow {
+            parent::watch(cc.egui_ctx.clone());
+        }
+        Self {
+            server_edit: prefs.server.clone(),
+            prefs,
+            net,
+            settings,
+            snd,
+            peak: 0.0,
+            peak_at: Instant::now(),
+            last_frame: Instant::now(),
+            confirm_off: false,
+            dark_applied: None,
+            shot: a.screenshot.map(|f| (f, Instant::now(), false)),
+            menu_tab: 0,
+        }
+    }
+
+    /// MENU: one drop-down with tabs for the tuner/menu keys, audio alerts and the server address.
+    /// Pressing a key leaves it open, so L/C can be stepped repeatedly; click outside to close it.
+    fn menu(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, port_open: bool, live: bool) {
+        let g = 4.0;
+        ui.spacing_mut().item_spacing = Vec2::new(g, g);
+        let en = |c: &str| port_open && live && !c.is_empty();
+        let (bw, bh, fs) = (62.0, d.btn_h.max(26.0), d.small + 1.5);
+        ui.horizontal(|ui| {
+            for (i, t) in ["KEYS", "AUDIO", "SERVER"].into_iter().enumerate() {
+                let on = self.menu_tab == i;
+                let (fg, fill, line) = if on { (p.text, p.panel2, p.hover_line) } else { (p.dim, p.panel, p.line) };
+                if button(ui, t, 106.0, bh, fs, fg, fill, line, true, d.radius) {
+                    self.menu_tab = i;
+                }
+            }
+        });
+        ui.separator();
+        if self.menu_tab == 0 {
+            for row in [
+                &[("L −", "l_minus"), ("L +", "l_plus"), ("C −", "c_minus"), ("C +", "c_plus")][..],
+                &[("DISPLAY", "display"), ("CAT", "cat"), ("◀", "left"), ("▶", "right"), ("SET", "set")][..],
+            ] {
+                ui.horizontal(|ui| {
+                    for (label, cmd) in row {
+                        if button(ui, label, bw, bh, fs, p.text, p.panel2, p.line, en(cmd), d.radius) {
+                            self.net.send(cmd);
+                        }
+                    }
+                });
+            }
+            ui.horizontal(|ui| {
+                for (label, cmd) in [("BACKLIGHT ON", "backlight_on"), ("BACKLIGHT OFF", "backlight_off")] {
+                    if button(ui, label, bw * 2.5 + g * 1.5, bh, fs, p.text, p.panel2, p.line, en(cmd), d.radius) {
+                        self.net.send(cmd);
+                    }
+                }
+            });
+        } else if self.menu_tab == 1 {
+            ui.label(RichText::new("ATU SWR warning at or above").size(fs).color(p.dim));
+            ui.horizontal(|ui| {
+                for v in [1.5f32, 1.8, 2.0, 2.5, 3.0] {
+                    let on = (self.prefs.swr_thr - v).abs() < 0.01;
+                    let (fg, fill, line) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                    if button(ui, &format!("{v:.1}"), 44.0, bh, fs, fg, fill, line, true, d.radius) {
+                        self.prefs.swr_thr = v;
+                        self.settings.set_thr(v);
+                    }
+                }
+            });
+            ui.label(RichText::new(format!("ANT SWR warning at {:.1} (fixed)", net::ANT_SWR_LIMIT)).size(fs).color(p.dim));
+            ui.horizontal(|ui| {
+                for (label, c) in [("TEST CLICK", Cue::Click), ("TEST WARNING", Cue::Warn)] {
+                    if button(ui, label, 112.0, bh, fs, p.text, p.panel2, p.line, true, d.radius) {
+                        self.test(c);
+                    }
+                }
+            });
+            ui.horizontal(|ui| {
+                for (label, c) in [("TEST ON", Cue::PowerOn), ("TEST OFF", Cue::PowerOff)] {
+                    if button(ui, label, 112.0, bh, fs, p.text, p.panel2, p.line, true, d.radius) {
+                        self.test(c);
+                    }
+                }
+            });
+            ui.horizontal(|ui| {
+                for (label, c) in [("TEST STANDBY", Cue::Standby), ("TEST TUNED", Cue::TuneDone)] {
+                    if button(ui, label, 112.0, bh, fs, p.text, p.panel2, p.line, true, d.radius) {
+                        self.test(c);
+                    }
+                }
+            });
+        } else {
+            ui.label(RichText::new("Dashboard server address").size(fs).color(p.dim));
+            ui.horizontal(|ui| {
+                let r = ui.add_sized([190.0, bh], egui::TextEdit::singleline(&mut self.server_edit));
+                let go = button(ui, "CONNECT", 74.0, bh, fs, p.text, p.panel2, p.line, true, d.radius)
+                    || (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
+                if go {
+                    let s = normalize_server(&self.server_edit);
+                    self.server_edit = s.clone();
+                    self.prefs.server = s.clone();
+                    self.net.set_server(s);
+                    self.net.refresh_ports(ui.ctx());
+                    ui.close_menu();
+                }
+            });
+        }
+    }
+
+    fn test(&mut self, c: Cue) {
+        // Like the web page: a test also switches alerts on, so a test you hear means cues play.
+        self.prefs.sound = true;
+        self.settings.sound.store(true, Ordering::Relaxed);
+        let _ = self.snd.send(c);
+    }
+}
+
+// ---------- fonts: the system UI font, with a real bold ----------
+
+fn bold() -> egui::FontFamily {
+    egui::FontFamily::Name("bold".into())
+}
+
+/// Uses the system's UI font (Segoe UI on Windows, Arial on the Mac) and its bold weight; egui's
+/// own font stays as the fallback for symbols. Missing files are skipped.
+fn setup_fonts(ctx: &egui::Context) {
+    #[cfg(windows)]
+    let (reg, bld) = ("C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/segoeuib.ttf");
+    #[cfg(target_os = "macos")]
+    let (reg, bld) = ("/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf");
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let (reg, bld) = ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf");
+    let mut fonts = egui::FontDefinitions::default();
+    let fallback = fonts.families.get(&egui::FontFamily::Proportional).cloned().unwrap_or_default();
+    if let Ok(b) = std::fs::read(reg) {
+        fonts.font_data.insert("sys".into(), Arc::new(egui::FontData::from_owned(b)));
+        fonts.families.entry(egui::FontFamily::Proportional).or_default().insert(0, "sys".into());
+    }
+    let mut bold_list = fallback.clone();
+    if let Ok(b) = std::fs::read(bld) {
+        fonts.font_data.insert("sys-bold".into(), Arc::new(egui::FontData::from_owned(b)));
+        bold_list.insert(0, "sys-bold".into());
+    }
+    fonts.families.insert(bold(), bold_list);
+    ctx.set_fonts(fonts);
+}
+
+// ---------- small drawing helpers ----------
+
+fn chip(ui: &mut egui::Ui, text: &str, fg: Color32, bg: Color32, size: f32, min_w: f32, h: f32) {
+    let font = FontId::new(size, bold());
+    let galley = ui.painter().layout_no_wrap(text.to_string(), font, fg);
+    let w = (galley.size().x + size * 1.2).max(min_w);
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(w, h), Sense::hover());
+    ui.painter().rect_filled(rect, CornerRadius::same(5), bg);
+    ui.painter().galley(rect.center() - galley.size() / 2.0, galley, fg);
+}
+
+fn pill(ui: &mut egui::Ui, text: &str, fg: Color32, bg: Color32, size: f32) -> egui::Response {
+    Frame::new()
+        .fill(bg)
+        .corner_radius(CornerRadius::same(99))
+        .inner_margin(Margin::symmetric(7, 2))
+        // The label's own response: it takes the hover, so a tooltip on the frame never shows.
+        .show(ui, |ui| ui.add(egui::Label::new(RichText::new(text).size(size).color(fg)).selectable(false)))
+        .inner
+}
+
+#[allow(clippy::too_many_arguments)]
+fn button(
+    ui: &mut egui::Ui, text: &str, w: f32, h: f32, size: f32, fg: Color32, fill: Color32, line: Color32, enabled: bool,
+    radius: u8,
+) -> bool {
+    let b = egui::Button::new(RichText::new(text).size(size).color(fg).family(bold()))
+        .fill(fill)
+        .stroke(Stroke::new(1.0_f32, line))
+        .corner_radius(CornerRadius::same(radius));
+    ui.add_enabled_ui(enabled, |ui| ui.add_sized([w, h], b).clicked()).inner
+}
+
+fn pct(v: f32, lo: f32, hi: f32) -> f32 {
+    ((v - lo) / (hi - lo)).clamp(0.0, 1.0)
+}
+
+/// Meter caption row: name left, value (bold) + unit right.
+fn meter_label(ui: &mut egui::Ui, p: &Pal, d: &Dims, name: &str, val: &str, unit: &str, big: bool, extra: &str) {
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(name).size(d.label).color(p.dim));
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            // value and unit as one text, sharing a baseline
+            let mut job = egui::text::LayoutJob::default();
+            let fmt = |size: f32, fam: egui::FontFamily, color: Color32| egui::TextFormat {
+                font_id: FontId::new(size, fam),
+                color,
+                valign: Align::BOTTOM,
+                ..Default::default()
+            };
+            job.append(val, 0.0, fmt(if big { d.big } else { d.val }, bold(), p.text));
+            if !unit.is_empty() {
+                job.append(unit, 2.0, fmt(d.label + 1.0, egui::FontFamily::Proportional, p.text));
+            }
+            if !extra.is_empty() {
+                job.append(extra, 6.0, fmt(d.small, egui::FontFamily::Proportional, p.dim));
+            }
+            ui.label(job);
+        });
+    });
+}
+
+fn bar(ui: &mut egui::Ui, p: &Pal, h: f32, frac: f32, color: Color32) -> egui::Rect {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+    let r = CornerRadius::same((h / 3.0).min(4.0) as u8);
+    ui.painter().rect_filled(rect, r, p.panel2);
+    if frac > 0.0 {
+        let mut f = rect;
+        f.set_width(rect.width() * frac);
+        ui.painter().rect_filled(f, r, color);
+    }
+    rect
+}
+
+/// Power bar: gradient green -> amber -> red over the whole scale, filled up to `frac`.
+fn power_bar(ui: &mut egui::Ui, p: &Pal, h: f32, frac: f32, peak: f32) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+    let r = CornerRadius::same((h / 3.0).min(4.0) as u8);
+    let painter = ui.painter();
+    painter.rect_filled(rect, r, p.panel2);
+    let stops = [(0.0, p.green_lo), (0.6, p.green), (0.85, p.amber), (1.0, p.red)];
+    let lerp = |a: Color32, b: Color32, t: f32| {
+        let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
+        Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+    };
+    let mut mesh = egui::Mesh::default();
+    let x_at = |t: f32| rect.left() + rect.width() * t;
+    for w in stops.windows(2) {
+        let ((t0, c0), (t1, c1)) = (w[0], w[1]);
+        if frac <= t0 {
+            break;
+        }
+        let te = frac.min(t1);
+        let ce = lerp(c0, c1, (te - t0) / (t1 - t0));
+        let i = mesh.vertices.len() as u32;
+        mesh.colored_vertex(egui::pos2(x_at(t0), rect.top()), c0);
+        mesh.colored_vertex(egui::pos2(x_at(te), rect.top()), ce);
+        mesh.colored_vertex(egui::pos2(x_at(te), rect.bottom()), ce);
+        mesh.colored_vertex(egui::pos2(x_at(t0), rect.bottom()), c0);
+        mesh.add_triangle(i, i + 1, i + 2);
+        mesh.add_triangle(i, i + 2, i + 3);
+    }
+    painter.add(egui::Shape::mesh(mesh));
+    if peak > 0.0 {
+        let x = x_at(peak).clamp(rect.left() + 1.5, rect.right() - 1.5);
+        painter.line_segment(
+            [egui::pos2(x, rect.top()), egui::pos2(x, rect.bottom())],
+            Stroke::new(3.0_f32, p.peak.gamma_multiply(0.85)),
+        );
+    }
+}
+
+fn scale(ui: &mut egui::Ui, p: &Pal, d: &Dims, max_w: f32) {
+    let h = d.small + 3.0;
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+    for i in 0..=5 {
+        let t = i as f32 / 5.0;
+        let anchor = match i { 0 => Align2::LEFT_TOP, 5 => Align2::RIGHT_TOP, _ => Align2::CENTER_TOP };
+        ui.painter().text(
+            egui::pos2(rect.left() + rect.width() * t, rect.top() + 1.0),
+            anchor,
+            format!("{}", (max_w / 5.0 * i as f32).round()),
+            FontId::proportional(d.small),
+            p.dim,
+        );
+    }
+}
+
+fn section(ui: &mut egui::Ui, p: &Pal, d: &Dims, add: impl FnOnce(&mut egui::Ui)) {
+    Frame::new()
+        .fill(p.panel)
+        .stroke(Stroke::new(1.0_f32, p.line))
+        .corner_radius(CornerRadius::same(d.radius))
+        .inner_margin(Margin::same(d.pad as i8))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing.y = d.gap * 0.6;
+            add(ui);
+        });
+}
+
+/// Equal-width buttons across the row.
+fn row_w(ui: &egui::Ui, n: usize, gap: f32) -> f32 {
+    ((ui.available_width() - gap * (n as f32 - 1.0)) / n as f32).floor()
+}
+
+impl eframe::App for App {
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        eframe::set_value(storage, eframe::APP_KEY, &self.prefs);
+    }
+
+    fn auto_save_interval(&self) -> Duration {
+        Duration::from_secs(5)
+    }
+
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // Theme: AUTO follows the system (egui gets the OS theme and its changes).
+        let dark = match self.prefs.theme.as_str() {
+            "dark" => true,
+            "light" => false,
+            _ => ctx.input(|i| i.raw.system_theme).map(|t| t == egui::Theme::Dark).unwrap_or(true),
+        };
+        if self.dark_applied != Some(dark) {
+            ctx.set_visuals(if dark { egui::Visuals::dark() } else { egui::Visuals::light() });
+            self.dark_applied = Some(dark);
+        }
+        let p = if dark { DARK } else { LIGHT };
+        let d = if self.prefs.compact { &COMPACT } else { &FULL };
+
+        let (msg, ws_up, ever_up, flash, last_change, ports, tune, tune_result, link) = {
+            let mut sh = self.net.shared.lock().unwrap();
+            if sh.flash.as_ref().is_some_and(|(_, t)| t.elapsed() > Duration::from_secs(5)) {
+                sh.flash = None;
+            }
+            if sh.tune_result.as_ref().is_some_and(|(_, _, t)| t.elapsed() > Duration::from_secs(12)) {
+                sh.tune_result = None;
+            }
+            (
+                sh.msg.clone().unwrap_or(Value::Null),
+                sh.ws_up,
+                sh.ever_up,
+                sh.flash.as_ref().map(|f| f.0.clone()),
+                sh.last_change,
+                sh.ports.clone(),
+                sh.tune,
+                sh.tune_result.as_ref().map(|(t, ok, _)| (t.clone(), *ok)),
+                sh.msg.as_ref().map(|m| sh.link.describe(m)),
+            )
+        };
+        if flash.is_some() || tune_result.is_some() {
+            ctx.request_repaint_after(Duration::from_millis(500));
+        }
+        let st = &msg["status"];
+        let has_st = ws_up && st.is_object();
+        let port_open = ws_up && msg["portOpen"] == true;
+        let live = ws_up && msg["online"] == true && st.is_object();
+        let serial = vstr(&msg["serialPort"]);
+
+        // peak hold: 1.5 s, then falls at 800 W/s
+        let now = Instant::now();
+        let dt = now.duration_since(self.last_frame).as_secs_f32().min(0.2);
+        self.last_frame = now;
+        let power = if has_st { vnum(&st["power"]) } else { 0.0 };
+        if power >= self.peak {
+            self.peak = power;
+            self.peak_at = now;
+        } else if now.duration_since(self.peak_at) > Duration::from_millis(1500) {
+            self.peak = (self.peak - 800.0 * dt).max(power);
+        }
+        if self.peak > power {
+            ctx.request_repaint();
+        }
+
+        let model = vstr(&st["model"]);
+        let rated = match model.as_str() { "13K" => 1300.0, "20K" => 2000.0, _ => 1500.0 };
+        let lvl = match vstr(&st["level"]).as_str() { "L" => 0.5, "M" => 0.75, _ => 1.0 };
+        let max_w = ((rated * lvl) / 100.0f32).ceil() * 100.0;
+
+        // ---------- header ----------
+        let mut used_h = 0.0f32; // panel heights + body content, to fit the window to it
+        used_h += egui::TopBottomPanel::top("hdr")
+            .frame(Frame::new().fill(p.panel).inner_margin(Margin::symmetric((d.pad + 2.0) as i8, (d.pad * 0.6) as i8)))
+            .show(ctx, |ui| {
+                ui.spacing_mut().item_spacing = Vec2::new(d.gap * 0.6, d.gap * 0.5);
+                ui.horizontal_wrapped(|ui| {
+                    let title = match model.as_str() {
+                        "13K" => "SPE EXPERT 1.3K-FA",
+                        "15K" => "SPE EXPERT 1.5K-FA",
+                        "20K" => "SPE EXPERT 2K-FA",
+                        _ => "SPE EXPERT",
+                    };
+                    ui.label(RichText::new(title).size(d.font).color(p.text).family(bold()));
+                    let conn = if !ws_up {
+                        if ever_up { "NO SERVER".to_string() } else { "CONNECTING".to_string() }
+                    } else if !port_open {
+                        let err = vstr(&msg["portError"]);
+                        if err.is_empty() {
+                            format!("{serial} CLOSED")
+                        } else {
+                            let e = err.strip_prefix("Opening ").and_then(|e| e.split_once(": ").map(|x| x.1)).unwrap_or(&err);
+                            format!("{serial}: {e}")
+                        }
+                    } else if live {
+                        "ONLINE".to_string()
+                    } else {
+                        "NO RESPONSE".to_string()
+                    };
+                    let ok = live;
+                    let r = pill(ui, &conn, if ok { p.green_ink } else { p.red_ink }, if ok { p.ok_bg } else { p.bad_bg }, d.small);
+                    if let (true, Some(link)) = (port_open, &link) {
+                        r.on_hover_text(link);
+                    }
+
+                    // serial port selector (list refreshed whenever it is opened)
+                                        let mut pick = None;
+                    let cb = egui::ComboBox::from_id_salt("port")
+                        .selected_text(RichText::new(&serial).size(d.small + 1.0))
+                        .width(if self.prefs.compact { 70.0 } else { 110.0 })
+                        .show_ui(ui, |ui| {
+                            for (path, label) in &ports {
+                                if ui.selectable_label(*path == serial, label).clicked() && *path != serial {
+                                    pick = Some(path.clone());
+                                }
+                            }
+                        });
+                    if cb.response.clicked() {
+                        self.net.refresh_ports(ctx);
+                    }
+                    if let Some(path) = pick {
+                        self.net.switch_port(path, ctx);
+                    }
+                });
+                ui.horizontal_wrapped(|ui| {
+                    let hb = d.hdr_btn_h;
+                    let fs = d.small + 0.5;
+                    let theme_lbl = match self.prefs.theme.as_str() { "dark" => "DARK", "light" => "LIGHT", _ => "AUTO" };
+                    let r = ui
+                        .add_sized([0.0, hb], egui::Button::new(RichText::new(theme_lbl).size(fs).color(p.text).family(bold()))
+                            .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line)))
+                        .on_hover_text(match theme_lbl {
+                            "AUTO" => "Theme follows the system (click: dark)",
+                            "DARK" => "Dark theme (click: light)",
+                            _ => "Light theme (click: follow the system)",
+                        });
+                    if r.clicked() {
+                        self.prefs.theme = match self.prefs.theme.as_str() { "auto" => "dark", "dark" => "light", _ => "auto" }.into();
+                    }
+                    let cl = if self.prefs.compact { "FULL SIZE" } else { "COMPACT" };
+                    if ui.add_sized([0.0, hb], egui::Button::new(RichText::new(cl).size(fs).color(p.text).family(bold()))
+                        .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line))).clicked()
+                    {
+                        self.prefs.compact = !self.prefs.compact;
+                    }
+                    let on = self.prefs.sound;
+                    let (fg, bg, ln) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                    if ui.add_sized([0.0, hb], egui::Button::new(RichText::new(if on { "SOUND ON" } else { "SOUND OFF" }).size(fs).color(fg).family(bold()))
+                        .fill(bg).stroke(Stroke::new(1.0_f32, ln))).on_hover_text("Audio alerts").clicked()
+                    {
+                        self.prefs.sound = !on;
+                        self.settings.sound.store(!on, Ordering::Relaxed);
+                    }
+                    let mb = egui::Button::new(RichText::new("MENU").size(fs).color(p.text).family(bold()))
+                        .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line)).min_size(Vec2::new(0.0, hb));
+                    egui::menu::menu_custom_button(ui, mb, |ui| self.menu(ui, &p, d, port_open, live));
+                    let operate = st["operate"] == true;
+                    let (t, fg, bg) = if !has_st {
+                        ("—", p.dim, p.panel2)
+                    } else if !live {
+                        (if operate { "OPERATE" } else { "STANDBY" }, p.dim, p.panel2)
+                    } else if tune != TuneView::Idle {
+                        // Third state: a TUNE from this window, armed or searching (blinks amber).
+                        let ms = chrono::Local::now().timestamp_subsec_millis();
+                        ctx.request_repaint_after(Duration::from_millis((500 - ms % 500) as u64 + 5));
+                        let t = if tune == TuneView::Armed { "ARMED" } else { "TUNING" };
+                        if ms < 500 { (t, p.on_amber, p.amber) } else { (t, p.amber_ink, p.panel2) }
+                    } else if operate {
+                        ("OPERATE", Color32::WHITE, p.red)
+                    } else {
+                        // Blink (1 s cycle) so STANDBY isn't mistaken for OPERATE.
+                        let ms = chrono::Local::now().timestamp_subsec_millis();
+                        ctx.request_repaint_after(Duration::from_millis((500 - ms % 500) as u64 + 5));
+                        if ms < 500 { ("STANDBY", p.on_green, p.green) } else { ("STANDBY", p.green_ink, p.panel2) }
+                    };
+                    chip(ui, t, fg, bg, d.font, if self.prefs.compact { 0.0 } else { 90.0 }, hb);
+                    let tx = live && st["tx"] == true;
+                    chip(ui, if st["tx"] == true { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
+                        if tx { p.red } else { p.panel2 }, d.font, if self.prefs.compact { 0.0 } else { 50.0 }, hb);
+                });
+            })
+            .response
+            .rect
+            .height();
+
+        // ---------- banner: alarm / warning / command error ----------
+        let banner = if let Some(f) = &flash {
+            Some((f.clone(), p.amber_ink, p.warn_bg))
+        } else if live && !vstr(&st["alarmText"]).is_empty() {
+            Some((format!("ALARM: {}", vstr(&st["alarmText"])), Color32::WHITE, p.alarm_bg))
+        } else if let Some((t, ok)) = &tune_result {
+            Some((t.clone(), if *ok { p.green_ink } else { p.amber_ink }, if *ok { p.ok_bg } else { p.warn_bg }))
+        } else if live && !vstr(&st["warningText"]).is_empty() {
+            Some((format!("WARNING: {}", vstr(&st["warningText"])), p.amber_ink, p.warn_bg))
+        } else {
+            None
+        };
+        if let Some((text, fg, bg)) = banner {
+            used_h += egui::TopBottomPanel::top("banner")
+                .frame(Frame::new().fill(bg).inner_margin(Margin::symmetric(8, (d.pad * 0.5) as i8)))
+                .show(ctx, |ui| {
+                    ui.vertical_centered(|ui| ui.label(RichText::new(text).size(d.font).color(fg).family(bold())));
+                })
+                .response
+                .rect
+                .height();
+        }
+
+        // ---------- footer ----------
+        used_h += egui::TopBottomPanel::bottom("foot")
+            .frame(Frame::new().fill(p.bg).inner_margin(Margin::symmetric((d.pad + 2.0) as i8, 3)))
+            .show(ctx, |ui| {
+                let host = self.net.server().split("://").nth(1).unwrap_or_default().to_string();
+                let mut s = if serial.is_empty() { host } else { format!("{serial} · {host}") };
+                if let Some(t) = last_change {
+                    s += &format!(" · last change {}", t.format("%H:%M:%S"));
+                }
+                // Versions: this app's, and the server's (the old Node.js server sends none).
+                let srv = &msg["server"];
+                let (sv, hover) = match srv["version"].as_str() {
+                    Some(v) => (format!("server {v}"), format!("spe-server {v}, built {}", vstr(&srv["built"]))),
+                    None if ws_up => ("Node.js server".into(), "Old Node.js server (server.js)".into()),
+                    None => (String::new(), String::new()),
+                };
+                s += &format!(" · app {}", env!("CARGO_PKG_VERSION"));
+                if !sv.is_empty() {
+                    s += &format!(" · {sv}");
+                }
+                let tip = format!("SPE-Dash {}, built {}\n{hover}", env!("CARGO_PKG_VERSION"), env!("BUILD_DATE"));
+                ui.add(egui::Label::new(RichText::new(s).size(d.small).color(p.dim)).selectable(false))
+                    .on_hover_text(tip.trim_end());
+            })
+            .response
+            .rect
+            .height();
+        let mut body_h = 0.0f32;
+
+        // ---------- body ----------
+        egui::CentralPanel::default()
+            .frame(Frame::new().fill(p.bg).inner_margin(Margin::same(d.gap as i8)))
+            .show(ctx, |ui| {
+                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                    ui.spacing_mut().item_spacing.y = d.gap;
+                    let num = |k: &str| if has_st { vnum(&st[k]) } else { 0.0 };
+
+                    // meters
+                    section(ui, &p, d, |ui| {
+                        let pk = if self.peak > 0.0 { format!("pk {}", self.peak.round()) } else { String::new() };
+                        meter_label(ui, &p, d, "OUTPUT", &format!("{}", power.round()), "W", true, &pk);
+                        power_bar(ui, &p, d.big_bar, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
+                        scale(ui, &p, d, max_w);
+                        for (name, k) in [("SWR ANT", "swrAnt"), ("SWR ATU", "swrAtu")] {
+                            let v = num(k);
+                            meter_label(ui, &p, d, name, &if v > 0.0 { format!("{v:.2}") } else { "—".into() }, "", false, "");
+                            let c = if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
+                            bar(ui, &p, d.bar, if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 }, c);
+                        }
+                        let temp = num("tempUpper").max(num("tempLower")).max(num("tempCombiner"));
+                        ui.columns(3, |c| {
+                            let (v, i) = (num("voltage"), num("current"));
+                            meter_label(&mut c[0], &p, d, "V PA", &format!("{v:.1}"), "V", false, "");
+                            bar(&mut c[0], &p, d.bar, pct(v, 0.0, 60.0), p.blue);
+                            meter_label(&mut c[1], &p, d, "I PA", &format!("{i:.1}"), "A", false, "");
+                            bar(&mut c[1], &p, d.bar, pct(i, 0.0, if model == "20K" { 60.0 } else { 50.0 }), p.violet);
+                            meter_label(&mut c[2], &p, d, "TEMP", &format!("{}°", temp.round()), "", false, "");
+                            let tc = if temp >= 75.0 { p.red } else if temp >= 60.0 { p.amber } else { p.green };
+                            bar(&mut c[2], &p, d.bar, pct(temp, 0.0, 90.0), tc);
+                        });
+                    });
+
+                    // info tiles
+                    section(ui, &p, d, |ui| {
+                        let s = |k: &str| if has_st { vstr(&st[k]) } else { String::new() };
+                        let dash = |x: String| if x.is_empty() { "—".to_string() } else { x };
+                        let mut ant = s("txAntenna");
+                        let rx = s("rxAntenna");
+                        if !rx.is_empty() && rx != "0r" {
+                            ant += &format!(" / RX {rx}");
+                        }
+                        let mut atu = s("atuText");
+                        if atu.is_empty() {
+                            atu = s("atu");
+                        }
+                        if self.prefs.compact {
+                            // The label already says ATU: "ATU ON" -> "ON", "TUNABLE ANT" -> "TUNABLE".
+                            atu = atu.split(' ').filter(|w| *w != "ATU" && *w != "ANT").collect::<Vec<_>>().join(" ");
+                        }
+                        let bank = s("bank");
+                        let tiles = [
+                            ("BAND", dash(s("band"))),
+                            ("INPUT", dash(s("input"))),
+                            ("ANTENNA", dash(ant)),
+                            ("ATU", dash(atu)),
+                            (if self.prefs.compact { "POWER" } else { "POWER LVL" }, dash(s("levelText"))),
+                            ("BANK", if bank == "x" { "—".into() } else { dash(bank) }),
+                        ];
+                        let per_row = if self.prefs.compact { 6 } else { 3 };
+                        for row in tiles.chunks(per_row) {
+                            ui.columns(per_row, |c| {
+                                for (i, (lbl, val)) in row.iter().enumerate() {
+                                    Frame::new()
+                                        .fill(p.panel2)
+                                        .corner_radius(CornerRadius::same(d.radius.saturating_sub(2)))
+                                        .inner_margin(Margin::symmetric((d.pad * 0.7) as i8, (d.pad * 0.5) as i8))
+                                        .show(&mut c[i], |ui| {
+                                            ui.set_width(ui.available_width());
+                                            ui.spacing_mut().item_spacing.y = 0.0;
+                                            ui.add(egui::Label::new(RichText::new(*lbl).size(d.small).color(p.dim)).truncate());
+                                            ui.add(egui::Label::new(RichText::new(val).size(d.tile).color(p.text).family(bold())).truncate());
+                                        });
+                                }
+                            });
+                        }
+                    });
+
+                    // controls
+                    section(ui, &p, d, |ui| {
+                        let g = d.gap * 0.6;
+                        ui.spacing_mut().item_spacing = Vec2::new(g, g);
+                        let en = |c: &str| port_open && if c == "power_on" { !live } else { live };
+                        let fs = d.font - 1.0;
+                        let operate = st["operate"] == true;
+                        ui.horizontal(|ui| {
+                            let w = row_w(ui, 2, g);
+                            let (t, fg, ln) = if operate { ("GO STANDBY", p.green_ink, p.ok_line) } else { ("GO OPERATE", p.red_ink, p.danger_line) };
+                            if button(ui, t, w, d.main_h, d.font + 1.0, fg, p.panel2, ln, en("operate"), d.radius) {
+                                self.net.send("operate");
+                            }
+                            // While a tune runs the button says where it is, in steady amber
+                            // (the header chip blinks): armed and waiting for a carrier, or
+                            // searching with a seconds count.
+                            let (tt, tf, tbg, tln) = match tune {
+                                TuneView::Idle => ("TUNE".to_string(), p.text, p.tune_bg, p.tune_line),
+                                // TUNE is a toggle: while armed the button cancels (the chip shows ARMED).
+                                TuneView::Armed => ("CANCEL TUNE".to_string(), p.amber_ink, p.warn_bg, p.warn_line),
+                                TuneView::Tuning { since } => {
+                                    // Live ATU SWR while the tuner searches.
+                                    let swr = vnum(&st["swrAtu"]);
+                                    let t = if swr > 0.0 {
+                                        format!("TUNING\u{2026} SWR {swr:.2}")
+                                    } else {
+                                        format!("TUNING\u{2026} {} s", since.elapsed().as_secs())
+                                    };
+                                    (t, p.amber_ink, p.warn_bg, p.warn_line)
+                                }
+                            };
+                            // The amp ignores TUNE in OPERATE: only offer it in STANDBY.
+                            let b = egui::Button::new(RichText::new(&tt).size(d.font + 1.0).color(tf).family(bold()))
+                                .fill(tbg)
+                                .stroke(Stroke::new(1.0_f32, tln))
+                                .corner_radius(CornerRadius::same(d.radius));
+                            // Nor with a signal present (it won't arm), unless cancelling/tuning.
+                            let tx_busy = st["tx"] == true && tune == TuneView::Idle;
+                            let r = ui.add_enabled_ui(en("tune") && !operate && !tx_busy, |ui| ui.add_sized([w, d.main_h], b)).inner;
+                            if r.clicked() {
+                                self.net.send("tune");
+                            }
+                            if live && operate {
+                                r.on_disabled_hover_text("TUNE works only in STANDBY: press GO STANDBY first");
+                            } else if live && tx_busy {
+                                r.on_disabled_hover_text("Stop transmitting first: TUNE arms only with no signal present");
+                            }
+                        });
+                        let keys = |ui: &mut egui::Ui, net: &Net, list: &[(&str, &str)], fill: Color32| {
+                            ui.horizontal(|ui| {
+                                let w = row_w(ui, list.len(), g);
+                                for (label, cmd) in list {
+                                    if button(ui, label, w, d.btn_h, fs, p.text, fill, p.line, en(cmd), d.radius) {
+                                        net.send(cmd);
+                                    }
+                                }
+                            });
+                        };
+                        keys(ui, &self.net, &[("INPUT", "input"), ("BAND −", "band_down"), ("BAND +", "band_up"), ("ANT", "antenna"),
+                            (if self.prefs.compact { "POWER" } else { "POWER L/M/H" }, "power")], p.panel2);
+
+                        ui.horizontal(|ui| {
+                            let w = row_w(ui, 2, g);
+                            if button(ui, "POWER ON", w, d.btn_h, fs, p.text, p.on_bg, p.on_line, en("power_on"), d.radius) {
+                                self.net.send("power_on");
+                            }
+                            if button(ui, "SWITCH OFF", w, d.btn_h, fs, p.text, p.danger_bg, p.danger_line, en("switch_off"), d.radius) {
+                                self.confirm_off = true;
+                            }
+                        });
+                    });
+                    body_h = ui.min_rect().height();
+                });
+            });
+
+        // Fit the window's height to the content (the width stays the user's). Grows when a
+        // section is opened or a banner appears, shrinks back afterwards; never beyond the screen.
+        let want = (used_h + body_h + 2.0 * d.gap).ceil();
+        let (cur, maxed, monitor) = ctx.input(|i| {
+            let v = i.viewport();
+            (i.screen_rect(), v.maximized.unwrap_or(false) || v.fullscreen.unwrap_or(false), v.monitor_size)
+        });
+        let want = monitor.map_or(want, |m| want.min(m.y - 60.0));
+        if !maxed && body_h > 0.0 && (cur.height() - want).abs() > 1.0 {
+            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(Vec2::new(cur.width(), want)));
+        }
+
+        if self.confirm_off {
+            let m = egui::Modal::new(egui::Id::new("confirm_off")).show(ctx, |ui| {
+                ui.label(RichText::new("Switch the amplifier OFF?").size(d.font + 1.0).family(bold()));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button(RichText::new("SWITCH OFF").size(d.font).color(p.red_ink).family(bold())).clicked() {
+                        self.net.send("switch_off");
+                        self.confirm_off = false;
+                    }
+                    if ui.button(RichText::new("Cancel").size(d.font)).clicked() {
+                        self.confirm_off = false;
+                    }
+                });
+            });
+            if m.should_close() {
+                self.confirm_off = false;
+            }
+        }
+
+        // Testing aid: --screenshot=file.png
+        if let Some((file, t0, asked)) = &mut self.shot {
+            if !*asked && t0.elapsed() > Duration::from_secs(4) {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
+                *asked = true;
+            }
+            let img = ctx.input(|i| {
+                i.raw.events.iter().find_map(|e| match e {
+                    egui::Event::Screenshot { image, .. } => Some(image.clone()),
+                    _ => None,
+                })
+            });
+            if let Some(img) = img {
+                let [w, h] = img.size;
+                let bytes: Vec<u8> = img.pixels.iter().flat_map(|c| c.to_array()).collect();
+                if let Some(buf) = image::RgbaImage::from_raw(w as u32, h as u32, bytes) {
+                    let _ = buf.save(&*file);
+                }
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+            ctx.request_repaint_after(Duration::from_millis(200));
+        }
+
+        // repaint at least every second (footer, flash timeout)
+        ctx.request_repaint_after(Duration::from_secs(1));
+    }
+}
+
+#[derive(Default)]
+struct Args {
+    server: Option<String>,
+    follow: bool,
+    theme: Option<String>,
+    compact: Option<bool>,
+    screenshot: Option<String>,
+}
+
+fn main() -> eframe::Result {
+    let mut a = Args { follow: true, ..Default::default() };
+    let mut args = std::env::args().skip(1);
+    while let Some(x) = args.next() {
+        if let Some(v) = x.strip_prefix("--server=") {
+            a.server = Some(v.to_string());
+        } else if x == "--server" {
+            a.server = args.next();
+        } else if x == "--no-follow" {
+            a.follow = false;
+        } else if let Some(v) = x.strip_prefix("--theme=") {
+            a.theme = Some(v.to_string());
+        } else if x == "--compact" {
+            a.compact = Some(true);
+        } else if x == "--full" {
+            a.compact = Some(false);
+        } else if let Some(v) = x.strip_prefix("--screenshot=") {
+            a.screenshot = Some(v.to_string());
+        }
+    }
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../public/icon-192.png")).ok();
+    let mut vp = egui::ViewportBuilder::default()
+        .with_title("SPE Expert Dashboard")
+        .with_app_id("spe-dash")
+        .with_inner_size([440.0, 560.0])
+        .with_min_inner_size([300.0, 200.0]);
+    if let Some(i) = icon {
+        vp = vp.with_icon(Arc::new(i));
+    }
+    let opts = eframe::NativeOptions { viewport: vp, renderer: eframe::Renderer::Wgpu, ..Default::default() };
+    eframe::run_native("SPE Dash", opts, Box::new(move |cc| Ok(Box::new(App::new(cc, a)))))
+}
