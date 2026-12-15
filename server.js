@@ -263,8 +263,8 @@ function setOffline() {
 
 // Key commands the browser may send (status/RCU are handled internally).
 const ALLOWED = new Set(['input', 'band_down', 'band_up', 'antenna', 'l_minus', 'l_plus',
-  'c_minus', 'c_plus', 'tune', 'switch_off', 'power', 'display', 'operate', 'cat',
-  'left', 'right', 'set', 'backlight_on', 'backlight_off']);
+  'c_minus', 'c_plus', 'tune', 'switch_off', 'power', 'display', 'operate',
+  'left', 'right', 'backlight_on', 'backlight_off']);
 
 function runCommand(name) {
   if (name === 'power_on') return powerOn();

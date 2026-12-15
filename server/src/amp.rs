@@ -472,6 +472,14 @@ impl Amp {
         if name == "power_on" {
             return self.power_on();
         }
+        // The amp's menus aren't shown by the dashboards, and while one is open the amp ignores
+        // OPERATE and the other keys, so clients may not open them (older clients still offer them).
+        if matches!(name, "set" | "cat") {
+            return Err(format!(
+                "{} is not available: the amp's menus aren't supported here (use SPE's Term software)",
+                name.to_uppercase()
+            ));
+        }
         let code = if self.one_k { proto1k::key_code(name) } else { protocol::key_code(name) };
         let Some(code) = code else {
             return Err(if self.one_k && protocol::key_code(name).is_some() {

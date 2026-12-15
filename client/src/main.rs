@@ -219,7 +219,7 @@ impl App {
         if self.menu_tab == 0 {
             for row in [
                 &[("L −", "l_minus"), ("L +", "l_plus"), ("C −", "c_minus"), ("C +", "c_plus")][..],
-                &[("DISPLAY", "display"), ("CAT", "cat"), ("◀", "left"), ("▶", "right"), ("SET", "set")][..],
+                &[("DISPLAY", "display"), ("◀", "left"), ("▶", "right")][..],
             ] {
                 ui.horizontal(|ui| {
                     for (label, cmd) in row {

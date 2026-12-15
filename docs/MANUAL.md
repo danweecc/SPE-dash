@@ -227,15 +227,16 @@ Open **Tuner / menu keys** for the rest of the front panel:
 
 ![Tuner / menu keys and audio alerts opened](images/web-keys-open.png)
 
-**L −**, **L +**, **C −**, **C +** (manual tuner adjustment), **DISPLAY**, **CAT**, **◀**, **▶**,
-**SET** (the amp's menu), **BACKLIGHT ON** and **BACKLIGHT OFF**.
+**L −**, **L +**, **C −**, **C +** (manual tuner adjustment), **DISPLAY**, **◀**, **▶**,
+**BACKLIGHT ON** and **BACKLIGHT OFF**.
 
-**The SET and CAT menus are not supported.** The keys are sent, but the dashboard doesn't show
-the amp's menu screens, so you can't see or change the amp's settings (SET) or its transceiver
-link (CAT) from here. Set those up on the amp itself and use SPE-Dash to view and operate it. To
-change them remotely, use SPE's Term software (KTerm) for now; it can share the port with the
-server (see [Sharing the port with KTerm](#sharing-the-port-with-kterm)). Menu support may be
-added if there is enough demand.
+**There is no SET or CAT key.** The dashboard can't show the amp's menu screens, and while a menu
+is open the amp ignores OPERATE and the other keys, so those two keys are left out (the server
+refuses them too, if an older app sends them). Set up the amp's options (SET) and its transceiver
+link (CAT) on the amp itself and use SPE-Dash to view and operate it. To change them remotely,
+use SPE's Term software (KTerm) for now; it can share the port with the server (see
+[Sharing the port with KTerm](#sharing-the-port-with-kterm)). Menu support may be added if there
+is enough demand.
 
 ### Power on and off
 
@@ -373,7 +374,7 @@ the computer wired to the amp.
 
 - Same layout, themes, compact view, keys and sounds as the web page. Sounds work without a
   click.
-- The **MENU** button in the header opens three tabs: **KEYS** (the tuner and menu keys; the menu
+- The **MENU** button in the header opens three tabs: **KEYS** (the tuner keys, DISPLAY and backlight; the menu
   stays open while you press, so L and C can be stepped repeatedly), **AUDIO** (SWR threshold
   and sound tests) and **SERVER** (the server address; type it and press CONNECT or Enter, and
   the [temperature unit](#temperature-units): AUTO, °C or °F).
