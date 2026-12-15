@@ -138,6 +138,23 @@ struct Amp {
     temp_guess: Option<char>,
     /// Opens the serial port (a simulated amp in the tests).
     opener: Opener,
+    /// After a dashboard OPERATE from STANDBY: see check_operate.
+    operate_watch: Option<OperateWatch>,
+    /// How long OPERATE gets to show in STATUS, and how long DISPLAY gets to close a menu.
+    operate_wait: Duration,
+    menu_exit_wait: Duration,
+}
+
+/// Stuck-in-menu failsafe. While one of the amp's menus (SET) or info pages (CAT) is open, it
+/// ignores OPERATE; a DISPLAY press closes them (and in STANDBY only flips the display page).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum OperateWatch {
+    /// OPERATE queued; STATUS should show OPERATE by then.
+    Waiting(Instant),
+    /// DISPLAY queued to close a menu; OPERATE goes again at this time.
+    Display(Instant),
+    /// OPERATE resent; if STATUS still shows STANDBY by then, give up and tell the clients.
+    Retried(Instant),
 }
 
 type Opener = fn(&str, u32) -> serialport::Result<Box<dyn serialport::SerialPort>>;
@@ -184,6 +201,9 @@ impl Amp {
             auto_logged: [false; 2],
             temp_guess: None,
             opener: open_serial,
+            operate_watch: None,
+            operate_wait: Duration::from_millis(2500),
+            menu_exit_wait: Duration::from_millis(800),
             cfg,
         }
     }
@@ -493,6 +513,10 @@ impl Amp {
         }
         log!("cmd {name}");
         self.queue.push_back((code, name.to_string()));
+        if name == "operate" {
+            let standby = self.status.as_ref().is_some_and(|s| !s.operate);
+            self.operate_watch = standby.then(|| OperateWatch::Waiting(Instant::now() + self.operate_wait));
+        }
         if name == "tune" {
             self.watch_lcd(4000);
         }
@@ -527,6 +551,68 @@ impl Amp {
             (t + Duration::from_millis(3000), false, false),
         ]);
         Ok(())
+    }
+
+    /// Queue a key the clients may not send themselves (DISPLAY, OPERATE for the failsafe).
+    fn queue_key(&mut self, name: &str) {
+        let code = if self.one_k { proto1k::key_code(name) } else { protocol::key_code(name) };
+        if let Some(code) = code {
+            self.queue.push_back((code, name.to_string()));
+            if self.pending.is_none() {
+                self.schedule_poll(Some(0));
+            }
+        }
+    }
+
+    /// The stuck-in-menu failsafe: OPERATE from a dashboard left the amp in STANDBY, so it may
+    /// be showing a menu or info page (opened on the front panel or by KTerm). Press DISPLAY to
+    /// close it, then OPERATE once more; if that fails too, tell the clients.
+    fn check_operate(&mut self, now: Instant) {
+        let Some(w) = self.operate_watch else { return };
+        if !self.online || !self.port_open {
+            self.operate_watch = None;
+            return;
+        }
+        let in_standby = self.status.as_ref().is_some_and(|s| !s.operate);
+        // The 1K-FA shows "WAIT" while it switches to OPERATE (display context 0x1F): not stuck.
+        let switching = self.one_k && self.status.as_ref().is_some_and(|s| s.raw.split(' ').nth(2) == Some("1f"));
+        if switching {
+            match w {
+                OperateWatch::Waiting(_) => self.operate_watch = Some(OperateWatch::Waiting(now + self.operate_wait)),
+                OperateWatch::Retried(_) => self.operate_watch = Some(OperateWatch::Retried(now + self.operate_wait)),
+                OperateWatch::Display(_) => {}
+            }
+            return;
+        }
+        match w {
+            OperateWatch::Waiting(t) if now >= t && self.queue.is_empty() => {
+                if !in_standby {
+                    self.operate_watch = None;
+                    return;
+                }
+                log!("OPERATE ignored: the amp may be in a menu; pressing DISPLAY to leave it, then OPERATE again");
+                self.queue_key("display");
+                self.operate_watch = Some(OperateWatch::Display(now + self.menu_exit_wait));
+            }
+            OperateWatch::Display(t) if now >= t && self.queue.is_empty() && self.pending.is_none() => {
+                if !in_standby {
+                    self.operate_watch = None;
+                    return;
+                }
+                log!("cmd operate (retry after DISPLAY)");
+                self.queue_key("operate");
+                self.operate_watch = Some(OperateWatch::Retried(now + self.operate_wait));
+            }
+            OperateWatch::Retried(t) if now >= t && self.queue.is_empty() => {
+                self.operate_watch = None;
+                if in_standby {
+                    log!("OPERATE refused: the amp stayed in STANDBY, also after DISPLAY");
+                    self.send_all(json!({ "type": "cmd", "cmd": "operate", "ok": false,
+                        "error": "OPERATE refused: the amp stayed in STANDBY (check its front panel)" }));
+                }
+            }
+            _ => {}
+        }
     }
 
     fn set_offline(&mut self) {
@@ -676,6 +762,12 @@ impl Amp {
                 log!("temperature unit: °{u}, guessed from the first reading ({t}){used}");
             }
         }
+        if st.operate {
+            if matches!(self.operate_watch, Some(OperateWatch::Retried(_))) {
+                log!("OPERATE worked after DISPLAY (the amp was in a menu)");
+            }
+            self.operate_watch = None;
+        }
         if !self.online {
             self.online = true;
             log!("amplifier online: {} ({}){}", st.profile.name, st.model, if st.profile.known { "" } else { ", unknown model: meter scales guessed" });
@@ -716,6 +808,7 @@ impl Amp {
         if self.lcd_at.is_some_and(|t| now >= t) {
             self.lcd_tick();
         }
+        self.check_operate(now);
         // Offline watchdog, independent of polling.
         if now >= self.next_watchdog {
             self.next_watchdog = now + Duration::from_secs(1);
@@ -781,6 +874,8 @@ mod tests {
         rx: Vec<u8>,
         tx: VecDeque<u8>,
         keys: Vec<u8>,
+        /// A menu is open: OPERATE is ignored until DISPLAY.
+        menu: bool,
     }
     static SIM: Mutex<Option<Sim>> = Mutex::new(None);
 
@@ -822,7 +917,9 @@ mod tests {
                     [0x81] => {}
                     [0x10, k] => {
                         s.keys.push(*k);
-                        if *k == 0x1c {
+                        if *k == 0x1b {
+                            s.menu = false;
+                        } else if *k == 0x1c && !s.menu {
                             s.operate = !s.operate;
                         }
                     }
@@ -908,6 +1005,30 @@ mod tests {
         until(&mut amp, &mut buf, &|a| a.status.as_ref().is_some_and(|s| s.operate));
         assert_eq!(SIM.lock().unwrap().as_ref().unwrap().keys, vec![0x1c]);
         assert!(amp.run_command("backlight_on").unwrap_err().contains("not available on the 1K-FA"));
+        // Clients can't open the menus.
+        assert!(amp.run_command("set").unwrap_err().contains("not available"));
+        assert!(amp.run_command("cat").unwrap_err().contains("not available"));
+        // Stuck in a menu: OPERATE is ignored, so the server presses DISPLAY and OPERATE again.
+        amp.operate_wait = Duration::from_millis(150);
+        amp.menu_exit_wait = Duration::from_millis(50);
+        amp.run_command("operate").unwrap(); // back to STANDBY
+        until(&mut amp, &mut buf, &|a| a.status.as_ref().is_some_and(|s| !s.operate));
+        SIM.lock().unwrap().as_mut().unwrap().menu = true;
+        amp.run_command("operate").unwrap();
+        until(&mut amp, &mut buf, &|a| a.status.as_ref().is_some_and(|s| s.operate) && a.operate_watch.is_none());
+        assert_eq!(SIM.lock().unwrap().as_ref().unwrap().keys, vec![0x1c, 0x1c, 0x1c, 0x1b, 0x1c]);
+        // Going to STANDBY is never retried, and an OPERATE that works presses nothing more.
+        amp.run_command("operate").unwrap();
+        until(&mut amp, &mut buf, &|a| a.status.as_ref().is_some_and(|s| !s.operate));
+        assert!(amp.operate_watch.is_none());
+        amp.run_command("operate").unwrap();
+        until(&mut amp, &mut buf, &|a| a.status.as_ref().is_some_and(|s| s.operate));
+        let t = Instant::now();
+        while t.elapsed() < Duration::from_millis(300) {
+            amp.tick(&mut buf);
+        }
+        assert!(amp.operate_watch.is_none());
+        assert_eq!(SIM.lock().unwrap().as_ref().unwrap().keys.len(), 7);
         // Temperature unit: guessed °C from the 1K-FA's 30; a setting overrides it and is saved.
         assert_eq!(amp.snapshot()["tempUnit"], "C");
         assert_eq!(amp.snapshot()["status"]["profile"]["tempHot"], 75);
