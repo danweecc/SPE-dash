@@ -10,6 +10,12 @@ its power scale, power levels and meters to match. Those models are tested again
 only, not a real amp yet. The original **1K-FA** speaks an older protocol (9600 baud, binary);
 spe-server detects and supports it too, also tested against a simulator only.
 
+> [!IMPORTANT]
+> **Serial port speed.** The server talks to the amp at a fixed speed: **115200 baud, 8N1** for
+> the 1.3K-FA, 1.5K-FA and 2K-FA, and **9600 baud, 8N1** for the original 1K-FA. Plugged
+> straight into USB, there is nothing to set. If you share the port through a splitter or virtual
+> serial port such as VSPE, set it to that speed. See [Serial port speed](#serial-port-speed).
+
 ![The dashboard while transmitting](docs/images/web-transmit.png)
 
 ## Why
