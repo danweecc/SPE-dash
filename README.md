@@ -81,6 +81,12 @@ Download the installers from the [Releases](../../releases) page. There are two 
    same address under **MENU → SERVER**.
 3. If the dashboard shows the wrong port, pick the amp's port from the menu next to *ONLINE*.
 
+The server uses a fixed serial speed: **115200 baud, 8N1** for the 1.3K-FA, 1.5K-FA and 2K-FA,
+and **9600 baud, 8N1** for the original 1K-FA (it finds out which on its own). With the amp
+plugged straight into USB there is nothing to set. If you share the port through a splitter or
+virtual serial port such as VSPE, set its connection to the amp to that speed. See
+[Serial port speed](docs/MANUAL.md#serial-port-speed) in the manual.
+
 The **[user manual](docs/MANUAL.md)** explains every part of the screen, the controls, the tune
 procedure, the alerts and sounds, the settings, the launchers and troubleshooting.
 
