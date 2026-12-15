@@ -50,6 +50,10 @@ pub struct Config {
     /// Also watch the TUNE LED all the time in STANDBY (catches a front-panel TUNE before the
     /// carrier). Costs one 371-byte LCD frame per lcdTickMs while in STANDBY.
     pub watch_tune_led_in_standby: bool,
+    /// Temperature unit the amp is set to show: "auto" (guess from the first reading after the
+    /// amp comes online: below 58 is °C, 58 or more °F), "C" or "F". STATUS has no unit field.
+    /// Also changeable from the dashboards (saved here).
+    pub temp_unit: String,
     /// Log file (relative to this file's folder); "" = console only. The previous run's log is
     /// kept as <name>.old.<ext>.
     pub log_file: String,
@@ -77,6 +81,7 @@ impl Default for Config {
             disable_rcu_on_connect: false,
             lcd_tick_ms: 300,
             watch_tune_led_in_standby: false,
+            temp_unit: "auto".into(),
             log_file: "logs/server.log".into(),
             public_dir: String::new(),
             debug: false,
@@ -184,24 +189,39 @@ fn only_usb_port() -> Option<String> {
     (usb.len() == 1).then(|| usb[0].clone())
 }
 
-/// Saves the serial port into the settings file, keeping everything else as it is on disk.
-pub fn save_serial_port(path: &Path, port: &str) -> Result<(), String> {
+/// Saves one string setting into the settings file, keeping everything else as it is on disk.
+fn save_key(path: &Path, key: &str, val: &str) -> Result<(), String> {
     let mut v: Value = std::fs::read_to_string(path)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_else(|| serde_json::json!({}));
-    v["serialPort"] = Value::String(port.into());
+    v[key] = Value::String(val.into());
     write_json(path, &v)
 }
 
-/// Saves the detected amp protocol ("fa" or "1k"), keeping everything else as it is on disk.
+/// Saves the serial port into the settings file.
+pub fn save_serial_port(path: &Path, port: &str) -> Result<(), String> {
+    save_key(path, "serialPort", port)
+}
+
+/// Saves the detected amp protocol ("fa" or "1k").
 pub fn save_amp_protocol(path: &Path, proto: &str) -> Result<(), String> {
-    let mut v: Value = std::fs::read_to_string(path)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_else(|| serde_json::json!({}));
-    v["ampProtocol"] = Value::String(proto.into());
-    write_json(path, &v)
+    save_key(path, "ampProtocol", proto)
+}
+
+/// Saves the temperature unit setting ("auto", "C" or "F").
+pub fn save_temp_unit(path: &Path, unit: &str) -> Result<(), String> {
+    save_key(path, "tempUnit", unit)
+}
+
+/// A tempUnit value as "auto", "C" or "F"; None if it is none of those.
+pub fn temp_unit_setting(s: &str) -> Option<&'static str> {
+    match s.trim().to_ascii_uppercase().trim_start_matches('°') {
+        "AUTO" | "" => Some("auto"),
+        "C" => Some("C"),
+        "F" => Some("F"),
+        _ => None,
+    }
 }
 
 pub fn write_json(path: &Path, v: &Value) -> Result<(), String> {
@@ -225,6 +245,7 @@ mod tests {
         assert_eq!((c.serial_port.as_str(), c.http_port, c.poll_ms.standby), ("COM1", 8080, 1000));
         assert_eq!(c.lcd_tick_ms, 300); // missing keys take the defaults
         assert_eq!(c.amp_protocol, "auto");
+        assert_eq!(c.temp_unit, "auto");
         let mut c: Config = serde_json::from_str(old).unwrap();
         keep_older_installs_on_fa(&mut c, old);
         assert_eq!(c.amp_protocol, "fa"); // an existing file without the key: no protocol probing
@@ -237,6 +258,14 @@ mod tests {
     fn partial_poll_ms_keeps_other_defaults() {
         let c: Config = serde_json::from_str(r#"{ "pollMs": { "tx": 100 } }"#).unwrap();
         assert_eq!((c.poll_ms.tx, c.poll_ms.operate), (100, 300));
+    }
+
+    #[test]
+    fn temp_unit_values() {
+        assert_eq!(temp_unit_setting("Auto"), Some("auto"));
+        assert_eq!(temp_unit_setting("f"), Some("F"));
+        assert_eq!(temp_unit_setting("°C"), Some("C"));
+        assert_eq!(temp_unit_setting("K"), None);
     }
 
     #[test]

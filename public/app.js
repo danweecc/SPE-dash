@@ -8,7 +8,7 @@
     if (st.profile) return st.profile;
     const [L, M, H] = OLD_LEVELS[st.model] || [500, 1000, 1500];
     const name = `SPE EXPERT ${st.model.replace('10K', '1K').replace('13K', '1.3K').replace(/^15[KT]$/, '1.5K').replace('20K', '2K')}-FA`;
-    return { name, levelWatts: { L, M, H }, currentScale: { '15K': 60, '15T': 60, '20K': 80 }[st.model] || 50, voltageScale: 60, tempWarn: 60, tempHot: 75 };
+    return { name, levelWatts: { L, M, H }, currentScale: { '15K': 60, '15T': 60, '20K': 80 }[st.model] || 50, voltageScale: 60, tempWarn: 60, tempHot: 75, tempScale: 90 };
   }
   let maxW = 1500;
   let ws, retry = 0, last = null;
@@ -100,6 +100,11 @@
       // POWER ON is only useful while the amp is off; every other key needs it on.
       b.disabled = !m.portOpen || (b.dataset.cmd === 'power_on' ? live : !live);
     });
+    // Temperature unit: the amp's menu setting isn't in STATUS; the server guesses or is told.
+    const tu = $('tempUnit');
+    if (m.tempUnitSetting && document.activeElement !== tu) tu.value = m.tempUnitSetting;
+    $('tempUnitNote').textContent = m.tempUnitSetting === 'auto' ? (m.tempUnit ? `(guessed °${m.tempUnit})` : '(no reading yet)') : '';
+    $('u-temp').textContent = m.tempUnit ? `°${m.tempUnit}` : '°';
     $('foot').textContent = `${m.serialPort} · updates pushed on change · ` +
       `last change ${lastChange} · ` +
       (m.server ? `server ${m.server.version}` : 'Node.js server');
@@ -161,7 +166,7 @@
     setBar('b-current', pct(st.current, 0, prof.currentScale));
     const t = Math.max(st.tempUpper, st.tempLower, st.tempCombiner);
     $('v-temp').textContent = Math.round(t);
-    setBar('b-temp', pct(t, 0, 90));
+    setBar('b-temp', pct(t, 0, prof.tempScale || 90));
     cls($('b-temp'), { hi: t >= prof.tempWarn, bad: t >= prof.tempHot });
 
     $('i-band').textContent = st.band;
@@ -450,6 +455,15 @@
     const r = await (await fetch('/api/port', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ path }) })).json();
     if (!r.ok) flash(r.error);
+    e.target.blur();
+  });
+
+  $('tempUnit').addEventListener('change', async (e) => {
+    try {
+      const r = await (await fetch('/api/temp-unit', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ unit: e.target.value }) })).json();
+      if (!r.ok) flash(r.error);
+    } catch { flash('Temperature unit not saved: server not answering'); }
     e.target.blur();
   });
 

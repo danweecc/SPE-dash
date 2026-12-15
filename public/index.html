@@ -88,7 +88,7 @@ setInterval(() => speTheme.apply(), 5000);
         <div class="bar"><div id="b-current" class="fill a"></div></div>
       </div>
       <div class="meter">
-        <div class="mlabel">TEMP <span class="mval"><b id="v-temp">0</b>°</span></div>
+        <div class="mlabel">TEMP <span class="mval"><b id="v-temp">0</b><span id="u-temp">°</span></span></div>
         <div class="bar"><div id="b-temp" class="fill t"></div></div>
       </div>
     </div>
@@ -149,6 +149,17 @@ setInterval(() => speTheme.apply(), 5000);
         <button id="testOff" type="button">TEST OFF</button>
         <button id="testStby" type="button">TEST STANDBY</button>
         <button id="testTuned" type="button">TEST TUNED</button>
+      </div>
+    </details>
+    <details>
+      <summary>Temperature units</summary>
+      <div class="row">
+        <label class="swrthr" title="The amp's STATUS doesn't say which unit its menu is set to. Auto guesses from the first reading after the amp comes on: below 58 is °C, 58 or more °F.">Amp shows temperatures in
+          <select id="tempUnit">
+            <option value="auto">Auto</option><option value="C">°C</option><option value="F">°F</option>
+          </select>
+          <span id="tempUnitNote"></span>
+        </label>
       </div>
     </details>
     <div class="row power">

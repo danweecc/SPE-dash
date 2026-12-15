@@ -22,6 +22,12 @@ spe-server detects and supports it too, also tested against a simulator only.
 > the amp itself and use SPE-Dash to watch and operate it. To change those settings remotely, use
 > SPE's Term software for now. If enough people ask for it, menu support may be added later.
 
+> [!NOTE]
+> **Temperature in °C or °F.** The amp can show °C or °F (its SET menu), but its status doesn't
+> say which. The server guesses from the first reading after the amp comes on: **below 58 is °C,
+> 58 or more is °F**. If it guesses wrong, pick °C or °F under *Temperature units* on the page
+> (native app: MENU → SERVER). See [Temperature units](docs/MANUAL.md#temperature-units).
+
 ![The dashboard while transmitting](docs/images/web-transmit.png)
 
 ## Why
@@ -59,7 +65,7 @@ that works across the network:
 ## Features
 
 - Live meters: output power with peak hold (the scale follows the LOW / MID / HIGH power level),
-  antenna and ATU SWR, PA voltage and current, temperature.
+  antenna and ATU SWR, PA voltage and current, temperature (°C or °F, detected automatically).
 - Band, input, antenna, ATU, power level and memory bank at a glance.
 - All the amp's keys, including the tuner and menu keys (L/C, DISPLAY, CAT, SET, arrows,
   backlight), plus POWER ON (it pulses the USB control lines, as KTerm does) and SWITCH OFF.

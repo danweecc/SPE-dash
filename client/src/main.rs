@@ -199,7 +199,9 @@ impl App {
 
     /// MENU: one drop-down with tabs for the tuner/menu keys, audio alerts and the server address.
     /// Pressing a key leaves it open, so L/C can be stepped repeatedly; click outside to close it.
-    fn menu(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, port_open: bool, live: bool) {
+    /// `temp_unit`: the server's temperature unit setting ("auto", "C", "F"; "" from an older
+    /// server) and the unit in use ("C", "F", or "" before a reading).
+    fn menu(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, port_open: bool, live: bool, temp_unit: (&str, &str)) {
         let g = 4.0;
         ui.spacing_mut().item_spacing = Vec2::new(g, g);
         let en = |c: &str| port_open && live && !c.is_empty();
@@ -281,6 +283,24 @@ impl App {
                     self.net.set_server(s);
                     self.net.refresh_ports(ui.ctx());
                     ui.close_menu();
+                }
+            });
+            // The amp's °C/°F menu setting isn't in STATUS: the server guesses it (Auto) or is told.
+            let (setting, unit) = temp_unit;
+            let note = match (setting, unit) {
+                ("", _) => " (this server can't change it)".to_string(),
+                ("auto", "") => " (Auto: no reading yet)".to_string(),
+                ("auto", u) => format!(" (Auto: guessed °{u})"),
+                _ => String::new(),
+            };
+            ui.label(RichText::new(format!("Amp shows temperatures in{note}")).size(fs).color(p.dim));
+            ui.horizontal(|ui| {
+                for (label, v) in [("AUTO", "auto"), ("°C", "C"), ("°F", "F")] {
+                    let on = setting == v;
+                    let (fg, fill, line) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                    if button(ui, label, 62.0, bh, fs, fg, fill, line, !setting.is_empty(), d.radius) && !on {
+                        self.net.set_temp_unit(v, ui.ctx());
+                    }
                 }
             });
         }
@@ -521,6 +541,7 @@ impl eframe::App for App {
         let port_open = ws_up && msg["portOpen"] == true;
         let live = ws_up && msg["online"] == true && st.is_object();
         let serial = vstr(&msg["serialPort"]);
+        let (temp_setting, temp_unit) = (vstr(&msg["tempUnitSetting"]), vstr(&msg["tempUnit"]));
 
         // peak hold: 1.5 s, then falls at 800 W/s
         let now = Instant::now();
@@ -559,7 +580,7 @@ impl eframe::App for App {
         let max_w = (level_w / 100.0f32).ceil() * 100.0;
         let title = if prof["name"].is_string() { vstr(&prof["name"]) } else { old_name.to_string() };
         let (amp_scale, volt_scale) = (pnum("currentScale", old_amps), pnum("voltageScale", 60.0));
-        let (temp_warn, temp_hot) = (pnum("tempWarn", 60.0), pnum("tempHot", 75.0));
+        let (temp_warn, temp_hot, temp_scale) = (pnum("tempWarn", 60.0), pnum("tempHot", 75.0), pnum("tempScale", 90.0));
 
         // ---------- header ----------
         let mut used_h = 0.0f32; // panel heights + body content, to fit the window to it
@@ -640,7 +661,7 @@ impl eframe::App for App {
                     }
                     let mb = egui::Button::new(RichText::new("MENU").size(fs).color(p.text).family(bold()))
                         .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line)).min_size(Vec2::new(0.0, hb));
-                    egui::menu::menu_custom_button(ui, mb, |ui| self.menu(ui, &p, d, port_open, live));
+                    egui::menu::menu_custom_button(ui, mb, |ui| self.menu(ui, &p, d, port_open, live, (&temp_setting, &temp_unit)));
                     let operate = st["operate"] == true;
                     let (t, fg, bg) = if !has_st {
                         ("—", p.dim, p.panel2)
@@ -749,9 +770,9 @@ impl eframe::App for App {
                             bar(&mut c[0], &p, d.bar, pct(v, 0.0, volt_scale), p.blue);
                             meter_label(&mut c[1], &p, d, "I PA", &format!("{i:.1}"), "A", false, "");
                             bar(&mut c[1], &p, d.bar, pct(i, 0.0, amp_scale), p.violet);
-                            meter_label(&mut c[2], &p, d, "TEMP", &format!("{}°", temp.round()), "", false, "");
+                            meter_label(&mut c[2], &p, d, "TEMP", &format!("{}°{temp_unit}", temp.round()), "", false, "");
                             let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
-                            bar(&mut c[2], &p, d.bar, pct(temp, 0.0, 90.0), tc);
+                            bar(&mut c[2], &p, d.bar, pct(temp, 0.0, temp_scale), tc);
                         });
                     });
 

@@ -120,6 +120,7 @@ pub async fn serve(cfg: Config, cfg_path: PathBuf, dir: PathBuf) -> Result<(), S
         .route("/api/status", get(status))
         .route("/api/ports", get(ports))
         .route("/api/port", post(switch_port))
+        .route("/api/temp-unit", post(temp_unit))
         .route("/api/window/{name}", get(window_get).post(window_set))
         .route("/api/prefs/{name}", get(prefs_get).post(prefs_set))
         .route("/api/cmd/{name}", post(cmd))
@@ -220,6 +221,19 @@ async fn switch_port(State(app): State<App>, body: Bytes) -> Response {
         .and_then(|v| v["path"].as_str().map(String::from));
     let v = match path {
         Some(p) => ask(&app, |r| Ctl::SwitchPort(p, r)).await,
+        None => json!({ "ok": false, "error": "bad request" }),
+    };
+    json_resp(ok_code(&v), &v)
+}
+
+/// POST {"unit": "auto" | "C" | "F"}: the temperature unit setting (saved in the settings file).
+async fn temp_unit(State(app): State<App>, body: Bytes) -> Response {
+    let unit = (body.len() <= 1000)
+        .then(|| serde_json::from_slice::<Value>(&body).ok())
+        .flatten()
+        .and_then(|v| v["unit"].as_str().map(String::from));
+    let v = match unit {
+        Some(u) => ask(&app, |r| Ctl::TempUnit(u, r)).await,
         None => json!({ "ok": false, "error": "bad request" }),
     };
     json_resp(ok_code(&v), &v)

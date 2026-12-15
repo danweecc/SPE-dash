@@ -169,7 +169,26 @@ Dashboard" scheduled task and firewall rule for a copy in this folder.
   when the amp isn't transmitting.
 - **V PA** and **I PA**: PA supply voltage (0 to 60 V) and current (0 to 50 A on the 1.3K-FA,
   60 A on the 1.5K-FA, 80 A on the 2K-FA).
-- **TEMP**: the highest of the amp's temperature sensors; amber from 60°, red from 75°.
+- **TEMP**: the highest of the amp's temperature sensors, with its unit (°C or °F); amber from
+  60 °C (140 °F), red from 75 °C (167 °F); the bar runs to 90 °C (194 °F). See
+  [Temperature units](#temperature-units).
+
+### Temperature units
+
+The amp can show its temperatures in °C or °F (a setting in its SET menu), and its status reply
+uses the same unit, but it doesn't say which one. So the server works it out:
+
+- **Auto** (the default): the first temperature reading after the amp comes on decides. **Below
+  58 it's °C, 58 or more it's °F.** A working amp runs at most in the mid-50s °C, and 58 °F is a
+  cold room (about 14 °C), so the two don't overlap in practice. It is guessed again each time the
+  amp comes back on, in case its setting was changed.
+- **°C** or **°F**: set it yourself if Auto guesses wrong (for example an amp in °F starting up in
+  a room colder than 58 °F). Your choice always wins over the guess.
+
+Change it under **Temperature units** on the web page, or **MENU → SERVER** in the native app.
+It is saved on the server (`tempUnit` in its settings file), so every client shows the same. With
+Auto, the page shows what was guessed, e.g. "Auto (guessed °C)", and the server log has a line
+like `temperature unit: °C, guessed from the first reading (31)`.
 
 ### Information tiles
 
@@ -356,7 +375,8 @@ the computer wired to the amp.
   click.
 - The **MENU** button in the header opens three tabs: **KEYS** (the tuner and menu keys; the menu
   stays open while you press, so L and C can be stepped repeatedly), **AUDIO** (SWR threshold
-  and sound tests) and **SERVER** (the server address; type it and press CONNECT or Enter).
+  and sound tests) and **SERVER** (the server address; type it and press CONNECT or Enter, and
+  the [temperature unit](#temperature-units): AUTO, °C or °F).
 - Window size, position and settings are saved by the app (Windows `%APPDATA%\spe-dash`,
   Mac `~/Library/Application Support/spe-dash`).
 - **Closing with the program that started it**: if the app was started by a program that shows a
@@ -422,6 +442,7 @@ defaults, and the file is created with the defaults when it doesn't exist.
 | `cmdTries` / `cmdAckTimeoutMs` / `afterCmdMs` | 1 / 150 / 60 | keys are never resent; read-back delay after a key is acknowledged |
 | `offlineAfterMs` | 4000 | no reply for this long = amp offline |
 | `lcdTickMs` | 300 | LCD-frame interval while following the TUNE LED |
+| `tempUnit` | `auto` | the unit the amp shows temperatures in: `auto` (guessed from the first reading after the amp comes on: below 58 = °C, 58 or more = °F), `C` or `F`. The dashboards change and save it. See [Temperature units](#temperature-units) |
 | `watchTuneLedInStandby` | false | follow the TUNE LED all the time in STANDBY, so a front-panel TUNE shows ARMED |
 | `disableRcuOnConnect` | false | send RCU_OFF on connect (leave off while KTerm shares the port) |
 | `logFile` | `logs/server.log` | `""` = console only; the previous run's log is kept as `server.old.log` |
@@ -542,5 +563,6 @@ scripts and service files).
 | `GET /api/status` | the latest decoded status as JSON |
 | `GET /api/ports` | the available serial ports |
 | `POST /api/port` with `{"path":"COM3"}` | switch to that port (and save it) |
+| `POST /api/temp-unit` with `{"unit":"auto"}` | temperature unit setting: `auto`, `C` or `F` (saved). The status message carries `tempUnit` (`"C"`, `"F"`, or `null` before a reading) and `tempUnitSetting` |
 | `POST /api/cmd/<name>` | press a key: `operate tune input band_down band_up antenna power l_minus l_plus c_minus c_plus display cat left right set backlight_on backlight_off switch_off power_on` |
 | WebSocket `/ws` | pushes `{"type":"status", …}` on every change; send `{"cmd":"<name>"}` to press a key |

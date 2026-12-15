@@ -22,6 +22,8 @@ use tokio::sync::{broadcast, oneshot};
 pub enum Ctl {
     Cmd(String, oneshot::Sender<Value>),
     SwitchPort(String, oneshot::Sender<Value>),
+    /// Temperature unit setting: "auto", "C" or "F".
+    TempUnit(String, oneshot::Sender<Value>),
 }
 
 /// What the web side reads: the latest status message, and a feed of every message.
@@ -132,6 +134,8 @@ struct Amp {
     silent: u32,
     /// Each protocol's first auto try is logged; later rounds (amp off) are not.
     auto_logged: [bool; 2],
+    /// The amp's temperature unit ('C'/'F') guessed from the first reading since it came online.
+    temp_guess: Option<char>,
     /// Opens the serial port (a simulated amp in the tests).
     opener: Opener,
 }
@@ -178,6 +182,7 @@ impl Amp {
             auto: cfg_proto(&cfg).is_none(),
             silent: 0,
             auto_logged: [false; 2],
+            temp_guess: None,
             opener: open_serial,
             cfg,
         }
@@ -203,6 +208,10 @@ impl Amp {
                     }
                     Ctl::SwitchPort(path, r) => {
                         let v = reply(self.switch_port(&path));
+                        let _ = r.send(v);
+                    }
+                    Ctl::TempUnit(unit, r) => {
+                        let v = reply(self.set_temp_unit(&unit));
                         let _ = r.send(v);
                     }
                 }
@@ -352,6 +361,34 @@ impl Amp {
         self.broadcast_status();
         // give the OS a moment to release the old handle
         self.reopen_at = Some(Instant::now() + Duration::from_millis(300));
+        Ok(())
+    }
+
+    /// tempUnit from the settings: "auto", "C" or "F".
+    fn cfg_temp_unit(&self) -> &'static str {
+        config::temp_unit_setting(&self.cfg.temp_unit).unwrap_or("auto")
+    }
+
+    /// The unit the amp's temperatures are in: the setting, else the guess (None: no reading yet).
+    fn temp_unit(&self) -> Option<char> {
+        match self.cfg_temp_unit() {
+            "C" => Some('C'),
+            "F" => Some('F'),
+            _ => self.temp_guess,
+        }
+    }
+
+    /// Change the temperature unit setting and remember it in the settings file.
+    fn set_temp_unit(&mut self, unit: &str) -> Result<(), String> {
+        let u = config::temp_unit_setting(unit).ok_or("temperature unit must be auto, C or F")?;
+        if u != self.cfg_temp_unit() {
+            log!("temperature unit setting: {u}");
+            self.cfg.temp_unit = u.into();
+            if let Err(e) = config::save_temp_unit(&self.cfg_path, u) {
+                log!("could not save the settings file: {e}");
+            }
+        }
+        self.broadcast_status();
         Ok(())
     }
 
@@ -621,6 +658,17 @@ impl Amp {
                 "error": "OFF refused: power is held on by the remote controller (other amp port)" }));
         }
         if !self.online {
+            self.temp_guess = None; // the amp may have been switched to the other unit meanwhile
+        }
+        if self.temp_guess.is_none() {
+            self.temp_guess = protocol::guess_temp_unit(&st);
+            if let Some(u) = self.temp_guess {
+                let t = st.temp_upper.max(st.temp_lower).max(st.temp_combiner);
+                let used = if self.cfg_temp_unit() == "auto" { "" } else { "; not used: tempUnit is set" };
+                log!("temperature unit: °{u}, guessed from the first reading ({t}){used}");
+            }
+        }
+        if !self.online {
             self.online = true;
             log!("amplifier online: {} ({}){}", st.profile.name, st.model, if st.profile.known { "" } else { ", unknown model: meter scales guessed" });
         }
@@ -675,6 +723,7 @@ impl Amp {
     // ---------- out ----------
 
     fn snapshot(&self) -> Value {
+        let unit = self.temp_unit();
         json!({
             "type": "status",
             "online": self.online,
@@ -682,7 +731,16 @@ impl Amp {
             "portError": self.port_error,
             "serialPort": self.cfg.serial_port,
             "lastSeen": self.last_seen,
-            "status": self.status,
+            "status": self.status.as_ref().map(|st| {
+                let mut st = st.clone();
+                if unit == Some('F') {
+                    st.profile = st.profile.in_fahrenheit();
+                }
+                st
+            }),
+            // "C", "F" or null (auto and no reading yet); tempUnitSetting: "auto", "C" or "F".
+            "tempUnit": unit.map(String::from),
+            "tempUnitSetting": self.cfg_temp_unit(),
             "stats": self.stats,
             "tuneLed": self.tune_led,
             "server": { "version": env!("CARGO_PKG_VERSION"), "built": env!("BUILD_DATE") },
@@ -842,6 +900,15 @@ mod tests {
         until(&mut amp, &mut buf, &|a| a.status.as_ref().is_some_and(|s| s.operate));
         assert_eq!(SIM.lock().unwrap().as_ref().unwrap().keys, vec![0x1c]);
         assert!(amp.run_command("backlight_on").unwrap_err().contains("not available on the 1K-FA"));
+        // Temperature unit: guessed °C from the 1K-FA's 30; a setting overrides it and is saved.
+        assert_eq!(amp.snapshot()["tempUnit"], "C");
+        assert_eq!(amp.snapshot()["status"]["profile"]["tempHot"], 75);
+        amp.set_temp_unit("f").unwrap();
+        let snap = amp.snapshot();
+        assert_eq!((snap["tempUnit"].as_str(), snap["tempUnitSetting"].as_str()), (Some("F"), Some("F")));
+        assert_eq!(snap["status"]["profile"]["tempHot"], 167);
+        assert!(std::fs::read_to_string(&cfg_path).unwrap().contains(r#""tempUnit": "F""#));
+        assert!(amp.set_temp_unit("K").is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

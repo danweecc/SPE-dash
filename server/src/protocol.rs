@@ -144,6 +144,9 @@ pub struct Profile {
     pub temp_warn: f64,
     #[serde(serialize_with = "js_num")]
     pub temp_hot: f64,
+    /// Full scale of the temperature meter, in the amp's unit (see `in_fahrenheit`).
+    #[serde(serialize_with = "js_num")]
+    pub temp_scale: f64,
     /// False for an ID this build doesn't know: the values are a guess.
     pub known: bool,
 }
@@ -179,6 +182,7 @@ pub fn profile(id: &str) -> Profile {
                 voltage_scale: 60.0,
                 temp_warn: 60.0,
                 temp_hot: 75.0,
+                temp_scale: 90.0,
                 known: false,
             };
         }
@@ -191,8 +195,31 @@ pub fn profile(id: &str) -> Profile {
         voltage_scale: 60.0,
         temp_warn: 60.0,
         temp_hot: 75.0,
+        temp_scale: 90.0,
         known,
     }
+}
+
+impl Profile {
+    /// The temperature limits converted for an amp set to show °F (its STATUS then reports °F).
+    pub fn in_fahrenheit(mut self) -> Self {
+        let f = |c: f64| (c * 9.0 / 5.0 + 32.0).round();
+        self.temp_warn = f(self.temp_warn);
+        self.temp_hot = f(self.temp_hot);
+        self.temp_scale = f(self.temp_scale);
+        self
+    }
+}
+
+/// Readings at or above this are taken as °F when guessing the amp's unit: a working amp runs
+/// at most in the mid-50s °C, and 58 °F is a cold room (about 14 °C).
+pub const FAHRENHEIT_FROM: f64 = 58.0;
+
+/// The amp's temperature unit ('C' or 'F') guessed from a reading; None while it reads 0
+/// (no reading yet). STATUS carries no unit field.
+pub fn guess_temp_unit(st: &Status) -> Option<char> {
+    let t = st.temp_upper.max(st.temp_lower).max(st.temp_combiner);
+    (t > 0.0).then_some(if t >= FAHRENHEIT_FROM { 'F' } else { 'C' })
 }
 
 /// Numbers as JavaScript prints them: whole values without ".0" (the clients show some as-is).
@@ -485,6 +512,21 @@ mod tests {
         assert_eq!((st.atu.as_str(), st.atu_text.as_str()), ("a", "ATU ON"));
         assert_eq!((st.level_text.as_str(), st.temp_upper), ("LOW", 25.0));
         assert_eq!((st.warning_text.as_str(), st.alarm_text.as_str()), ("", ""));
+    }
+
+    #[test]
+    fn guesses_the_temperature_unit() {
+        let mut st = parse_status(RAW).unwrap();
+        assert_eq!(guess_temp_unit(&st), Some('C')); // 25
+        st.temp_upper = 57.0;
+        assert_eq!(guess_temp_unit(&st), Some('C'));
+        st.temp_upper = 0.0;
+        st.temp_lower = 58.0;
+        assert_eq!(guess_temp_unit(&st), Some('F'));
+        st.temp_lower = 0.0;
+        assert_eq!(guess_temp_unit(&st), None); // no reading yet
+        let p = profile("20K").in_fahrenheit();
+        assert_eq!((p.temp_warn, p.temp_hot, p.temp_scale), (140.0, 167.0, 194.0));
     }
 
     #[test]

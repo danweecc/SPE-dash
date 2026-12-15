@@ -196,6 +196,26 @@ impl Net {
             ctx.request_repaint();
         });
     }
+
+    /// Temperature unit setting on the server: "auto", "C" or "F".
+    pub fn set_temp_unit(&self, unit: &str, ctx: &eframe::egui::Context) {
+        let (shared, base, ctx, unit) = (self.shared.clone(), self.server(), ctx.clone(), unit.to_string());
+        std::thread::spawn(move || {
+            let r = ureq::post(&format!("{base}/api/temp-unit"))
+                .timeout(Duration::from_secs(5))
+                .send_json(json!({ "unit": unit }));
+            let v: Value = match r {
+                Ok(r) => r.into_json().unwrap_or_default(),
+                Err(ureq::Error::Status(_, r)) => r.into_json().unwrap_or_default(),
+                Err(e) => json!({ "ok": false, "error": e.to_string() }),
+            };
+            if v["ok"] != true {
+                let err = v["error"].as_str().unwrap_or("temperature unit not saved").to_string();
+                shared.lock().unwrap().flash = Some((err, Instant::now()));
+            }
+            ctx.request_repaint();
+        });
+    }
 }
 
 /// "http://host:port" -> host:port for the TCP connection.
