@@ -238,6 +238,13 @@ use SPE's Term software (KTerm) for now; it can share the port with the server (
 [Sharing the port with KTerm](#sharing-the-port-with-kterm)). Menu support may be added if there
 is enough demand.
 
+**If the amp is left in a menu**, it ignores OPERATE until the menu is closed. When you press
+OPERATE and the amp stays in STANDBY for 2.5 seconds, the server checks the amp's screen. If a
+menu is open (on a 1.3K, 1.5K or 2K-FA it reads the screen; on a 1K-FA its status says so), it
+presses DISPLAY once to close the menu and then OPERATE again. If no menu is open, it doesn't
+press DISPLAY (outside a menu that only cycles the display), and the dashboard shows "OPERATE
+refused". Settings you were changing in that menu are not saved.
+
 ### Power on and off
 
 - **POWER ON**: the amp's protocol has no "on" command. Like SPE's own software, the server

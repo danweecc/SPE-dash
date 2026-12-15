@@ -10,7 +10,9 @@
 //!   LCD    : AA AA AA 6A <367 bytes>: one screen per RCU_ON (0x80) request, 371 bytes in all
 //!            (measured 2026-12-03; nothing more until the next RCU_ON). Text is ASCII - 0x20.
 //!            Payload byte 4, bit 0x40 CLEAR = front-panel TUNE LED on (armed or tuning;
-//!            from vu2cpl/spe-remote, confirmed on this amp).
+//!            from vu2cpl/spe-remote, confirmed on this amp). Bit 0x20 CLEAR = a SET menu page
+//!            is open (its green LED; captured on a 1.3K-FA 2026-12-15: menus 0xD8, the
+//!            STANDBY screen 0xF8, OPERATE 0xE8).
 
 use serde::Serialize;
 
@@ -370,7 +372,8 @@ pub fn lcd_text(p: &[u8]) -> String {
 pub enum Frame {
     Status(Status),
     Ack(u8),
-    Lcd { tune_led: bool, text: String },
+    /// `menu`: a SET menu page is open (the amp ignores OPERATE until DISPLAY closes it).
+    Lcd { tune_led: bool, menu: bool, text: String },
     /// Why, and the bytes (for the debug log).
     Bad(&'static str, Vec<u8>),
 }
@@ -457,7 +460,7 @@ impl Parser {
                         return;
                     }
                     let p = &self.buf[4..LCD_FRAME_LEN];
-                    out.push(Frame::Lcd { tune_led: p[4] & 0x40 == 0, text: lcd_text(p) });
+                    out.push(Frame::Lcd { tune_led: p[4] & 0x40 == 0, menu: p[4] & 0x20 == 0, text: lcd_text(p) });
                     self.buf.drain(..LCD_FRAME_LEN);
                 }
                 _ => {
@@ -587,7 +590,7 @@ mod tests {
         bytes.extend([0xaa, 0xaa, 0xaa, 0x01, 0x09, 0x09]); // TUNE ack
         let mut lcd = vec![0u8; LCD_FRAME_LEN];
         lcd[..4].copy_from_slice(&[0xaa, 0xaa, 0xaa, 0x6a]);
-        lcd[8] = 0x00; // TUNE LED on
+        lcd[8] = 0x20; // TUNE LED on, no menu
         for (i, c) in "Standby".bytes().enumerate() {
             lcd[20 + i] = c - 0x20;
         }
@@ -599,7 +602,7 @@ mod tests {
         }
         assert!(matches!(&out[0], Frame::Status(s) if s.raw == format!("{RAW:<67}")));
         assert_eq!(out[1], Frame::Ack(0x09));
-        assert_eq!(out[2], Frame::Lcd { tune_led: true, text: "Standby".into() });
+        assert_eq!(out[2], Frame::Lcd { tune_led: true, menu: false, text: "Standby".into() });
         assert_eq!(out.len(), 3);
     }
 
@@ -634,9 +637,43 @@ mod tests {
     fn lcd_led_off_when_bit_set() {
         let mut lcd = vec![0u8; LCD_FRAME_LEN];
         lcd[..4].copy_from_slice(&[0xaa, 0xaa, 0xaa, 0x6a]);
-        lcd[8] = 0x40;
+        lcd[8] = 0x60;
         let mut out = Vec::new();
         Parser::default().push(&lcd, &mut out);
-        assert!(matches!(out[0], Frame::Lcd { tune_led: false, .. }));
+        assert!(matches!(out[0], Frame::Lcd { tune_led: false, menu: false, .. }));
+    }
+
+    /// LCD frames captured from a 1.3K-FA (2026-12-15): the SET > OTHER SETTINGS page and the
+    /// normal STANDBY screen (payload after AA AA AA 6A, checksum included).
+    const LCD_MENU: &str = "0195fe01d88d8d8d8d8d8d8d8d8d8d8d8d002f342825320033253434292e2733008d8d8d8d8d8d8d8d8d8d8d8d0000000000000000000000000000000000000000000000000000000000000000000000000000000000003bae3d00222e2b00210000000000003b003d0032252d2f342500212e3400333729342328000000003b003d00222e2b00220000000000003b003d00332f1232002d2134322938000000000000000000000000000000000000000000000000003b003d00232f2d22292e25320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003321362500008d8d8d00332534002d252d2f32390022212e2b00262f3200212e34252e2e21330f213435008d8d8d003b999a3d3b9b9c3d1a33252c25233400000000000000000000003b3325343d1a2328212e27250000040404040404040404040404000000000000000000000000000000000000000000000000000000ac29";
+    const LCD_STANDBY: &str = "0195fe01f8b0b1b2b3b3b3b3b4b5b3b6b7b3b8b9bab3b3b3b89f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9fa2bbbcbdbebebebfc0c1c2c3c1c2c4c5c2c2c2c2c600000025383025323400110e132b0d26210000a1c7c8c9c9c9c9cac6c2cbccc2cdcecfcfcfcfd0c2000000334f4c49440033544154450000000000a1d1d2d2d2d2d3d4c2d5d6d2d7d8d9d2d2d2dadbc200000026554c4c59002155544f4d4154494300a1dcbebebebebedddedfbebebebebebe003354414e44425900a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a38d8d8d8e8d8d8d8d8e8d8d8d8e8d8d8d8e8d8d8d8d8d8e8d8d8d8d8d8e8d8d8d8d8d8e8d8d8d8d8d292e008f22212e248f212e348f222e2b8f00232134008f002f3534008f00333732008f0034252d300011008f0014104d8f0011008f0021008f2b252e37248f002c2f37008f0d0d0e0d0d8f001213aa23000000000000000000000000000000000000000000000000000000000000000000000000000000003a92";
+
+    fn lcd_frame(hex: &str) -> Vec<u8> {
+        let mut f = vec![0xaa, 0xaa, 0xaa, 0x6a];
+        f.extend((0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()));
+        assert_eq!(f.len(), LCD_FRAME_LEN);
+        f
+    }
+
+    #[test]
+    fn lcd_shows_an_open_menu() {
+        let mut p = Parser::default();
+        let mut out = Vec::new();
+        p.push(&lcd_frame(LCD_MENU), &mut out);
+        p.push(&lcd_frame(LCD_STANDBY), &mut out);
+        match &out[0] {
+            Frame::Lcd { tune_led, menu, text } => {
+                assert!(!tune_led && *menu);
+                assert!(text.starts_with("OTHER SETTINGS"), "{text}");
+            }
+            f => panic!("{f:?}"),
+        }
+        match &out[1] {
+            Frame::Lcd { tune_led, menu, text } => {
+                assert!(!tune_led && !menu);
+                assert!(text.contains("EXPERT 1.3K-FA") && text.contains("Standby"), "{text}");
+            }
+            f => panic!("{f:?}"),
+        }
     }
 }

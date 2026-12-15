@@ -51,9 +51,9 @@ async function snap(label) {
   const f = status ? status.split(',').map((s) => s.trim()) : [];
   const at = f.findIndex((s) => /^\d\d[A-Z]$/.test(s));
   const st = at < 0 ? 'no STATUS' : `${f[at] } ${f[at + 1] === 'O' ? 'OPERATE' : 'STANDBY'} ${f[at + 2]} warn=${f[at + 17]}`;
-  log(`[${label}]`, st, '|', lcd ? `led=${(lcd[4] & 0x40) === 0 ? 'ON' : 'off'} | ${text(lcd)}` : 'no LCD frame');
+  log(`[${label}]`, st, '|', lcd ? `led=${(lcd[4] & 0x40) === 0 ? 'ON' : 'off'} menu=${(lcd[4] & 0x20) === 0 ? 'YES' : 'no'} | ${text(lcd)}` : 'no LCD frame');
   if (lcd) out.write(`        hex ${lcd.toString('hex')}\n`);
-  return { operate: at >= 0 && f[at + 1] === 'O', ok: at >= 0, text: lcd ? text(lcd) : '' };
+  return { operate: at >= 0 && f[at + 1] === 'O', ok: at >= 0, text: lcd ? text(lcd) : '', menu: !!lcd && (lcd[4] & 0x20) === 0 };
 }
 
 async function press(k, label) { port.write(pkt(KEY[k])); await sleep(1200); return snap(`${label}: after ${k.toUpperCase()}`); }
@@ -61,7 +61,9 @@ async function press(k, label) { port.write(pkt(KEY[k])); await sleep(1200); ret
 port.open(async (err) => {
   if (err) { console.error('open failed:', err.message); process.exit(1); }
   log(`${path}: menu probe, writing ${outPath}`);
-  const base = await snap('baseline');
+  let base = await snap('baseline');
+  if (base.menu) { log('a menu is open (LCD byte 4 bit 0x20 clear): pressing DISPLAY first'); base = await press('display', 'leave menu'); }
+  if (base.menu) { log('still in a menu: stopping'); return finish(); }
   if (!base.ok) { log('no STATUS: is the amp on? stopping'); return finish(); }
   if (base.operate) { log('amp is in OPERATE: put it in STANDBY first. stopping'); return finish(); }
   const same = (t) => t.replace(/[0-9]/g, '#') === base.text.replace(/[0-9]/g, '#');

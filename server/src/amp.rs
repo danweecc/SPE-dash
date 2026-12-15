@@ -143,6 +143,8 @@ struct Amp {
     /// How long OPERATE gets to show in STATUS, and how long DISPLAY gets to close a menu.
     operate_wait: Duration,
     menu_exit_wait: Duration,
+    /// From the latest LCD frame: a SET menu page is open. Cleared before each check.
+    lcd_menu: Option<bool>,
 }
 
 /// Stuck-in-menu failsafe. While one of the amp's menus (SET) or info pages (CAT) is open, it
@@ -151,6 +153,8 @@ struct Amp {
 enum OperateWatch {
     /// OPERATE queued; STATUS should show OPERATE by then.
     Waiting(Instant),
+    /// Still STANDBY: an LCD frame was asked for, to see whether a menu is open (newer models).
+    Checking(Instant),
     /// DISPLAY queued to close a menu; OPERATE goes again at this time.
     Display(Instant),
     /// OPERATE resent; if STATUS still shows STANDBY by then, give up and tell the clients.
@@ -204,6 +208,7 @@ impl Amp {
             operate_watch: None,
             operate_wait: Duration::from_millis(2500),
             menu_exit_wait: Duration::from_millis(800),
+            lcd_menu: None,
             cfg,
         }
     }
@@ -564,55 +569,79 @@ impl Amp {
         }
     }
 
-    /// The stuck-in-menu failsafe: OPERATE from a dashboard left the amp in STANDBY, so it may
-    /// be showing a menu or info page (opened on the front panel or by KTerm). Press DISPLAY to
-    /// close it, then OPERATE once more; if that fails too, tell the clients.
+    /// The stuck-in-menu failsafe: OPERATE from a dashboard left the amp in STANDBY. If it is
+    /// showing a menu (opened on the front panel or by KTerm), it ignores OPERATE: press DISPLAY
+    /// once to close it, then OPERATE once more. DISPLAY is pressed only when a menu is seen (LCD
+    /// frame, or the 1K-FA's display context) or the amp sends no LCD frame to check, because
+    /// outside a menu it flips the display page. If OPERATE still fails, tell the clients.
     fn check_operate(&mut self, now: Instant) {
         let Some(w) = self.operate_watch else { return };
         if !self.online || !self.port_open {
             self.operate_watch = None;
             return;
         }
-        let in_standby = self.status.as_ref().is_some_and(|s| !s.operate);
-        // The 1K-FA shows "WAIT" while it switches to OPERATE (display context 0x1F): not stuck.
-        let switching = self.one_k && self.status.as_ref().is_some_and(|s| s.raw.split(' ').nth(2) == Some("1f"));
-        if switching {
+        let st = self.status.as_ref();
+        let in_standby = st.is_some_and(|s| !s.operate);
+        // 1K-FA display context (STATUS byte 2): 0x1F "WAIT" while switching to OPERATE (not
+        // stuck); 0x03, 0x05 and 0x07-0x0E info and setup pages; 0x1D the alarm history.
+        let ctx = st.filter(|_| self.one_k).and_then(|s| s.raw.split(' ').nth(2)).and_then(|h| u8::from_str_radix(h, 16).ok());
+        if ctx == Some(0x1f) {
             match w {
                 OperateWatch::Waiting(_) => self.operate_watch = Some(OperateWatch::Waiting(now + self.operate_wait)),
                 OperateWatch::Retried(_) => self.operate_watch = Some(OperateWatch::Retried(now + self.operate_wait)),
-                OperateWatch::Display(_) => {}
+                _ => {}
+            }
+            return;
+        }
+        if !in_standby {
+            if !matches!(w, OperateWatch::Display(_)) || self.queue.is_empty() {
+                self.operate_watch = None;
             }
             return;
         }
         match w {
             OperateWatch::Waiting(t) if now >= t && self.queue.is_empty() => {
-                if !in_standby {
-                    self.operate_watch = None;
-                    return;
+                if self.one_k {
+                    if ctx.is_some_and(|c| matches!(c, 0x03 | 0x05 | 0x07..=0x0e | 0x1d)) {
+                        self.press_display(now, &format!("display page 0x{:02x}", ctx.unwrap()));
+                    } else {
+                        self.refuse_operate("no menu open");
+                    }
+                } else {
+                    self.lcd_menu = None;
+                    self.watch_lcd(1500);
+                    self.operate_watch = Some(OperateWatch::Checking(now + Duration::from_millis(1500)));
                 }
-                log!("OPERATE ignored: the amp may be in a menu; pressing DISPLAY to leave it, then OPERATE again");
-                self.queue_key("display");
-                self.operate_watch = Some(OperateWatch::Display(now + self.menu_exit_wait));
             }
+            OperateWatch::Checking(t) => match self.lcd_menu {
+                Some(true) => self.press_display(now, "LCD shows a menu"),
+                Some(false) => self.refuse_operate("no menu open"),
+                None if now >= t => self.press_display(now, "no LCD frame to check"),
+                None => {}
+            },
             OperateWatch::Display(t) if now >= t && self.queue.is_empty() && self.pending.is_none() => {
-                if !in_standby {
-                    self.operate_watch = None;
-                    return;
-                }
                 log!("cmd operate (retry after DISPLAY)");
                 self.queue_key("operate");
                 self.operate_watch = Some(OperateWatch::Retried(now + self.operate_wait));
             }
             OperateWatch::Retried(t) if now >= t && self.queue.is_empty() => {
-                self.operate_watch = None;
-                if in_standby {
-                    log!("OPERATE refused: the amp stayed in STANDBY, also after DISPLAY");
-                    self.send_all(json!({ "type": "cmd", "cmd": "operate", "ok": false,
-                        "error": "OPERATE refused: the amp stayed in STANDBY (check its front panel)" }));
-                }
+                self.refuse_operate("also after DISPLAY");
             }
             _ => {}
         }
+    }
+
+    fn press_display(&mut self, now: Instant, why: &str) {
+        log!("OPERATE ignored ({why}): pressing DISPLAY to leave the menu, then OPERATE again");
+        self.queue_key("display");
+        self.operate_watch = Some(OperateWatch::Display(now + self.menu_exit_wait));
+    }
+
+    fn refuse_operate(&mut self, why: &str) {
+        self.operate_watch = None;
+        log!("OPERATE refused: the amp stayed in STANDBY ({why})");
+        self.send_all(json!({ "type": "cmd", "cmd": "operate", "ok": false,
+            "error": "OPERATE refused: the amp stayed in STANDBY (check its front panel)" }));
     }
 
     fn set_offline(&mut self) {
@@ -691,8 +720,9 @@ impl Amp {
                     self.schedule_poll(Some(self.cfg.after_cmd_ms)); // read back the effect of the key
                 }
             }
-            Frame::Lcd { tune_led, text } => {
+            Frame::Lcd { tune_led, menu, text } => {
                 *self.stats.lcd_frames.get_or_insert(0) += 1;
+                self.lcd_menu = Some(menu);
                 if tune_led {
                     self.watch_lcd(5000); // keep watching while armed or tuning
                 }
@@ -876,11 +906,14 @@ mod tests {
         keys: Vec<u8>,
         /// A menu is open: OPERATE is ignored until DISPLAY.
         menu: bool,
+        /// OPERATE is ignored for another reason (no menu: DISPLAY must not be pressed).
+        refuse: bool,
     }
     static SIM: Mutex<Option<Sim>> = Mutex::new(None);
 
-    fn status(operate: bool) -> Vec<u8> {
-        crate::proto1k::tests::status_packet(if operate { 0x12 } else { 0x10 }, 0, 4, 0, 0, 0, 30, 0, 0, 0, 0)
+    fn status(operate: bool, menu: bool) -> Vec<u8> {
+        let ctx = if menu { 0x07 } else if operate { 0x01 } else { 0x00 }; // SETUP OPTIONS
+        crate::proto1k::tests::status_packet(if operate { 0x12 } else { 0x10 }, ctx, 4, 0, 0, 0, 30, 0, 0, 0, 0)
     }
 
     struct FakePort;
@@ -919,13 +952,13 @@ mod tests {
                         s.keys.push(*k);
                         if *k == 0x1b {
                             s.menu = false;
-                        } else if *k == 0x1c && !s.menu {
+                        } else if *k == 0x1c && !s.menu && !s.refuse {
                             s.operate = !s.operate;
                         }
                     }
                     _ => continue,
                 }
-                let st = status(s.operate);
+                let st = status(s.operate, s.menu);
                 s.tx.extend(st);
             }
             Ok(b.len())
@@ -1029,6 +1062,19 @@ mod tests {
         }
         assert!(amp.operate_watch.is_none());
         assert_eq!(SIM.lock().unwrap().as_ref().unwrap().keys.len(), 7);
+        // Refused with no menu open: no DISPLAY (it would only flip the page); the clients are told.
+        amp.run_command("operate").unwrap(); // back to STANDBY
+        until(&mut amp, &mut buf, &|a| a.status.as_ref().is_some_and(|s| !s.operate));
+        SIM.lock().unwrap().as_mut().unwrap().refuse = true;
+        let mut feed = amp.out.feed.subscribe();
+        amp.run_command("operate").unwrap();
+        until(&mut amp, &mut buf, &|a| a.operate_watch.is_none());
+        assert_eq!(SIM.lock().unwrap().as_ref().unwrap().keys[7..], [0x1c, 0x1c]);
+        let mut refused = false;
+        while let Ok(m) = feed.try_recv() {
+            refused |= m.contains("OPERATE refused");
+        }
+        assert!(refused);
         // Temperature unit: guessed °C from the 1K-FA's 30; a setting overrides it and is saved.
         assert_eq!(amp.snapshot()["tempUnit"], "C");
         assert_eq!(amp.snapshot()["status"]["profile"]["tempHot"], 75);
