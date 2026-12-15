@@ -127,10 +127,37 @@ pub async fn serve(cfg: Config, cfg_path: PathBuf, dir: PathBuf) -> Result<(), S
         .fallback(get(static_file))
         .with_state(app);
 
-    let listener = bind(&cfg.http_host, cfg.http_port)?;
-    let shown = if ["0.0.0.0", "::"].contains(&cfg.http_host.as_str()) { "localhost" } else { &cfg.http_host };
-    log!("dashboard on http://{shown}:{}", cfg.http_port);
+    let listener = match bind(&cfg.http_host, cfg.http_port) {
+        // IPv6 turned off (common on a Raspberry Pi): listen on all IPv4 addresses instead.
+        Err(e) if cfg.http_host == "::" => {
+            log!("{e}; using 0.0.0.0 (IPv4) instead");
+            bind("0.0.0.0", cfg.http_port)?
+        }
+        r => r?,
+    };
+    if ["0.0.0.0", "::"].contains(&cfg.http_host.as_str()) {
+        let name = hostname();
+        log!(
+            "dashboard on http://localhost:{0} here, http://{name}:{0} (or this machine's IP address) from other computers",
+            cfg.http_port
+        );
+    } else {
+        log!("dashboard on http://{}:{} (httpHost in the settings limits it to that address)", cfg.http_host, cfg.http_port);
+    }
     axum::serve(listener, router).await.map_err(|e| format!("server stopped: {e}"))
+}
+
+/// This computer's name, for the startup log line.
+fn hostname() -> String {
+    let name = if cfg!(windows) {
+        std::env::var("COMPUTERNAME").unwrap_or_default()
+    } else {
+        std::fs::read_to_string("/proc/sys/kernel/hostname")
+            .or_else(|_| std::fs::read_to_string("/etc/hostname"))
+            .unwrap_or_default()
+    };
+    let name = name.trim();
+    if name.is_empty() { "<this machine's IP address>".into() } else { name.to_lowercase() }
 }
 
 /// "::" listens on IPv6 and IPv4 (dual stack, like Node); anything else as given.

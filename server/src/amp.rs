@@ -252,7 +252,7 @@ impl Amp {
             Err(e) => {
                 // Retried every 3 s: logged once per new error, not on every retry.
                 if e.description != self.port_error {
-                    log!("cannot open {path}: {} (retrying every 3 s)", e.description);
+                    log!("cannot open {path}: {} (retrying every 3 s){}", e.description, perm_hint(&path, &e.description));
                     self.port_error = e.description;
                     self.broadcast_status();
                 }
@@ -844,4 +844,47 @@ mod tests {
         assert!(amp.run_command("backlight_on").unwrap_err().contains("not available on the 1K-FA"));
         let _ = std::fs::remove_dir_all(&dir);
     }
+}
+
+/// After "Permission denied": who owns the port and which groups this program runs with, so the
+/// log says what to fix (e.g. "owned by root:plugdev, mode 660; running with groups dialout").
+#[cfg(target_os = "linux")]
+fn perm_hint(path: &str, err: &str) -> String {
+    use std::os::unix::fs::MetadataExt;
+    if !err.to_lowercase().contains("permission denied") {
+        return String::new();
+    }
+    let Ok(md) = std::fs::metadata(path) else { return String::new() };
+    let groups = std::fs::read_to_string("/etc/group").unwrap_or_default();
+    let name = |gid: u32| {
+        groups
+            .lines()
+            .find_map(|l| {
+                let f: Vec<&str> = l.split(':').collect();
+                (f.len() > 2 && f[2] == gid.to_string()).then(|| f[0].to_string())
+            })
+            .unwrap_or_else(|| gid.to_string())
+    };
+    let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
+    let mine: Vec<String> = status
+        .lines()
+        .find_map(|l| l.strip_prefix("Groups:"))
+        .unwrap_or("")
+        .split_whitespace()
+        .filter_map(|g| g.parse().ok())
+        .map(name)
+        .collect();
+    let mine = if mine.is_empty() { "none".to_string() } else { mine.join(" ") };
+    let owner = if md.uid() == 0 { "root".to_string() } else { md.uid().to_string() };
+    format!(
+        "; the port is owned by {owner}:{}, mode {:o}; this program runs with groups: {mine}. \
+         Add group {} to the service (SupplementaryGroups=)",
+        name(md.gid()),
+        md.mode() & 0o777,
+        name(md.gid())
+    )
+}
+#[cfg(not(target_os = "linux"))]
+fn perm_hint(_: &str, _: &str) -> String {
+    String::new()
 }

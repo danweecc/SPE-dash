@@ -6,9 +6,11 @@ Wants=network-online.target
 [Service]
 # Settings, page settings and the log live in /var/lib/spe-server (config.json, logs/).
 ExecStart=/usr/bin/spe-server --config /var/lib/spe-server/config.json
-# Its own throwaway user, allowed to use serial ports (group dialout) and nothing else.
+# Its own throwaway user, allowed to use serial ports and nothing else. USB serial adapters
+# belong to group dialout; on Raspberry Pi OS 13 (trixie) some belong to plugdev instead.
+# Both groups exist on every Debian-family system (base-passwd).
 DynamicUser=yes
-SupplementaryGroups=dialout
+SupplementaryGroups=dialout plugdev
 StateDirectory=spe-server
 Restart=always
 RestartSec=5
