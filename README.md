@@ -10,6 +10,12 @@ its power scale, power levels and meters to match. Those models are tested again
 only, not a real amp yet. The original **1K-FA** speaks an older protocol (9600 baud, binary);
 spe-server detects and supports it too, also tested against a simulator only.
 
+> [!IMPORTANT]
+> **Serial port speed.** The server talks to the amp at a fixed speed: **115200 baud, 8N1** for
+> the 1.3K-FA, 1.5K-FA and 2K-FA, and **9600 baud, 8N1** for the original 1K-FA. Plugged
+> straight into USB, there is nothing to set. If you share the port through a splitter or virtual
+> serial port such as VSPE, set it to that speed. See [Serial port speed](#serial-port-speed).
+
 ![The dashboard while transmitting](docs/images/web-transmit.png)
 
 ## Why
@@ -80,6 +86,27 @@ Download the installers from the [Releases](../../releases) page. There are two 
 2. Open `http://<that computer's IP>:8080` in a browser, or install the **app** and enter the
    same address under **MENU → SERVER**.
 3. If the dashboard shows the wrong port, pick the amp's port from the menu next to *ONLINE*.
+
+### Serial port speed
+
+The server talks to the amp at a fixed speed for each model. There is no speed setting in the
+dashboard, so anything between the server and the amp must run at this speed:
+
+| Amplifier | Speed | Format |
+| --- | --- | --- |
+| 1.3K-FA | 115200 baud | 8N1, no flow control |
+| 1.5K-FA and 1.5K-FA Taurus | 115200 baud | 8N1, no flow control |
+| 2K-FA | 115200 baud | 8N1, no flow control |
+| 1K-FA (original 1 kW model) | 9600 baud | 8N1, no flow control |
+
+- **Amp connected straight to the server computer by USB** (the 1K-FA through a USB serial
+  adapter on its RS-232 port): nothing to set. The server opens the port at the right speed
+  itself; the speed in Windows Device Manager doesn't matter.
+- **Splitter or virtual serial port** (VSPE, com0com, a network serial server): set its
+  connection to the amp's real port to the speed above, and the virtual port too if it asks.
+- The server works out the model on its own: it tries 115200 first, then 9600 after about 12 s
+  without an answer, and remembers the result. See
+  [Serial port speed](docs/MANUAL.md#serial-port-speed) in the manual for details.
 
 The **[user manual](docs/MANUAL.md)** explains every part of the screen, the controls, the tune
 procedure, the alerts and sounds, the settings, the launchers and troubleshooting.

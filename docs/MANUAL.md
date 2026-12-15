@@ -41,8 +41,38 @@ Contents
   network, and as many as you like can be open at once. Every client sees the same state, and a
   key pressed in one shows its effect in all of them.
 
-The amp's USB port is a serial port (115200 baud, 8N1): `COM3` or similar on Windows,
-`/dev/ttyUSB0` on Linux, `/dev/cu.usbserial-…` on a Mac.
+The amp's USB port is a serial port: `COM3` or similar on Windows, `/dev/ttyUSB0` on Linux,
+`/dev/cu.usbserial-…` on a Mac.
+
+### Serial port speed
+
+The server talks to each model at a fixed speed. There is no speed setting in the dashboard or
+on the command line, so anything between the server and the amp has to run at this speed:
+
+| Amplifier | Speed | Format | Protocol (`ampProtocol`) |
+| --- | --- | --- | --- |
+| 1.3K-FA | 115200 baud | 8N1, no flow control | `fa` |
+| 1.5K-FA and 1.5K-FA Taurus | 115200 baud | 8N1, no flow control | `fa` |
+| 2K-FA | 115200 baud | 8N1, no flow control | `fa` |
+| 1K-FA (the original 1 kW model) | 9600 baud | 8N1, no flow control | `1k` |
+
+- **Amp connected straight to the server computer** (its USB port, or for the 1K-FA its RS-232
+  port through a USB serial adapter): nothing to set. The port shows up as a COM port, and the
+  server opens it at the speed in the table each time. The speed shown in Windows Device Manager's port properties is
+  only a default for programs that don't choose one, and the server always chooses.
+- **Port splitter or virtual serial port** (VSPE, com0com, a network serial server and so on):
+  set the splitter's connection to the amp's real port to the speed in the table. The server
+  opens the virtual port at the same speed, so set the virtual port to it as well if your
+  splitter asks.
+- **Model detection**: with `ampProtocol` on `auto` (the default) the server first tries the
+  1.3K/1.5K/2K-FA protocol at 115200 baud. After 6 unanswered requests in a row (about 12 s
+  while the amp is off) it reopens the port at 9600 baud and tries the 1K-FA protocol, and keeps
+  alternating until an amp answers. The first answer saves `fa` or `1k` in `config.json`, and
+  the log shows `opened COM3 @ 115200 (…)` with the speed in use. If you know the model, set
+  `ampProtocol` yourself so the server never tries the other speed.
+
+`baudRate` in `config.json` (default 115200) changes the speed used for the 1.3K/1.5K/2K-FA. Leave
+it at 115200 unless your amp or splitter needs something else. The 1K-FA always uses 9600.
 
 ## 2. Installing
 
@@ -376,7 +406,7 @@ defaults, and the file is created with the defaults when it doesn't exist.
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `serialPort` | `COM3` | the amp's port (`/dev/ttyUSB0` on Linux). The dashboard's port menu changes and saves it |
-| `baudRate` | 115200 | for the 1.3K-FA, 1.5K-FA and 2K-FA (the 1K-FA always uses 9600) |
+| `baudRate` | 115200 | serial speed for the 1.3K-FA, 1.5K-FA and 2K-FA; leave it at 115200 (the 1K-FA always uses 9600). See [Serial port speed](#serial-port-speed) |
 | `ampProtocol` | `auto` | `fa` for the 1.3K-FA, 1.5K-FA and 2K-FA; `1k` for the original 1K-FA. With `auto`, until an amp answers the server alternates between the two (about 12 s each), then saves what it found here. A settings file from an older version, without this key, stays on `fa` |
 | `httpHost` | `::` | listen address: `::` = all addresses (IPv6 and IPv4), `127.0.0.1` = this computer only |
 | `httpPort` | 8080 | dashboard and WebSocket port |
@@ -399,7 +429,8 @@ option.
 ### Sharing the port with KTerm
 
 To run SPE's KTerm at the same time, put a port splitter such as VSPE between them and point the
-server at the splitter's port. While KTerm is open it puts the amp in remote (RCU) mode and the
+server at the splitter's port. Set the splitter's connection to the amp to 115200 baud, 8N1
+(9600 for a 1K-FA; see [Serial port speed](#serial-port-speed)). While KTerm is open it puts the amp in remote (RCU) mode and the
 amp streams LCD images (about 7 per second) to everyone on the port; the dashboard ignores them.
 In that mode the amp drops about 20% of its replies (it still carries out every command), which
 is why status polls are retried and keys are never resent. If KTerm leaves remote mode on after
@@ -423,6 +454,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | Page blank or "refused to connect" from another computer | use the server's IP address rather than its name (see [section 2](#the-clients)); check the firewall (the Windows installer adds a rule) |
 | Pill shows "COMx: Access denied" | another program holds the port (KTerm, a splitter's background service). Close it, or pick the splitter's port in the port menu |
 | Pill shows "NO RESPONSE" | the amp is off or the USB cable is unplugged; press POWER ON or check the cable. Hover over the pill for link statistics |
+| "NO RESPONSE" through a splitter, but the amp is on | the splitter's connection to the amp runs at the wrong speed: set it to 115200 baud, 8N1 (9600 for a 1K-FA). See [Serial port speed](#serial-port-speed) |
 | Wrong port selected | open the port menu next to the pill and pick the amp's port |
 | No sound in the browser | click anywhere on the page once, allow autoplay for the address, or use a launcher or the native app ([section 6](#browsers-that-block-sound)) |
 | Port 8080 already in use | another program (or a second copy of the server) uses it; stop it, or set `httpPort` |
