@@ -211,6 +211,13 @@ Open **Tuner / menu keys** for the rest of the front panel:
 **L −**, **L +**, **C −**, **C +** (manual tuner adjustment), **DISPLAY**, **CAT**, **◀**, **▶**,
 **SET** (the amp's menu), **BACKLIGHT ON** and **BACKLIGHT OFF**.
 
+**The SET and CAT menus are not supported.** The keys are sent, but the dashboard doesn't show
+the amp's menu screens, so you can't see or change the amp's settings (SET) or its transceiver
+link (CAT) from here. Set those up on the amp itself and use SPE-Dash to view and operate it. To
+change them remotely, use SPE's Term software (KTerm) for now; it can share the port with the
+server (see [Sharing the port with KTerm](#sharing-the-port-with-kterm)). Menu support may be
+added if there is enough demand.
+
 ### Power on and off
 
 - **POWER ON**: the amp's protocol has no "on" command. Like SPE's own software, the server

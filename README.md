@@ -16,6 +16,12 @@ spe-server detects and supports it too, also tested against a simulator only.
 > straight into USB, there is nothing to set. If you share the port through a splitter or virtual
 > serial port such as VSPE, set it to that speed. See [Serial port speed](#serial-port-speed).
 
+> [!NOTE]
+> **The amp's SET and CAT menus are not supported.** The dashboard shows what the amp is doing
+> but not its menu screens, so set up the amp's options (SET) and its transceiver link (CAT) on
+> the amp itself and use SPE-Dash to watch and operate it. To change those settings remotely, use
+> SPE's Term software for now. If enough people ask for it, menu support may be added later.
+
 ![The dashboard while transmitting](docs/images/web-transmit.png)
 
 ## Why
@@ -57,6 +63,7 @@ that works across the network:
 - Band, input, antenna, ATU, power level and memory bank at a glance.
 - All the amp's keys, including the tuner and menu keys (L/C, DISPLAY, CAT, SET, arrows,
   backlight), plus POWER ON (it pulses the USB control lines, as KTerm does) and SWITCH OFF.
+  The SET and CAT menus themselves aren't shown (see the note above).
 - **Guided TUNE**: follows the front-panel TUNE LED through *armed*, *tuning* and *done*, shows
   the live SWR, and tells you when to stop transmitting and which SWR the tuner reached.
 - **Audio alerts**: high SWR, amp dropped to STANDBY, amp on / off, band change, tune finished.
