@@ -491,6 +491,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | Pill shows "COMx: Access denied" | another program holds the port (KTerm, a splitter's background service). Close it, or pick the splitter's port in the port menu |
 | Pill shows "NO RESPONSE" | the amp is off or the USB cable is unplugged; press POWER ON or check the cable. Hover over the pill for link statistics |
 | "NO RESPONSE" through a splitter, but the amp is on | the splitter's connection to the amp runs at the wrong speed: set it to 115200 baud, 8N1 (9600 for a 1K-FA). See [Serial port speed](#serial-port-speed) |
+| "NO RESPONSE" on a 2K-FA, POWER ON works but nothing else | the amp's firmware is older than 15_05_15 (SPE writes day_month_year, so 19_03_13 is 2013) and doesn't support the status command. Update the firmware with SPE's Term software |
 | Wrong port selected | open the port menu next to the pill and pick the amp's port |
 | No sound in the browser | click anywhere on the page once, allow autoplay for the address, or use a launcher or the native app ([section 6](#browsers-that-block-sound)) |
 | Port 8080 already in use | another program (or a second copy of the server) uses it; stop it, or set `httpPort` |

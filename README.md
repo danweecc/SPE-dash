@@ -16,6 +16,13 @@ spe-server detects and supports it too, also tested against a simulator only.
 > straight into USB, there is nothing to set. If you share the port through a splitter or virtual
 > serial port such as VSPE, set it to that speed. See [Serial port speed](#serial-port-speed).
 
+> [!IMPORTANT]
+> **2K-FA firmware 15_05_15 or later.** SPE added the status command that SPE-Dash uses to read
+> the amp in firmware 15_05_15 (SPE writes release names as day_month_year). Older 2K-FA firmware,
+> such as 19_03_13 from March 2013, never answers it: POWER ON works, then the dashboard shows
+> **NO RESPONSE**. Update the amp with SPE's Term software and firmware package from SPE's
+> download page; SPE advises checking the amp's settings after updating from an old release.
+
 > [!NOTE]
 > **The amp's SET and CAT menus are not supported.** The dashboard has no SET or CAT key: it
 > can't show the amp's menu screens, and while a menu is open the amp ignores OPERATE and the
