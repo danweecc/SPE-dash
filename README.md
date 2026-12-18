@@ -17,11 +17,13 @@ spe-server detects and supports it too, also tested against a simulator only.
 > serial port such as VSPE, set it to that speed. See [Serial port speed](#serial-port-speed).
 
 > [!IMPORTANT]
-> **2K-FA firmware 15_05_15 or later.** SPE added the status command that SPE-Dash uses to read
-> the amp in firmware 15_05_15 (SPE writes release names as day_month_year). Older 2K-FA firmware,
-> such as 19_03_13 from March 2013, never answers it: POWER ON works, then the dashboard shows
-> **NO RESPONSE**. Update the amp with SPE's Term software and firmware package from SPE's
-> download page; SPE advises checking the amp's settings after updating from an old release.
+> **Amp firmware from 15 May 2015 or later.** SPE added the status command that SPE-Dash uses
+> to read the amp in firmware **15_05_15** (SPE's guide names 15_05_15_A_3s for the 2K-FA and
+> 15_05_15_A_15s for the 1.3K-FA; the 1.5K-FA uses the same firmware line as the 1.3K-FA, and
+> every Taurus is newer). SPE writes release names as day_month_year, so 19_03_13 is March 2013.
+> With older firmware the amp never answers: POWER ON works, then the dashboard shows
+> **NO RESPONSE**. Update the amp's firmware with SPE's Term software (or through SPE support);
+> SPE advises checking the amp's settings after updating from an old release.
 
 > [!NOTE]
 > **The amp's SET and CAT menus are not supported.** The dashboard has no SET or CAT key: it
