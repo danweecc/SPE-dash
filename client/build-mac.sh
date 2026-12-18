@@ -7,7 +7,8 @@ set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 export PATH="$HOME/.cargo/bin:$PATH"
 # Keep local paths (home folder, user name) out of the binaries' panic messages.
-export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~"
+# The project folder too: the shared core/ crate is built from its full path.
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~ --remap-path-prefix=$(dirname "$DIR")=spe-dash"
 export CARGO_TARGET_DIR="$HOME/Library/Caches/spe-dash-target"
 
 if ! xcode-select -p >/dev/null 2>&1; then

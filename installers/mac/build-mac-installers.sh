@@ -13,7 +13,8 @@ HERE="$ROOT/installers/mac"
 DIST="$ROOT/dist"
 export PATH="$HOME/.cargo/bin:$PATH"
 # Keep local paths (home folder, user name) out of the binaries' panic messages.
-export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~"
+# The project folder too: the shared core/ crate is built from its full path.
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~ --remap-path-prefix=$ROOT=spe-dash"
 export CARGO_TARGET_DIR="$HOME/Library/Caches/spe-dash-installers-target"
 # No "._" metadata files in the packages (Dropbox adds extended attributes to the sources).
 export COPYFILE_DISABLE=1
