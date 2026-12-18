@@ -307,7 +307,7 @@ impl App {
             if self.prefs.local {
                 // Local mode: the serial port is picked in the header's port list, as with a server.
                 ui.label(
-                    RichText::new("This app opens the amp's serial port itself.\nPick the port in the list at the top.\nThe server can't use the port meanwhile.")
+                    RichText::new("This app opens the amp's serial port itself.\nPick the port in the list at the top.\nOnly one program can use a port, unless\na splitter such as VSPE shares it.")
                         .size(fs)
                         .color(p.dim),
                 );

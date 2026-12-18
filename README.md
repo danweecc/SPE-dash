@@ -71,9 +71,24 @@ that works across the network:
   from boot. One server per amplifier.
 - **Clients** connect over the network: any browser at `http://<server-ip>:8080`, or the native
   **SPE Dash** app. Any number of clients can be open at once and they all show the same state.
-- **Local mode**: on a single computer wired to the amp, the SPE Dash app can also open the
-  amp's serial port itself, with no server (MENU → SERVER → LOCAL PORT). See the manual's
-  [Local mode](docs/MANUAL.md#local-mode-no-server).
+
+### Or: the app on its own (local mode, no server)
+
+```
+ SPE Expert ──USB (serial)── computer running the SPE Dash app (local mode)
+```
+
+If you only need the dashboard on the one computer that is wired to the amp, you don't need the
+server at all. Since 0.5.0 the **SPE Dash** app can open the amp's serial port itself, using
+the server's own serial code, so it works the same: polling, model detection, °C/°F, POWER ON,
+guided TUNE and the stuck-menu failsafe. You give up the web page, phones and tablets, and other
+computers; for those, use the server.
+
+| Local mode, online | MENU → SERVER → LOCAL PORT |
+| --- | --- |
+| ![SPE Dash in local mode](docs/images/native-local.png) | ![Turning on local mode](docs/images/native-local-menu.png) |
+
+The footer says **local mode** when the app is talking to the port itself.
 
 ## Features
 
@@ -107,11 +122,26 @@ Download the installers from the [Releases](../../releases) page. There are two 
 | Linux PC | `spe-server_<ver>_amd64.deb` | `spe-dash_<ver>_amd64.deb` |
 | Raspberry Pi (64-bit OS) | `spe-server_<ver>_arm64.deb` | `spe-dash_<ver>_arm64.deb` |
 
+**With the server** (any number of dashboards, on any computer, phone or tablet):
+
 1. Install the **server** on the computer connected to the amplifier's USB port. It starts at
    boot and, if exactly one USB serial port is present, uses it.
 2. Open `http://<that computer's IP>:8080` in a browser, or install the **app** and enter the
    same address under **MENU → SERVER**.
 3. If the dashboard shows the wrong port, pick the amp's port from the menu next to *ONLINE*.
+
+**App only, local mode** (one dashboard, on the computer wired to the amp):
+
+1. Install only the **app** on the computer connected to the amplifier's USB port.
+2. Open **MENU → SERVER** and press **LOCAL PORT**.
+3. Pick the amp's port (`COM3` or similar on Windows, `/dev/cu.usbserial-…` on a Mac,
+   `/dev/ttyUSB0` on Linux) from the menu at the top. The header turns **ONLINE**.
+
+Or start it with the port on the command line, for example `SPE-Dash.exe --local=COM3`. The app
+remembers the mode and the port. Only one program can open a serial port, so either close the
+server (and KTerm) or share the port through a splitter such as VSPE. On Linux and Raspberry Pi
+your user must be in group `dialout`. Details: [Local mode](docs/MANUAL.md#local-mode-no-server)
+in the manual.
 
 ### Serial port speed
 

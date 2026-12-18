@@ -41,6 +41,16 @@ Contents
   network, and as many as you like can be open at once. Every client sees the same state, and a
   key pressed in one shows its effect in all of them.
 
+Or, with only one computer and no server:
+
+```
+ SPE Expert ──USB (serial)── computer running the SPE Dash app (local mode)
+```
+
+- In [local mode](#local-mode-no-server) the **SPE Dash** app opens the amp's serial port
+  itself, with the server's own serial code, and no server is needed. It's one dashboard on the
+  computer wired to the amp: no web page and no other clients.
+
 The amp's USB port is a serial port: `COM3` or similar on Windows, `/dev/ttyUSB0` on Linux,
 `/dev/cu.usbserial-…` on a Mac.
 
@@ -114,7 +124,9 @@ After editing `config.json` by hand, restart the server:
 - **SPE Dash app**: `spe-dash-setup-<ver>.exe` (Windows, no admin needed), `SPE-Dash-<ver>.dmg`
   (Mac), `spe-dash_<ver>_amd64.deb` / `_arm64.deb` (Linux, needs glibc 2.30 or later: Ubuntu
   20.04+, Debian 11+, Raspberry Pi OS bullseye or bookworm). After the first start, enter the
-  server's address under **MENU → SERVER** (see [section 9](#9-the-native-app-spe-dash)).
+  server's address under **MENU → SERVER** (see [section 9](#9-the-native-app-spe-dash)). On
+  the computer wired to the amp, the app can also run with no server at all: see
+  [Local mode](#local-mode-no-server).
 
 Use the server's **IP address** rather than its name if your router's DNS doesn't answer for
 local names. A `.local` name then resolves only through mDNS, which can return an IPv6
@@ -385,7 +397,7 @@ in [local mode](#local-mode-no-server), on the computer wired to the amp.
   stays open while you press, so L and C can be stepped repeatedly), **AUDIO** (SWR threshold
   and sound tests) and **SERVER** (SERVER or LOCAL PORT; the server address, typed and confirmed
   with CONNECT or Enter; and the [temperature unit](#temperature-units): AUTO, °C or °F).
-- Window size, position and settings are saved by the app (Windows `%APPDATA%\spe-dash`,
+- Window size, position and settings are saved by the app (Windows `%APPDATA%\spe-dash\data`,
   Mac `~/Library/Application Support/spe-dash`).
 - **Closing with the program that started it**: if the app was started by a program that shows a
   window (an SDR program, for example), it closes when that program closes its window or exits.
@@ -397,27 +409,91 @@ in [local mode](#local-mode-no-server), on the computer wired to the amp.
 
 ### Local mode (no server)
 
-In local mode the app opens the amp's serial port itself, using the same serial code as the
-server, so it behaves the same: polling, both amp protocols (detected automatically), the
-temperature unit, POWER ON, the guided TUNE and the menu failsafe. Use it on a single computer
-wired to the amp when you don't want a server running.
+In local mode the app opens the amp's serial port itself. It runs the same serial code as the
+server, so everything works the same way: polling, both amp protocols (detected automatically),
+the temperature unit, POWER ON, the guided TUNE and the stuck-menu failsafe. Use it when the
+dashboard only needs to be on the one computer that is wired to the amp, and you'd rather not
+install or run the server.
 
-- Turn it on in **MENU → SERVER → LOCAL PORT** (or start the app with `--local`), then pick the
-  amp's port in the header's port list, just as with a server. The choice is remembered.
-- Only one program can have a serial port open. While the app uses the port, the server (and
-  KTerm or VSPE on that port) can't, and the other way round. If the port is in use, the header
-  shows the error; hover over it for what to do. On a computer running the server, stop the
-  server first, or keep using the server.
-- There's no web page, no second dashboard and no access from other computers in local mode.
-  For those, use the server.
-- Its settings are in `local.json` (same keys as the server's [settings](#11-server-settings))
-  and its log in `local.log`, both in the app's settings folder.
-- **Linux and Raspberry Pi**: your user must be allowed to open serial ports. USB serial ports
-  belong to group `dialout` (on Raspberry Pi OS 13 "trixie" some belong to `plugdev`). If the
-  port won't open with *Permission denied*, hover over the error for the exact command, usually
-  `sudo usermod -aG dialout $USER`, then log out and back in.
-- **Mac**: no setup needed; pick the `/dev/cu.…` port.
-- **Windows**: pick the amp's COM port. *Access is denied* means another program has it open.
+| | Server | Local mode |
+| --- | --- | --- |
+| What you install on the amp's computer | the server (and the app or a browser, if you like) | the app only |
+| Dashboards | any number: browsers, phones, tablets, apps on other computers | this app only |
+| Web page at `http://<computer>:8080` | yes | no |
+| Starts at boot, with no one logged in | yes | no: when you open the app |
+| Settings file | the server's `config.json` | `local.json` in the app's settings folder |
+
+![SPE Dash in local mode](images/native-local.png)
+
+*Local mode, online (here on Linux, so the port is `/dev/ttyUSB0`; on Windows it's `COM3` or
+similar). The footer shows the port and **local mode**.*
+
+#### Turning it on
+
+1. Plug the amp's USB cable into this computer and switch the amp on.
+2. Start **SPE Dash**, open **MENU** and choose the **SERVER** tab.
+3. Under *Amp connection*, press **LOCAL PORT**. It turns green.
+
+   ![MENU, SERVER tab, LOCAL PORT selected](images/native-local-menu.png)
+
+4. Click outside the menu to close it, then pick the amp's port from the port menu at the top,
+   next to the status pill. The list refreshes each time you open it. On a Mac, pick the
+   `/dev/cu.…` entry.
+5. Within a few seconds the pill turns **ONLINE**. The first time, the app works out the amp's
+   model and speed on its own (115200 baud first, then 9600 for an original 1K-FA after about
+   12 s without an answer) and remembers it.
+
+The app remembers local mode and the port, and starts in local mode next time. To go back to a
+server, open **MENU → SERVER**, press **SERVER**, then type the server's address and press
+**CONNECT**.
+
+From a shortcut or an SDR program's launcher, you can also set the mode on the command line:
+`SPE-Dash.exe --local=COM3` (Windows), `--local=/dev/cu.usbserial-1420` (Mac) or
+`--local=/dev/ttyUSB0` (Linux). `--server=http://host:8080` switches back to a server.
+
+#### Sharing the port
+
+Only one program can have a serial port open at a time. If the server, KTerm or a terminal
+program already has the amp's port open, the pill turns red with the port's error. Hover over
+it to see what to do:
+
+![Port in use, with the hint shown on hover](images/native-local-busy.png)
+
+On Windows the same thing shows as *Access is denied*. Either:
+
+- close the other program (to stop the server on Windows, run
+  `Stop-ScheduledTask -TaskName "SPE Dashboard"` in an admin PowerShell, and
+  `Start-ScheduledTask -TaskName "SPE Dashboard"` to start it again), or
+- share the amp's port through a splitter such as **VSPE**, and point the app and the server (or
+  KTerm) at the splitter's port. Then both can run at once, as with
+  [KTerm](#sharing-the-port-with-kterm).
+
+#### Linux and Raspberry Pi: serial port permission
+
+On Linux your user must be allowed to open serial ports. USB serial ports usually belong to group
+`dialout` (on Raspberry Pi OS 13 "trixie" some belong to `plugdev`). The default user on
+Raspberry Pi OS is already in both. If the pill shows *Permission denied*, hover over it: the app
+names the port's group and the command to run.
+
+![Permission denied, with the fix shown on hover](images/native-local-permission.png)
+
+Run that command (usually `sudo usermod -aG dialout $USER`), then log out and back in. The
+server doesn't need this: its service already has those groups.
+
+#### Mac and Windows
+
+- **Mac**: no setup is needed. USB serial adapters (FTDI, Silicon Labs) work with the drivers
+  built into macOS. Pick the `/dev/cu.…` port, not `/dev/tty.…`.
+- **Windows**: pick the amp's COM port. Device Manager → *Ports (COM & LPT)* lists it. The
+  speed set there doesn't matter: the app sets it.
+
+#### Settings and log
+
+Local mode keeps its settings in `local.json` and its log in `local.log` (the previous run's in
+`local.old.log`), next to the app's other settings: `%APPDATA%\spe-dash\data` on Windows,
+`~/Library/Application Support/spe-dash` on the Mac and `~/.local/share/spe-dash` on Linux.
+`local.json` has the same keys as the server's [settings](#11-server-settings) (`serialPort`,
+`ampProtocol`, `tempUnit`, `pollMs` and so on). The HTTP keys are ignored.
 
 Command-line options:
 
@@ -520,7 +596,9 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | Wrong port selected | open the port menu next to the pill and pick the amp's port |
 | No sound in the browser | click anywhere on the page once, allow autoplay for the address, or use a launcher or the native app ([section 6](#browsers-that-block-sound)) |
 | Port 8080 already in use | another program (or a second copy of the server) uses it; stop it, or set `httpPort` |
-| Need more detail | the server log: `logs/server.log` next to the program, `C:\ProgramData\SPE Dashboard\logs\` (Windows install), or `journalctl -u spe-server` (Linux) |
+| App in local mode: pill shows "Access is denied" or "Device or resource busy" | another program (the server, KTerm, VSPE) has the port. Close it, or share the port through a splitter. See [Sharing the port](#sharing-the-port) |
+| App in local mode on Linux: "Permission denied" | add your user to the port's group (hover over the pill for the command, usually `sudo usermod -aG dialout $USER`), then log out and back in |
+| Need more detail | the server log: `logs/server.log` next to the program, `C:\ProgramData\SPE Dashboard\logs\` (Windows install), or `journalctl -u spe-server` (Linux). In local mode, the app's `local.log` ([section 9](#settings-and-log)) |
 
 ## Building from source
 
