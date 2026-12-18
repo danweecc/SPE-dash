@@ -372,8 +372,8 @@ The pill next to the model name shows the link to the amp:
 ## 9. The native app (SPE Dash)
 
 **SPE Dash** shows the same dashboard in its own window, without a browser. It's written in Rust
-with egui and connects to the server over the same WebSocket, so the server still has to run on
-the computer wired to the amp.
+with egui and connects to the server over the same WebSocket. It can also run without a server,
+in [local mode](#local-mode-no-server), on the computer wired to the amp.
 
 | Dark | Light | Compact |
 | --- | --- | --- |
@@ -383,8 +383,8 @@ the computer wired to the amp.
   click.
 - The **MENU** button in the header opens three tabs: **KEYS** (the tuner keys, DISPLAY and backlight; the menu
   stays open while you press, so L and C can be stepped repeatedly), **AUDIO** (SWR threshold
-  and sound tests) and **SERVER** (the server address; type it and press CONNECT or Enter, and
-  the [temperature unit](#temperature-units): AUTO, °C or °F).
+  and sound tests) and **SERVER** (SERVER or LOCAL PORT; the server address, typed and confirmed
+  with CONNECT or Enter; and the [temperature unit](#temperature-units): AUTO, °C or °F).
 - Window size, position and settings are saved by the app (Windows `%APPDATA%\spe-dash`,
   Mac `~/Library/Application Support/spe-dash`).
 - **Closing with the program that started it**: if the app was started by a program that shows a
@@ -395,11 +395,36 @@ the computer wired to the amp.
   `/Applications/SPE Dash.app/Contents/Resources/spe-dash.sh` instead; it closes along with them.
   For a launcher that runs `.sh` files, `SPE-Dash.sh` in this folder does the same.
 
+### Local mode (no server)
+
+In local mode the app opens the amp's serial port itself, using the same serial code as the
+server, so it behaves the same: polling, both amp protocols (detected automatically), the
+temperature unit, POWER ON, the guided TUNE and the menu failsafe. Use it on a single computer
+wired to the amp when you don't want a server running.
+
+- Turn it on in **MENU → SERVER → LOCAL PORT** (or start the app with `--local`), then pick the
+  amp's port in the header's port list, just as with a server. The choice is remembered.
+- Only one program can have a serial port open. While the app uses the port, the server (and
+  KTerm or VSPE on that port) can't, and the other way round. If the port is in use, the header
+  shows the error; hover over it for what to do. On a computer running the server, stop the
+  server first, or keep using the server.
+- There's no web page, no second dashboard and no access from other computers in local mode.
+  For those, use the server.
+- Its settings are in `local.json` (same keys as the server's [settings](#11-server-settings))
+  and its log in `local.log`, both in the app's settings folder.
+- **Linux and Raspberry Pi**: your user must be allowed to open serial ports. USB serial ports
+  belong to group `dialout` (on Raspberry Pi OS 13 "trixie" some belong to `plugdev`). If the
+  port won't open with *Permission denied*, hover over the error for the exact command, usually
+  `sudo usermod -aG dialout $USER`, then log out and back in.
+- **Mac**: no setup needed; pick the `/dev/cu.…` port.
+- **Windows**: pick the amp's COM port. *Access is denied* means another program has it open.
+
 Command-line options:
 
 | Option | Effect |
 | --- | --- |
-| `--server=http://host:port` | server to connect to (remembered). Default: the last one used, else `http://localhost:8080` |
+| `--server=http://host:port` | server to connect to (remembered, and turns local mode off). Default: the last one used, else `http://localhost:8080` |
+| `--local`, `--local=PORT` | local mode (remembered), optionally with the amp's port, e.g. `--local=COM3` or `--local=/dev/ttyUSB0` |
 | `--theme=auto\|dark\|light` | set and remember the theme |
 | `--compact`, `--full` | set and remember the layout |
 | `--no-follow` | don't close together with the program that started it |
@@ -503,6 +528,7 @@ You need Rust from [rustup.rs](https://rustup.rs) for the server and the app.
 
 | What | Command | Notes |
 | --- | --- | --- |
+| Shared amp code | `core/` | the serial link (protocols, request loop, settings), used by the server and the app's local mode; built with them |
 | Server, Windows | `server\build.cmd` | needs the Visual Studio C++ build tools |
 | Server, Linux / Mac | `server/build.sh` | |
 | App, Windows | `client\build.cmd` | writes `SPE-Dash.exe` in the project folder |

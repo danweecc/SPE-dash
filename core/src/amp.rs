@@ -66,13 +66,25 @@ struct Pending {
     deadline: Instant,
 }
 
-pub fn spawn(cfg: Config, cfg_path: PathBuf, out: Arc<Out>) -> Sender<Ctl> {
+/// Which program runs the link.
+#[derive(Clone)]
+pub struct Host {
+    /// Sent to the dashboards as "server" in every status message (version, built, ...).
+    pub about: Value,
+    /// Runs as a system service (spe-server) rather than as the logged-in user (the app's local
+    /// mode): changes the advice given when the port can't be opened.
+    pub service: bool,
+}
+
+/// Starts the serial thread. It stops (closing the port) once every Sender<Ctl> is dropped;
+/// join the handle to wait for that.
+pub fn spawn(cfg: Config, cfg_path: PathBuf, out: Arc<Out>, host: Host) -> (Sender<Ctl>, std::thread::JoinHandle<()>) {
     let (tx, rx) = std::sync::mpsc::channel();
-    std::thread::Builder::new()
+    let h = std::thread::Builder::new()
         .name("serial".into())
-        .spawn(move || Amp::new(cfg, cfg_path, out).run(rx))
+        .spawn(move || Amp::new(cfg, cfg_path, out, host).run(rx))
         .expect("serial thread");
-    tx
+    (tx, h)
 }
 
 fn epoch_ms() -> u64 {
@@ -99,9 +111,12 @@ struct Amp {
     cfg: Config,
     cfg_path: PathBuf,
     out: Arc<Out>,
+    host: Host,
     port: Option<Box<dyn serialport::SerialPort>>,
     port_open: bool,
     port_error: String,
+    /// What to do about port_error, when we can tell (permissions, port in use).
+    port_hint: String,
     reopen_at: Option<Instant>,
     online: bool,
     status: Option<Status>,
@@ -174,13 +189,15 @@ const AUTO_SWITCH_AFTER: u32 = 6;
 const REFRESH: Duration = Duration::from_secs(5);
 
 impl Amp {
-    fn new(cfg: Config, cfg_path: PathBuf, out: Arc<Out>) -> Self {
+    fn new(cfg: Config, cfg_path: PathBuf, out: Arc<Out>, host: Host) -> Self {
         Self {
             cfg_path,
             out,
+            host,
             port: None,
             port_open: false,
             port_error: String::new(),
+            port_hint: String::new(),
             reopen_at: None,
             online: false,
             status: None,
@@ -225,7 +242,13 @@ impl Amp {
         self.broadcast_status();
         let mut buf = [0u8; 1024];
         loop {
-            while let Ok(c) = rx.try_recv() {
+            loop {
+                let c = match rx.try_recv() {
+                    Ok(c) => c,
+                    Err(std::sync::mpsc::TryRecvError::Empty) => break,
+                    // Every sender is gone: stop, closing the port.
+                    Err(std::sync::mpsc::TryRecvError::Disconnected) => return,
+                };
                 match c {
                     Ctl::Cmd(name, r) => {
                         let v = reply(self.run_command(&name));
@@ -286,7 +309,9 @@ impl Amp {
             Err(e) => {
                 // Retried every 3 s: logged once per new error, not on every retry.
                 if e.description != self.port_error {
-                    log!("cannot open {path}: {} (retrying every 3 s){}", e.description, perm_hint(&path, &e.description));
+                    self.port_hint = open_hint(&path, &e.description, self.host.service);
+                    let hint = if self.port_hint.is_empty() { String::new() } else { format!(". {}", self.port_hint) };
+                    log!("cannot open {path}: {} (retrying every 3 s){hint}", e.description);
                     self.port_error = e.description;
                     self.broadcast_status();
                 }
@@ -301,6 +326,7 @@ impl Amp {
                 self.port = Some(p);
                 self.port_open = true;
                 self.port_error.clear();
+                self.port_hint.clear();
                 log!("opened {path} @ {} ({}{})", self.baud(), self.proto_name(), if self.auto { ", detecting" } else { "" });
                 if self.cfg.disable_rcu_on_connect {
                     self.write(&protocol::packet(protocol::RCU_OFF));
@@ -376,6 +402,7 @@ impl Amp {
         self.last_seen = 0;
         self.last_seen_at = None;
         self.port_error.clear();
+        self.port_hint.clear();
         self.tune_led = None;
         self.lcd_until = None;
         self.lcd_at = None;
@@ -860,6 +887,7 @@ impl Amp {
             "online": self.online,
             "portOpen": self.port_open,
             "portError": self.port_error,
+            "portHint": self.port_hint,
             "serialPort": self.cfg.serial_port,
             "lastSeen": self.last_seen,
             "status": self.status.as_ref().map(|st| {
@@ -874,7 +902,7 @@ impl Amp {
             "tempUnitSetting": self.cfg_temp_unit(),
             "stats": self.stats,
             "tuneLed": self.tune_led,
-            "server": { "version": env!("CARGO_PKG_VERSION"), "built": env!("BUILD_DATE") },
+            "server": self.host.about,
         })
     }
 
@@ -1001,6 +1029,26 @@ mod tests {
     }
 
     #[test]
+    fn stops_when_the_senders_are_dropped() {
+        let dir = std::env::temp_dir().join(format!("spe-amp-stop-{}", std::process::id()));
+        let mut cfg = Config::default();
+        cfg.serial_port = if cfg!(windows) { "COM250" } else { "/dev/spe-no-such-port" }.into();
+        let (feed, _) = broadcast::channel(64);
+        let out = Arc::new(Out { latest: Mutex::new(String::new()), feed });
+        let host = Host { about: json!({ "version": "test", "local": true }), service: false };
+        let (tx, h) = spawn(cfg, dir.join("local.json"), out.clone(), host);
+        std::thread::sleep(Duration::from_millis(100));
+        let first: Value = serde_json::from_str(&out.latest.lock().unwrap()).unwrap();
+        assert_eq!((first["portOpen"].as_bool(), first["server"]["local"].as_bool()), (Some(false), Some(true)));
+        drop(tx);
+        let t = Instant::now();
+        while !h.is_finished() {
+            assert!(t.elapsed() < Duration::from_secs(2), "serial thread still running");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    #[test]
     fn auto_detects_a_1k_fa_and_runs_its_keys() {
         *SIM.lock().unwrap() = Some(Sim::default());
         let dir = std::env::temp_dir().join(format!("spe-amp-test-{}", std::process::id()));
@@ -1013,7 +1061,8 @@ mod tests {
         cfg.poll_ms = config::PollMs { tx: 20, operate: 20, standby: 20, offline: 10 };
         let (feed, _) = broadcast::channel(64);
         let out = Arc::new(Out { latest: Mutex::new(String::new()), feed });
-        let mut amp = Amp::new(cfg, cfg_path.clone(), out);
+        let host = Host { about: json!({ "version": "test" }), service: true };
+        let mut amp = Amp::new(cfg, cfg_path.clone(), out, host);
         amp.opener = open_sim;
         assert!(amp.auto && !amp.one_k);
         let mut buf = [0u8; 256];
@@ -1088,14 +1137,30 @@ mod tests {
     }
 }
 
-/// After "Permission denied": who owns the port and which groups this program runs with, so the
-/// log says what to fix (e.g. "owned by root:plugdev, mode 660; running with groups dialout").
-#[cfg(target_os = "linux")]
-fn perm_hint(path: &str, err: &str) -> String {
-    use std::os::unix::fs::MetadataExt;
-    if !err.to_lowercase().contains("permission denied") {
-        return String::new();
+/// Advice after the port failed to open, or "" when there's nothing useful to say.
+fn open_hint(path: &str, err: &str, service: bool) -> String {
+    let e = err.to_lowercase();
+    // Windows says "Access is denied" when another program has the port open.
+    if e.contains("busy") || e.contains("exclusive lock") || e.contains("access is denied") {
+        return if service {
+            "Another program has the port open".into()
+        } else {
+            "Another program has the port open (the SPE Dashboard server, VSPE or a terminal program): \
+             close it, or connect through the server instead"
+                .into()
+        };
     }
+    if e.contains("permission denied") {
+        return perm_hint(path, service);
+    }
+    String::new()
+}
+
+/// After "Permission denied" on Linux: who owns the port and which groups this program runs with,
+/// so the log says what to fix (e.g. "owned by root:plugdev, mode 660; running with groups dialout").
+#[cfg(target_os = "linux")]
+fn perm_hint(path: &str, service: bool) -> String {
+    use std::os::unix::fs::MetadataExt;
     let Ok(md) = std::fs::metadata(path) else { return String::new() };
     let groups = std::fs::read_to_string("/etc/group").unwrap_or_default();
     let name = |gid: u32| {
@@ -1118,15 +1183,15 @@ fn perm_hint(path: &str, err: &str) -> String {
         .collect();
     let mine = if mine.is_empty() { "none".to_string() } else { mine.join(" ") };
     let owner = if md.uid() == 0 { "root".to_string() } else { md.uid().to_string() };
-    format!(
-        "; the port is owned by {owner}:{}, mode {:o}; this program runs with groups: {mine}. \
-         Add group {} to the service (SupplementaryGroups=)",
-        name(md.gid()),
-        md.mode() & 0o777,
-        name(md.gid())
-    )
+    let group = name(md.gid());
+    let fix = if service {
+        format!("Add group {group} to the service (SupplementaryGroups=)")
+    } else {
+        format!("Run: sudo usermod -aG {group} $USER, then log out and back in")
+    };
+    format!("The port is owned by {owner}:{group}, mode {:o}; this program runs with groups: {mine}. {fix}", md.mode() & 0o777)
 }
 #[cfg(not(target_os = "linux"))]
-fn perm_hint(_: &str, _: &str) -> String {
+fn perm_hint(_: &str, _: bool) -> String {
     String::new()
 }

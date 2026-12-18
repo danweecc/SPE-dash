@@ -601,8 +601,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "spe-core"
+version = "0.5.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "serialport",
+ "tokio",
+]
+
+[[package]]
 name = "spe-server"
-version = "0.4.3"
+version = "0.5.0"
 dependencies = [
  "axum",
  "include_dir",
@@ -610,6 +620,7 @@ dependencies = [
  "serde_json",
  "serialport",
  "socket2 0.5.10",
+ "spe-core",
  "tokio",
 ]
 

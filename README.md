@@ -71,6 +71,9 @@ that works across the network:
   from boot. One server per amplifier.
 - **Clients** connect over the network: any browser at `http://<server-ip>:8080`, or the native
   **SPE Dash** app. Any number of clients can be open at once and they all show the same state.
+- **Local mode**: on a single computer wired to the amp, the SPE Dash app can also open the
+  amp's serial port itself, with no server (MENU → SERVER → LOCAL PORT). See the manual's
+  [Local mode](docs/MANUAL.md#local-mode-no-server).
 
 ## Features
 
@@ -145,6 +148,7 @@ your home network and don't forward the port from the internet, or set
 
 | Part | Folder | How |
 | --- | --- | --- |
+| Shared amp code | `core/` (Rust) | built with the server and the app (serial link, protocols, settings) |
 | Server | `server/` (Rust) | `cargo build --release`, or `server\build.cmd` / `server/build.sh` |
 | App | `client/` (Rust, egui) | `client\build.cmd` (Windows), `client/build-mac.sh` (Mac) |
 | Installers | `installers/` | `installers\windows\build-windows.cmd`, `installers/linux/build-linux.sh`, `installers/mac/build-mac-installers.sh` |

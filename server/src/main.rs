@@ -3,11 +3,10 @@
 //! a WebSocket (/ws) that pushes status changes and takes key presses, and a small HTTP API.
 //! Settings: config.json next to the program (see config.rs, or run with --help).
 
-mod amp;
-mod config;
-mod proto1k;
-mod protocol;
+mod cli;
 mod web;
+
+use spe_core::config;
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -58,7 +57,7 @@ fn list_ports() {
     match serialport::available_ports() {
         Ok(ports) if ports.is_empty() => println!("no serial ports found"),
         Ok(ports) => {
-            for p in web::port_list(ports, None) {
+            for p in spe_core::ports::port_list(ports, None) {
                 println!("{:<24} {}", p.path, p.label);
             }
         }
@@ -67,7 +66,7 @@ fn list_ports() {
 }
 
 fn main() {
-    let cli = match config::parse_args(std::env::args().skip(1)) {
+    let cli = match cli::parse_args(std::env::args().skip(1)) {
         Ok(c) => c,
         Err(msg) => {
             println!("{msg}");
@@ -77,7 +76,7 @@ fn main() {
     if cli.list_ports {
         return list_ports();
     }
-    let cfg_path: PathBuf = cli.config.clone().unwrap_or_else(config::default_path);
+    let cfg_path: PathBuf = cli.config.clone().unwrap_or_else(cli::default_path);
     let cfg_path = std::path::absolute(&cfg_path).unwrap_or(cfg_path);
     let (mut cfg, note) = match config::load(&cfg_path) {
         Ok(v) => v,
@@ -110,6 +109,7 @@ fn main() {
     if !cfg.log_file.is_empty() {
         open_log(&dir.join(&cfg.log_file));
     }
+    spe_core::logging::set_logger(log_line);
     log!("spe-server {} (built {}): {note}", env!("CARGO_PKG_VERSION"), env!("BUILD_DATE"));
 
     let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build().expect("runtime");

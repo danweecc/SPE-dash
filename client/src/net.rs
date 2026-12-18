@@ -124,93 +124,120 @@ impl Link {
     }
 }
 
+/// Where the amp's status comes from.
+#[derive(Clone, PartialEq, Debug)]
+pub enum Target {
+    /// A dashboard server ("http://host:port").
+    Server(String),
+    /// Local mode: this app opens the amp's serial port itself (no server).
+    Local,
+}
+
+/// Requests from the UI to the connection thread.
+enum Req {
+    Cmd(String),
+    /// Local mode only (a server is asked over HTTP).
+    Port(String),
+    TempUnit(String),
+}
+
 pub struct Net {
     pub shared: Arc<Mutex<Shared>>,
-    server: Arc<Mutex<String>>,
-    cmd_tx: Sender<String>,
+    target: Arc<Mutex<Target>>,
+    req_tx: Sender<Req>,
 }
 
 impl Net {
-    pub fn start(server: String, settings: Arc<Settings>, snd: Sender<Cue>, ctx: eframe::egui::Context) -> Self {
+    pub fn start(target: Target, settings: Arc<Settings>, snd: Sender<Cue>, ctx: eframe::egui::Context) -> Self {
+        spe_core::logging::set_logger(local::log_line);
         let shared = Arc::new(Mutex::new(Shared::default()));
-        let server = Arc::new(Mutex::new(server));
-        let (cmd_tx, cmd_rx) = channel();
+        let target = Arc::new(Mutex::new(target));
+        let (req_tx, req_rx) = channel();
         {
-            let (shared, server) = (shared.clone(), server.clone());
-            std::thread::spawn(move || ws_loop(shared, server, cmd_rx, settings, snd, ctx));
+            let c = Conn { shared: shared.clone(), target: target.clone(), req_rx, settings, snd, ctx };
+            std::thread::spawn(move || conn_loop(c));
         }
-        Self { shared, server, cmd_tx }
+        Self { shared, target, req_tx }
     }
 
-    pub fn server(&self) -> String {
-        self.server.lock().unwrap().clone()
+    pub fn target(&self) -> Target {
+        self.target.lock().unwrap().clone()
     }
-    /// Switches to another server; the connection thread reconnects.
-    pub fn set_server(&self, s: String) {
-        *self.server.lock().unwrap() = s;
+    /// Switches to another server, or to local mode; the connection thread reconnects.
+    pub fn set_target(&self, t: Target) {
+        *self.target.lock().unwrap() = t;
     }
 
     pub fn send(&self, cmd: &str) {
-        let _ = self.cmd_tx.send(cmd.to_string());
+        let _ = self.req_tx.send(Req::Cmd(cmd.to_string()));
     }
 
     pub fn refresh_ports(&self, ctx: &eframe::egui::Context) {
-        let (shared, base, ctx) = (self.shared.clone(), self.server(), ctx.clone());
-        shared.lock().unwrap().ports_at = Some(Instant::now());
+        let (shared, target, ctx) = (self.shared.clone(), self.target(), ctx.clone());
+        let current = {
+            let mut sh = shared.lock().unwrap();
+            sh.ports_at = Some(Instant::now());
+            sh.msg.as_ref().and_then(|m| m["serialPort"].as_str().map(String::from))
+        };
         std::thread::spawn(move || {
-            let r = ureq::get(&format!("{base}/api/ports")).timeout(Duration::from_secs(3)).call();
-            if let Ok(v) = r.and_then(|r| r.into_json::<Value>().map_err(Into::into)) {
-                let ports = v["ports"]
-                    .as_array()
-                    .map(|a| {
-                        a.iter()
-                            .filter_map(|p| {
-                                let path = p["path"].as_str()?.to_string();
-                                let label = p["label"].as_str().filter(|l| !l.is_empty()).unwrap_or(&path).to_string();
-                                Some((path, label))
-                            })
-                            .collect()
-                    })
-                    .unwrap_or_default();
-                shared.lock().unwrap().ports = ports;
-                ctx.request_repaint();
-            }
-        });
-    }
-
-    pub fn switch_port(&self, path: String, ctx: &eframe::egui::Context) {
-        let (shared, base, ctx) = (self.shared.clone(), self.server(), ctx.clone());
-        std::thread::spawn(move || {
-            let r = ureq::post(&format!("{base}/api/port"))
-                .timeout(Duration::from_secs(5))
-                .send_json(json!({ "path": path }));
-            let v: Value = match r {
-                Ok(r) => r.into_json().unwrap_or_default(),
-                Err(ureq::Error::Status(_, r)) => r.into_json().unwrap_or_default(),
-                Err(e) => json!({ "ok": false, "error": e.to_string() }),
+            let ports: Vec<(String, String)> = match target {
+                Target::Local => match spe_core::ports::list(current.as_deref()) {
+                    Ok(l) => l.into_iter().map(|p| (p.path, p.label)).collect(),
+                    Err(_) => return,
+                },
+                Target::Server(base) => {
+                    let r = ureq::get(&format!("{base}/api/ports")).timeout(Duration::from_secs(3)).call();
+                    let Ok(v) = r.and_then(|r| r.into_json::<Value>().map_err(Into::into)) else { return };
+                    v["ports"]
+                        .as_array()
+                        .map(|a| {
+                            a.iter()
+                                .filter_map(|p| {
+                                    let path = p["path"].as_str()?.to_string();
+                                    let label = p["label"].as_str().filter(|l| !l.is_empty()).unwrap_or(&path).to_string();
+                                    Some((path, label))
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default()
+                }
             };
-            if v["ok"] != true {
-                let err = v["error"].as_str().unwrap_or("port switch failed").to_string();
-                shared.lock().unwrap().flash = Some((err, Instant::now()));
-            }
+            shared.lock().unwrap().ports = ports;
             ctx.request_repaint();
         });
     }
 
-    /// Temperature unit setting on the server: "auto", "C" or "F".
+    pub fn switch_port(&self, path: String, ctx: &eframe::egui::Context) {
+        match self.target() {
+            Target::Local => {
+                let _ = self.req_tx.send(Req::Port(path));
+            }
+            Target::Server(base) => self.post(base, "port", json!({ "path": path }), "port switch failed", ctx),
+        }
+    }
+
+    /// Temperature unit setting (on the server, or in local mode the app's own): "auto", "C" or "F".
     pub fn set_temp_unit(&self, unit: &str, ctx: &eframe::egui::Context) {
-        let (shared, base, ctx, unit) = (self.shared.clone(), self.server(), ctx.clone(), unit.to_string());
+        match self.target() {
+            Target::Local => {
+                let _ = self.req_tx.send(Req::TempUnit(unit.to_string()));
+            }
+            Target::Server(base) => self.post(base, "temp-unit", json!({ "unit": unit }), "temperature unit not saved", ctx),
+        }
+    }
+
+    /// POST to the server's API; a refusal or failure is shown as a flash message.
+    fn post(&self, base: String, what: &'static str, body: Value, fail: &'static str, ctx: &eframe::egui::Context) {
+        let (shared, ctx) = (self.shared.clone(), ctx.clone());
         std::thread::spawn(move || {
-            let r = ureq::post(&format!("{base}/api/temp-unit"))
-                .timeout(Duration::from_secs(5))
-                .send_json(json!({ "unit": unit }));
+            let r = ureq::post(&format!("{base}/api/{what}")).timeout(Duration::from_secs(5)).send_json(body);
             let v: Value = match r {
                 Ok(r) => r.into_json().unwrap_or_default(),
                 Err(ureq::Error::Status(_, r)) => r.into_json().unwrap_or_default(),
                 Err(e) => json!({ "ok": false, "error": e.to_string() }),
             };
             if v["ok"] != true {
-                let err = v["error"].as_str().unwrap_or("temperature unit not saved").to_string();
+                let err = v["error"].as_str().unwrap_or(fail).to_string();
                 shared.lock().unwrap().flash = Some((err, Instant::now()));
             }
             ctx.request_repaint();
@@ -241,96 +268,279 @@ fn connect(base: &str) -> Option<tungstenite::WebSocket<TcpStream>> {
     None
 }
 
-fn ws_loop(
+/// What the connection thread works with.
+struct Conn {
     shared: Arc<Mutex<Shared>>,
-    server: Arc<Mutex<String>>,
-    cmd_rx: Receiver<String>,
+    target: Arc<Mutex<Target>>,
+    req_rx: Receiver<Req>,
     settings: Arc<Settings>,
     snd: Sender<Cue>,
     ctx: eframe::egui::Context,
-) {
+}
+
+impl Conn {
+    fn is(&self, t: &Target) -> bool {
+        *self.target.lock().unwrap() == *t
+    }
+    fn up(&self) {
+        let mut sh = self.shared.lock().unwrap();
+        sh.ws_up = true;
+        sh.link.clear();
+        sh.ever_up = true;
+        drop(sh);
+        self.ctx.request_repaint();
+    }
+    fn flash(&self, err: String) {
+        self.shared.lock().unwrap().flash = Some((err, Instant::now()));
+        self.ctx.request_repaint();
+    }
+}
+
+/// Audio cues and the tune tracker for one connection; the same for a server and local mode.
+#[derive(Default)]
+struct Session {
+    cues: Cues,
+    tune: Tune,
+}
+
+impl Session {
+    /// A key pressed in this window, before it is sent.
+    fn key(&mut self, c: &str, l: &Conn) {
+        if c == "operate" {
+            self.cues.user_operate = Some(Instant::now());
+        }
+        if c == "tune" {
+            self.tune.on_key();
+            self.cues.user_operate = Some(Instant::now());
+            self.tune.publish(None, &mut l.shared.lock().unwrap(), &l.settings, &l.snd);
+            l.ctx.request_repaint();
+        }
+    }
+
+    /// A message from the amp side: {type:'status'} or a {type:'cmd'} reply.
+    fn message(&mut self, v: Value, l: &Conn) {
+        if v["type"] == "status" {
+            // The amp drops to STANDBY for a tune: not an alert.
+            if self.tune.active() {
+                self.cues.user_operate = Some(Instant::now());
+            }
+            self.cues.on_status(&v, &l.settings, &l.snd);
+            let ev = self.tune.on_status(&v, l.settings.thr());
+            let mut sh = l.shared.lock().unwrap();
+            self.tune.publish(ev, &mut sh, &l.settings, &l.snd);
+            sh.link.add(&v["stats"], Instant::now());
+            // The status is also resent every few seconds (fresh counters):
+            // "last change" is when anything but the counters changed.
+            if sh.msg.as_ref().is_none_or(|m| !same_but_counters(m, &v)) {
+                sh.last_change = Some(chrono::Local::now());
+            }
+            sh.msg = Some(v);
+        } else if v["type"] == "cmd" && v["ok"] == false {
+            let err = v["error"].as_str().unwrap_or("command failed").to_string();
+            l.shared.lock().unwrap().flash = Some((err, Instant::now()));
+        }
+        l.ctx.request_repaint();
+    }
+
+    fn tick(&mut self, l: &Conn) {
+        self.cues.tick(&l.settings, &l.snd);
+        if let Some(r) = self.tune.tick() {
+            self.tune.publish(Some(r), &mut l.shared.lock().unwrap(), &l.settings, &l.snd);
+            l.ctx.request_repaint();
+        }
+    }
+}
+
+fn conn_loop(l: Conn) {
     let mut retry = 0u32;
     loop {
-        let base = server.lock().unwrap().clone();
-        let mut cues = Cues::default();
-        let mut tune = Tune::default();
-        if let Some(mut ws) = connect(&base) {
+        let target = l.target.lock().unwrap().clone();
+        let was_up = match &target {
+            Target::Server(base) => run_ws(base, &target, &l),
+            Target::Local => local::run(&target, &l),
+        };
+        if was_up {
             retry = 0;
-            let _ = ws.get_mut().set_read_timeout(Some(Duration::from_millis(100)));
-            {
-                let mut sh = shared.lock().unwrap();
-                sh.ws_up = true;
-                sh.link.clear();
-                sh.ever_up = true;
-            }
-            ctx.request_repaint();
-            loop {
-                if *server.lock().unwrap() != base {
-                    break; // server address changed: reconnect
-                }
-                while let Ok(c) = cmd_rx.try_recv() {
-                    if c == "operate" {
-                        cues.user_operate = Some(Instant::now());
-                    }
-                    if c == "tune" {
-                        tune.on_key();
-                        cues.user_operate = Some(Instant::now());
-                        tune.publish(None, &mut shared.lock().unwrap(), &settings, &snd);
-                        ctx.request_repaint();
-                    }
-                    let _ = ws.send(Message::Text(json!({ "cmd": c }).to_string()));
-                }
-                match ws.read() {
-                    Ok(Message::Text(t)) => {
-                        let Ok(v) = serde_json::from_str::<Value>(&t) else { continue };
-                        if v["type"] == "status" {
-                            // The amp drops to STANDBY for a tune: not an alert.
-                            if tune.active() {
-                                cues.user_operate = Some(Instant::now());
-                            }
-                            cues.on_status(&v, &settings, &snd);
-                            let ev = tune.on_status(&v, settings.thr());
-                            let mut sh = shared.lock().unwrap();
-                            tune.publish(ev, &mut sh, &settings, &snd);
-                            sh.link.add(&v["stats"], Instant::now());
-                            // The server also resends every few seconds (fresh counters):
-                            // "last change" is when anything but the counters changed.
-                            if sh.msg.as_ref().is_none_or(|m| !same_but_counters(m, &v)) {
-                                sh.last_change = Some(chrono::Local::now());
-                            }
-                            sh.msg = Some(v);
-                        } else if v["type"] == "cmd" && v["ok"] == false {
-                            let err = v["error"].as_str().unwrap_or("command failed").to_string();
-                            shared.lock().unwrap().flash = Some((err, Instant::now()));
-                        }
-                        ctx.request_repaint();
-                    }
-                    Ok(_) => {}
-                    Err(tungstenite::Error::Io(e))
-                        if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {}
-                    Err(_) => break,
-                }
-                cues.tick(&settings, &snd);
-                if let Some(r) = tune.tick() {
-                    tune.publish(Some(r), &mut shared.lock().unwrap(), &settings, &snd);
-                    ctx.request_repaint();
-                }
-            }
         }
         // Drop key presses made while disconnected: they're toggles, and a late one is a surprise.
-        while cmd_rx.try_recv().is_ok() {}
+        while l.req_rx.try_recv().is_ok() {}
         {
-            let mut sh = shared.lock().unwrap();
+            let mut sh = l.shared.lock().unwrap();
             sh.ws_up = false;
             sh.tune = TuneView::Idle;
+            if !l.is(&target) {
+                // Another server, or local mode: nothing from the old one carries over.
+                sh.msg = None;
+                sh.ports.clear();
+                sh.ever_up = false;
+            }
         }
-        ctx.request_repaint();
+        l.ctx.request_repaint();
         let wait = Duration::from_millis((500u64 << retry.min(4)).min(5000));
         retry += 1;
         let t0 = Instant::now();
-        while t0.elapsed() < wait && *server.lock().unwrap() == base {
+        while t0.elapsed() < wait && l.is(&target) {
             std::thread::sleep(Duration::from_millis(100));
         }
+    }
+}
+
+/// One WebSocket connection to a server, until it drops or the target changes.
+/// Returns whether it connected.
+fn run_ws(base: &str, target: &Target, l: &Conn) -> bool {
+    let Some(mut ws) = connect(base) else { return false };
+    let _ = ws.get_mut().set_read_timeout(Some(Duration::from_millis(100)));
+    l.up();
+    let mut s = Session::default();
+    while l.is(target) {
+        while let Ok(r) = l.req_rx.try_recv() {
+            // Port and unit changes go to a server over HTTP, not through here.
+            if let Req::Cmd(c) = r {
+                s.key(&c, l);
+                let _ = ws.send(Message::Text(json!({ "cmd": c }).to_string()));
+            }
+        }
+        match ws.read() {
+            Ok(Message::Text(t)) => {
+                if let Ok(v) = serde_json::from_str::<Value>(&t) {
+                    s.message(v, l);
+                }
+            }
+            Ok(_) => {}
+            Err(tungstenite::Error::Io(e)) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {}
+            Err(_) => break,
+        }
+        s.tick(l);
+    }
+    true
+}
+
+/// Local mode: the amp's serial link (the server's own code, from spe-core) runs in this app.
+pub mod local {
+    use super::{Conn, Req, Session, Target};
+    use serde_json::{json, Value};
+    use spe_core::amp::{self, Ctl, Host, Out};
+    use spe_core::{broadcast, config, oneshot};
+    use std::io::Write;
+    use std::path::PathBuf;
+    use std::sync::{Arc, Mutex, OnceLock};
+    use std::time::Duration;
+
+    /// The local link's settings: the server's config.json keys (serialPort, baudRate, ampProtocol,
+    /// tempUnit, ...), kept with the app's other settings.
+    pub fn config_path() -> Option<PathBuf> {
+        eframe::storage_dir("spe-dash").map(|d| d.join("local.json"))
+    }
+
+    /// Saves the serial port for local mode (--local=PORT).
+    pub fn save_port(port: &str) -> Result<(), String> {
+        let path = config_path().ok_or("no settings folder")?;
+        if !path.exists() {
+            config::load(&path)?; // writes the defaults first
+        }
+        config::save_serial_port(&path, port)
+    }
+
+    // ---------- log: local.log next to local.json (the previous run's kept as local.old.log) ----------
+
+    static LOG: OnceLock<Mutex<Option<std::fs::File>>> = OnceLock::new();
+
+    pub fn log_line(msg: &str) {
+        let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+        let t = (ms % 86_400_000) as u64;
+        let line = format!("{:02}:{:02}:{:02}.{:03} {msg}", t / 3_600_000, t / 60_000 % 60, t / 1000 % 60, t % 1000);
+        let f = LOG.get_or_init(|| {
+            let path = config_path().map(|p| p.with_file_name("local.log"));
+            Mutex::new(path.and_then(|p| {
+                let _ = std::fs::create_dir_all(p.parent()?);
+                let _ = std::fs::rename(&p, p.with_file_name("local.old.log"));
+                std::fs::File::create(p).ok()
+            }))
+        });
+        if let Some(f) = f.lock().unwrap().as_mut() {
+            let _ = writeln!(f, "{line}");
+        }
+    }
+
+    /// Runs the serial link until the target changes (closing the port) or the link stops.
+    /// Returns whether it started.
+    pub(super) fn run(target: &Target, l: &Conn) -> bool {
+        let Some(path) = config_path() else {
+            l.flash("local mode: no settings folder".into());
+            return false;
+        };
+        let (cfg, note) = match config::load(&path) {
+            Ok(v) => v,
+            Err(e) => {
+                l.flash(format!("local mode: {e}"));
+                return false;
+            }
+        };
+        spe_core::log!("SPE Dash {} local mode: {note}", env!("CARGO_PKG_VERSION"));
+        let (feed, _) = broadcast::channel(256);
+        let out = Arc::new(Out { latest: Mutex::new(String::new()), feed });
+        let mut rx = out.feed.subscribe();
+        let about = json!({ "version": env!("CARGO_PKG_VERSION"), "built": env!("BUILD_DATE"), "local": true });
+        let (ctl, thread) = amp::spawn(cfg, path, out.clone(), Host { about, service: false });
+        l.up();
+        let mut s = Session::default();
+        let mut waiting: Vec<(String, oneshot::Receiver<Value>)> = Vec::new();
+        while l.is(target) && !thread.is_finished() {
+            while let Ok(r) = l.req_rx.try_recv() {
+                let (tx, reply) = oneshot::channel();
+                let (what, c) = match r {
+                    Req::Cmd(c) => {
+                        s.key(&c, l);
+                        (c.clone(), Ctl::Cmd(c, tx))
+                    }
+                    Req::Port(p) => ("port".to_string(), Ctl::SwitchPort(p, tx)),
+                    Req::TempUnit(u) => ("tempUnit".to_string(), Ctl::TempUnit(u, tx)),
+                };
+                if ctl.send(c).is_ok() {
+                    waiting.push((what, reply));
+                }
+            }
+            waiting.retain_mut(|(what, reply)| match reply.try_recv() {
+                Ok(v) => {
+                    if v["ok"] == false {
+                        let err = v["error"].as_str().map(String::from).unwrap_or(format!("{what} failed"));
+                        l.flash(err);
+                    }
+                    false
+                }
+                Err(oneshot::error::TryRecvError::Empty) => true,
+                Err(_) => false,
+            });
+            let mut got = false;
+            loop {
+                match rx.try_recv() {
+                    Ok(t) => {
+                        got = true;
+                        if let Ok(v) = serde_json::from_str::<Value>(&t) {
+                            s.message(v, l);
+                        }
+                    }
+                    Err(broadcast::error::TryRecvError::Lagged(_)) => {
+                        let t = out.latest.lock().unwrap().clone();
+                        if let Ok(v) = serde_json::from_str::<Value>(&t) {
+                            s.message(v, l);
+                        }
+                    }
+                    Err(_) => break,
+                }
+            }
+            s.tick(l);
+            if !got {
+                std::thread::sleep(Duration::from_millis(15));
+            }
+        }
+        if thread.is_finished() {
+            spe_core::log!("serial link stopped");
+        }
+        // Closes the port before another server or local run can want it.
+        drop(ctl);
+        let _ = thread.join();
+        true
     }
 }
 
