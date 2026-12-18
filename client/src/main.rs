@@ -1,7 +1,10 @@
 //! SPE Expert Dashboard: native window (egui), no browser. Connects to the dashboard server
-//! (server.js) over its WebSocket and shows the same screen as the web page.
+//! over its WebSocket and shows the same screen as the web page; or, in local mode, opens the
+//! amp's serial port itself with the server's own serial code (spe-core).
 //!
 //! Arguments: --server=http://host:port (default: the last one used, else localhost:8080),
+//!            --local[=PORT] (local mode: open the amp's serial port here, no server; PORT is
+//!            remembered, e.g. --local=COM3 or --local=/dev/ttyUSB0),
 //!            --no-follow (don't close together with the program that started it),
 //!            --theme=auto|dark|light, --compact, --full (set and remember those),
 //!            --screenshot=file.png (testing: save the window 4 s after start, then quit).
@@ -15,7 +18,7 @@ mod sound;
 use eframe::egui::{
     self, Align, Align2, Color32, CornerRadius, FontId, Frame, Layout, Margin, RichText, Sense, Stroke, Vec2,
 };
-use net::{vnum, vstr, Net, Settings, TuneView};
+use net::{vnum, vstr, Net, Settings, Target, TuneView};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sound::Cue;
@@ -132,10 +135,17 @@ struct Prefs {
     sound: bool,
     swr_thr: f32,
     server: String,
+    /// Local mode: open the amp's serial port in this app instead of using a server.
+    local: bool,
 }
 impl Default for Prefs {
     fn default() -> Self {
-        Self { theme: "auto".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into() }
+        Self { theme: "auto".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false }
+    }
+}
+impl Prefs {
+    fn target(&self) -> Target {
+        if self.local { Target::Local } else { Target::Server(self.server.clone()) }
     }
 }
 
@@ -171,12 +181,23 @@ impl App {
         }
         if let Some(s) = server_arg {
             prefs.server = s;
+            prefs.local = false;
         }
         prefs.server = normalize_server(&prefs.server);
+        let mut port_err = None;
+        if let Some(port) = a.local {
+            prefs.local = true;
+            if let Some(p) = port.filter(|p| !p.is_empty()) {
+                port_err = net::local::save_port(&p).err();
+            }
+        }
         setup_fonts(&cc.egui_ctx);
         let settings = Arc::new(Settings::new(prefs.sound, prefs.swr_thr));
         let snd = sound::start();
-        let net = Net::start(prefs.server.clone(), settings.clone(), snd.clone(), cc.egui_ctx.clone());
+        let net = Net::start(prefs.target(), settings.clone(), snd.clone(), cc.egui_ctx.clone());
+        if let Some(e) = port_err {
+            net.shared.lock().unwrap().flash = Some((format!("local port not saved: {e}"), Instant::now()));
+        }
         net.refresh_ports(&cc.egui_ctx);
         if follow {
             parent::watch(cc.egui_ctx.clone());
@@ -271,23 +292,45 @@ impl App {
                 }
             });
         } else {
-            ui.label(RichText::new("Dashboard server address").size(fs).color(p.dim));
+            ui.label(RichText::new("Amp connection").size(fs).color(p.dim));
             ui.horizontal(|ui| {
-                let r = ui.add_sized([190.0, bh], egui::TextEdit::singleline(&mut self.server_edit));
-                let go = button(ui, "CONNECT", 74.0, bh, fs, p.text, p.panel2, p.line, true, d.radius)
-                    || (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
-                if go {
-                    let s = normalize_server(&self.server_edit);
-                    self.server_edit = s.clone();
-                    self.prefs.server = s.clone();
-                    self.net.set_server(s);
-                    self.net.refresh_ports(ui.ctx());
-                    ui.close_menu();
+                for (label, local) in [("SERVER", false), ("LOCAL PORT", true)] {
+                    let on = self.prefs.local == local;
+                    let (fg, fill, line) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                    if button(ui, label, 106.0, bh, fs, fg, fill, line, true, d.radius) && !on {
+                        self.prefs.local = local;
+                        self.net.set_target(self.prefs.target());
+                        self.net.refresh_ports(ui.ctx());
+                    }
                 }
             });
+            if self.prefs.local {
+                // Local mode: the serial port is picked in the header's port list, as with a server.
+                ui.label(
+                    RichText::new("This app opens the amp's serial port itself.\nPick the port in the list at the top.\nThe server can't use the port meanwhile.")
+                        .size(fs)
+                        .color(p.dim),
+                );
+            } else {
+                ui.label(RichText::new("Dashboard server address").size(fs).color(p.dim));
+                ui.horizontal(|ui| {
+                    let r = ui.add_sized([190.0, bh], egui::TextEdit::singleline(&mut self.server_edit));
+                    let go = button(ui, "CONNECT", 74.0, bh, fs, p.text, p.panel2, p.line, true, d.radius)
+                        || (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
+                    if go {
+                        let s = normalize_server(&self.server_edit);
+                        self.server_edit = s.clone();
+                        self.prefs.server = s;
+                        self.net.set_target(self.prefs.target());
+                        self.net.refresh_ports(ui.ctx());
+                        ui.close_menu();
+                    }
+                });
+            }
             // The amp's °C/°F menu setting isn't in STATUS: the server guesses it (Auto) or is told.
             let (setting, unit) = temp_unit;
             let note = match (setting, unit) {
+                ("", _) if self.prefs.local => String::new(),
                 ("", _) => " (this server can't change it)".to_string(),
                 ("auto", "") => " (Auto: no reading yet)".to_string(),
                 ("auto", u) => format!(" (Auto: guessed °{u})"),
@@ -541,6 +584,8 @@ impl eframe::App for App {
         let port_open = ws_up && msg["portOpen"] == true;
         let live = ws_up && msg["online"] == true && st.is_object();
         let serial = vstr(&msg["serialPort"]);
+        let port_hint = vstr(&msg["portHint"]);
+        let local = self.prefs.local;
         let (temp_setting, temp_unit) = (vstr(&msg["tempUnitSetting"]), vstr(&msg["tempUnit"]));
 
         // peak hold: 1.5 s, then falls at 800 W/s
@@ -591,7 +636,7 @@ impl eframe::App for App {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(&title).size(d.font).color(p.text).family(bold()));
                     let conn = if !ws_up {
-                        if ever_up { "NO SERVER".to_string() } else { "CONNECTING".to_string() }
+                        if local { "STARTING".to_string() } else if ever_up { "NO SERVER".to_string() } else { "CONNECTING".to_string() }
                     } else if !port_open {
                         let err = vstr(&msg["portError"]);
                         if err.is_empty() {
@@ -609,6 +654,9 @@ impl eframe::App for App {
                     let r = pill(ui, &conn, if ok { p.green_ink } else { p.red_ink }, if ok { p.ok_bg } else { p.bad_bg }, d.small);
                     if let (true, Some(link)) = (port_open, &link) {
                         r.on_hover_text(link);
+                    } else if !port_hint.is_empty() {
+                        // Why the port won't open (in use, permissions), when the link can tell.
+                        r.on_hover_text(&port_hint);
                     }
 
                     // serial port selector (list refreshed whenever it is opened)
@@ -718,7 +766,10 @@ impl eframe::App for App {
         used_h += egui::TopBottomPanel::bottom("foot")
             .frame(Frame::new().fill(p.bg).inner_margin(Margin::symmetric((d.pad + 2.0) as i8, 3)))
             .show(ctx, |ui| {
-                let host = self.net.server().split("://").nth(1).unwrap_or_default().to_string();
+                let host = match self.net.target() {
+                    Target::Local => "local mode".to_string(),
+                    Target::Server(s) => s.split("://").nth(1).unwrap_or_default().to_string(),
+                };
                 let mut s = if serial.is_empty() { host } else { format!("{serial} · {host}") };
                 if let Some(t) = last_change {
                     s += &format!(" · last change {}", t.format("%H:%M:%S"));
@@ -726,6 +777,8 @@ impl eframe::App for App {
                 // Versions: this app's, and the server's (the old Node.js server sends none).
                 let srv = &msg["server"];
                 let (sv, hover) = match srv["version"].as_str() {
+                    // Local mode: the serial link is part of this app.
+                    Some(_) if srv["local"] == true => (String::new(), "Local mode: the amp's serial port is opened by this app".into()),
                     Some(v) => (format!("server {v}"), format!("spe-server {v}, built {}", vstr(&srv["built"]))),
                     None if ws_up => ("Node.js server".into(), "Old Node.js server (server.js)".into()),
                     None => (String::new(), String::new()),
@@ -958,6 +1011,8 @@ impl eframe::App for App {
 #[derive(Default)]
 struct Args {
     server: Option<String>,
+    /// --local, with the port if one was given.
+    local: Option<Option<String>>,
     follow: bool,
     theme: Option<String>,
     compact: Option<bool>,
@@ -972,6 +1027,10 @@ fn main() -> eframe::Result {
             a.server = Some(v.to_string());
         } else if x == "--server" {
             a.server = args.next();
+        } else if let Some(v) = x.strip_prefix("--local=") {
+            a.local = Some(Some(v.to_string()));
+        } else if x == "--local" {
+            a.local = Some(None);
         } else if x == "--no-follow" {
             a.follow = false;
         } else if let Some(v) = x.strip_prefix("--theme=") {

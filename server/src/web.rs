@@ -1,8 +1,9 @@
 //! The web side: the dashboard page (built into the program), /ws, and the HTTP API the
 //! clients use. Same routes and messages as the old Node server.
 
-use crate::amp::{self, Ctl, Out};
-use crate::config::{self, Config};
+use spe_core::amp::{self, Ctl, Host, Out};
+use spe_core::ports::port_list;
+use spe_core::config::{self, Config};
 use crate::log;
 use axum::body::Bytes;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
@@ -61,42 +62,6 @@ impl Store {
     }
 }
 
-pub struct PortInfo {
-    pub path: String,
-    pub label: String,
-}
-
-/// Port list sorted like the Node server's (COM2 before COM10), with the configured port
-/// added when it isn't present.
-pub fn port_list(ports: Vec<serialport::SerialPortInfo>, current: Option<&str>) -> Vec<PortInfo> {
-    let mut list: Vec<PortInfo> = ports
-        .into_iter()
-        .map(|p| {
-            let label = match &p.port_type {
-                serialport::SerialPortType::UsbPort(u) => match (&u.product, &u.manufacturer) {
-                    (Some(prod), _) if prod.contains(&p.port_name) => prod.clone(),
-                    (Some(prod), _) => format!("{prod} ({})", p.port_name),
-                    (None, Some(m)) => format!("{} · {m}", p.port_name),
-                    (None, None) => p.port_name.clone(),
-                },
-                _ => p.port_name.clone(),
-            };
-            PortInfo { path: p.port_name, label }
-        })
-        .collect();
-    if let Some(c) = current {
-        if !list.iter().any(|p| p.path == c) {
-            list.push(PortInfo { path: c.into(), label: format!("{c} (not present)") });
-        }
-    }
-    let key = |s: &str| {
-        let digits: String = s.chars().rev().take_while(char::is_ascii_digit).collect::<Vec<_>>().into_iter().rev().collect();
-        (s[..s.len() - digits.len()].to_ascii_lowercase(), digits.parse::<u64>().unwrap_or(0))
-    };
-    list.sort_by(|a, b| key(&a.path).cmp(&key(&b.path)));
-    list
-}
-
 fn valid_name(s: &str) -> bool {
     (1..=40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'.' || b == b'-')
 }
@@ -108,9 +73,10 @@ fn json_resp(code: StatusCode, v: &Value) -> Response {
 pub async fn serve(cfg: Config, cfg_path: PathBuf, dir: PathBuf) -> Result<(), String> {
     let (feed, _) = broadcast::channel(256);
     let out = Arc::new(Out { latest: Mutex::new(String::new()), feed });
+    let host = Host { about: json!({ "version": env!("CARGO_PKG_VERSION"), "built": env!("BUILD_DATE") }), service: true };
     let public_dir = (!cfg.public_dir.is_empty()).then(|| dir.join(&cfg.public_dir));
     let app = App {
-        ctl: amp::spawn(cfg.clone(), cfg_path, out.clone()),
+        ctl: amp::spawn(cfg.clone(), cfg_path, out.clone(), host).0,
         out,
         windows: Arc::new(Store::load(dir.join("windows.json"))),
         prefs: Arc::new(Store::load(dir.join("prefs.json"))),

@@ -1,0 +1,13 @@
+[package]
+name = "spe-core"
+version = "0.5.0"
+edition = "2021"
+description = "SPE Expert amplifier serial link, shared by spe-server and the SPE Dash app's local mode"
+
+[dependencies]
+# Only the channels: they work without a tokio runtime (the app's local mode has none).
+tokio = { version = "1", default-features = false, features = ["sync"] }
+# No libudev on Linux: ports are listed from /sys instead, so the programs have no system deps.
+serialport = { version = "4", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

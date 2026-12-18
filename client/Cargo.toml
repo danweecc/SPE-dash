@@ -1,10 +1,12 @@
 [package]
 name = "spe-dash"
-version = "0.4.3"
+version = "0.5.0"
 edition = "2021"
 description = "Native dashboard window for the SPE Expert amplifier server (no browser)"
 
 [dependencies]
+# The amp serial link, shared with spe-server: local mode runs it in the app.
+spe-core = { path = "../core" }
 eframe = { version = "0.31", default-features = false, features = ["persistence", "wgpu", "default_fonts", "accesskit"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
