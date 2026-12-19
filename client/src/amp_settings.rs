@@ -7,6 +7,8 @@ use std::path::PathBuf;
 
 use eframe::egui::{self, Color32, RichText};
 use serde_json::{json, Value};
+use indexmap::IndexMap;
+use spe_core::menu::cat::{civ_choices, model_choices, normalize, CatInput};
 use spe_core::menu::engine::{canon, Backup};
 use spe_core::menu::planner::{phase, stop_key, CONFIG, MODES};
 use spe_core::menu::Library;
@@ -29,6 +31,9 @@ pub struct AmpSettings {
     pick: usize,
     confirm_restore: bool,
     allow_unlock: bool,
+    /// Edited CAT settings per input (None: unchanged from the read).
+    cat_edit: Option<IndexMap<String, CatInput>>,
+    confirm_cat: bool,
 }
 
 fn backups_dir() -> Option<PathBuf> {
@@ -90,6 +95,92 @@ impl AmpSettings {
         out
     }
 
+    /// CAT for both inputs: drop-downs for interface, model, baud rate (and CI-V address or mode
+    /// where the interface has one), applied on their own with a confirmation, because a wrong CAT
+    /// setting can cut off the radio or software on that input.
+    fn cat_ui(&mut self, ui: &mut egui::Ui, net: &Net, idle: bool) {
+        let (Some(b), Some(lib)) = (self.backup.clone(), self.lib.clone()) else { return };
+        let prof = &lib.cat;
+        ui.label(RichText::new("CAT").strong());
+        let mut cur = self.cat_edit.clone().unwrap_or_else(|| b.cat.inputs.clone());
+        let pick = |ui: &mut egui::Ui, id: String, val: &mut String, opts: &[String]| {
+            // As wide as this list's longest choice, so the two inputs line up column by column.
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            let w = opts.iter().chain([&*val]).map(|o| ui.fonts(|f| f.layout_no_wrap(o.clone(), font.clone(), Color32::WHITE).size().x)).fold(0.0f32, f32::max)
+                + ui.spacing().icon_width
+                + ui.spacing().button_padding.x * 2.0
+                + 4.0;
+            egui::ComboBox::from_id_salt(id).width(w).selected_text(val.as_str()).show_ui(ui, |ui| {
+                for o in opts {
+                    ui.selectable_value(val, o.clone(), o);
+                }
+            });
+        };
+        egui::Grid::new("cat-grid").num_columns(2).show(ui, |ui| {
+        for (side, x) in cur.iter_mut() {
+            let active = if *side == b.cat.active_input { " (selected)" } else { "" };
+            ui.label(format!("INPUT {side}{active}"));
+            ui.horizontal(|ui| {
+                ui.add_enabled_ui(idle, |ui| {
+                    fn txt(x: &CatInput, k: &str) -> Option<String> {
+                        x.get(k).map(|v| v.as_str().map(String::from).unwrap_or(v.to_string()))
+                    }
+                    let mut radio = txt(x, "interface").unwrap_or_default();
+                    pick(ui, format!("cat-if-{side}"), &mut radio, &prof.interfaces);
+                    x.insert("interface".into(), Value::String(radio.clone()));
+                    let models = model_choices(prof, &radio);
+                    if !models.is_empty() {
+                        let mut m = txt(x, "model").unwrap_or_default();
+                        pick(ui, format!("cat-model-{side}"), &mut m, &models);
+                        x.insert("model".into(), Value::String(m));
+                    }
+                    let n = normalize(prof, x);
+                    *x = n;
+                    if x.contains_key("baud") {
+                        let rates: Vec<String> = prof.rates.iter().map(|r| r.to_string()).collect();
+                        let mut r = txt(x, "baud").unwrap_or_default();
+                        pick(ui, format!("cat-baud-{side}"), &mut r, &rates);
+                        x.insert("baud".into(), Value::from(r.parse::<u64>().unwrap_or(9600)));
+                    }
+                    if x.contains_key("civ") {
+                        let mut c = x["civ"].as_str().unwrap_or("DISABLED").to_string();
+                        ui.label("CI-V");
+                        pick(ui, format!("cat-civ-{side}"), &mut c, &civ_choices(prof));
+                        x.insert("civ".into(), Value::String(c));
+                    }
+                    if let Some(opt) = prof.option.clone().filter(|o| x.contains_key(o)) {
+                        let mut c = x[&opt].as_str().unwrap_or("").to_string();
+                        ui.label(opt.to_uppercase());
+                        pick(ui, format!("cat-opt-{side}"), &mut c, &prof.choices);
+                        x.insert(opt, Value::String(c));
+                    }
+                });
+                if b.cat.inputs.get(side) != Some(x) {
+                    ui.colored_label(Color32::from_rgb(230, 160, 40), "changed");
+                }
+            });
+            ui.end_row();
+        }
+        });
+        let dirty = cur != b.cat.inputs;
+        self.cat_edit = dirty.then_some(cur.clone());
+        if dirty {
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut self.confirm_cat, "confirm (a wrong CAT setting cuts off that input's radio)");
+                if ui.add_enabled(idle && self.confirm_cat, egui::Button::new("APPLY CAT")).clicked() {
+                    let mut c = b.cat.clone();
+                    c.inputs = cur;
+                    let req = json!({ "action": "applyCat", "cat": c, "allowUnlock": self.allow_unlock });
+                    self.start(net, ui.ctx(), req);
+                }
+                if ui.add_enabled(idle, egui::Button::new("UNDO")).clicked() {
+                    self.cat_edit = None;
+                    self.confirm_cat = false;
+                }
+            });
+        }
+    }
+
     fn start(&mut self, net: &Net, ctx: &egui::Context, req: Value) {
         self.note = None;
         self.pending = Some(req.clone());
@@ -134,6 +225,7 @@ impl AmpSettings {
                     }
                     self.backup = Some(b);
                     self.edits.clear();
+                    self.cat_edit = None;
                     self.note = Some(("Settings read. Change values below, then APPLY.".into(), true));
                 }
                 Err(e) => self.note = Some((format!("unexpected reply: {e}"), false)),
@@ -155,10 +247,18 @@ impl AmpSettings {
                 }
                 self.note = Some((format!("Applied {n} change{}.", if n == 1 { "" } else { "s" }), true));
             }
+            "applyCat" => {
+                if let (Some(b), Some(c)) = (self.backup.as_mut(), self.cat_edit.take()) {
+                    b.cat.inputs = c;
+                }
+                self.confirm_cat = false;
+                self.note = Some(("CAT settings applied and checked on the amp.".into(), true));
+            }
             "restoreAll" => {
                 if let Some(b) = req.and_then(|r| serde_json::from_value::<Backup>(r["backup"].clone()).ok()) {
                     self.backup = Some(b);
                     self.edits.clear();
+                    self.cat_edit = None;
                 }
                 self.note = Some(("Backup restored and checked on the amp.".into(), true));
             }
@@ -266,12 +366,7 @@ impl AmpSettings {
         };
         let two = b.model == "2K-FA";
         ui.separator();
-        ui.label(RichText::new("CAT (read only)").strong());
-        for (side, x) in &b.cat.inputs {
-            let parts: Vec<String> = x.values().map(|v| v.as_str().map(String::from).unwrap_or(v.to_string())).collect();
-            let active = if *side == b.cat.active_input { "  (selected)" } else { "" };
-            ui.label(format!("INPUT {side}: {}{active}", parts.join(", ")));
-        }
+        self.cat_ui(ui, net, idle);
         ui.separator();
         ui.horizontal(|ui| {
             for s in b.scopes.keys() {

@@ -34,6 +34,9 @@
   .sp .rows select:disabled { opacity: .5; }
   .sp .was { color: var(--amber-ink); font-size: 12px; font-weight: 600; }
   .sp .cat { font-size: 13px; }
+  .sp .catrows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; padding-top: 4px; }
+  .sp .catcell { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .sp .catcell select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 13px; }
   @media (max-width: 560px) { .sp .rows { grid-template-columns: 1fr var(--listw, 130px); } .sp .was { grid-column: 1 / -1; } }
 </style>
 </head>
@@ -60,6 +63,11 @@
     <button id="cancelRestore" type="button">CANCEL</button>
   </div>
   <div id="cat" class="cat"></div>
+  <div id="catBar" class="sbar" hidden>
+    <label class="dim"><input type="checkbox" id="confirmCat"> I know a wrong CAT setting can cut off the radio on that input</label>
+    <button id="applyCat" type="button" disabled>APPLY CAT</button>
+    <button id="undoCat" type="button">UNDO CAT CHANGES</button>
+  </div>
   <div id="scopes" class="sbar scopes"></div>
   <div id="pages"></div>
   <div class="sbar">

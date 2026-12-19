@@ -98,6 +98,7 @@ pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<String>, pr
             let mut v = serde_json::to_value(s).unwrap();
             if req["choices"] == true {
                 v["choices"] = serde_json::to_value(super::planner::choices(&e.lib)).unwrap();
+                v["catProfile"] = serde_json::to_value(&e.lib.cat).unwrap();
             }
             v
         }),
@@ -110,6 +111,12 @@ pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<String>, pr
                 e.apply(&c)?;
                 Ok(json!({ "applied": c.len() }))
             })(),
+        },
+        // CAT for both inputs (only an input that differs is written; its CI-V editor is never opened
+        // unless the address changed). The target is checked against the firmware's choices first.
+        "applyCat" => match serde_json::from_value::<super::cat::CatSnap>(req["cat"].clone()) {
+            Err(x) => Err(MenuError::Conflict(format!("not CAT settings: {x}"))),
+            Ok(c) => super::cat::validate_cat(&e.lib, &c).and_then(|_| e.restore_cat(&c, allow_unlock)).map(|r| serde_json::to_value(r).unwrap()),
         },
         "restoreAll" => match serde_json::from_value::<Backup>(req["backup"].clone()) {
             Err(x) => Err(MenuError::Conflict(format!("not a settings backup: {x}"))),

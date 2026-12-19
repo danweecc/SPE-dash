@@ -14,6 +14,24 @@
   let scope = '';
   let busy = null;
   let restoreFile = null;
+  let catProfile = null; // the firmware's CAT choices
+  let catEdit = null;    // edited CAT inputs (null: as read)
+  const MODE_RADIOS = ['KENWOOD', 'YAESU', 'TEN-TEC', 'ELECRAFT'];
+  const modelChoices = (radio) => (radio === 'NONE' || radio === 'BAND DATA' ? [] : (catProfile.models[radio] || ['ALL']));
+  const civChoices = () => ['DISABLED', ...Array.from({ length: catProfile.civ_max + 1 }, (_, n) => n.toString(16).toUpperCase().padStart(2, '0') + 'h')];
+  // Exactly the fields an interface needs (as the engine checks them), keeping edited values that are allowed.
+  function normalize(x) {
+    const p = catProfile, radio = x.interface || 'NONE', out = { interface: radio };
+    const models = modelChoices(radio);
+    if (!models.length) return out;
+    out.model = models.includes(x.model) ? x.model : models[0];
+    if (out.model !== 'BAND-DATA') {
+      out.baud = p.rates.includes(Number(x.baud)) ? Number(x.baud) : p.rates[p.rates.length - 1];
+      if (MODE_RADIOS.includes(radio) && p.option && p.choices.length) out[p.option] = p.choices.includes(x[p.option]) ? x[p.option] : p.choices[0];
+    }
+    if (radio === 'ICOM' && p.civ_max > 0) out.civ = civChoices().includes(x.civ) ? x.civ : 'DISABLED';
+    return out;
+  }
   const two = () => backup && backup.model === '2K-FA';
   const K = (s, p, k) => [s, p, k].join('\u0000');
 
@@ -94,6 +112,63 @@
     return two() ? t.replace('INPUT 1', `INPUT ${s}`) : t.replace('BANK "A"', `BANK "${s}"`);
   }
 
+  // CAT for both inputs, applied on its own with a confirmation (a wrong CAT setting can cut off
+  // the radio or software on that input).
+  function renderCat(idle) {
+    const cat = $('cat');
+    const h = document.createElement('div');
+    h.innerHTML = '<b>CAT</b>';
+    cat.append(h);
+    if (!catProfile) {
+      for (const [side, x] of Object.entries(backup.cat.inputs || {})) {
+        const d = document.createElement('div');
+        d.textContent = `INPUT ${side}: ${Object.values(x).join(', ')} (press READ SETTINGS to edit)`;
+        cat.append(d);
+      }
+      return;
+    }
+    const cur = catEdit || JSON.parse(JSON.stringify(backup.cat.inputs));
+    const rows = document.createElement('div');
+    rows.className = 'catrows';
+    const mk = (opts, val, onch) => {
+      const sel = document.createElement('select');
+      sel.disabled = !idle;
+      for (const o of opts) { const op = document.createElement('option'); op.value = op.textContent = String(o); sel.append(op); }
+      sel.value = String(val);
+      sel.addEventListener('change', () => onch(sel.value));
+      return sel;
+    };
+    const set = (side, k, v) => {
+      const next = JSON.parse(JSON.stringify(cur));
+      next[side][k] = k === 'baud' ? Number(v) : v;
+      next[side] = normalize(next[side]);
+      catEdit = JSON.stringify(next) === JSON.stringify(backup.cat.inputs) ? null : next;
+      $('confirmCat').checked = false;
+      render();
+    };
+    for (const [side, x] of Object.entries(cur)) {
+      const lab = document.createElement('label');
+      lab.textContent = `INPUT ${side}${side === backup.cat.active_input ? ' (selected)' : ''}`;
+      const cell = document.createElement('div');
+      cell.className = 'catcell';
+      cell.append(mk(catProfile.interfaces, x.interface, (v) => set(side, 'interface', v)));
+      const models = modelChoices(x.interface);
+      if (models.length) cell.append(mk(models, x.model, (v) => set(side, 'model', v)));
+      if ('baud' in x) cell.append(mk(catProfile.rates, x.baud, (v) => set(side, 'baud', v)));
+      if ('civ' in x) { const t = document.createElement('span'); t.className = 'dim'; t.textContent = 'CI-V'; cell.append(t, mk(civChoices(), x.civ, (v) => set(side, 'civ', v))); }
+      const o = catProfile.option;
+      if (o && o in x) { const t = document.createElement('span'); t.className = 'dim'; t.textContent = o.toUpperCase(); cell.append(t, mk(catProfile.choices, x[o], (v) => set(side, o, v))); }
+      const was = document.createElement('span');
+      was.className = 'was';
+      was.textContent = JSON.stringify(x) !== JSON.stringify(backup.cat.inputs[side]) ? `was ${Object.values(backup.cat.inputs[side]).join(', ')}` : '';
+      cell.append(was);
+      rows.append(lab, cell);
+    }
+    cat.append(rows);
+    $('catBar').hidden = !catEdit;
+    $('applyCat').disabled = !idle || !catEdit || !$('confirmCat').checked;
+  }
+
   const open = {}; // page -> details open?
   function render() {
     const idle = !busy;
@@ -105,20 +180,14 @@
     $('fw').textContent = backup ? `${backup.model}  firmware ${backup.firmware}` : '';
     const cat = $('cat');
     cat.replaceChildren();
+    $('catBar').hidden = true;
     const pages = $('pages');
     pages.replaceChildren();
     const sc = $('scopes');
     sc.replaceChildren();
     if (!backup) { $('apply').disabled = true; $('discard').disabled = true; $('others').textContent = ''; return; }
 
-    const h = document.createElement('div');
-    h.innerHTML = '<b>CAT (read only)</b>';
-    cat.append(h);
-    for (const [side, x] of Object.entries(backup.cat.inputs || {})) {
-      const d = document.createElement('div');
-      d.textContent = `INPUT ${side}: ${Object.values(x).join(', ')}${side === backup.cat.active_input ? '  (selected)' : ''}`;
-      cat.append(d);
-    }
+    renderCat(idle);
 
     for (const s of Object.keys(backup.scopes)) {
       const b = document.createElement('button');
@@ -192,7 +261,9 @@
     const v = await ask({ action: 'readAll', allowUnlock: $('unlock').checked, choices: true });
     if (!v) return;
     choices = v.choices || {};
-    delete v.choices; delete v.ok; delete v.build;
+    catProfile = v.catProfile || null;
+    catEdit = null;
+    delete v.choices; delete v.catProfile; delete v.ok; delete v.build;
     backup = v;
     edits = {};
     scope = backup.active in backup.scopes ? backup.active : Object.keys(backup.scopes)[0];
@@ -220,6 +291,20 @@
   });
 
   $('discard').addEventListener('click', () => { edits = {}; render(); });
+
+  $('confirmCat').addEventListener('change', render);
+  $('undoCat').addEventListener('click', () => { catEdit = null; $('confirmCat').checked = false; render(); });
+  $('applyCat').addEventListener('click', async () => {
+    const target = JSON.parse(JSON.stringify(backup.cat));
+    target.inputs = catEdit;
+    const v = await ask({ action: 'applyCat', cat: target, allowUnlock: $('unlock').checked });
+    if (!v) return;
+    backup.cat = target;
+    catEdit = null;
+    $('confirmCat').checked = false;
+    note('CAT settings applied and checked on the amp.', true);
+    render();
+  });
 
   $('save').addEventListener('click', () => {
     SpeSound.click();
@@ -260,6 +345,7 @@
     if (!v) return;
     backup = JSON.parse(JSON.stringify(b));
     edits = {};
+    catEdit = null;
     if (!(scope in backup.scopes)) scope = backup.active;
     restoreFile = null;
     $('restoreBar').hidden = true;

@@ -23,7 +23,7 @@ def main():
     buf = b''
     key_s = float(os.environ.get('LAB_KEY_MS', 0)) / 1000
     frame_s = float(os.environ.get('LAB_FRAME_MS', 0)) / 1000
-    keys = frames = 0
+    keys = frames = storing = 0
     while True:
         buf += os.read(master, 256)
         while True:
@@ -41,7 +41,14 @@ def main():
             elif code == 0x80:
                 f = dev.screen()
                 if 'STORING DATA' in ''.join(rows(f)):
-                    f = dev.after_store()  # the lab has no timers: finish the save now
+                    # The lab has no timers: show STORING DATA for two reads (as a real amp shows
+                    # it for a while), then finish the save.
+                    storing += 1
+                    if storing > 2:
+                        f = dev.after_store()
+                        storing = 0
+                else:
+                    storing = 0
                 out = bytes(f)
                 frames += 1
                 time.sleep(frame_s)

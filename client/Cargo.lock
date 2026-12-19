@@ -3221,6 +3221,7 @@ dependencies = [
  "chrono",
  "eframe",
  "image",
+ "indexmap",
  "libc",
  "rodio",
  "serde",

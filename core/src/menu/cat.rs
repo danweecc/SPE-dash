@@ -452,3 +452,70 @@ impl From<serde_json::Error> for MenuError {
         MenuError::Abort(format!("json: {e}"))
     }
 }
+
+/// The CI-V addresses an ICOM input can take: DISABLED, then 00h up to the firmware's maximum.
+pub fn civ_choices(profile: &CatProfile) -> Vec<String> {
+    std::iter::once("DISABLED".to_string()).chain((0..=profile.civ_max).map(|n| format!("{n:02X}h"))).collect()
+}
+
+/// The models an interface offers (ALL where the firmware lists none).
+pub fn model_choices(profile: &CatProfile, interface: &str) -> Vec<String> {
+    match interface {
+        "NONE" | "BAND DATA" => vec![],
+        _ => profile.models.get(interface).cloned().unwrap_or_else(|| vec!["ALL".into()]),
+    }
+}
+
+/// An edited input made valid for validate_cat: exactly the fields its interface needs, keeping
+/// the edited values where they are allowed and filling the rest with the first choice (the
+/// previous baud rate is kept across an interface change).
+pub fn normalize(profile: &CatProfile, x: &CatInput) -> CatInput {
+    let radio = get(x, "interface").unwrap_or("NONE").to_string();
+    let mut out = CatInput::new();
+    out.insert("interface".into(), s(&radio));
+    let models = model_choices(profile, &radio);
+    if models.is_empty() {
+        return out;
+    }
+    let model = get(x, "model").filter(|m| models.iter().any(|c| c == m)).unwrap_or(&models[0]).to_string();
+    out.insert("model".into(), s(&model));
+    if model != "BAND-DATA" {
+        let baud = x.get("baud").and_then(|v| v.as_u64()).filter(|b| profile.rates.contains(&(*b as u32)));
+        out.insert("baud".into(), Value::from(baud.unwrap_or(*profile.rates.last().unwrap_or(&9600) as u64)));
+        if MODE_RADIOS.contains(&radio.as_str()) {
+            if let (Some(option), Some(first)) = (&profile.option, profile.choices.first()) {
+                let v = get(x, option).filter(|v| profile.choices.iter().any(|c| c == v)).unwrap_or(first).to_string();
+                out.insert(option.clone(), s(&v));
+            }
+        }
+    }
+    if radio == "ICOM" && profile.civ_max > 0 {
+        let v = get(x, "civ").filter(|v| civ_ok(v, profile.civ_max)).unwrap_or("DISABLED").to_string();
+        out.insert("civ".into(), s(&v));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalize_gives_each_interface_its_fields() {
+        let lib = Library::by_build(0).unwrap();
+        let p = &lib.cat;
+        let mut x = CatInput::new();
+        x.insert("interface".into(), s("KENWOOD"));
+        x.insert("model".into(), s("FT897"));
+        x.insert("baud".into(), Value::from(9600));
+        x.insert("civ".into(), s("5Eh"));
+        let n = normalize(p, &x);
+        assert_eq!(serde_json::to_value(&n).unwrap(), serde_json::json!({"interface": "KENWOOD", "model": "ALL", "baud": 9600}));
+        x.insert("interface".into(), s("ICOM"));
+        let n = normalize(p, &x);
+        assert_eq!(n["civ"], "5Eh");
+        x.insert("interface".into(), s("NONE"));
+        assert_eq!(normalize(p, &x).len(), 1);
+        assert_eq!(civ_choices(p).len(), p.civ_max as usize + 2);
+    }
+}
