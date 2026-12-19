@@ -58,7 +58,8 @@ that works across the network:
 - **Reliable**: the server owns the serial port, retries missed status replies, never resends a
   key (the amp's keys are toggles), and copes with the amp, the USB cable or a client going away.
 - **Modern clients**: a web page for any current browser, and a native app for Windows, macOS
-  and Linux (including Raspberry Pi), with light and dark themes, a compact view and audio alerts.
+  and Linux (including Raspberry Pi), with light and dark themes, compact and small views and
+  audio alerts.
 
 ## How it works
 
@@ -104,10 +105,14 @@ The footer says **local mode** when the app is talking to the port itself.
   own menus, from the web page or the app ([how it works](docs/MANUAL.md#12-amp-settings-set-and-cat)).
 - **Amp info** (MENU → INFO): model, firmware, series, link details.
 - **Guided TUNE**: follows the front-panel TUNE LED through *armed*, *tuning* and *done*, shows
-  the live SWR, and tells you when to stop transmitting and which SWR the tuner reached.
+  the live SWR, and tells you when to stop transmitting and which SWR the tuner reached. A TUNE
+  started from the amp's front panel or KTerm shows up too, and a tune that times out says
+  **NO CARRIER DETECTED**.
 - **Audio alerts**: high SWR, amp dropped to STANDBY, amp on / off, band change, tune finished.
 - The amp's own warnings and alarms shown as a banner.
 - Light, dark or follow-the-system theme, and a compact layout for a small corner window.
+  The app adds a **SMALL** view (about half of COMPACT's height, for a strip at the screen edge)
+  and an app size setting (MENU → SIZE, 50% to 200%).
 - Serial port picked from a menu in the page; the choice is saved on the server.
 - Installers for Windows, macOS, Linux PCs and Raspberry Pi. The server is one ~2 MB program
   with the web page built in, and nothing else to install.
@@ -119,6 +124,10 @@ The footer says **local mode** when the app is talking to the port itself.
 | Native app | Compact view | Light theme |
 | --- | --- | --- |
 | ![SPE Dash app while transmitting](docs/images/native-transmit.png) | ![Compact web view](docs/images/web-compact.png) | ![SPE Dash app, light theme](docs/images/native-standby-light.png) |
+
+| App SMALL view | SMALL, light |
+| --- | --- |
+| ![SPE Dash SMALL view](docs/images/native-small.png) | ![SPE Dash SMALL view, light](docs/images/native-small-light.png) |
 
 ## Install
 
