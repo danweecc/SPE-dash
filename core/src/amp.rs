@@ -165,6 +165,18 @@ struct Amp {
     lcd_menu: Option<bool>,
     /// Firmware found on SYSTEM INFO by the settings engine; read once per amp (see settings).
     menu_firmware: Option<(String, crate::menu::jobs::Ident)>,
+    /// Latest alarm or trip (see AlarmEvent); sent to the clients with every status.
+    alarm_event: Option<AlarmEvent>,
+    /// The amp left OPERATE by itself: polling fast and reading the screen until then.
+    trip_until: Option<Instant>,
+    /// The event a trip replaced, put back if the "trip" turns out to be a tune.
+    trip_prev: Option<Option<AlarmEvent>>,
+    /// OPERATE, TUNE or OFF was sent: leaving OPERATE before then is not a trip.
+    mode_cmd_until: Option<Instant>,
+    /// When each warning letter was last logged (see WARN_LOG_QUIET).
+    warn_logged: Vec<(String, Instant)>,
+    /// `at` of the event the last trip capture went to.
+    trip_event_at: u64,
 }
 
 /// Stuck-in-menu failsafe. While one of the amp's menus (SET) or info pages (CAT) is open, it
@@ -180,6 +192,40 @@ enum OperateWatch {
     /// OPERATE resent; if STATUS still shows STANDBY by then, give up and tell the clients.
     Retried(Instant),
 }
+
+/// The latest amp alarm, or the amp leaving OPERATE by itself (a protection trip), kept until a
+/// newer one replaces it: an alarm can flash and clear between two looks at the dashboard.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AlarmEvent {
+    /// When it happened (epoch ms); also identifies the event for the clients.
+    pub at: u64,
+    /// "alarm" (the amp reported an alarm) or "trip" (it left OPERATE with no alarm reported).
+    pub kind: &'static str,
+    /// Alarm letter, "" for a trip.
+    pub code: String,
+    pub text: String,
+    /// Warnings the amp reported around it.
+    pub warnings: Vec<String>,
+    /// Text on the amp's screen just after it left OPERATE (newer models; not the 1K-FA).
+    pub screen: Vec<String>,
+}
+
+impl AlarmEvent {
+    fn new(kind: &'static str, code: &str, text: &str) -> Self {
+        Self { at: epoch_ms(), kind, code: code.into(), text: text.into(), warnings: Vec::new(), screen: Vec::new() }
+    }
+}
+
+/// After the amp leaves OPERATE by itself: how long STATUS is polled fast and the screen read.
+const TRIP_CAPTURE: Duration = Duration::from_millis(3000);
+/// An alarm this recent when the amp leaves OPERATE is taken as the cause of the trip.
+const TRIP_CAUSE_WINDOW: u64 = 3000;
+/// Screen texts kept per event, and the longest kept.
+const SCREEN_LINES: usize = 4;
+const SCREEN_CHARS: usize = 160;
+/// The same warning isn't logged again within this time (an SWR warning can flicker each poll).
+const WARN_LOG_QUIET: Duration = Duration::from_secs(10);
 
 type Opener = fn(&str, u32) -> serialport::Result<Box<dyn serialport::SerialPort>>;
 
@@ -232,6 +278,12 @@ impl Amp {
             menu_exit_wait: Duration::from_millis(800),
             lcd_menu: None,
             menu_firmware: None,
+            alarm_event: None,
+            trip_until: None,
+            trip_prev: None,
+            mode_cmd_until: None,
+            warn_logged: Vec::new(),
+            trip_event_at: 0,
             cfg,
         }
     }
@@ -460,6 +512,7 @@ impl Amp {
         let p = &self.cfg.poll_ms;
         match &self.status {
             _ if !self.online => p.offline,
+            _ if self.trip_until.is_some() => p.tx,
             Some(s) if s.tx => p.tx,
             Some(s) if s.operate => p.operate,
             _ => p.standby,
@@ -555,6 +608,15 @@ impl Amp {
         }
         log!("cmd {name}");
         self.queue.push_back((code, name.to_string()));
+        // The amp leaving OPERATE after these is expected (a tune runs in STANDBY), not a trip.
+        let quiet = match name {
+            "operate" | "switch_off" => Some(5),
+            "tune" => Some(20),
+            _ => None,
+        };
+        if let Some(s) = quiet {
+            self.mode_cmd_until = Some(Instant::now() + Duration::from_secs(s));
+        }
         if name == "operate" {
             let standby = self.status.as_ref().is_some_and(|s| !s.operate);
             self.operate_watch = standby.then(|| OperateWatch::Waiting(Instant::now() + self.operate_wait));
@@ -658,6 +720,7 @@ impl Amp {
             },
             OperateWatch::Display(t) if now >= t && self.queue.is_empty() && self.pending.is_none() => {
                 log!("cmd operate (retry after DISPLAY)");
+                self.mode_cmd_until = Some(now + Duration::from_secs(5));
                 self.queue_key("operate");
                 self.operate_watch = Some(OperateWatch::Retried(now + self.operate_wait));
             }
@@ -760,6 +823,7 @@ impl Amp {
             Frame::Lcd { tune_led, menu, text, .. } => {
                 *self.stats.lcd_frames.get_or_insert(0) += 1;
                 self.lcd_menu = Some(menu);
+                self.trip_screen(tune_led, &text);
                 if tune_led {
                     self.watch_lcd(5000); // keep watching while armed or tuning
                 }
@@ -805,7 +869,11 @@ impl Amp {
                 log!("could not save the settings file: {e}");
             }
         }
+        self.watch_alarms(&st);
         if let Some(t) = st.tune {
+            if t && self.trip_until.is_some() {
+                self.not_a_trip();
+            }
             if self.tune_led != Some(t) {
                 self.tune_led = Some(t);
                 log!("TUNE {}", if t { "on" } else { "off" });
@@ -876,6 +944,9 @@ impl Amp {
             self.lcd_tick();
         }
         self.check_operate(now);
+        if self.trip_until.is_some_and(|t| now >= t || !self.online) {
+            self.trip_done();
+        }
         // Offline watchdog, independent of polling.
         if now >= self.next_watchdog {
             self.next_watchdog = now + Duration::from_secs(1);
@@ -914,10 +985,118 @@ impl Amp {
             "tempUnitSetting": self.cfg_temp_unit(),
             "stats": self.stats,
             "tuneLed": self.tune_led,
+            "alarmEvent": self.alarm_event,
             "server": self.host.about,
             // Firmware, series and IP address from SYSTEM INFO, once a settings job has read it.
             "ampInfo": self.menu_firmware.as_ref().filter(|(m, _)| self.status.as_ref().is_some_and(|s| s.model == *m)).map(|(_, f)| f.json()),
         })
+    }
+
+    // ---------- alarms and trips ----------
+    // STATUS carries the amp's current warning and alarm. Every new one is logged, and an alarm
+    // is kept as the latest AlarmEvent. When the amp leaves OPERATE without being told to (a
+    // protection trip), STATUS is polled fast for a few seconds and the screen is read, so the
+    // event records what the amp reported and showed even if it was only there for a moment.
+
+    fn watch_alarms(&mut self, st: &Status) {
+        let now = Instant::now();
+        let prev = self.status.as_ref().filter(|_| self.online);
+        let (prev_alarm, prev_warn, prev_operate) =
+            prev.map_or((String::new(), String::new(), false), |p| (p.alarm_text.clone(), p.warning_text.clone(), p.operate));
+        let mut changed = false;
+        if !st.alarm_text.is_empty() && st.alarm_text != prev_alarm {
+            log!("amp ALARM: {} ({})", st.alarm_text, st.alarm);
+            let recent = self.alarm_event.as_mut().filter(|e| self.trip_until.is_some() && e.kind == "trip");
+            if let Some(e) = recent {
+                // Reported just after the amp left OPERATE: the cause of this trip.
+                e.kind = "alarm";
+                e.code = st.alarm.clone();
+                e.text = st.alarm_text.clone();
+            } else {
+                self.alarm_event = Some(AlarmEvent::new("alarm", &st.alarm, &st.alarm_text));
+            }
+            changed = true;
+        } else if st.alarm_text.is_empty() && !prev_alarm.is_empty() {
+            log!("amp alarm cleared");
+        }
+        if !st.warning_text.is_empty() && st.warning_text != prev_warn {
+            self.warn_logged.retain(|(_, t)| t.elapsed() < WARN_LOG_QUIET);
+            if !self.warn_logged.iter().any(|(w, _)| *w == st.warning) {
+                log!("amp warning: {} ({})", st.warning_text, st.warning);
+                self.warn_logged.push((st.warning.clone(), now));
+            }
+        }
+        let commanded = self.mode_cmd_until.is_some_and(|t| now < t) || self.tune_led == Some(true);
+        if prev_operate && !st.operate && !commanded && self.trip_until.is_none() {
+            // An alarm reported in the last few seconds, and not already tied to an earlier trip.
+            let cause = self.alarm_event.as_ref().is_some_and(|e| {
+                e.kind == "alarm" && e.at != self.trip_event_at && epoch_ms().saturating_sub(e.at) < TRIP_CAUSE_WINDOW
+            });
+            if cause {
+                self.trip_prev = None;
+            } else {
+                self.trip_prev = Some(self.alarm_event.take());
+                self.alarm_event = Some(AlarmEvent::new("trip", "", "Left OPERATE with no alarm reported"));
+            }
+            log!(
+                "amp left OPERATE by itself (warning {}, alarm {}): polling fast and reading its screen for {} s",
+                st.warning,
+                st.alarm,
+                TRIP_CAPTURE.as_secs()
+            );
+            self.trip_event_at = self.alarm_event.as_ref().map_or(0, |e| e.at);
+            self.trip_until = Some(now + TRIP_CAPTURE);
+            self.watch_lcd(TRIP_CAPTURE.as_millis() as u64);
+            changed = true;
+        }
+        if self.trip_until.is_some() && !st.warning_text.is_empty() {
+            if let Some(e) = self.alarm_event.as_mut().filter(|e| !e.warnings.contains(&st.warning_text)) {
+                e.warnings.push(st.warning_text.clone());
+                changed = true;
+            }
+        }
+        if changed {
+            self.broadcast_status();
+        }
+    }
+
+    /// An LCD frame: while capturing a trip, keep what the screen says.
+    fn trip_screen(&mut self, tune_led: bool, text: &str) {
+        if self.trip_until.is_none() {
+            return;
+        }
+        if tune_led {
+            return self.not_a_trip();
+        }
+        let t: String = text.chars().take(SCREEN_CHARS).collect();
+        if t.is_empty() {
+            return;
+        }
+        if let Some(e) = self.alarm_event.as_mut().filter(|e| e.screen.len() < SCREEN_LINES && !e.screen.contains(&t)) {
+            e.screen.push(t);
+            self.broadcast_status();
+        }
+    }
+
+    /// The amp left OPERATE for a tune started on its front panel: drop the trip event.
+    fn not_a_trip(&mut self) {
+        self.trip_until = None;
+        if let Some(prev) = self.trip_prev.take() {
+            self.alarm_event = prev;
+            log!("(it was a tune, not a trip)");
+            self.broadcast_status();
+        }
+    }
+
+    fn trip_done(&mut self) {
+        self.trip_until = None;
+        self.trip_prev = None;
+        if let Some(e) = &self.alarm_event {
+            let warnings = if e.warnings.is_empty() { "none".to_string() } else { e.warnings.join(", ") };
+            let screen = if e.screen.is_empty() { "not read".to_string() } else { e.screen.join(" | ") };
+            log!("amp trip: {}; warnings: {warnings}; screen: {screen}", e.text);
+        }
+        self.broadcast_status();
     }
 
     fn broadcast_status(&mut self) {
@@ -1219,6 +1398,75 @@ mod tests {
             assert!(t.elapsed() < Duration::from_secs(2), "serial thread still running");
             std::thread::sleep(Duration::from_millis(10));
         }
+    }
+
+    fn test_amp(name: &str) -> Amp {
+        let dir = std::env::temp_dir().join(format!("spe-amp-{name}-{}", std::process::id()));
+        let (feed, _) = broadcast::channel(64);
+        let out = Arc::new(Out { latest: Mutex::new(String::new()), feed });
+        let host = Host { about: json!({ "version": "test" }), service: true };
+        let mut cfg = Config::default();
+        cfg.amp_protocol = "fa".into();
+        Amp::new(cfg, dir.join("config.json"), out, host)
+    }
+
+    fn st13(op: &str, warn: &str, alarm: &str) -> Status {
+        protocol::parse_status(&format!(",13K,{op},R,A,1,03,1a,0r,L,0000, 0.00, 0.00, 0.0, 0.0, 25,000,000,{warn},{alarm},")).unwrap()
+    }
+
+    fn lcd(amp: &mut Amp, text: &str) {
+        amp.on_frame(Frame::Lcd { tune_led: false, menu: false, text: text.into(), raw: Vec::new() });
+    }
+
+    #[test]
+    fn keeps_alarms_and_captures_trips() {
+        let mut amp = test_amp("alarms");
+        amp.on_status(st13("O", "N", "N"));
+        assert!(amp.alarm_event.is_none());
+        // An alarm, then the drop to STANDBY: one alarm event, with the screen and warnings after it.
+        amp.on_status(st13("O", "N", "D"));
+        let at = amp.alarm_event.as_ref().unwrap().at;
+        amp.on_status(st13("S", "M", "N"));
+        assert!(amp.trip_until.is_some());
+        assert_eq!(amp.interval(), amp.cfg.poll_ms.tx);
+        lcd(&mut amp, "INPUT OVERDRIVING");
+        lcd(&mut amp, "INPUT OVERDRIVING");
+        let e = amp.alarm_event.clone().unwrap();
+        assert_eq!((e.at, e.kind, e.code.as_str(), e.text.as_str()), (at, "alarm", "D", "INPUT OVERDRIVING"));
+        assert_eq!((e.warnings, e.screen), (vec!["ALARM AMPLIFIER".to_string()], vec!["INPUT OVERDRIVING".to_string()]));
+        amp.timers(Instant::now() + TRIP_CAPTURE);
+        assert!(amp.trip_until.is_none());
+        // Stays after the alarm clears, and goes to the clients.
+        amp.on_status(st13("S", "N", "N"));
+        assert_eq!(amp.snapshot()["alarmEvent"]["text"], "INPUT OVERDRIVING");
+
+        // Leaving OPERATE with no alarm in STATUS: a trip; an alarm seen during the capture names it.
+        amp.on_status(st13("O", "N", "N"));
+        std::thread::sleep(Duration::from_millis(2));
+        amp.on_status(st13("S", "N", "N"));
+        let e = amp.alarm_event.clone().unwrap();
+        assert!(e.at > at && e.kind == "trip" && e.code.is_empty());
+        amp.on_status(st13("S", "N", "S"));
+        let e2 = amp.alarm_event.clone().unwrap();
+        assert_eq!((e2.at, e2.kind, e2.text.as_str()), (e.at, "alarm", "SWR EXCEEDING LIMITS"));
+        amp.timers(Instant::now() + TRIP_CAPTURE);
+        amp.on_status(st13("S", "N", "N"));
+
+        // STANDBY after OPERATE from a client is not a trip.
+        amp.on_status(st13("O", "N", "N"));
+        amp.mode_cmd_until = Some(Instant::now() + Duration::from_secs(5));
+        amp.on_status(st13("S", "N", "N"));
+        assert!(amp.trip_until.is_none());
+        assert_eq!(amp.alarm_event.as_ref().unwrap().at, e.at);
+
+        // A tune started on the front panel (TUNE LED on) puts the previous event back.
+        amp.mode_cmd_until = None;
+        amp.on_status(st13("O", "N", "N"));
+        amp.on_status(st13("S", "N", "N"));
+        assert_eq!(amp.alarm_event.as_ref().unwrap().kind, "trip");
+        amp.on_frame(Frame::Lcd { tune_led: true, menu: false, text: "TUNING".into(), raw: Vec::new() });
+        assert!(amp.trip_until.is_none());
+        assert_eq!(amp.alarm_event.as_ref().unwrap().at, e.at);
     }
 
     #[test]

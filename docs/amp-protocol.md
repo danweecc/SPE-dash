@@ -428,6 +428,30 @@ The amp is **online** from the first valid STATUS and goes offline when no STATU
 for `offlineAfterMs`. A changed STATUS (compared by its raw text) is pushed to the clients at
 once.
 
+### Warnings, alarms and trips
+
+Each new warning or alarm in STATUS (fields 18 and 19, or the 1K-FA's flags and display context)
+is logged; the same warning isn't logged again within 10 s, because an SWR warning can flicker
+on every poll. The latest alarm is kept as `alarmEvent` in every status message
+(`{at, kind, code, text, warnings, screen}`, `at` in epoch ms) until a newer one replaces it, so
+clients can keep showing an alarm that was only in STATUS for a moment.
+
+**Trip capture.** STATUS going from OPERATE to STANDBY counts as a trip unless a client sent
+OPERATE or OFF in the last 5 s, or TUNE in the last 20 s, or the TUNE LED is on. On a trip the
+server, for 3 s:
+
+- polls STATUS at `pollMs.tx` instead of `pollMs.standby`;
+- asks for LCD frames (newer models) and keeps up to 4 different screen texts (not menu pages);
+- adds every warning it sees to the event.
+
+An alarm reported up to 3 s before the drop, or during the capture, becomes the event
+(`kind: "alarm"`); otherwise it's `kind: "trip"`. If the TUNE LED comes on during the capture
+(a tune started on the front panel), the trip is dropped and the previous event put back. At the
+end the server logs one `amp trip:` line with the alarm, warnings and screen text.
+
+Not yet known: how long the amp keeps the alarm letter in STATUS after a trip. The capture is
+there to find out (compare the log's `amp ALARM` lines with the screen text).
+
 ### OPERATE / STANDBY
 
 There is one toggle key, `0D` (`1C` on the 1K-FA). The state is read back from STATUS field 2

@@ -1,6 +1,6 @@
 [package]
 name = "spe-dash"
-version = "0.5.0"
+version = "0.5.1"
 edition = "2021"
 description = "Native dashboard window for the SPE Expert amplifier server (no browser)"
 

@@ -138,10 +138,12 @@ struct Prefs {
     server: String,
     /// Local mode: open the amp's serial port in this app instead of using a server.
     local: bool,
+    /// `at` of the latest alarm event dismissed in this window (see the banner).
+    alarm_seen: u64,
 }
 impl Default for Prefs {
     fn default() -> Self {
-        Self { theme: "auto".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false }
+        Self { theme: "auto".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0 }
     }
 }
 impl Prefs {
@@ -175,6 +177,8 @@ struct App {
     close_held: Option<Instant>,
     /// MENU > INFO: why READ FIRMWARE failed.
     info_note: String,
+    /// MENU drop-down was open last frame (the MENU button is lit while it is).
+    menu_open: bool,
 }
 
 impl App {
@@ -227,6 +231,7 @@ impl App {
             flash_heard: None,
             close_held: None,
             info_note: String::new(),
+            menu_open: false,
         }
     }
 
@@ -306,6 +311,11 @@ impl App {
                     if button(ui, label, 112.0, bh, fs, p.text, p.panel2, p.line, true, d.radius) {
                         self.test(c);
                     }
+                }
+            });
+            ui.horizontal(|ui| {
+                if button(ui, "TEST ALARM", 112.0, bh, fs, p.text, p.panel2, p.line, true, d.radius) {
+                    self.test(Cue::Alarm);
                 }
             });
         } else if self.menu_tab == 2 {
@@ -835,9 +845,39 @@ impl eframe::App for App {
                         self.prefs.sound = !on;
                         self.settings.sound.store(!on, Ordering::Relaxed);
                     }
-                    let mb = egui::Button::new(RichText::new("MENU").size(fs).color(p.text).family(bold()))
-                        .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line)).min_size(Vec2::new(0.0, hb));
-                    egui::menu::menu_custom_button(ui, mb, |ui| self.menu(ui, &p, d, port_open, live, (&temp_setting, &temp_unit)));
+                    let (mfg, mbg, mln) = if self.menu_open { (p.text, p.on_bg, p.blue) } else { (p.text, p.panel2, p.line) };
+                    let mb = egui::Button::new(RichText::new("MENU").size(fs).color(mfg).family(bold()))
+                        .fill(mbg).stroke(Stroke::new(1.0_f32, mln)).min_size(Vec2::new(0.0, hb));
+                    // The drop-down must stand out from the dashboard: give it a blue edge and a
+                    // deep shadow (egui draws it with the context style, so swap that in just for it).
+                    let saved = ctx.style();
+                    ctx.style_mut(|s| {
+                        s.visuals.window_fill = p.panel;
+                        s.visuals.window_stroke = Stroke::new(1.5_f32, p.blue);
+                        s.visuals.popup_shadow = egui::Shadow {
+                            offset: [0, 8],
+                            blur: 28,
+                            spread: 2,
+                            color: Color32::from_black_alpha(if dark { 200 } else { 90 }),
+                        };
+                    });
+                    // (egui's `inner` is only Some on the frame the menu closes, so note it ourselves.)
+                    let mut open = false;
+                    egui::menu::menu_custom_button(ui, mb, |ui| {
+                        open = true;
+                        self.menu(ui, &p, d, port_open, live, (&temp_setting, &temp_unit))
+                    });
+                    ctx.set_style(saved);
+                    if open {
+                        // Dim the dashboard behind the open drop-down (a layer between the panels and the pop-up).
+                        let dim = Color32::from_black_alpha(if dark { 150 } else { 130 });
+                        ctx.layer_painter(egui::LayerId::new(egui::Order::Middle, egui::Id::new("menu_dim")))
+                            .rect_filled(ctx.screen_rect(), 0.0, dim);
+                    }
+                    if open != self.menu_open {
+                        self.menu_open = open;
+                        ctx.request_repaint();
+                    }
                     let operate = st["operate"] == true;
                     let (t, fg, bg) = if !has_st {
                         ("—", p.dim, p.panel2)
@@ -868,10 +908,19 @@ impl eframe::App for App {
             .height();
 
         // ---------- banner: alarm / warning / command error ----------
+        // The latest alarm or trip kept by the server stays until dismissed with a click: the amp
+        // may have reported it for a moment only.
+        let ev = &msg["alarmEvent"];
+        let kept = (ws_up && ev["at"].as_u64().is_some_and(|at| at > self.prefs.alarm_seen)).then(|| alarm_texts(ev));
+        let mut kept_shown = false;
         let banner = if let Some(f) = &flash {
             Some((f.clone(), p.amber_ink, p.warn_bg))
         } else if live && !vstr(&st["alarmText"]).is_empty() {
             Some((format!("ALARM: {}", vstr(&st["alarmText"])), Color32::WHITE, p.alarm_bg))
+        } else if let Some((line, _)) = &kept {
+            kept_shown = true;
+            let alarm = ev["kind"] == "alarm";
+            Some((format!("{line}  ✕"), if alarm { Color32::WHITE } else { p.amber_ink }, if alarm { p.alarm_bg } else { p.warn_bg }))
         } else if let Some((t, ok)) = &tune_result {
             Some((t.clone(), if *ok { p.green_ink } else { p.amber_ink }, if *ok { p.ok_bg } else { p.warn_bg }))
         } else if live && !vstr(&st["warningText"]).is_empty() {
@@ -883,7 +932,17 @@ impl eframe::App for App {
             used_h += egui::TopBottomPanel::top("banner")
                 .frame(Frame::new().fill(bg).inner_margin(Margin::symmetric(8, (d.pad * 0.5) as i8)))
                 .show(ctx, |ui| {
-                    ui.vertical_centered(|ui| ui.label(RichText::new(text).size(d.font).color(fg).family(bold())));
+                    ui.vertical_centered(|ui| {
+                        let label = egui::Label::new(RichText::new(text).size(d.font).color(fg).family(bold()));
+                        if let (true, Some((_, details))) = (kept_shown, &kept) {
+                            let r = ui.add(label.sense(egui::Sense::click())).on_hover_text(format!("{details}\n\nClick to dismiss"));
+                            if r.clicked() {
+                                self.prefs.alarm_seen = ev["at"].as_u64().unwrap_or(0);
+                            }
+                        } else {
+                            ui.add(label);
+                        }
+                    });
                 })
                 .response
                 .rect
@@ -1182,4 +1241,32 @@ fn main() -> eframe::Result {
     }
     let opts = eframe::NativeOptions { viewport: vp, renderer: eframe::Renderer::Wgpu, ..Default::default() };
     eframe::run_native("SPE Dash", opts, Box::new(move |cc| Ok(Box::new(App::new(cc, a)))))
+}
+
+/// The banner line and the hover details for a kept alarm event (see the server's AlarmEvent).
+fn alarm_texts(ev: &Value) -> (String, String) {
+    let at = ev["at"].as_i64().and_then(chrono::DateTime::from_timestamp_millis).map(|t| t.with_timezone(&chrono::Local));
+    let time = at.map(|t| t.format("%H:%M:%S").to_string()).unwrap_or_default();
+    let list = |k: &str| ev[k].as_array().map(|a| a.iter().map(vstr).collect::<Vec<_>>()).unwrap_or_default();
+    let (warnings, screen) = (list("warnings"), list("screen"));
+    let alarm = ev["kind"] == "alarm";
+    let mut line = if alarm {
+        format!("ALARM at {time}: {}", vstr(&ev["text"]))
+    } else {
+        format!("LEFT OPERATE at {time}: no alarm reported")
+    };
+    if !warnings.is_empty() {
+        line += &format!(" · {}", warnings.join(", "));
+    }
+    if let Some(s) = screen.first() {
+        line += &format!(" · screen: {s}");
+    }
+    let details = format!(
+        "{} ({})\nWarnings: {}\nAmp screen: {}",
+        vstr(&ev["text"]),
+        at.map(|t| t.format("%Y-%m-%d %H:%M:%S").to_string()).unwrap_or_default(),
+        if warnings.is_empty() { "none".into() } else { warnings.join(", ") },
+        if screen.is_empty() { "not read".into() } else { screen.join("\n  ") }
+    );
+    (line, details)
 }
