@@ -59,13 +59,16 @@ function emptySlot(snap, scope, band) {
   return null;
 }
 
+// The engine names every bank's pages by bank A's titles; show the real bank in the log.
+const named = (scope, page) => page.replace('BANK "A"', `BANK "${scope}"`).replace('INPUT 1', `INPUT ${scope}`);
+
 function diffs(a, b) {
   const out = [];
   for (const s of new Set([...Object.keys(a.scopes), ...Object.keys(b.scopes)])) {
     const A = a.scopes[s] || {}, B = b.scopes[s] || {};
     for (const p of new Set([...Object.keys(A), ...Object.keys(B)])) {
       const x = A[p] || {}, y = B[p] || {};
-      for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (x[k] !== y[k]) out.push(`${s} / ${p} / ${k}: ${x[k]} -> ${y[k]}`);
+      for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (x[k] !== y[k]) out.push(`${s} / ${named(s, p)} / ${k}: ${x[k]} -> ${y[k]}`);
     }
   }
   if (!same(a.cat, b.cat)) out.push('CAT differs');
@@ -126,7 +129,8 @@ function diffs(a, b) {
     for (const s of [...scopes.filter((x) => x !== act), act]) {
       let list = plan[s] || [];
       if (!list.length) continue;
-      for (const c of list) log(`change (${s}): ${c.page} / ${c.key}: ${backup.scopes[s][c.page][c.key]} -> ${c.value}`);
+      for (const c of list) log(`change (${s}): ${named(s, c.page)} / ${c.key}: ${backup.scopes[s][c.page][c.key]} -> ${c.value}`);
+      changedAny = true; // set before the apply: a write that stops part way still gets the restore
       let r = await settings({ action: 'apply', scope: s, changes: list.map((c) => [c.page, c.key, c.value]) });
       if (!r.ok && r.kind === 'conflict' && list.length > 1) {
         log('refused before any key; trying the grid slot alone');
@@ -134,7 +138,6 @@ function diffs(a, b) {
         r = await settings({ action: 'apply', scope: s, changes: list.map((c) => [c.page, c.key, c.value]) });
       }
       if (!r.ok) throw new Error(`apply on ${s} failed`);
-      changedAny = true;
       applied.push(...list.map((c) => ({ ...c, scope: s })));
     }
     if (!applied.length) throw new Error('nothing to change');

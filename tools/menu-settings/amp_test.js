@@ -92,8 +92,10 @@ function candidates(snap, band) {
     let ok = null;
     for (const c of cands.slice(0, 3)) {
       log(`change: ${c.key} NO -> ${c.port} (bank ${before.active})`);
+      changed = c; // set before the apply: a write that stops part way still gets put back
       const r = await settings({ action: 'apply', scope: before.active, changes: [[c.grid, c.key, c.port]] });
-      if (r.ok) { ok = c; changed = c; break; }
+      if (r.ok) { ok = c; break; }
+      changed = null;
       if (r.kind !== 'conflict') throw new Error('apply failed');
       log('refused before any key was pressed; trying another slot');
     }
