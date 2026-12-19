@@ -106,198 +106,484 @@
       1,
       7
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 160m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      1,
+      7,
+      9
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       1,
       10
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 160m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      1,
+      10,
+      12
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       2,
       7
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 80m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      2,
+      7,
+      9
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       2,
       10
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 80m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      2,
+      10,
+      12
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       3,
       7
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 60m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      3,
+      7,
+      9
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       3,
       10
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 60m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      3,
+      10,
+      12
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       4,
       7
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 40m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      4,
+      7,
+      9
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       4,
       10
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 40m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      4,
+      10,
+      12
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       1,
       20
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 30m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      1,
+      20,
+      22
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       1,
       23
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 30m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      1,
+      23,
+      25
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       2,
       20
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 20m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      2,
+      20,
+      22
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       2,
       23
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 20m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      2,
+      23,
+      25
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       3,
       20
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 17m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      3,
+      20,
+      22
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       3,
       23
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 17m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      3,
+      23,
+      25
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       4,
       20
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 15m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      4,
+      20,
+      22
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       4,
       23
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 15m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      4,
+      23,
+      25
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       1,
       33
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 12m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      1,
+      33,
+      35
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       1,
       36
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 12m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      1,
+      36,
+      38
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       2,
       33
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 10m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      2,
+      33,
+      35
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       2,
       36
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 10m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      2,
+      36,
+      38
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       3,
       33
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 1st ANTENNA ON 6m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      3,
+      33,
+      35
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
       3,
       36
      ],
-     "label": "",
+     "label": "N",
      "help": "SET 2nd ANTENNA ON 6m BAND",
-     "kind": "unknown"
+     "kind": "cycle",
+     "region": [
+      3,
+      36,
+      38
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
     },
     {
      "pos": [
@@ -306,13 +592,10 @@
      ],
      "label": "SAVE",
      "help": "SAVE SETTINGS AND EXIT",
-     "kind": "radio",
-     "group": [
-      11,
-      22
-     ]
+     "kind": "commit"
     }
    ],
+   "save": 22,
    "mode": "scratch"
   },
   "TEMPERATURE AND FANS": {
