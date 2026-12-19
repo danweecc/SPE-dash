@@ -367,13 +367,14 @@ text:
 report the alarm for a moment only. So the server keeps the latest one, and the dashboard keeps
 showing it after the amp clears it: "ALARM at 21:14:05: INPUT OVERDRIVING", with any warnings
 the amp reported around it and the text on the amp's screen. Click the banner to dismiss it
-(per browser, or per app). Hover over it for the full details.
+(per browser, or per app).
 
 When the amp leaves OPERATE without being told to (not from a dashboard, and not for a tune), the
 server treats it as a possible protection trip: for 3 seconds it polls STATUS fast and reads the
 amp's screen, so whatever the amp reported or showed is recorded. If no alarm turns up, an amber
 banner shows the message on the amp's screen, e.g. "LEFT OPERATE at 21:38:08: CAT ERROR", or "no
-alarm reported" when there was none (hover for the whole screen). In the first 30 seconds after
+alarm reported" when there was none. Hover for the time, the message and any warnings; the
+whole screen read-out is in the log. In the first 30 seconds after
 the amp comes on it isn't treated as a trip, because the amp can drop out of OPERATE with a CAT
 ERROR while its link to the radio settles; the log still notes it. Switching the amp off from
 Term, KTerm or its front panel doesn't count either. Pressing OPERATE on

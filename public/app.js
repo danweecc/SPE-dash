@@ -268,7 +268,7 @@
   const keptAlarm = (ev) => (ev && ev.at > alarmSeen ? ev : null);
   const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   function alarmLine(ev) {
-    // The screen message (e.g. CAT ERROR) is the headline of a trip; the whole screen is in the tooltip.
+    // The screen message (e.g. CAT ERROR) is the headline of a trip; the whole screen is in the server log.
     const msg = ev.message || '';
     let t = ev.kind === 'alarm' ? `ALARM at ${clock(ev.at)}: ${ev.text}` : `LEFT OPERATE at ${clock(ev.at)}: ${msg || 'no alarm reported'}`;
     if (ev.warnings && ev.warnings.length) t += ` · ${ev.warnings.join(', ')}`;
@@ -276,9 +276,10 @@
     return t;
   }
   function alarmDetails(ev) {
-    return [`${ev.text} (${new Date(ev.at).toLocaleString()})`,
-      `Warnings: ${ev.warnings && ev.warnings.length ? ev.warnings.join(', ') : 'none'}`,
-      `Amp screen: ${ev.screen && ev.screen.length ? ev.screen.join('\n  ') : 'not read'}`].join('\n');
+    // Short lines only: the whole screen read-out is in the server log.
+    return [`${ev.kind === 'alarm' ? `Alarm: ${ev.text}` : 'Left OPERATE'} at ${new Date(ev.at).toLocaleString()}`,
+      `Amp message: ${ev.message || 'none'}`,
+      `Warnings: ${ev.warnings && ev.warnings.length ? ev.warnings.join(', ') : 'none'}`].join('\n');
   }
   function alarmCue(ev) {
     const at = ev ? ev.at : 0;
