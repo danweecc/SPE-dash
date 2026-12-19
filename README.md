@@ -26,11 +26,11 @@ spe-server detects and supports it too, also tested against a simulator only.
 > SPE advises checking the amp's settings after updating from an old release.
 
 > [!NOTE]
-> **The amp's SET and CAT menus are not supported.** The dashboard has no SET or CAT key: it
-> can't show the amp's menu screens, and while a menu is open the amp ignores OPERATE and the
-> other keys. Set up the amp's options (SET) and its transceiver link (CAT) on the amp itself and
-> use SPE-Dash to watch and operate it. To change those settings remotely, use SPE's Term
-> software for now. To explore the menus offline, try [SPE Menu Lab](#offline-menu-emulator).
+> **The dashboard has no SET or CAT key.** It can't show the amp's menu screens.
+> While a menu is open, the amp ignores OPERATE and the other keys. Set up
+> the amp's options (SET) and transceiver link (CAT) on the amp itself or remotely with
+> SPE's Term software. To explore the menus offline, try [SPE Menu Lab](#offline-menu-emulator)
+> or [back up and restore simulated settings](#offline-backup-and-restore).
 
 > [!NOTE]
 > **Temperature in °C or °F.** The amp can show °C or °F (its SET menu), but its status doesn't
@@ -261,6 +261,86 @@ To try a [virtual EEPROM comparison](tools/menu-lab/SPE-EEPROM.md), choose
 creates a local file for settings you want to keep between sessions. The results
 describe the emulated firmware paths. A test with no observed writes cannot
 guarantee a read-only exit on real equipment.
+
+## Offline backup and restore
+
+The [Python prototype](tools/menu-settings/) saves the emulator's CAT and SET
+settings to JSON and restores them by pressing virtual keys and checking the LCD.
+It runs separately from the dashboard and has no connection to a physical amplifier.
+Use a **source checkout of SPE-dash** for this example. The standalone Menu Lab
+ZIP does not include the backup and restore code.
+
+- **CAT** covers both inputs, including the radio interface, model, baud rate and,
+  where supported, ICOM CI-V address, CAT mode or cable type.
+- **SET** covers supported preferences, antenna assignments, bypass and receive
+  settings across banks A and B on the 1.3K-FA, 1.5K-FA and Taurus. The 2K-FA
+  has separate assignment grids for INPUT 1 and INPUT 2 and shared antenna policies.
+  The original 1K-FA behavioral models are outside this prototype.
+
+### Try a backup and restore
+
+Use Python 3.10 or later. [Supply the matching firmware](#supply-firmware-for-the-other-models)
+in `tools/menu-lab/firmware/`. This example uses build **7**, the 1.3K-FA file
+`08_06_26_A_V3.pk2`. For another [build ID](docs/eeprom-study/README.md#build-coverage),
+replace `7` in both the test and the Python example.
+
+From the repository root, run the following in PowerShell. The test uses temporary
+virtual EEPROM files and prints `PASS` on success.
+
+```powershell
+$env:SPE_LAB = (Resolve-Path tools/menu-lab).Path
+$env:PYTHONUTF8 = '1'
+python -m pip install -r "$env:SPE_LAB/requirements.txt"
+cd tools/menu-settings
+python test_scopes.py 7
+python
+```
+
+On macOS or Linux, use `export SPE_LAB="$PWD/tools/menu-lab"` and
+`export PYTHONUTF8=1` for the first two lines, then run the same Python and
+`cd` commands.
+
+At the Python prompt, create a new virtual image and save its settings. Use fresh
+filenames to avoid changing an existing experiment. The code refuses to overwrite
+an earlier backup. Press Enter on a blank line after the indented line.
+
+```python
+import json
+from pathlib import Path
+from engine import Engine
+from lab import LabDevice
+
+build = 7
+lib = json.loads(Path(f"lib/{build}.json").read_text(encoding="utf-8"))
+image = Path("experiment.json")
+backup = Path("backup.json")
+engine = Engine(LabDevice(build, image), lib)
+with backup.open("x", encoding="utf-8") as file:
+    json.dump(engine.read_all(), file, indent=2)
+```
+
+To try a change, open `experiment.json` in Menu Lab with **Open EEPROM** for the
+same build. Toggle **BEEP** in SET, select **EXIT** to save, then close the panel.
+Back at the same Python prompt, reopen the image, restore the backup and compare
+the settings.
+
+```python
+saved = json.loads(backup.read_text(encoding="utf-8"))
+engine = Engine(LabDevice(build, image), lib)
+print(engine.restore_all(saved))
+print("Settings match:", engine.read_all() == saved)
+```
+
+> [!IMPORTANT]
+> **A full backup can write virtual EEPROM** because switching banks uses SAVE.
+> Keep a copy of any existing image. On a 2K-FA with COMBINER on, accessing INPUT 2
+> requires temporarily disabling COMBINER. Pass `allow_unlock=True` to both
+> `read_all()` and `restore_all()` only if you want to permit that change.
+
+The comparison checks visible settings on the same firmware. It cannot verify
+hidden values or every EEPROM byte. See the [prototype guide](tools/menu-settings/README.md)
+for CAT-only backups, firmware differences and tests, and the
+[restore order](docs/amp-protocol.md#cat-and-set-restore-order) for cross-bank effects.
 
 ## Acknowledgements
 
