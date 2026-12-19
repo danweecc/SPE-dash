@@ -1,0 +1,968 @@
+{
+ "build": 3,
+ "model": "1.5K-FA",
+ "firmware": "13_05_21_A",
+ "pages": {
+  "OTHER SETTINGS": {
+   "from": 0,
+   "stops": [
+    {
+     "pos": [
+      2,
+      1
+     ],
+     "label": "[*] BNK A",
+     "help": "SET MEMORY BANK FOR ANTENNAS/ATU",
+     "kind": "none"
+    },
+    {
+     "pos": [
+      3,
+      1
+     ],
+     "label": "[ ] BNK B",
+     "help": "SET MEMORY BANK FOR ANTENNAS/ATU",
+     "kind": "radio",
+     "group": [
+      0,
+      1
+     ]
+    },
+    {
+     "pos": [
+      2,
+      16
+     ],
+     "label": "[ ] REMOTE ANT SWITCH",
+     "help": "REMOTE ANTENNA SWITCH",
+     "kind": "cycle",
+     "region": [
+      2,
+      17,
+      38
+     ],
+     "values": [
+      "[ ] REMOTE ANT SWITCH",
+      "[*] REMOTE ANT SWITCH"
+     ],
+     "mode": "live"
+    },
+    {
+     "pos": [
+      3,
+      16
+     ],
+     "label": "[ ] SO2R MATRIX",
+     "help": "SO2R MATRIX ANTENNA SWITCH",
+     "kind": "cycle",
+     "region": [
+      3,
+      17,
+      32
+     ],
+     "values": [
+      "[ ] SO2R MATRIX",
+      "[*] SO2R MATRIX"
+     ],
+     "mode": "live"
+    },
+    {
+     "pos": [
+      4,
+      16
+     ],
+     "label": "[ ] COMBINER",
+     "help": "COMBINER MODE",
+     "kind": "cycle",
+     "region": [
+      4,
+      17,
+      29
+     ],
+     "values": [
+      "[ ] COMBINER",
+      "[*] COMBINER"
+     ],
+     "mode": "live"
+    },
+    {
+     "pos": [
+      5,
+      33
+     ],
+     "label": "SAVE",
+     "help": "SAVE SETTINGS AND EXIT",
+     "kind": "commit"
+    }
+   ],
+   "save": 5,
+   "mode": "live"
+  },
+  "SET ANTENNA ON BANK \"A\"": {
+   "from": 1,
+   "stops": [
+    {
+     "pos": [
+      1,
+      7
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 160m BAND",
+     "kind": "cycle",
+     "region": [
+      1,
+      7,
+      9
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      1,
+      10
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 160m BAND",
+     "kind": "cycle",
+     "region": [
+      1,
+      10,
+      12
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      2,
+      7
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 80m BAND",
+     "kind": "cycle",
+     "region": [
+      2,
+      7,
+      9
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      2,
+      10
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 80m BAND",
+     "kind": "cycle",
+     "region": [
+      2,
+      10,
+      12
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      3,
+      7
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 60m BAND",
+     "kind": "cycle",
+     "region": [
+      3,
+      7,
+      9
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      3,
+      10
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 60m BAND",
+     "kind": "cycle",
+     "region": [
+      3,
+      10,
+      12
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      4,
+      7
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 40m BAND",
+     "kind": "cycle",
+     "region": [
+      4,
+      7,
+      9
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      4,
+      10
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 40m BAND",
+     "kind": "cycle",
+     "region": [
+      4,
+      10,
+      12
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      1,
+      20
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 30m BAND",
+     "kind": "cycle",
+     "region": [
+      1,
+      20,
+      22
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      1,
+      23
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 30m BAND",
+     "kind": "cycle",
+     "region": [
+      1,
+      23,
+      25
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      2,
+      20
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 20m BAND",
+     "kind": "cycle",
+     "region": [
+      2,
+      20,
+      22
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      2,
+      23
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 20m BAND",
+     "kind": "cycle",
+     "region": [
+      2,
+      23,
+      25
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      3,
+      20
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 17m BAND",
+     "kind": "cycle",
+     "region": [
+      3,
+      20,
+      22
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      3,
+      23
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 17m BAND",
+     "kind": "cycle",
+     "region": [
+      3,
+      23,
+      25
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      4,
+      20
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 15m BAND",
+     "kind": "cycle",
+     "region": [
+      4,
+      20,
+      22
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      4,
+      23
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 15m BAND",
+     "kind": "cycle",
+     "region": [
+      4,
+      23,
+      25
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      1,
+      33
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 12m BAND",
+     "kind": "cycle",
+     "region": [
+      1,
+      33,
+      35
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      1,
+      36
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 12m BAND",
+     "kind": "cycle",
+     "region": [
+      1,
+      36,
+      38
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      2,
+      33
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 10m BAND",
+     "kind": "cycle",
+     "region": [
+      2,
+      33,
+      35
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      2,
+      36
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 10m BAND",
+     "kind": "cycle",
+     "region": [
+      2,
+      36,
+      38
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      3,
+      33
+     ],
+     "label": "N",
+     "help": "SET 1st ANTENNA ON 6m BAND",
+     "kind": "cycle",
+     "region": [
+      3,
+      33,
+      35
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      3,
+      36
+     ],
+     "label": "N",
+     "help": "SET 2nd ANTENNA ON 6m BAND",
+     "kind": "cycle",
+     "region": [
+      3,
+      36,
+      38
+     ],
+     "values": [
+      "N",
+      "1t",
+      "2t",
+      "3t",
+      "4t"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      5,
+      33
+     ],
+     "label": "SAVE",
+     "help": "SAVE SETTINGS AND EXIT",
+     "kind": "commit"
+    }
+   ],
+   "save": 22,
+   "mode": "scratch"
+  },
+  "TEMPERATURE AND FANS": {
+   "from": 7,
+   "stops": [
+    {
+     "pos": [
+      2,
+      2
+     ],
+     "label": "TEMPERATURE SCALE",
+     "help": "SET CELSIUS OR FARENHEIT SCALE",
+     "kind": "cycle",
+     "region": [
+      2,
+      23,
+      33
+     ],
+     "values": [
+      "FAHRENHEIT",
+      "CELSIUS"
+     ],
+     "mode": "live"
+    },
+    {
+     "pos": [
+      3,
+      2
+     ],
+     "label": "FAN MANAGEMENT",
+     "help": "SET FAN POLICY",
+     "kind": "cycle",
+     "region": [
+      3,
+      23,
+      30
+     ],
+     "values": [
+      "CONTEST",
+      "NORMAL"
+     ],
+     "mode": "live"
+    },
+    {
+     "pos": [
+      4,
+      32
+     ],
+     "label": "SAVE",
+     "help": "SAVE SETTINGS AND EXIT",
+     "kind": "commit"
+    }
+   ],
+   "save": 2,
+   "mode": "live"
+  },
+  "TUNABLE ANTENNAS ON BANK \"A\"": {
+   "from": 9,
+   "stops": [
+    {
+     "pos": [
+      2,
+      3
+     ],
+     "label": "ANT1: Yes",
+     "help": "SET ANTENNA 1 AS TUNABLE TYPE",
+     "kind": "cycle",
+     "region": [
+      2,
+      10,
+      13
+     ],
+     "values": [
+      "Yes",
+      "No"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      3,
+      3
+     ],
+     "label": "ANT2: Yes",
+     "help": "SET ANTENNA 2 AS TUNABLE TYPE",
+     "kind": "cycle",
+     "region": [
+      3,
+      10,
+      13
+     ],
+     "values": [
+      "Yes",
+      "No"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      2,
+      17
+     ],
+     "label": "ANT3: Yes",
+     "help": "SET ANTENNA 3 AS TUNABLE TYPE",
+     "kind": "cycle",
+     "region": [
+      2,
+      24,
+      27
+     ],
+     "values": [
+      "Yes",
+      "No"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      3,
+      17
+     ],
+     "label": "ANT4: Yes",
+     "help": "SET ANTENNA 4 AS TUNABLE TYPE",
+     "kind": "cycle",
+     "region": [
+      3,
+      24,
+      27
+     ],
+     "values": [
+      "Yes",
+      "No"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      2,
+      31
+     ],
+     "label": "PORT",
+     "help": "BAUD-RATE SETTING",
+     "kind": "open",
+     "to": "TUNEABLE ANTENNAS PORT"
+    },
+    {
+     "pos": [
+      4,
+      31
+     ],
+     "label": "SAVE",
+     "help": "SAVE SETTINGS AND EXIT",
+     "kind": "commit"
+    }
+   ],
+   "save": 5,
+   "mode": "scratch"
+  },
+  "RX-ONLY ANTENNA ON BANK \"A\"": {
+   "from": 10,
+   "stops": [
+    {
+     "pos": [
+      2,
+      9
+     ],
+     "label": "ANT2: No",
+     "help": "SET ANTENNA 2 AS RX-ONLY",
+     "kind": "cycle",
+     "region": [
+      2,
+      16,
+      19
+     ],
+     "values": [
+      "No",
+      "Yes"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      3,
+      9
+     ],
+     "label": "ANT3: No",
+     "help": "SET ANTENNA 3 AS RX-ONLY",
+     "kind": "cycle",
+     "region": [
+      3,
+      16,
+      19
+     ],
+     "values": [
+      "No",
+      "Yes"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      4,
+      9
+     ],
+     "label": "ANT4: No",
+     "help": "SET ANTENNA 4 AS RX-ONLY",
+     "kind": "cycle",
+     "region": [
+      4,
+      16,
+      19
+     ],
+     "values": [
+      "No",
+      "Yes"
+     ],
+     "mode": "scratch"
+    },
+    {
+     "pos": [
+      4,
+      24
+     ],
+     "label": "SAVE",
+     "help": "SAVE SETTINGS AND EXIT",
+     "kind": "commit"
+    }
+   ],
+   "save": 3,
+   "mode": "scratch"
+  }
+ },
+ "main": {
+  "stops": [
+   {
+    "pos": [
+     1,
+     0
+    ],
+    "label": "CONFIG",
+    "help": "OTHER SETTINGS",
+    "kind": "open",
+    "to": "OTHER SETTINGS"
+   },
+   {
+    "pos": [
+     2,
+     0
+    ],
+    "label": "ANTENNA",
+    "help": "SET ANTENNAS vs. BANDS",
+    "kind": "open",
+    "to": "SET ANTENNA ON BANK \"A\""
+   },
+   {
+    "pos": [
+     3,
+     0
+    ],
+    "label": "CAT",
+    "help": "SET CAT INTERFACE FEATURES",
+    "kind": "skip"
+   },
+   {
+    "pos": [
+     4,
+     0
+    ],
+    "label": "MANUAL TUNE",
+    "help": "MANUAL TUNE OPERATIONS",
+    "kind": "skip"
+   },
+   {
+    "pos": [
+     1,
+     14
+    ],
+    "label": "DISPLAY",
+    "help": "BACKLIGHT/CONTRAST SETTINGS",
+    "kind": "skip"
+   },
+   {
+    "pos": [
+     2,
+     14
+    ],
+    "label": "BEEP    Off",
+    "help": "KEYBOARD BEEP On/Off",
+    "kind": "cycle",
+    "region": [
+     2,
+     23,
+     26
+    ],
+    "values": [
+     "Off",
+     "On"
+    ],
+    "mode": "live"
+   },
+   {
+    "pos": [
+     3,
+     14
+    ],
+    "label": "START   Oprt",
+    "help": "SET STARTUP DEFAULT MODE",
+    "kind": "cycle",
+    "region": [
+     3,
+     23,
+     27
+    ],
+    "values": [
+     "Oprt",
+     "Stby"
+    ],
+    "mode": "live"
+   },
+   {
+    "pos": [
+     4,
+     14
+    ],
+    "label": "TEMP/FANS",
+    "help": "TEMPERATURE AND FANS",
+    "kind": "open",
+    "to": "TEMPERATURE AND FANS"
+   },
+   {
+    "pos": [
+     1,
+     28
+    ],
+    "label": "ALARMS LOG",
+    "help": "BROWSE/CLEAR ALARMS LOG",
+    "kind": "skip"
+   },
+   {
+    "pos": [
+     2,
+     28
+    ],
+    "label": "TUN ANT",
+    "help": "TUNABLE ANTENNAS SETTINGS",
+    "kind": "open",
+    "to": "TUNABLE ANTENNAS ON BANK \"A\""
+   },
+   {
+    "pos": [
+     3,
+     28
+    ],
+    "label": "RX  ANT",
+    "help": "RX-ONLY ANTENNA SETTING",
+    "kind": "open",
+    "to": "RX-ONLY ANTENNA ON BANK \"A\""
+   },
+   {
+    "pos": [
+     4,
+     28
+    ],
+    "label": "EXIT",
+    "help": "LEAVE THIS MENU PAGE",
+    "kind": "commit"
+   }
+  ]
+ }
+}

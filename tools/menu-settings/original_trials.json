@@ -1,0 +1,1443 @@
+[
+ {
+  "seed": 0,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 6m BAND",
+    "4"
+   ],
+   [
+    "OTHER SETTINGS",
+    "REMOTE ANTENNA SWITCH",
+    "on"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 20m BAND",
+    "3"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 4 AS TUNABLE TYPE",
+    "No"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 1,
+  "targets": [
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 4 AS RX/RX-ONLY",
+    "RX Only"
+   ],
+   [
+    "OTHER SETTINGS",
+    "COMBINER MODE",
+    "on"
+   ]
+  ],
+  "expected": "Conflict"
+ },
+ {
+  "seed": 2,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 160m BAND",
+    "1"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 3,
+  "targets": [
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 2 AS RX/RX-ONLY",
+    "RX Only"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 80m BAND",
+    "4"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 4,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 15m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 160m BAND",
+    "4"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 5,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 20m BAND",
+    "2"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 12m BAND",
+    "1"
+   ],
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 1 AS RX",
+    "RTX"
+   ],
+   [
+    "MAIN",
+    "SET STARTUP DEFAULT MODE",
+    "Stby"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 1 AS TUNABLE TYPE",
+    "No"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 100,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 1 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 40m BAND",
+    "3"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 101,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 40m BAND",
+    "2"
+   ],
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 2 AS RX/RX-ONLY",
+    "RTX"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 12m BAND",
+    "3"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 1 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "OTHER SETTINGS",
+    "SO2R MATRIX ANTENNA SWITCH",
+    "on"
+   ]
+  ],
+  "expected": "Conflict"
+ },
+ {
+  "seed": 102,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 12m BAND",
+    "2"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 60m BAND",
+    "4"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 103,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 1 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 30m BAND",
+    "1"
+   ],
+   [
+    "OTHER SETTINGS",
+    "COMBINER MODE",
+    "on"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 80m BAND",
+    "1"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 10m BAND",
+    "2"
+   ],
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 4 AS RX/RX-ONLY",
+    "RTX"
+   ]
+  ],
+  "expected": "Conflict"
+ },
+ {
+  "seed": 104,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 40m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 105,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 12m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 160m BAND",
+    "3"
+   ],
+   [
+    "MAIN",
+    "KEYBOARD BEEP On/Off",
+    "On"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 15m BAND",
+    "3"
+   ],
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 1 AS RX",
+    "RTX"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 200,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 30m BAND",
+    "1"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 201,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 15m BAND",
+    "4"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 202,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 2 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 6m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 40m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 6m BAND",
+    "4"
+   ]
+  ],
+  "expected": "Conflict"
+ },
+ {
+  "seed": 203,
+  "targets": [
+   [
+    "OTHER SETTINGS",
+    "REMOTE ANTENNA SWITCH",
+    "on"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 204,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 160m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 30m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 80m BAND",
+    "1"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 6m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 205,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 2 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 160m BAND",
+    "2"
+   ],
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 2 AS RX/RX-ONLY",
+    "RTX"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 3 AS TUNABLE TYPE",
+    "No"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 300,
+  "targets": [
+   [
+    "TEMPERATURE AND FANS",
+    "SET CELSIUS OR FARENHEIT SCALE",
+    "CELSIUS"
+   ],
+   [
+    "RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANTENNA 4 AS RX-ONLY",
+    "Yes"
+   ],
+   [
+    "MAIN",
+    "KEYBOARD BEEP On/Off",
+    "On"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 1 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANTENNA 3 AS RX-ONLY",
+    "Yes"
+   ]
+  ],
+  "expected": "Conflict"
+ },
+ {
+  "seed": 301,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 4 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANTENNA 3 AS RX-ONLY",
+    "Yes"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 1 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 2 AS TUNABLE TYPE",
+    "No"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 302,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 2 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANTENNA 4 AS RX-ONLY",
+    "Yes"
+   ],
+   [
+    "TEMPERATURE AND FANS",
+    "SET FAN POLICY",
+    "NORMAL"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 1 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "OTHER SETTINGS",
+    "SO2R MATRIX ANTENNA SWITCH",
+    "on"
+   ]
+  ],
+  "expected": "Conflict"
+ },
+ {
+  "seed": 303,
+  "targets": [
+   [
+    "OTHER SETTINGS",
+    "SO2R MATRIX ANTENNA SWITCH",
+    "on"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 304,
+  "targets": [
+   [
+    "OTHER SETTINGS",
+    "SO2R MATRIX ANTENNA SWITCH",
+    "on"
+   ],
+   [
+    "TEMPERATURE AND FANS",
+    "SET FAN POLICY",
+    "NORMAL"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 305,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 3 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANTENNA 4 AS RX-ONLY",
+    "Yes"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 400,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 10m BAND",
+    "5"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 40m BAND",
+    "4"
+   ],
+   [
+    "OTHER SETTINGS",
+    "COMBINER MODE",
+    "on"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 401,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 160m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 15m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 40m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 6m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 402,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 160m BAND",
+    "4"
+   ],
+   [
+    "TUNABLE ANTENNAS",
+    "SET ANTENNA 6 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "TUNABLE ANTENNAS",
+    "SET ANTENNA 3 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 17m BAND",
+    "4"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 403,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS",
+    "SET ANTENNA 1 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 20m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 404,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 17m BAND",
+    "1"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 405,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 80m BAND",
+    "6"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 500,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 10m BAND",
+    "6"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 6m BAND",
+    "6"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 15m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 40m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 501,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 30m BAND",
+    "3"
+   ],
+   [
+    "TUNABLE ANTENNAS",
+    "SET ANTENNA 2 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 20m BAND",
+    "2"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 40m BAND",
+    "6"
+   ],
+   [
+    "RX-ONLY ANTENNA",
+    "SET ANTENNA 5 AS RX-ONLY",
+    "Yes"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 30m BAND",
+    "3"
+   ]
+  ],
+  "expected": "Conflict"
+ },
+ {
+  "seed": 502,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 20m BAND",
+    "6"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 80m BAND",
+    "6"
+   ],
+   [
+    "TUNABLE ANTENNAS",
+    "SET ANTENNA 2 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 20m BAND",
+    "4"
+   ],
+   [
+    "RX-ONLY ANTENNA",
+    "SET ANTENNA 3 AS RX-ONLY",
+    "Yes"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 503,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 80m BAND",
+    "6"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 20m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 504,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 6m BAND",
+    "2"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 20m BAND",
+    "1"
+   ],
+   [
+    "MAIN",
+    "KEYBOARD BEEP On/Off",
+    "On"
+   ],
+   [
+    "RX-ONLY ANTENNA",
+    "SET ANTENNA 5 AS RX-ONLY",
+    "Yes"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 505,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 40m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 30m BAND",
+    "3"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 600,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 12m BAND",
+    "1"
+   ],
+   [
+    "TEMPERATURE AND FANS",
+    "SET FAN POLICY",
+    "NORMAL"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 60m BAND",
+    "4"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 601,
+  "targets": [
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 4 AS RX/RX-ONLY",
+    "RTX"
+   ],
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 2 AS RX/RX-ONLY",
+    "RTX"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 602,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 40m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 12m BAND",
+    "4"
+   ],
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 1 AS RX",
+    "RTX"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 15m BAND",
+    "1"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 603,
+  "targets": [
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 3 AS RX/RX-ONLY",
+    "RX Only"
+   ],
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 4 AS RX/RX-ONLY",
+    "RX Only"
+   ]
+  ],
+  "expected": "Conflict"
+ },
+ {
+  "seed": 604,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 40m BAND",
+    "4"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 605,
+  "targets": [
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 4 AS RX/RX-ONLY",
+    "RX Only"
+   ],
+   [
+    "TEMPERATURE AND FANS",
+    "SET CELSIUS OR FARENHEIT SCALE",
+    "CELSIUS"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 700,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 40m BAND",
+    "2"
+   ],
+   [
+    "TEMPERATURE AND FANS",
+    "SET FAN POLICY",
+    "NORMAL"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 701,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 17m BAND",
+    "4"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 3 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 160m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 80m BAND",
+    "2"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 20m BAND",
+    "1"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 30m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 702,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 80m BAND",
+    "1"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 703,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 15m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 704,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 10m BAND",
+    "2"
+   ],
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 4 AS RX/RX-ONLY",
+    "RX Only"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 15m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 10m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 6m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 705,
+  "targets": [
+   [
+    "MAIN",
+    "KEYBOARD BEEP On/Off",
+    "On"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 17m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 15m BAND",
+    "3"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 800,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 3 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "OTHER SETTINGS",
+    "SO2R MATRIX ANTENNA SWITCH",
+    "on"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 2 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "TEMPERATURE AND FANS",
+    "SET FAN POLICY",
+    "NORMAL"
+   ],
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 4 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 15m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 801,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 30m BAND",
+    "3"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 802,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 60m BAND",
+    "2"
+   ],
+   [
+    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
+    "SET ANT 3 AS RX/RX-ONLY",
+    "RX Only"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 12m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 15m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 15m BAND",
+    "1"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 803,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 40m BAND",
+    "4"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 804,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS ON BANK \"A\"",
+    "SET ANTENNA 1 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 160m BAND",
+    "2"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 12m BAND",
+    "2"
+   ],
+   [
+    "MAIN",
+    "SET STARTUP DEFAULT MODE",
+    "Stby"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 805,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 30m BAND",
+    "4"
+   ],
+   [
+    "OTHER SETTINGS",
+    "COMBINER MODE",
+    "on"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 17m BAND",
+    "3"
+   ],
+   [
+    "OTHER SETTINGS",
+    "SO2R MATRIX ANTENNA SWITCH",
+    "on"
+   ]
+  ],
+  "expected": "Conflict"
+ },
+ {
+  "seed": 900,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 17m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 6m BAND",
+    "1"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 60m BAND",
+    "2"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 80m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 17m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 901,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 12m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 60m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 40m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 4m BAND",
+    "4"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 902,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 4m BAND",
+    "2"
+   ],
+   [
+    "TUNABLE ANTENNAS",
+    "SET ANTENNA 3 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 80m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 903,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 80m BAND",
+    "3"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 904,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 12m BAND",
+    "1"
+   ],
+   [
+    "RX-ONLY ANTENNA",
+    "SET ANTENNA 2 AS RX-ONLY",
+    "Yes"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 4m BAND",
+    "1"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 160m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 20m BAND",
+    "1"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 2nd ANTENNA ON 17m BAND",
+    "4"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 905,
+  "targets": [
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 6m BAND",
+    "2"
+   ],
+   [
+    "RX-ONLY ANTENNA",
+    "SET ANTENNA 4 AS RX-ONLY",
+    "Yes"
+   ],
+   [
+    "TUNABLE ANTENNAS",
+    "SET ANTENNA 3 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "MAIN",
+    "SET STARTUP DEFAULT MODE",
+    "Stby"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 80m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA ON BANK \"A\"",
+    "SET 1st ANTENNA ON 20m BAND",
+    "1"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 1000,
+  "targets": [
+   [
+    "TUNABLE ANTENNAS",
+    "SET ANTENNA 4 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "RX-ONLY ANTENNA",
+    "SET ANTENNA 5 AS RX-ONLY",
+    "Yes"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 160m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 17m BAND",
+    "2"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 1001,
+  "targets": [
+   [
+    "RX-ONLY ANTENNA",
+    "SET ANTENNA 5 AS RX-ONLY",
+    "Yes"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 1002,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 6m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 17m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 60m BAND",
+    "2"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 80m BAND",
+    "6"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 160m BAND",
+    "5"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 1003,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 10m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 20m BAND",
+    "4"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 60m BAND",
+    "5"
+   ],
+   [
+    "RX-ONLY ANTENNA",
+    "SET ANTENNA 3 AS RX-ONLY",
+    "Yes"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 1004,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 160m BAND",
+    "6"
+   ],
+   [
+    "RX-ONLY ANTENNA",
+    "SET ANTENNA 3 AS RX-ONLY",
+    "Yes"
+   ],
+   [
+    "TUNABLE ANTENNAS",
+    "SET ANTENNA 1 AS TUNABLE TYPE",
+    "No"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 10m BAND",
+    "3"
+   ]
+  ],
+  "expected": "ok"
+ },
+ {
+  "seed": 1005,
+  "targets": [
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 17m BAND",
+    "6"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 2nd ANTENNA ON 10m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 3rd ANTENNA ON 17m BAND",
+    "3"
+   ],
+   [
+    "SET ANTENNA vs. INPUT 1",
+    "SET 1st ANTENNA ON 6m BAND",
+    "5"
+   ]
+  ],
+  "expected": "ok"
+ }
+]
