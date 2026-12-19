@@ -1,6 +1,6 @@
 """Device adapter: drives Daniel's SPE menu lab emulator like a real amp (press key -> LCD frame)."""
 import sys, os
-LAB = os.environ.get('SPE_LAB', '/home/user/lab2')
+LAB = os.environ.get('SPE_LAB', '/home/user/lab3')
 sys.path.insert(0, LAB)
 import emulator as E
 from eeprom import EEPROM

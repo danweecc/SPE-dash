@@ -1266,8 +1266,8 @@
      4,
      14
     ],
-    "label": "TEMP.   °F",
-    "help": "TEMPERATURE °C/°F",
+    "label": "TEMP.   \u00b0F",
+    "help": "TEMPERATURE \u00b0C/\u00b0F",
     "kind": "cycle",
     "region": [
      4,
@@ -1275,8 +1275,8 @@
      25
     ],
     "values": [
-     "°F",
-     "°C"
+     "\u00b0F",
+     "\u00b0C"
     ],
     "mode": "live"
    },
@@ -1329,5 +1329,24 @@
     "kind": "commit"
    }
   ]
+ },
+ "rules": {
+  "modes": [
+   "COMBINER MODE",
+   "REMOTE ANTENNA SWITCH",
+   "SO2R MATRIX ANTENNA SWITCH"
+  ],
+  "hides": {
+   "REMOTE ANTENNA SWITCH": [],
+   "SO2R MATRIX ANTENNA SWITCH": [],
+   "COMBINER MODE": []
+  },
+  "single": [
+   {
+    "page": "RX-ONLY ANTENNA",
+    "value": "Yes"
+   }
+  ],
+  "config_page": "OTHER SETTINGS"
  }
 }

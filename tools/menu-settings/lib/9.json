@@ -951,5 +951,15 @@
     "kind": "commit"
    }
   ]
+ },
+ "rules": {
+  "modes": [],
+  "hides": {},
+  "single": [
+   {
+    "page": "RX-ONLY ANTENNA",
+    "value": "Yes"
+   }
+  ]
  }
 }

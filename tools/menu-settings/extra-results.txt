@@ -1,0 +1,11 @@
+0 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
+1 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
+2 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
+3 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
+4 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
+5 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
+6 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
+7 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
+8 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
+9 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
+10 {"swap": "ok", "bypass": "ok", "bypass_off": "ok"}
