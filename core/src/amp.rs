@@ -770,6 +770,9 @@ impl Amp {
 
     fn set_offline(&mut self) {
         if self.online {
+            if self.trip_until.is_some() {
+                self.switched_off();
+            }
             self.online = false;
             log!("amplifier not responding");
             self.broadcast_status();
@@ -969,8 +972,14 @@ impl Amp {
             self.lcd_tick();
         }
         self.check_operate(now);
-        if self.trip_until.is_some_and(|t| now >= t || !self.online) {
-            self.trip_done();
+        // A trip is confirmed only while the amp still answers: one switched off (from Term,
+        // KTerm or its front panel) also leaves OPERATE, then goes silent.
+        if self.trip_until.is_some_and(|t| now >= t) {
+            if !self.online {
+                self.switched_off();
+            } else if self.last_seen_at.is_some_and(|t| t.elapsed() < Duration::from_millis(500)) {
+                self.trip_done();
+            }
         }
         // Offline watchdog, independent of polling.
         if now >= self.next_watchdog {
@@ -1010,7 +1019,7 @@ impl Amp {
             "tempUnitSetting": self.cfg_temp_unit(),
             "stats": self.stats,
             "tuneLed": self.tune_led,
-            "alarmEvent": self.alarm_event,
+            "alarmEvent": self.shown_alarm_event(),
             "server": self.host.about,
             // Firmware, series and IP address from SYSTEM INFO, once a settings job has read it.
             "ampInfo": self.menu_firmware.as_ref().filter(|(m, _)| self.status.as_ref().is_some_and(|s| s.model == *m)).map(|(_, f)| f.json()),
@@ -1132,8 +1141,32 @@ impl Amp {
         self.trip_until = None;
         if let Some(prev) = self.trip_prev.take() {
             self.alarm_event = prev;
+            self.trip_event_at = self.alarm_event.as_ref().map_or(0, |e| e.at);
             log!("(it was a tune, not a trip)");
             self.broadcast_status();
+        }
+    }
+
+    /// The event the clients see: a trip with no alarm is held back until it is confirmed (see
+    /// timers), so switching the amp off doesn't flash a banner.
+    fn shown_alarm_event(&self) -> Option<&AlarmEvent> {
+        match &self.trip_prev {
+            Some(prev) if self.trip_until.is_some() && self.alarm_event.as_ref().is_some_and(|e| e.kind == "trip") => prev.as_ref(),
+            _ => self.alarm_event.as_ref(),
+        }
+    }
+
+    /// The amp stopped answering during a trip capture: it was switched off, not tripped.
+    fn switched_off(&mut self) {
+        self.trip_until = None;
+        if let Some(prev) = self.trip_prev.take() {
+            if self.alarm_event.as_ref().is_some_and(|e| e.kind == "trip") {
+                self.alarm_event = prev;
+                // An alarm put back here isn't the cause of a later trip.
+                self.trip_event_at = self.alarm_event.as_ref().map_or(0, |e| e.at);
+                log!("(the amp stopped answering: switched off, not a trip)");
+                self.broadcast_status();
+            }
         }
     }
 
@@ -1525,6 +1558,21 @@ mod tests {
         amp.on_status(st13("S", "N", "N"));
         assert!(amp.trip_until.is_none());
         assert_eq!(amp.alarm_event.as_ref().unwrap().at, e.at);
+
+        // Switched off (Term, front panel): STANDBY, then silence. Held back, then dropped.
+        amp.mode_cmd_until = None;
+        amp.on_status(st13("O", "N", "N"));
+        amp.on_status(st13("S", "N", "N"));
+        assert_eq!(amp.alarm_event.as_ref().unwrap().kind, "trip");
+        assert_eq!(amp.snapshot()["alarmEvent"]["at"], e.at);
+        amp.last_seen_at = Some(Instant::now() - Duration::from_secs(1));
+        amp.timers(Instant::now() + TRIP_CAPTURE);
+        assert!(amp.trip_until.is_some(), "waits for the amp to answer or go offline");
+        amp.set_offline();
+        assert!(amp.trip_until.is_none());
+        assert_eq!(amp.alarm_event.as_ref().unwrap().at, e.at);
+        amp.on_status(st13("S", "N", "N"));
+        amp.online_at = Some(Instant::now() - STARTUP_GRACE);
 
         // A tune started on the front panel (TUNE LED on) puts the previous event back.
         amp.mode_cmd_until = None;

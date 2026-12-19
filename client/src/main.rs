@@ -950,7 +950,7 @@ impl eframe::App for App {
         } else if let Some((line, _)) = &kept {
             kept_shown = true;
             let alarm = ev["kind"] == "alarm";
-            Some((format!("{line}  ✕"), if alarm { Color32::WHITE } else { p.amber_ink }, if alarm { p.alarm_bg } else { p.warn_bg }))
+            Some((format!("{line}  ×"), if alarm { Color32::WHITE } else { p.amber_ink }, if alarm { p.alarm_bg } else { p.warn_bg }))
         } else if let Some((t, ok)) = &tune_result {
             Some((t.clone(), if *ok { p.green_ink } else { p.amber_ink }, if *ok { p.ok_bg } else { p.warn_bg }))
         } else if live && !vstr(&st["warningText"]).is_empty() {
@@ -1278,28 +1278,28 @@ fn alarm_texts(ev: &Value) -> (String, String) {
     let at = ev["at"].as_i64().and_then(chrono::DateTime::from_timestamp_millis).map(|t| t.with_timezone(&chrono::Local));
     let time = at.map(|t| t.format("%H:%M:%S").to_string()).unwrap_or_default();
     let list = |k: &str| ev[k].as_array().map(|a| a.iter().map(vstr).collect::<Vec<_>>()).unwrap_or_default();
-    let (warnings, screen) = (list("warnings"), list("screen"));
+    let warnings = list("warnings");
     let alarm = ev["kind"] == "alarm";
+    // The screen message (e.g. CAT ERROR) is the headline of a trip.
+    let msg = vstr(&ev["message"]);
     let mut line = if alarm {
         format!("ALARM at {time}: {}", vstr(&ev["text"]))
     } else {
-        // The screen message (e.g. CAT ERROR) is the headline of a trip; the whole screen is in the details.
-        let msg = vstr(&ev["message"]);
-        format!("LEFT OPERATE at {time}: {}", if msg.is_empty() { "no alarm reported".into() } else { msg })
+        format!("LEFT OPERATE at {time}: {}", if msg.is_empty() { "no alarm reported" } else { &msg })
     };
     if !warnings.is_empty() {
         line += &format!(" · {}", warnings.join(", "));
     }
-    let msg = vstr(&ev["message"]);
     if alarm && !msg.is_empty() {
         line += &format!(" · screen: {msg}");
     }
+    // Short lines only: the whole screen read-out is in the server log.
     let details = format!(
-        "{} ({})\nWarnings: {}\nAmp screen: {}",
-        vstr(&ev["text"]),
+        "{} at {}\nAmp message: {}\nWarnings: {}",
+        if alarm { format!("Alarm: {}", vstr(&ev["text"])) } else { "Left OPERATE".into() },
         at.map(|t| t.format("%Y-%m-%d %H:%M:%S").to_string()).unwrap_or_default(),
-        if warnings.is_empty() { "none".into() } else { warnings.join(", ") },
-        if screen.is_empty() { "not read".into() } else { screen.join("\n  ") }
+        if msg.is_empty() { "none".into() } else { msg.clone() },
+        if warnings.is_empty() { "none".into() } else { warnings.join(", ") }
     );
     (line, details)
 }
