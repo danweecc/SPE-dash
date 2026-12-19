@@ -1,0 +1,455 @@
+# Amplifier serial protocol and firmware reference
+
+This page documents how SPE-dash talks to the amplifier. The
+[Expert 1.3K-FA firmware reference](expert-13k/README.md) describes additional behavior
+found in `09_11_21_B_V3`. It includes [example replies](expert-13k/examples/),
+[a Python decoder](expert-13k/spe_decode.py), [an LCD renderer](expert-13k/spe-lcd.js)
+and [offline tests](expert-13k/README.md#offline-examples). These tools run separately
+from the dashboards.
+
+> **Avoid command sweeps.** A single byte can erase logs, reset settings or change
+> service data. Model and screen context matter. In particular the original 1K-FA
+> uses a different protocol.
+
+Sources in the code:
+
+| File | What it covers |
+| --- | --- |
+| `core/src/protocol.rs` | 1.3K-FA, 1.5K-FA (and Taurus), 2K-FA: frames, key codes, STATUS and LCD parsing |
+| `core/src/proto1k.rs` | The original 1K-FA: its older binary protocol |
+| `core/src/amp.rs` | The request loop: polling, retries, keys, power on, TUNE LED watch, OPERATE failsafe |
+| `core/src/config.rs` | Timings and other settings (`config.json` / `local.json`) |
+
+SPE's own references: *SPE Expert Application Programmer's Guide* Rev 1.1 (15.10.2015) for the
+newer models, and *EXPERT 1K-FA Communication Protocol Specifications* Rev 1.0 for the 1K-FA.
+
+## Contents
+
+- [Expert 1.3K-FA firmware findings](#expert-13k-fa-firmware-findings)
+- [Link settings](#link-settings)
+- [Framing](#framing)
+- [Commands we send (1.3K / 1.5K / 2K-FA)](#commands-we-send-13k--15k--2k-fa)
+- [Replies we read (1.3K / 1.5K / 2K-FA)](#replies-we-read-13k--15k--2k-fa)
+- [The 1K-FA protocol](#the-1k-fa-protocol)
+- [Power ON (control lines, no command)](#power-on-control-lines-no-command)
+- [The request loop and timing](#the-request-loop-and-timing)
+- [How each function is handled](#how-each-function-is-handled)
+- [Gaps and open questions](#gaps-and-open-questions)
+
+## Expert 1.3K-FA firmware findings
+
+The table summarizes the normal UART application in one firmware image. The remaining
+sections describe what the SPE-dash client currently sends and consumes. Disassembly
+and emulation establish the packet formats. Two [recorded LCD frames](expert-13k/examples/)
+also verify the display checksum and layout. Menu writes still need hardware confirmation.
+
+| Request | Firmware behavior | Details |
+| --- | --- | --- |
+| `80` | One LCD snapshot, occasionally followed by antenna data | [Display layout](expert-13k/README.md#lcd-record) |
+| `81` | Eight-byte input report, despite the client name RCU_OFF | [Short replies](expert-13k/README.md#short-replies) |
+| `82` / `83` | Restore the configured backlight or switch it off without a key echo | [Command map](expert-13k/README.md#command-map) |
+| `90` | STATUS with a 16-bit sum and trailer | [Field offsets](expert-13k/README.md#status) |
+| `94` | One-byte form reads the working serial number. Some numbers yield truncated replies | [Serial number](expert-13k/README.md#short-replies) |
+| `99` | Per-band power table as plain CSV, ending in LF then S, without an AA header | [Export format](expert-13k/README.md#power-table) |
+
+The firmware exposes no general user-setting writer on this link. For a specific
+preference, read the current value and cursor, send one key, then check the next screen.
+See [user settings](expert-13k/README.md#user-settings) and the
+[temperature example](expert-13k/README.md#worked-example). A key echo only confirms
+receipt. Saving can commit several pending values together. The dashboards currently
+block SET and CAT.
+
+## Link settings
+
+| Model | Baud | Format | Protocol setting |
+| --- | --- | --- | --- |
+| 1.3K-FA, 1.5K-FA, 1.5K-FA Taurus, 2K-FA | 115200 (`baudRate`, default) | 8N1, no flow control | `ampProtocol: "fa"` |
+| 1K-FA (original 1 kW) | 9600 (fixed in code) | 8N1, no flow control | `ampProtocol: "1k"` |
+
+- `ampProtocol: "auto"` (the default for a new install): until an amp answers, the server
+  alternates between the two protocols, reopening the port at the other speed after 6
+  unanswered requests in a row (about 12 s each at the offline poll rate). The first valid
+  STATUS decides, and the result is saved to the settings file. A settings file written before
+  `ampProtocol` existed is treated as `"fa"`.
+- The port is opened with a 10 ms read timeout. Right after opening, **DTR and RTS are both
+  lowered**, because a held line makes the amp refuse SWITCH OFF (warning `R`).
+- If the port can't be opened, it is retried every 3 s.
+
+## Framing
+
+All multi-byte values below are hex.
+
+**Host to amp** (both protocol families):
+
+```
+55 55 55  CNT  DATA[CNT]  CHK          CHK = sum(DATA) & 0xFF
+```
+
+For a one-byte command `cc` this is always `55 55 55 01 cc cc`.
+
+**Amp to host:**
+
+```
+AA AA AA  CNT  DATA...  CHK...
+```
+
+The receiver (`Parser` in `protocol.rs`) scans for `AA AA AA` (if there are more than three
+`AA` in a row it takes the last three), then dispatches on the CNT byte:
+
+| CNT | Frame | Total length | Check |
+| --- | --- | --- | --- |
+| `01` | ACK: `AA AA AA 01 cc cc` (echoes the key code) | 6 | the two code bytes must match |
+| `43` | STATUS (newer models), 67 bytes of ASCII CSV | 73, plus an optional `, CR LF` trailer | 16-bit sum of the 67 data bytes, sent **low byte then high byte** |
+| `1E` | STATUS (1K-FA), 30 binary bytes | 35 | 8-bit sum of the 30 data bytes |
+| `6A` | LCD screen (newer models) | 371 | not checked |
+| other | unknown | | skipped; resync on the next `AA AA AA` |
+
+A STATUS frame with a bad checksum is counted as a bad frame and the parser resyncs after its
+sync bytes. Bad frames are logged as hex only with `"debug": true`.
+
+## Commands we send (1.3K / 1.5K / 2K-FA)
+
+Every command is one data byte: `55 55 55 01 cc cc`.
+
+### Requests
+
+| Code | Name | Sent when | Expected reply |
+| --- | --- | --- | --- |
+| `90` | STATUS | every poll (see [timing](#the-request-loop-and-timing)) | STATUS frame (CNT `43`) |
+| `80` | RCU_ON | only while watching the TUNE LED or checking for an open menu | one LCD frame (CNT `6A`) per request |
+| `81` | RCU_OFF | once on connect, **only** if `disableRcuOnConnect` is true (off by default, so KTerm can share the port) | none expected by SPE-dash. See the [1.3K-FA reply](expert-13k/README.md#short-replies) |
+
+The amp sends one LCD frame per RCU_ON and then nothing more until the next RCU_ON (measured
+2026-12-03), so the LCD is pulled, never streamed by us.
+
+### Keys
+
+Front-panel keys normally produce an ACK echoing the code. The two backlight
+commands use a different handler on `09_11_21_B_V3` and do not produce that echo.
+
+| Code | Key name (API) | Front panel | Sent by the dashboards? |
+| --- | --- | --- | --- |
+| `01` | `input` | INPUT (1 / 2) | yes |
+| `02` | `band_down` | BAND − | yes |
+| `03` | `band_up` | BAND + | yes |
+| `04` | `antenna` | ANT (cycles) | yes |
+| `05` | `l_minus` | L − (ATU) | yes (keys menu) |
+| `06` | `l_plus` | L + | yes (keys menu) |
+| `07` | `c_minus` | C − | yes (keys menu) |
+| `08` | `c_plus` | C + | yes (keys menu) |
+| `09` | `tune` | TUNE | yes |
+| `0A` | `switch_off` | OFF | yes |
+| `0B` | `power` | POWER level L / M / H (cycles) | yes |
+| `0C` | `display` | DISPLAY | yes (keys menu); also pressed by the server's OPERATE failsafe |
+| `0D` | `operate` | OPERATE (toggles OPERATE / STANDBY) | yes |
+| `0E` | `cat` | CAT | **refused by the server** (menus not supported) |
+| `0F` | `left` | ◀ | yes (keys menu) |
+| `10` | `right` | ▶ | yes (keys menu) |
+| `11` | `set` | SET | **refused by the server** (menus not supported) |
+| `82` | `backlight_on` | LCD backlight on | yes (keys menu) |
+| `83` | `backlight_off` | LCD backlight off | yes (keys menu) |
+
+`power_on` is also accepted from clients, but it isn't a serial command: see
+[Power ON](#power-on-control-lines-no-command).
+
+Clients send keys as `POST /api/cmd/<name>` or over the WebSocket as `{"cmd":"<name>"}`.
+
+## Replies we read (1.3K / 1.5K / 2K-FA)
+
+### STATUS (CNT `43`)
+
+67 ASCII bytes (read as Latin-1), comma separated, starting with a comma. A real 1.3K-FA reply
+(STANDBY, RX, 40 m, 25 °C):
+
+```
+,13K,S,R,A,1,03,1a,0r,L,0000, 0.00, 0.00, 0.0, 0.0, 25,000,000,N,N,
+```
+
+The parser finds the model ID among the first four fields (in case a firmware shifts the layout
+by one) and needs at least 20 fields. It rejects the frame unless the ID, S/O and R/T fields
+are valid. Numbers are read like JavaScript's `parseFloat` (leading spaces and zeros are fine;
+`--.--` reads as 0).
+
+| # | Example | Meaning | JSON field(s) |
+| --- | --- | --- | --- |
+| 0 | (empty) | leading comma | |
+| 1 | `13K` | Model ID: two digits and a capital letter. `13K`, `15K`, `15T` (1.5K-FA Taurus), `20K`. An unknown ID is accepted and its meter scales guessed from the digits. | `model`, `profile` |
+| 2 | `S` | `S` STANDBY / `O` OPERATE | `operate` |
+| 3 | `R` | `R` receive / `T` transmit | `tx` |
+| 4 | `A` | Memory bank (`A`, `B`, or `x`) | `bank` |
+| 5 | `1` | Input (1 or 2) | `input` |
+| 6 | `03` | Band code (table below) | `bandCode`, `band` |
+| 7 | `1a` | TX antenna digit + ATU letter: `a` ATU on, `b` ATU bypassed, `t` tunable antenna | `txAntenna`, `atu`, `atuText` |
+| 8 | `0r` | RX antenna (kept as text, not interpreted) | `rxAntenna` |
+| 9 | `L` | Power level `L` / `M` / `H` | `level`, `levelText` |
+| 10 | `0000` | Output power, W | `power` |
+| 11 | ` 0.00` | SWR at the ATU | `swrAtu` |
+| 12 | ` 0.00` | SWR at the antenna | `swrAnt` |
+| 13 | ` 0.0` | PA supply voltage, V | `voltage` |
+| 14 | ` 0.0` | PA current, A | `current` |
+| 15 | ` 25` | Temperature, upper heatsink | `tempUpper` |
+| 16 | `000` | Temperature, lower heatsink | `tempLower` |
+| 17 | `000` | Temperature, combiner | `tempCombiner` |
+| 18 | `N` | Warning letter (table below) | `warning`, `warningText` |
+| 19 | `N` | Alarm letter (table below) | `alarm`, `alarmText` |
+
+**Band codes:** `00` 160m, `01` 80m, `02` 60m, `03` 40m, `04` 30m, `05` 20m, `06` 17m,
+`07` 15m, `08` 12m, `09` 10m, `10` 6m, `11` 4m. Any other code is shown as-is.
+
+**Warnings:** `M` ALARM AMPLIFIER, `A` NO SELECTED ANTENNA, `S` SWR ANTENNA, `B` NO VALID BAND,
+`P` POWER LIMIT EXCEEDED, `O` OVERHEATING, `Y` ATU NOT AVAILABLE, `W` TUNING WITH NO POWER,
+`K` ATU BYPASSED, `R` POWER SWITCH HELD BY REMOTE, `T` COMBINER OVERHEATING, `C` COMBINER FAULT,
+`N` none. Anything else is shown as `WARNING <letter>`.
+
+**Alarms:** `S` SWR EXCEEDING LIMITS, `A` AMPLIFIER PROTECTION, `D` INPUT OVERDRIVING,
+`H` EXCESS OVERHEATING, `C` COMBINER FAULT, `N` none. Anything else is shown as `ALARM <letter>`.
+
+In `09_11_21_B_V3`, warning `2` means an SO2R antenna selection error.
+See [diagnostic codes and priority](expert-13k/README.md#diagnostic-codes).
+
+STATUS has **no TUNE flag and no temperature unit**. The TUNE LED comes from the LCD frame; the
+unit is guessed (see [Temperature](#temperature)).
+
+### ACK (CNT `01`)
+
+`AA AA AA 01 cc cc`. It completes a pending key only if `cc` is the code that was sent.
+
+### LCD frame (CNT `6A`)
+
+SPE-dash consumes a 371-byte base frame starting with `AA AA AA 6A` and skips
+checksum verification. On `09_11_21_B_V3`, these are the zero-based frame offsets.
+
+| Bytes | Meaning |
+| --- | --- |
+| 3–6 | Length `6A 01` and complement `95 FE` |
+| 7–8 | Constant `01` followed by active-low indicators |
+| 9–328 | 40 columns × 8 rows. Add `0x20` to printable codes. Custom glyphs include the logo and meter segments |
+| 329–368 | Reverse video. Column c uses byte 329 + c, with bit r selecting row r |
+| 369–370 | Sum of bytes 7 through 368, modulo 65536, low byte first |
+
+Optional `SO=`, `RS=` or `CB=` suffixes can extend the record to 378 or 376 bytes.
+See the [glyph encoding](expert-13k/README.md#character-generator) and
+[meter algorithm](expert-13k/README.md#meters). Open the
+[LCD workbench](expert-13k/LCD-workbench.html) locally alongside `spe-lcd.js`.
+
+![Decoded standby capture from the 1.3K-FA](expert-13k/figures/STANDBY.png)
+
+We use only three things from it:
+
+| Where | Meaning |
+| --- | --- |
+| payload byte 4 (frame byte 8), bit `40` **clear** | front-panel TUNE LED on (ATU armed or tuning). From vu2cpl/spe-remote, confirmed on a 1.3K-FA. |
+| payload byte 4, bit `20` **clear** | a SET menu page is open. Captured on a 1.3K-FA (2026-12-15): menu pages `D8`, STANDBY screen `F8`, OPERATE screen `E8`. |
+| the text | printable runs of 3+ characters, joined with ` / `, for the log only |
+
+## The 1K-FA protocol
+
+Same `55 55 55` / `AA AA AA` framing and the same 8-bit command checksum, but at **9600 baud**
+and with these differences:
+
+- **Polling:** we send `81` (RCU_OFF) as the status request. With the console update off,
+  RCU_OFF does nothing else and returns a STATUS packet. `90` and `80` are never sent to a 1K-FA.
+- **Keys are two bytes:** `55 55 55 02 10 kk CHK`, where `10` is KEY_ON and
+  `CHK = (10 + kk) & 0xFF`. Example: OPERATE is `55 55 55 02 10 1C 2C`.
+- **Answer to a key:** with the console update off, the 1K-FA answers a key with a STATUS
+  packet instead of an ACK; we accept either. Its ACK is `AA AA AA 01 06 06` (NAK `15`,
+  unknown command `FF`).
+- **No LCD frames:** TUNE comes from a STATUS flag instead.
+- **No model ID** (we report it as `10K`), no memory bank, no backlight keys, and the power
+  level is HALF / FULL instead of L / M / H.
+
+### 1K-FA key codes
+
+| Code | Key name | | Code | Key name |
+| --- | --- | --- | --- | --- |
+| `18` | `switch_off` | | `2B` | `antenna` |
+| `1A` | `power` (MODE: HALF / FULL) | | `2C` | `cat` (refused) |
+| `1B` | `display` | | `2D` | `left` |
+| `1C` | `operate` | | `2E` | `right` |
+| `28` | `input` | | `2F` | `set` (refused) |
+| `29` | `band_down` | | `30` / `31` | `l_minus` / `l_plus` |
+| `2A` | `band_up` | | `32` / `33` | `c_minus` / `c_plus` |
+| | | | `34` | `tune` |
+
+`backlight_on` / `backlight_off` return "not available on the 1K-FA".
+
+### 1K-FA STATUS (CNT `1E`)
+
+`AA AA AA 1E` + 30 data bytes + 1 checksum byte. Offsets below count from the first data byte
+(the spec's byte numbers minus 4). Words are little-endian.
+
+| Offset | Meaning | How we use it |
+| --- | --- | --- |
+| 0 | always `80` | frame check |
+| 1 | flags: `80` PA protection, `10` FULL, `08` alarm, `04` TX, `02` OPERATE, `01` TUNE | `alarm` (`A` / `X`), `level`, `tx`, `operate`, TUNE LED |
+| 2 | display context (which screen is shown) | warnings (`0F`–`1C`), OPERATE failsafe (below) |
+| 3–13 | SETUP_0 … SETUP_10 | not used |
+| 14 | high nibble: band index; low nibble: input − 1 | `band`, `input` |
+| 15 | sub-band | not used |
+| 16–17 | frequency, kHz | not used |
+| 18 | low nibble: antenna 0–3 = ANT 1–4, 4 = none | `txAntenna` |
+| 19–20 | STANDBY: SWR × 100 (0 = no signal, 9999 = infinite). OPERATE: PA gain × 10, dB | `swrAnt` / `swrAtu`, `gain` |
+| 21 | temperature (one sensor) | `tempUpper` |
+| 22–23 | output power × 10, W | `power` |
+| 24–25 | reflected power × 10, W | SWR in OPERATE: computed from forward and reflected power |
+| 26–27 | supply voltage × 10, V | `voltage` |
+| 28–29 | current × 10, A | `current` |
+
+Band index 0–9 maps to 160, 80, 40, 30, 20, 17, 15, 12, 10, 6 m (no 60 m or 4 m).
+
+Display-context warnings, mapped to the newer models' letters so the dashboards treat them the
+same: `0F`–`14` supply voltage out of range (`V`), `15`–`16` supply current too high (`I`),
+`17` overheating (`O`), `18` input power too high (`D`), `19`–`1A` no valid band (`B`),
+`1B` reverse power too high (`S`), `1C` alarm amplifier (`M`).
+
+## Power ON (control lines, no command)
+
+No serial command can switch the amp on. For `power_on` the server pulses the port's control
+lines in the same sequence KTerm uses, then releases both:
+
+| Time | DTR | RTS |
+| --- | --- | --- |
+| 0 | on | off |
+| 0 (immediately after) | off | on |
+| +1 s | on | off |
+| +3 s | off | off |
+
+The amp starts answering about 1–3 s later. `power_on` is refused if the amp is already online
+or the port isn't open.
+
+## The request loop and timing
+
+One thread owns the port. **Only one request is outstanding at a time**: a STATUS poll
+(answered by STATUS) or a key (answered by its ACK). Queued keys go before STATUS polls. RCU_ON
+for the LCD is written only between requests, so an LCD frame never collides with a STATUS
+reply or an ACK.
+
+Default timings (all in the settings file):
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `pollMs.tx` | 150 ms | STATUS interval while transmitting |
+| `pollMs.operate` | 300 ms | in OPERATE |
+| `pollMs.standby` | 1000 ms | in STANDBY |
+| `pollMs.offline` | 2000 ms | while the amp isn't answering (off) |
+| `responseTimeoutMs` | 150 ms | wait for a STATUS reply (replies normally take ~32 ms) |
+| `maxRetries` | 3 | quick STATUS resends after a missed reply (only while online) |
+| `cmdAckTimeoutMs` | 150 ms | wait for a key's ACK |
+| `cmdTries` | 1 | keys are **never resent**: they are toggles, and the amp sometimes runs a key but drops only its ACK |
+| `afterCmdMs` | 60 ms | STATUS poll after an ACKed key, to read back its effect |
+| `offlineAfterMs` | 4000 ms | no STATUS for this long = amp offline |
+| `lcdTickMs` | 300 ms | RCU_ON interval while watching the LCD |
+| `watchTuneLedInStandby` | false | also watch the LCD all the time in STANDBY |
+
+Other fixed timings: the clients get a status message at least every 5 s even with no change;
+a lost port is reopened after 3 s; after a port switch, after 300 ms.
+
+While KTerm (or anything else) keeps the amp's LCD stream on, the amp drops a share of requests.
+That's why missed STATUS replies are retried and why keys aren't.
+
+## How each function is handled
+
+### STATUS / online and offline
+
+The amp is **online** from the first valid STATUS and goes offline when no STATUS has arrived
+for `offlineAfterMs`. A changed STATUS (compared by its raw text) is pushed to the clients at
+once.
+
+### OPERATE / STANDBY
+
+There is one toggle key, `0D` (`1C` on the 1K-FA). The state is read back from STATUS field 2
+(`S` / `O`), or the OPERATE flag on the 1K-FA.
+
+**Stuck-in-menu failsafe:** while a SET menu (or a CAT info page) is open, the amp ignores
+OPERATE. When a dashboard sends OPERATE from STANDBY:
+
+1. Wait 2.5 s for STATUS to show OPERATE.
+2. Still STANDBY? Newer models: request LCD frames for up to 1.5 s and check the menu bit.
+   1K-FA: check the display context (`03`, `05`, `07`–`0E` info and setup pages, `1D` alarm
+   history; `1F` means "WAIT" while switching, so keep waiting).
+3. If a menu is open (or no LCD frame came back to check), press **DISPLAY** once, wait 0.8 s,
+   then send OPERATE once more.
+4. If there's no menu, or OPERATE still fails after DISPLAY, tell the clients
+   "OPERATE refused: the amp stayed in STANDBY".
+
+DISPLAY is pressed only when a menu is seen, because outside a menu it just flips the bottom
+line of the display. Going to STANDBY is never retried.
+
+### DISPLAY
+
+Key `0C` (`1B`), sent as is from the keys menu, and by the failsafe above.
+
+### OFF
+
+Key `0A` (`18`). For 2.5 s afterwards the server watches STATUS for warning `R` (power held on
+by a remote device, such as KTerm or a remote controller on the amp's other port). If it
+appears, the clients are told "OFF refused". The server itself never holds DTR or RTS high.
+
+### Band, input, antenna, power level
+
+Plain keys (`02`/`03`, `01`, `04`, `0B`) that step the amp's own setting; nothing is set
+directly. The new value is read back from STATUS fields 6 (band), 5 (input), 7 (TX antenna and
+ATU) and 9 (level).
+
+### TUNE and the TUNE LED
+
+TUNE is key `09`. On the newer models STATUS has no tune flag, so the server watches the TUNE LED
+in LCD frames by sending RCU_ON every `lcdTickMs`, but only while a tune is possible:
+
+- 4 s after a TUNE key;
+- 5 s more each time a frame shows the LED on (armed or tuning);
+- 3 s after each STATUS that shows TX in STANDBY;
+- always in STANDBY if `watchTuneLedInStandby` is set.
+
+The LED goes off when the tune ends, while the carrier may still be on. On the 1K-FA the TUNE
+flag in STATUS is used instead.
+
+### Temperature
+
+Newer models report three temperatures (upper, lower, combiner); the 1K-FA reports one. The amp
+can show °C or °F (a SET menu option), and STATUS doesn't say which. The server guesses from the
+first reading after the amp comes online: below 58 is °C, 58 or more is °F. The `tempUnit`
+setting (`auto`, `C`, `F`) overrides the guess. Meter limits (amber 60 °C, red 75 °C, full scale
+90 °C) are converted when the unit is °F.
+
+The captured 1.3K-FA standby layout shows the unit explicitly at frame bytes
+327–328 (`AA 23` for °C, `AA 26` for °F). The example renderer extracts it when
+the TEMP heading is present. The STATUS padding is also a [unit hint](expert-13k/README.md#status)
+on this version. The application still uses the heuristic above.
+
+### Model profile
+
+The model ID picks the meter scales and power levels sent to the clients with each status:
+
+| ID | Model | L / M / H (W) | Antennas | Current scale |
+| --- | --- | --- | --- | --- |
+| `10K` | 1K-FA (our own ID) | HALF 600 / FULL 1000 | 4 | 50 A |
+| `13K` | 1.3K-FA | 500 / 900 / 1300 | 4 | 50 A |
+| `15K` | 1.5K-FA | 500 / 1000 / 1500 | 4 | 60 A |
+| `15T` | 1.5K-FA Taurus | 500 / 1000 / 1500 | 4 | 60 A |
+| `20K` | 2K-FA | 500 / 1000 / 2000 | 6 | 80 A |
+
+## Gaps and open questions
+
+- **Firmware coverage.** The [reference](expert-13k/README.md) covers one image.
+  The electrical meaning of the `81` input bits, units of some `99` columns and
+  differences across models remain open. The ordinary LCD font is approximate.
+- **Direct controls.** STATUS reports band, antenna and power level. No direct
+  setters for them were found in the normal dispatcher. The firmware version
+  appears on the [system information screen](expert-13k/README.md#keys-and-version).
+- **LCD support.** SPE-dash still consumes just the two flags and printable text.
+  The example renderer also decodes custom characters and reverse video.
+- **RCU_ON.** This command was known from KTerm and vu2cpl/spe-remote. The firmware
+  handler returns a snapshot on demand.
+- **Unknown letters:** warning and alarm letters not in our tables are shown as
+  `WARNING x` / `ALARM x`.
+- **1K-FA:** flag bits `40` and `20`, the SETUP bytes, the sub-band and the frequency aren't
+  decoded. A NAK (`15`) or unknown-command (`FF`) reply isn't handled specially; the key just
+  times out.
+- **Old firmware:** SPE guarantees STATUS from firmware 15_05_15. A 2K-FA on 2013 firmware
+  answered neither protocol (field report, unresolved). Differences from KTerm that could
+  matter there: KTerm sends five `55` sync bytes (we send three) and holds DTR high while
+  connected (we hold it low).
+- **Power ON:** the DTR/RTS sequence is copied from KTerm and tested on a 1.3K-FA over USB.
+- **Tested hardware:** the newer protocol is tested on a 1.3K-FA, with field reports from
+  1.5K-FA Taurus and 2K-FA users. The 1K-FA protocol is tested against a simulator only.
