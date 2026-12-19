@@ -1767,6 +1767,8 @@ checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
 dependencies = [
  "equivalent",
  "hashbrown 0.17.2",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -3203,8 +3205,9 @@ dependencies = [
 
 [[package]]
 name = "spe-core"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
+ "indexmap",
  "serde",
  "serde_json",
  "serialport",
@@ -3213,11 +3216,12 @@ dependencies = [
 
 [[package]]
 name = "spe-dash"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "chrono",
  "eframe",
  "image",
+ "indexmap",
  "libc",
  "rodio",
  "serde",

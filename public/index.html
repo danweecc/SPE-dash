@@ -62,6 +62,7 @@ setInterval(() => speTheme.apply(), 5000);
           <button type="button" data-tab="keys">KEYS</button>
           <button type="button" data-tab="audio">AUDIO</button>
           <button type="button" data-tab="temp">TEMP</button>
+          <button type="button" data-tab="info">INFO</button>
         </div>
         <div class="tab" data-tab="keys">
           <div class="row">
@@ -78,6 +79,9 @@ setInterval(() => speTheme.apply(), 5000);
           <div class="row">
             <button data-cmd="backlight_on">BACKLIGHT ON</button>
             <button data-cmd="backlight_off">BACKLIGHT OFF</button>
+          </div>
+          <div class="row">
+            <a class="btnlink" href="settings.html" target="_blank" rel="noopener" title="Read, change, back up and restore the amp's SET and CAT settings">AMP SETTINGS…</a>
           </div>
         </div>
         <div class="tab" data-tab="audio">
@@ -113,6 +117,13 @@ setInterval(() => speTheme.apply(), 5000);
               <span id="tempUnitNote"></span>
             </label>
           </div>
+        </div>
+        <div class="tab" data-tab="info">
+          <dl id="ampInfo" class="info"></dl>
+          <div class="row">
+            <button id="readFw" type="button" title="Reads SYSTEM INFO on the amp (CAT key, twice). The amp must be in STANDBY.">READ FIRMWARE</button>
+          </div>
+          <div id="infoNote" class="dim"></div>
         </div>
       </div>
     </div>

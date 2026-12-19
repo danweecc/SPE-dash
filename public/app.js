@@ -79,6 +79,56 @@
   }
 
   let lastKey = '', lastChange = '';
+  // MENU > INFO: what we know about this amp. Firmware and series come from SYSTEM INFO, read
+  // the first time amp settings are used (or with READ FIRMWARE).
+  let infoKey = '';
+  function renderInfo(m) {
+    const st = m.status, p = st && st.profile, ai = m.ampInfo, x = m.stats || {};
+    const lv = p && p.levelWatts ? ['L', 'M', 'H'].map((k) => `${k} ${p.levelWatts[k]} W`).join(' · ') : null;
+    const u = m.tempUnit ? `°${m.tempUnit}` : '';
+    const rows = [
+      ['Model', (p && p.name) || (ai && ai.model)],
+      ['Firmware', ai ? ai.firmware : 'not read yet'],
+      ['Series', ai && ai.series],
+      ['Amp IP address', ai && ai.ip],
+      ['Power levels', lv],
+      ['Antennas', p && p.antennas],
+      ['Temperature', p ? `warning ${p.tempWarn}${u}, hot ${p.tempHot}${u}` : null],
+      ['Now', st ? `input ${st.input} · bank ${st.bank} · ${st.band} · ant ${st.txAntenna}` : null],
+      ['Serial port', m.serialPort ? `${m.serialPort}${m.baud ? ` @ ${m.baud} baud` : ''}` : null],
+      ['Protocol', m.protocol],
+      ['Link', `${x.frames || 0} status replies · ${x.badFrames || 0} bad · ${x.missed || 0} missed`],
+      ['Server', m.server ? `spe-server ${m.server.version} (built ${m.server.built})` : 'Node.js server'],
+    ].filter(([, v]) => v !== null && v !== undefined && v !== '');
+    const key = JSON.stringify(rows);
+    if (key !== infoKey) {
+      infoKey = key;
+      const dl = $('ampInfo');
+      dl.replaceChildren(...rows.flatMap(([k, v]) => {
+        const dt = document.createElement('dt'); dt.textContent = k;
+        const dd = document.createElement('dd'); dd.textContent = String(v);
+        return [dt, dd];
+      }));
+    }
+    $('readFw').textContent = ai ? 'READ FIRMWARE AGAIN' : 'READ FIRMWARE';
+    $('readFw').disabled = !(m.online && st) || st.operate || (m.protocol || '').startsWith('1K') || readingFw;
+  }
+  let readingFw = false;
+  $('readFw').addEventListener('click', async () => {
+    readingFw = true;
+    $('infoNote').textContent = 'Reading SYSTEM INFO on the amp…';
+    if (last) renderInfo(last);
+    try {
+      const r = await fetch('/api/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'identify', refresh: !!(last && last.ampInfo) }) });
+      const v = r.status === 404 ? { ok: false, error: 'this server is too old for this' } : await r.json();
+      $('infoNote').textContent = v.ok ? '' : `Not read: ${v.error || 'failed'}`;
+    } catch (e) {
+      $('infoNote').textContent = `Not read: ${e}`;
+    }
+    readingFw = false;
+    if (last) renderInfo(last);
+  });
+
   function render(m) {
     last = m;
     // The server also resends every few seconds (fresh counters): "last change" is when
@@ -108,6 +158,7 @@
     $('foot').textContent = `${m.serialPort} · updates pushed on change · ` +
       `last change ${lastChange} · ` +
       (m.server ? `server ${m.server.version}` : 'Node.js server');
+    renderInfo(m);
     $('foot').title = m.server ? `spe-server ${m.server.version}, built ${m.server.built}` : 'Old Node.js server (server.js)';
 
     if (!st) return;
@@ -339,14 +390,15 @@
     if (last) render(last);
   }
 
-  let prevBand = null, swrTimer = null, prevOperate = null, userOperateAt = -1e9;
+  let prevBand = null, swrTimer = null, prevOperate = null, userOperateAt = -1e9, userPressAt = -1e9;
   const swrThreshold = () => Number($('swrThr').value);
   const ANT_SWR_LIMIT = 5.0; // fixed antenna-SWR warning level
   function audioCues(live, st) {
     // Band change click (not on page load or when the amp comes back online).
     if (!live) prevBand = null;
     else {
-      if (prevBand !== null && st.bandCode !== prevBand) SpeSound.click();
+      // (not right after a press here: that press already clicked)
+      if (prevBand !== null && st.bandCode !== prevBand && performance.now() - userPressAt > 2000) SpeSound.click();
       prevBand = st.bandCode;
     }
     // OPERATE -> STANDBY while the amp stays on, unless this page just pressed the key.
@@ -495,6 +547,7 @@
   }
 
   function flash(msg) {
+    SpeSound.warn(); // a refused command or failed request is heard as well as shown
     const b = $('banner');
     b.className = 'banner warn';
     b.textContent = msg;
@@ -507,7 +560,11 @@
     if (btn.dataset.confirm && !confirm(btn.dataset.confirm)) return;
     if (btn.dataset.cmd === 'operate' || btn.dataset.cmd === 'tune') userOperateAt = performance.now();
     if (btn.dataset.cmd === 'tune') tuneKey();
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ cmd: btn.dataset.cmd }));
+    if (ws && ws.readyState === 1) {
+      SpeSound.click(); // hear the press
+      userPressAt = performance.now();
+      ws.send(JSON.stringify({ cmd: btn.dataset.cmd }));
+    }
     btn.classList.add('busy');
     setTimeout(() => btn.classList.remove('busy'), 250);
   });

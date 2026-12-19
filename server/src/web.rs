@@ -90,6 +90,7 @@ pub async fn serve(cfg: Config, cfg_path: PathBuf, dir: PathBuf) -> Result<(), S
         .route("/api/window/{name}", get(window_get).post(window_set))
         .route("/api/prefs/{name}", get(prefs_get).post(prefs_set))
         .route("/api/cmd/{name}", post(cmd))
+        .route("/api/settings", post(settings))
         .route("/ws", get(ws))
         .fallback(get(static_file))
         .with_state(app);
@@ -201,6 +202,17 @@ async fn temp_unit(State(app): State<App>, body: Bytes) -> Response {
     let v = match unit {
         Some(u) => ask(&app, |r| Ctl::TempUnit(u, r)).await,
         None => json!({ "ok": false, "error": "bad request" }),
+    };
+    json_resp(ok_code(&v), &v)
+}
+
+/// POST a settings job for the amp's menu engine, e.g. {"action": "readAll"} (see
+/// spe_core::menu::jobs). Can take minutes; progress goes out on /ws as "settingsProgress".
+async fn settings(State(app): State<App>, body: Bytes) -> Response {
+    let req = (body.len() <= 1_000_000).then(|| serde_json::from_slice::<Value>(&body).ok()).flatten();
+    let v = match req {
+        Some(r) if r.is_object() => ask(&app, |t| Ctl::Settings(r, t)).await,
+        _ => json!({ "ok": false, "error": "bad request" }),
     };
     json_resp(ok_code(&v), &v)
 }
