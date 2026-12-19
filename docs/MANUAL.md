@@ -245,7 +245,8 @@ MENU):
 **L −**, **L +**, **C −**, **C +** (manual tuner adjustment), **DISPLAY**, **◀**, **▶**,
 **BACKLIGHT ON** and **BACKLIGHT OFF**.
 
-**AMP SETTINGS…** opens the settings page: see [section 12](#12-amp-settings-set-and-cat).
+**AMP SETTINGS…** opens the settings page: see [section 12](#12-amp-settings-set-and-cat). It's
+greyed out unless the amp is on and in STANDBY, and the line under it says why.
 
 **There is no SET or CAT key.** The dashboard doesn't show the amp's menu screens, and while a
 menu is open the amp ignores OPERATE and the other keys, so those two keys are left out (the server
@@ -613,10 +614,17 @@ Open it from **MENU → KEYS → AMP SETTINGS…**. The web page opens it in a n
 
 ![MENU → KEYS with AMP SETTINGS…](images/web-keys-open.png)
 
-**The amp must be switched on and in STANDBY.** Until it is, AMP SETTINGS… is greyed out in the
-MENU, and a line under it says why: the amp is off, it's in OPERATE, or it's a 1K-FA. If the amp
-goes into OPERATE or transmits while the settings are open, the dashboard won't start a job, and
-nothing is sent to the amp.
+**The amp must be in STANDBY**, not transmitting, and switched on. Otherwise **AMP SETTINGS…** is
+greyed out (since 0.5.2), and the line under it gives the reason:
+
+| Under the button | What to do |
+| --- | --- |
+| needs the amp switched on | switch the amp on, and check that the dashboard is connected to it |
+| put the amp in STANDBY first | press **GO STANDBY**, and stop transmitting |
+| not available for the 1K-FA | nothing: the original 1K-FA isn't supported |
+
+If the settings page is already open when the amp goes to OPERATE or transmits, the dashboard
+refuses to start a read or a change, and nothing is sent to the amp.
 
 ### How it reads the settings
 
@@ -657,18 +665,22 @@ Opening the window reads the **CAT settings and the active bank** right away. Th
   antennas, TEMPERATURE AND FANS and so on. Click a page's title to fold it.
 - **Banks**: the amp only shows the pages of the bank that's in use. To read the other bank it has
   to switch to it and back, and the amp saves its bank choice each time (you'll see **STORING**
-  twice). So the other bank isn't read when the settings open. **Clicking its tab reads it
-  straight away** (the tab says "not read" until then). **READ BANK B** on that tab and
-  **SAVE BACKUP** read it too. Its settings don't change, only the amp's bank choice is saved and
-  put back.
+  twice). So the other bank, marked **(not read)**, isn't read when the window opens. **Click it
+  and it's read straight away** (since 0.5.2; before that you also had to press **READ BANK B**).
+  **SAVE BACKUP** reads it too. Its settings don't change. Once a bank has been read, clicking it
+  only shows it.
+- If that read couldn't run or didn't finish, the bank stays **(not read)**. Press
+  **READ BANK B** to try again:
 
-  ![Bank B not read yet](images/web-settings-bank-b.png)
+  ![Bank B not read, with the READ BANK B button](images/web-settings-bank-b.png)
 - If the bank changes, on the amp or through the dashboard, the window reads the new bank by
   itself. Switching back to a bank it has already read doesn't read it again. If you changed that
   bank's settings on the front panel in the meantime, press **READ SETTINGS**.
-- On the **2K-FA** the two groups are INPUT 1 and INPUT 2 instead of banks. Reading INPUT 2 needs
-  COMBINER switched off for a moment. Tick "Allow COMBINER to be switched off briefly" to let the
-  dashboard do that and put it back afterwards.
+- On the **2K-FA** the two groups are INPUT 1 and INPUT 2 instead of banks, and clicking the one
+  that hasn't been read reads it in the same way. If COMBINER is on, reading INPUT 2 needs it
+  switched off for a moment. Tick the box that allows COMBINER to be switched off briefly **before**
+  you click INPUT 2, and the dashboard does that and puts it back afterwards. Without the tick the
+  read is refused.
 
 ### Changing settings
 
@@ -740,16 +752,11 @@ after the first settings read. **READ FIRMWARE** reads it on demand (amp in STAN
 ### In the native app
 
 The app's AMP SETTINGS window works the same way. Backups are listed in it, and RESTORE uses the
-one you pick.
+one you pick. Since 0.5.2 the window opens where you last had it, at the same size. On Windows, if
+that place is off screen (after unplugging a monitor, for example), it's moved back onto the nearest
+one. The main window is too.
 
-- The window **remembers its position and size** and opens there next time.
-- **On Windows, both the main window and the settings window are kept on screen.** When either
-  opens, it's moved fully onto the nearest screen, clear of the taskbar. So if you go from two
-  monitors to one, a window saved on the missing monitor comes back onto the one you have. On a
-  Mac, macOS does this itself. (The web page opens in a browser tab, so the browser decides
-  where.)
-
-| Settings window | Bank not read yet |
+| Settings window | Bank not read |
 | --- | --- |
 | ![AMP SETTINGS in the app](images/native-amp-settings.png) | ![Bank B not read, in the app](images/native-bank-not-read.png) |
 

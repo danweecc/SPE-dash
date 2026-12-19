@@ -29,8 +29,9 @@ spe-server detects and supports it too, also tested against a simulator only.
 > **Amp settings (new in 0.5.1, polished in 0.5.2).** *MENU → KEYS → AMP SETTINGS…* reads every SET and CAT
 > setting, lets you change them (only the changes are written), and saves or restores backups.
 > The amp has no command for this, so the dashboard presses the amp's menu keys and reads its
-> screen, which takes about 20 s and needs the amp in STANDBY. Tested on a 1.3K-FA; the 1K-FA
-> isn't supported. How it works and its limits: [Amp settings](docs/MANUAL.md#12-amp-settings-set-and-cat).
+> screen, which takes about 20 s. The button is greyed out unless the amp is on and in STANDBY.
+> Clicking a bank that hasn't been read yet reads it. Tested on a 1.3K-FA; the 1K-FA isn't
+> supported. How it works and its limits: [Amp settings](docs/MANUAL.md#12-amp-settings-set-and-cat).
 > There is still no plain SET or CAT key: while a menu is open, the amp ignores OPERATE and the
 > other keys.
 
