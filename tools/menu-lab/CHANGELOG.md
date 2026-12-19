@@ -1,0 +1,25 @@
+# SPE Menu Lab changelog
+
+Menu Lab has its own version, independent of SPE-dash, the protocol revision and the amplifier firmware date. The panel title, VERSION file and command-line version identify the installed code.
+
+## 1.0.0 (2026-12-19)
+
+First numbered release. Earlier copies named SPE-menu-lab.zip had no reliable version identifier.
+
+### Changes since the last unversioned package
+
+- Display the release number in the panel title and with the --version option.
+- Support firmware-free startup with the Series II/III behavioral model. Load individual supported firmware files from a local firmware folder or use the existing reference archive.
+- Publish the simulator as a standalone SPE-dash tool. Keep local firmware, saved models and EEPROM files out of the public package.
+- Build versioned ZIP files with SHA-256 checksums and refuse to replace an existing release.
+
+### Features carried forward
+
+- Two behavioral 1K-FA profiles with STATUS decoding, 212 reconstructed examples and 541 synthetic test frames.
+- Firmware replay for 11 builds covering 1.3K-FA, 1.5K-FA, Taurus and 2K-FA. Includes 6,876 LCD reference frames.
+- Virtual EEPROM snapshots, same-value and restored-write detection, 303 comparison procedures and 379 DISPLAY and exit tests.
+- OFF, BAND down/up, ANT and OPERATE controls on the firmware panel. OFF can save pending edits.
+
+### Compatibility
+
+Existing virtual EEPROM and 1K model files retain their formats. Extract into a fresh folder. No hardware or SPE-dash runtime connection is required. The 1K models cannot establish physical EEPROM behavior.
