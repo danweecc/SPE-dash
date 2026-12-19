@@ -114,7 +114,8 @@ pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<Ident>, pro
     let out: Result<Value> = match action {
         "identify" => Ok(json!({ "info": firmware.as_ref().map(|f| f.json()) })),
         "read" => e.read().map(|s| serde_json::to_value(s).unwrap()),
-        "readAll" => e.read_all(allow_unlock).map(|s| {
+        // "only": "active" (or a scope name) reads one scope; "cat": false skips the CAT settings.
+        "readAll" => e.read_some(allow_unlock, req["only"].as_str(), req["cat"].as_bool().unwrap_or(true)).map(|s| {
             let mut v = serde_json::to_value(s).unwrap();
             if req["choices"] == true {
                 v["choices"] = serde_json::to_value(super::planner::choices(&e.lib)).unwrap();

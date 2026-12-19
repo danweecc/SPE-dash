@@ -5,14 +5,15 @@ LAB_KEY_MS and LAB_FRAME_MS delay the key echo and the screen reply, to time a r
 With LAB_COUNT set, prints a running count of keys and screen reads.
 LAB_CUT_AFTER_KEYS=n simulates a power cut after n menu keys: no replies at all for LAB_CUT_SECS
 (default forever), then the amp comes back at its home screen, as after switching on again."""
-import os, pty, sys, time, tty
+import os
+import re, pty, sys, time, tty
 
 from lab import LabDevice
 from screen import rows
 
 
-def status(operate=False):
-    data = (b",13K,O," if operate else b",13K,S,") + b"R,A,1,03,1a,0r,L,0000, 0.00, 0.00, 0.0, 0.0, 25,000,000,N,N,"
+def status(operate=False, bank='A'):
+    data = (b",13K,O," if operate else b",13K,S,") + b"R," + bank.encode() + b",1,03,1a,0r,L,0000, 0.00, 0.00, 0.0, 0.0, 25,000,000,N,N,"
     data = data.ljust(67, b' ')
     s = sum(data)
     return bytes([0xaa, 0xaa, 0xaa, 0x43]) + data + bytes([s & 0xff, s >> 8 & 0xff]) + b',\r\n'
@@ -27,6 +28,7 @@ def main():
     key_s = float(os.environ.get('LAB_KEY_MS', 0)) / 1000
     frame_s = float(os.environ.get('LAB_FRAME_MS', 0)) / 1000
     keys = frames = storing = 0
+    bank = 'A'  # as the home screen's status row last showed it (STATUS reports it)
     operate = False  # OPERATE / STANDBY (key 0x0D; the lab emulates the menus only)
     cut_after = int(os.environ.get('LAB_CUT_AFTER_KEYS', 0))
     cut_secs = float(os.environ.get('LAB_CUT_SECS', 1e9))
@@ -54,7 +56,7 @@ def main():
             code = buf[i + 4]
             buf = buf[i + 5 + n:]
             if code == 0x90:
-                out = status(operate)
+                out = status(operate, bank)
             elif code == 0x0D and n == 1:
                 operate = not operate
                 out = bytes([0xaa, 0xaa, 0xaa, 0x01, code, code])
@@ -78,6 +80,10 @@ def main():
                     cut_at = time.time()
                     continue
                 dev.press(code)
+                # The lab's home screen has no status rows: take the bank from the bank page.
+                found = re.findall(r'\[\*\] BNK ([AB])', ' '.join(rows(dev.screen())))
+                if len(found) == 1:
+                    bank = found[0]
                 out = bytes([0xaa, 0xaa, 0xaa, 0x01, code, code])
                 keys += 1
                 time.sleep(key_s)

@@ -47,6 +47,7 @@
     const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
     ws.onmessage = (e) => {
       const m = JSON.parse(e.data);
+      if (m.type === 'status') { follow(m.status); return; }
       if (m.type !== 'settingsProgress') return;
       const p = $('prog');
       if (m.finished) { p.hidden = !busy; p.removeAttribute('value'); return; }
@@ -208,15 +209,29 @@
 
     renderCat(idle);
 
-    for (const s of Object.keys(backup.scopes)) {
+    for (const s of allScopes()) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = `${two() ? 'INPUT' : 'BANK'} ${s}${s === backup.active ? ' (active)' : ''}`;
+      b.textContent = `${two() ? 'INPUT' : 'BANK'} ${s}${s === backup.active ? ' (active)' : !(s in backup.scopes) ? ' (not read)' : ''}`;
       b.className = s === scope ? 'sel' : '';
       b.addEventListener('click', () => { scope = s; render(); });
       sc.append(b);
     }
 
+    if (!(scope in backup.scopes)) {
+      const d = document.createElement('div');
+      d.className = 'dim';
+      d.textContent = `${scopeName(scope)} hasn't been read. Reading it switches the amp to ${scopeName(scope)} and back; the amp saves its bank choice each time (STORING shows twice). Its settings don't change.`;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `READ ${scopeName(scope).toUpperCase()}`;
+      b.disabled = !idle;
+      const s = scope;
+      b.addEventListener('click', () => readAll({ only: s, cat: false }));
+      pages.append(d, b);
+      $('apply').disabled = true; $('discard').disabled = true; $('others').textContent = '';
+      return;
+    }
     // Lists as wide as the longest choice (FAHRENHEIT on every build so far), the same on every page.
     let longest = 3;
     for (const [p, vals] of Object.entries(backup.scopes[scope] || {})) {
@@ -276,18 +291,49 @@
     $('others').textContent = others ? `${others} more on the other ${two() ? 'input' : 'bank'}` : '';
   }
 
-  async function readAll() {
-    const v = await ask({ action: 'readAll', allowUnlock: $('unlock').checked, choices: true });
-    if (!v) return;
+  // Read CAT and the active bank (opts.only = 'active'), or one more scope (opts.only = 'B', cat
+  // false). Reading only the active bank switches nothing, so the amp saves nothing; reading
+  // another bank switches to it and back (the amp shows STORING twice). A partial read is merged
+  // into the earlier one.
+  const allScopes = () => (backup && backup.model === '2K-FA' ? ['1', '2'] : ['A', 'B']);
+  const scopeName = (s) => `${two() ? 'input' : 'bank'} ${s}`;
+  const missingScope = () => (backup ? allScopes().find((s) => !(s in backup.scopes)) : undefined);
+  let followed = null; // the bank (2K: input) last followed, so a failed read is not retried in a loop
+  async function readAll(opts = { only: 'active' }) {
+    const withCat = opts.cat !== false;
+    const v = await ask({ action: 'readAll', allowUnlock: $('unlock').checked, choices: true, ...opts });
+    if (!v) return false;
     choices = v.choices || {};
     catProfile = v.catProfile || null;
-    catEdit = null;
     delete v.choices; delete v.catProfile; delete v.ok; delete v.build;
+    const read = Object.keys(v.scopes);
+    if (backup && backup.model === v.model && backup.firmware === v.firmware) {
+      for (const [s, pages] of Object.entries(backup.scopes)) if (!read.includes(s)) v.scopes[s] = pages;
+      v.scopes = Object.fromEntries(Object.entries(v.scopes).sort(([a], [b]) => a.localeCompare(b)));
+      if (!withCat) v.cat = backup.cat;
+      for (const x of Object.keys(edits)) if (read.includes(x.split('\u0000')[0])) delete edits[x];
+    } else {
+      edits = {};
+    }
+    if (withCat) catEdit = null;
     backup = v;
-    edits = {};
-    scope = backup.active in backup.scopes ? backup.active : Object.keys(backup.scopes)[0];
+    followed = backup.active;
+    if (!(scope in backup.scopes) || opts.only === 'active') scope = backup.active;
     note('Settings read. Change values below, then APPLY.', true);
     render();
+    return true;
+  }
+  $('read').addEventListener('click', () => readAll());
+
+  // The bank (2K: input) changed, from this page or on the amp: read the newly active one. That
+  // saves nothing on the amp, since the switch already happened.
+  function follow(st) {
+    if (!st || !backup || busy || stale) return;
+    const now = two() ? String(st.input) : st.bank;
+    if (!now || now === backup.active || now === followed) return;
+    followed = now;
+    note(`The amp is now on ${scopeName(now)}: reading it.`, true);
+    readAll({ only: 'active', cat: false });
   }
   $('read').addEventListener('click', readAll);
 
@@ -326,7 +372,14 @@
     render();
   });
 
-  $('save').addEventListener('click', () => {
+  $('save').addEventListener('click', async () => {
+    const m = missingScope();
+    if (m) {
+      // A backup holds both banks: read the missing one first (the amp shows STORING twice).
+      if (!(await readAll({ only: m, cat: false }))) return;
+      note(`Read ${scopeName(m)} for the backup.`, true);
+      if (missingScope()) { note('Backup not saved: the other bank could not be read.', false); return; }
+    }
     SpeSound.click();
     const ts = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
     const name = `${backup.model}-${backup.firmware}-${ts}.json`;
@@ -376,5 +429,5 @@
   connect();
   render();
   // Read as soon as the page opens, so it always starts from what the amp really has.
-  readAll();
+  readAll({ only: 'active' });
 })();

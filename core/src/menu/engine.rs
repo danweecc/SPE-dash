@@ -353,25 +353,34 @@ impl<Dv: Device> Engine<Dv> {
         Ok(())
     }
 
-    /// Read every SET page of the current scope, plus the CAT report and SYSTEM INFO text.
+    /// Read every SET page of the current scope.
     pub fn read(&mut self) -> Result<Snap> {
+        self.read_except(&Pages::new())
+    }
+
+    /// Read the current scope's SET pages, taking those in `known` as they are (pages shared by
+    /// both scopes, already read on the other one).
+    fn read_except(&mut self, known: &Pages) -> Result<Snap> {
         self.go_home()?;
-        let f = self.key(CAT)?;
-        let cat_report = rows(&f)[..6].iter().map(|x| x.trim_end().to_string()).collect();
-        let f = self.key(CAT)?;
-        let system_info = rows(&f)[..6].iter().map(|x| x.trim_end().to_string()).collect();
-        self.key(CAT)?;
-        self.open_main()?;
-        self.main = None;
-        let (ring, vals) = self.read_page("MAIN")?;
-        self.main = Some(ring);
         let mut pages = Pages::new();
-        pages.insert("MAIN".into(), Some(vals));
         let names: Vec<String> = self.lib.pages.keys().cloned().collect();
         let total = names.len() + 1;
+        if let Some(v) = known.get("MAIN") {
+            pages.insert("MAIN".into(), v.clone());
+        } else {
+            self.open_main()?;
+            self.main = None;
+            let (ring, vals) = self.read_page("MAIN")?;
+            self.main = Some(ring);
+            pages.insert("MAIN".into(), Some(vals));
+        }
         self.report("MAIN", 1, total);
         for (i, name) in names.into_iter().enumerate() {
             self.report(&name, i + 2, total);
+            if let Some(v) = known.get(&name) {
+                pages.insert(name, v.clone());
+                continue;
+            }
             match self.open_page(&name) {
                 Err(MenuError::Unavailable(_)) => {
                     pages.insert(name, None);
@@ -390,8 +399,8 @@ impl<Dv: Device> Engine<Dv> {
             model: self.lib.model.clone(),
             firmware: self.lib.firmware.clone(),
             pages,
-            cat_report,
-            system_info,
+            cat_report: Vec::new(),
+            system_info: Vec::new(),
             scope: self.scope.clone(),
         })
     }
@@ -766,10 +775,16 @@ impl<Dv: Device> Engine<Dv> {
 
     /// Bank switches SAVE via the native menu (persistent). INPUT selection is volatile.
     pub fn select_scope(&mut self, scope: &str) -> Result<()> {
+        let now = self.current_scope()?;
+        self.select_scope_from(&now, scope)
+    }
+
+    /// select_scope when the current scope was just read (saves a look at the bank page).
+    fn select_scope_from(&mut self, now: &str, scope: &str) -> Result<()> {
         if !self.scopes().contains(&scope) {
             return conflict("invalid scope");
         }
-        if self.current_scope()? == scope {
+        if now == scope {
             return Ok(());
         }
         if self.two {
@@ -824,28 +839,58 @@ impl<Dv: Device> Engine<Dv> {
 
     /// Full backup of CAT and both scopes. Switching banks writes persistent state.
     pub fn read_all(&mut self, allow_unlock: bool) -> Result<Backup> {
+        self.read_some(allow_unlock, None, true)
+    }
+
+    /// Read CAT (if `with_cat`) and the scopes asked for: `only` one scope, or both. Reading only
+    /// the active bank switches nothing, so nothing is saved; reading another bank switches to it
+    /// and back (two saves of the bank selector). Pages shared by both scopes are read once.
+    pub fn read_some(&mut self, allow_unlock: bool, only: Option<&str>, with_cat: bool) -> Result<Backup> {
         let active = self.current_scope()?;
-        let locked = self.two && self.combiner()?;
+        let mut want: Vec<&'static str> = self.scopes().to_vec();
+        if let Some(o) = only {
+            let o = if o == "active" { active.as_str() } else { o };
+            want.retain(|s| *s == o);
+            if want.is_empty() {
+                return conflict("invalid scope");
+            }
+        }
+        // The active scope first: no switch needed for it.
+        want.sort_by_key(|s| *s != active);
+        let locked = self.two && want.contains(&"2") && self.combiner()?;
         if locked && !allow_unlock {
             return Err(MenuError::Unavailable("INPUT 2 requires temporarily disabling COMBINER".into()));
         }
         let per = self.lib.pages.len() + 1;
-        let total = 1 + 2 * per;
-        self.report("CAT settings", 0, total);
-        let catsnap = self.read_cat()?;
+        let total = with_cat as usize + want.len() * per;
+        let catsnap = if with_cat {
+            self.report("CAT settings", 0, total);
+            Some(self.read_cat()?)
+        } else {
+            None
+        };
         if locked {
             self.apply_raw(&chg(CONFIG, COMBINER, "off"))?;
             if self.combiner()? {
                 return abort("COMBINER still active");
             }
         }
+        let two = self.two;
+        let shared = move |p: &str| phase(p) == 1 || (two && phase(p) != 4);
         let mut scopes = IndexMap::new();
+        let mut now = active.clone();
         let body = (|| -> Result<()> {
-            for (n, side) in self.scopes().into_iter().enumerate() {
-                self.select_scope(side)?;
+            let mut known = Pages::new();
+            for (n, side) in want.iter().enumerate() {
+                if self.two {
+                    self.select_scope(side)?;
+                } else {
+                    self.select_scope_from(&now, side)?;
+                }
+                now = side.to_string();
                 let label = if self.two { format!("Input {side}: ") } else { format!("Bank {side}: ") };
-                self.span = Some((label, 1 + n * per, total));
-                let read = self.read();
+                self.span = Some((label, with_cat as usize + n * per, total));
+                let read = self.read_except(&known);
                 self.span = None;
                 let mut pages = read?.pages;
                 validate(&self.lib, &pages, true)?;
@@ -854,6 +899,7 @@ impl<Dv: Device> Engine<Dv> {
                         c.insert(COMBINER.into(), "on".into());
                     }
                 }
+                known = pages.iter().filter(|(p, _)| shared(p) && p.as_str() != CONFIG).map(|(p, v)| (p.clone(), v.clone())).collect();
                 scopes.insert(side.to_string(), pages);
             }
             Ok(())
@@ -865,13 +911,19 @@ impl<Dv: Device> Engine<Dv> {
             if !self.combiner()? {
                 return abort("COMBINER not restored");
             }
+            now = "1".into();
         }
-        self.select_scope(&active)?;
-        if !self.two {
-            cat::select(self, Some(&catsnap.active_input), false)?;
+        if self.two {
+            self.select_scope(&active)?;
+        } else if now != active {
+            self.select_scope_from(&now, &active)?;
         }
         body?;
-        Ok(Backup { model: self.lib.model.clone(), firmware: self.lib.firmware.clone(), active, cat: catsnap, scopes })
+        let cat = match catsnap {
+            Some(c) => c,
+            None => CatSnap { model: self.lib.model.clone(), firmware: self.lib.firmware.clone(), active_input: String::new(), inputs: IndexMap::new() },
+        };
+        Ok(Backup { model: self.lib.model.clone(), firmware: self.lib.firmware.clone(), active, cat, scopes })
     }
 
     fn read_values(&mut self, page: &str) -> Result<Values> {

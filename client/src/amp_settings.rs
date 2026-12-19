@@ -38,6 +38,11 @@ pub struct AmpSettings {
     /// Edited CAT settings per input (None: unchanged from the read).
     cat_edit: Option<IndexMap<String, CatInput>>,
     confirm_cat: bool,
+    /// SAVE BACKUP read the missing bank first: save once that read is in.
+    save_after: bool,
+    /// The bank (or 2K input) the amp reported last time we followed a change, so a failed
+    /// follow-up read is not retried in a loop.
+    followed: Option<String>,
 }
 
 fn backups_dir() -> Option<PathBuf> {
@@ -217,6 +222,7 @@ impl AmpSettings {
     fn on_reply(&mut self, action: &str, v: Value) {
         let req = self.pending.take();
         if v["ok"] != true {
+            self.save_after = false;
             let err = v["error"].as_str().unwrap_or("failed").to_string();
             let refused = v["kind"] == "conflict" || v["kind"] == "refused"; // stopped before any key was pressed
             self.note = Some(match (action, refused) {
@@ -237,15 +243,41 @@ impl AmpSettings {
         }
         match action {
             "readAll" => match serde_json::from_value::<Backup>(v.clone()) {
-                Ok(b) => {
+                Ok(mut b) => {
                     self.lib = Library::for_firmware(&b.firmware);
-                    if !b.scopes.contains_key(&self.scope) {
+                    let with_cat = req.as_ref().is_none_or(|r| r["cat"] != false);
+                    // A read of some scopes only: keep the other scope (and CAT) from the earlier read.
+                    if let Some(old) = self.backup.take().filter(|o| o.model == b.model && o.firmware == b.firmware) {
+                        let read: Vec<String> = b.scopes.keys().cloned().collect();
+                        for (sc, pages) in old.scopes {
+                            if !read.contains(&sc) {
+                                b.scopes.insert(sc, pages);
+                            }
+                        }
+                        b.scopes.sort_keys();
+                        if !with_cat {
+                            b.cat = old.cat;
+                        }
+                        self.edits.retain(|(sc, _, _), _| !read.contains(sc));
+                    } else {
+                        self.edits.clear();
+                    }
+                    if with_cat {
+                        self.cat_edit = None;
+                    }
+                    if !b.scopes.contains_key(&self.scope) || req.as_ref().is_some_and(|r| r["only"] == "active") {
                         self.scope = b.active.clone();
                     }
+                    self.followed = Some(b.active.clone());
                     self.backup = Some(b);
-                    self.edits.clear();
-                    self.cat_edit = None;
                     self.note = Some(("Settings read. Change values below, then APPLY.".into(), true));
+                    if std::mem::take(&mut self.save_after) {
+                        if self.missing_scope().is_none() {
+                            self.save_backup();
+                        } else {
+                            self.note = Some(("Backup not saved: the other bank could not be read.".into(), false));
+                        }
+                    }
                 }
                 Err(e) => self.note = Some((format!("unexpected reply: {e}"), false)),
             },
@@ -285,6 +317,27 @@ impl AmpSettings {
         }
     }
 
+    /// Both scopes: banks A/B, or the 2K's inputs 1/2.
+    fn all_scopes(b: &Backup) -> [&'static str; 2] {
+        if b.model == "2K-FA" { ["1", "2"] } else { ["A", "B"] }
+    }
+
+    /// A scope (bank or input) not read yet.
+    fn missing_scope(&self) -> Option<String> {
+        let b = self.backup.as_ref()?;
+        Self::all_scopes(b).into_iter().find(|s| !b.scopes.contains_key(*s)).map(String::from)
+    }
+
+    /// Read one more scope. Reading a bank other than the active one switches to it and back.
+    fn read_scope(&mut self, net: &Net, ctx: &egui::Context, scope: &str) {
+        let unlock = self.allow_unlock;
+        self.start(net, ctx, json!({ "action": "readAll", "only": scope, "cat": false, "allowUnlock": unlock }));
+    }
+
+    fn scope_name(&self, s: &str) -> String {
+        if self.backup.as_ref().is_some_and(|b| b.model == "2K-FA") { format!("input {s}") } else { format!("bank {s}") }
+    }
+
     /// Open the window; it reads the amp's settings straight away.
     pub fn open_window(&mut self) {
         if !self.open {
@@ -315,8 +368,25 @@ impl AmpSettings {
         if self.want_read && busy.is_none() {
             self.want_read = false;
             let unlock = self.allow_unlock;
-            self.start(net, ctx, json!({ "action": "readAll", "allowUnlock": unlock }));
+            self.start(net, ctx, json!({ "action": "readAll", "only": "active", "allowUnlock": unlock }));
             return self.show(ctx, net);
+        }
+        // The bank (2K: input) changed, from this window or on the amp: read the newly active one.
+        // That saves nothing on the amp, since the switch already happened.
+        if busy.is_none() && self.stale.is_none() {
+            if let Some(b) = &self.backup {
+                let now = net.shared.lock().unwrap().msg.as_ref().and_then(|m| {
+                    let st = &m["status"];
+                    if b.model == "2K-FA" { st["input"].as_u64().map(|i| i.to_string()) } else { st["bank"].as_str().map(String::from) }
+                });
+                if let Some(now) = now.filter(|n| *n != b.active && self.followed.as_deref() != Some(n.as_str())) {
+                    self.followed = Some(now.clone());
+                    self.note = Some((format!("The amp is now on {} {now}: reading it.", if b.model == "2K-FA" { "input" } else { "bank" }), true));
+                    let unlock = self.allow_unlock;
+                    self.start(net, ctx, json!({ "action": "readAll", "only": "active", "cat": false, "allowUnlock": unlock }));
+                    return self.show(ctx, net);
+                }
+            }
         }
         let id = egui::ViewportId::from_hash_of("spe-amp-settings");
         let vb = egui::ViewportBuilder::default().with_title("SPE Dash: amp settings").with_inner_size([544.0, 720.0]);
@@ -334,17 +404,30 @@ impl AmpSettings {
         ui.horizontal(|ui| {
             if ui.add_enabled(idle, egui::Button::new("READ SETTINGS")).clicked() {
                 let unlock = self.allow_unlock;
-                self.start(net, &ctx, json!({ "action": "readAll", "allowUnlock": unlock }));
+                self.start(net, &ctx, json!({ "action": "readAll", "only": "active", "allowUnlock": unlock }));
             }
-            if ui.add_enabled(idle && self.backup.is_some(), egui::Button::new("SAVE BACKUP")).clicked() {
-                self.save_backup();
+            let missing = self.missing_scope();
+            let save = egui::Button::new("SAVE BACKUP");
+            let tip = match &missing {
+                Some(m) => format!("Reads {} first (the amp switches to it and back, showing STORING twice), then saves both.", self.scope_name(m)),
+                None => "Saves CAT and both banks to a file.".into(),
+            };
+            if ui.add_enabled(idle && self.backup.is_some(), save).on_hover_text(tip).clicked() {
+                match missing {
+                    Some(m) => {
+                        self.save_after = true;
+                        self.read_scope(net, &ctx, &m);
+                        self.note = Some((format!("Reading {} for the backup first (the amp shows STORING twice).", self.scope_name(&m)), true));
+                    }
+                    None => self.save_backup(),
+                }
             }
             if let Some(b) = &self.backup {
                 ui.label(RichText::new(format!("{}  firmware {}", b.model, b.firmware)).weak());
             }
         });
         ui.label(
-            RichText::new("The amp must be in STANDBY. A full read takes about 40 s (both banks and CAT); keys are pressed on the amp while it runs.")
+            RichText::new("The amp must be in STANDBY. Opening reads CAT and the active bank (about 20 s); nothing is saved on the amp; keys are pressed on the amp while it runs.")
                 .small()
                 .weak(),
         );
@@ -416,14 +499,23 @@ impl AmpSettings {
         self.cat_ui(ui, net, idle);
         ui.separator();
         ui.horizontal(|ui| {
-            for s in b.scopes.keys() {
+            for s in Self::all_scopes(&b) {
                 let label = if two { format!("INPUT {s}") } else { format!("BANK {s}") };
-                let label = if *s == b.active { format!("{label} (active)") } else { label };
-                ui.selectable_value(&mut self.scope, s.clone(), label);
+                let label = if s == b.active { format!("{label} (active)") } else if !b.scopes.contains_key(s) { format!("{label} (not read)") } else { label };
+                ui.selectable_value(&mut self.scope, s.to_string(), label);
             }
         });
         let scope = self.scope.clone();
-        let Some(pages) = b.scopes.get(&scope) else { return };
+        let Some(pages) = b.scopes.get(&scope) else {
+            let name = self.scope_name(&scope);
+            ui.label(format!(
+                "{name} hasn't been read. Reading it switches the amp to {name} and back; the amp saves its bank choice each time (STORING shows twice). Its settings don't change."
+            ));
+            if ui.add_enabled(idle, egui::Button::new(format!("READ {}", name.to_uppercase()))).clicked() {
+                self.read_scope(net, &ctx, &scope);
+            }
+            return;
+        };
         // One label width for every page, so all the drop-down lists line up in one column.
         let font = egui::TextStyle::Body.resolve(ui.style());
         let label_w = pages

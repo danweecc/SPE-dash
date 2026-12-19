@@ -251,6 +251,7 @@ pub fn read<D: Device>(e: &mut Engine<D>) -> Result<CatSnap> {
     e.key(CAT)?;
     expect(e, "HOME")?;
     let sides: Vec<String> = inputs.keys().cloned().collect();
+    let mut entered = false;
     for side in sides {
         let x = inputs[&side].clone();
         let radio = get(&x, "interface").unwrap_or("").to_string();
@@ -260,6 +261,7 @@ pub fn read<D: Device>(e: &mut Engine<D>) -> Result<CatSnap> {
             continue;
         }
         enter(e, &side, &x)?;
+        entered = true;
         if civ {
             let v = address(e, &side)?;
             inputs[&side].insert("civ".into(), s(&v));
@@ -271,7 +273,10 @@ pub fn read<D: Device>(e: &mut Engine<D>) -> Result<CatSnap> {
         e.key(DISPLAY)?;
         expect(e, "HOME")?;
     }
-    select(e, Some(&active), false)?;
+    // Opening an input's CAT pages selects that input: go back to the one that was active.
+    if entered {
+        select(e, Some(&active), false)?;
+    }
     let snap = CatSnap { model: e.lib.model.clone(), firmware: e.lib.firmware.clone(), active_input: active, inputs };
     validate_cat(&e.lib, &snap)?;
     Ok(snap)
