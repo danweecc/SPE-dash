@@ -455,13 +455,14 @@ use). SMALL is about a third of COMPACT's height, for a strip at the edge of the
   step them, and **ATU** for TUNE (STANDBY only, as the TUNE key; it shows ARMED / TUNING and
   cancels while it does). Keys are outlined and light up under the mouse; hover for what a click
   does. The tuner and menu keys stay in MENU → KEYS.
-- The meters are one-line bars with the value written on them (SWR ANT and SWR ATU side by side,
-  then V, I and temperature), coloured as in the other views.
+- The meters are one-line bars with the value written on them, coloured as in the other views.
+  From the top: output power (with the peak mark), SWR ATU and SWR ANT side by side, the
+  settings row (BAND, INPUT, ANT, ATU, POWER, BANK), then V, I and temperature.
 
 **App size** (MENU → VIEW: SMALLER, BIGGER, 100% or a preset, from 50% to 200%) scales the whole
 app, text, buttons and gaps alike, in any layout, on top of the system's display scaling. The
 window grows or shrinks with it. **Ctrl +**, **Ctrl −** and **Ctrl 0** (⌘ on the Mac) do the
-same, as in a browser. The size is remembered. COMPACT also puts the two SWR bars side by side.
+same, as in a browser. The size is remembered. COMPACT also puts the two SWR bars side by side (ATU left, ANT right).
 
 ### Local mode (no server)
 

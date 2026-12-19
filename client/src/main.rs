@@ -762,6 +762,15 @@ fn text_bar(ui: &mut egui::Ui, p: &Pal, d: &Dims, h: f32, frac: f32, color: Colo
     if frac > 0.0 {
         painter.rect_filled(filled, r, color);
     }
+    bar_text(ui, p, d, rect, frac, name, val);
+}
+
+/// Name (left) and value (right) written on a bar filled to `frac`: white over the fill, the
+/// normal text colours over the rest.
+fn bar_text(ui: &egui::Ui, p: &Pal, d: &Dims, rect: egui::Rect, frac: f32, name: &str, val: &str) {
+    let painter = ui.painter();
+    let split = rect.left() + rect.width() * frac.clamp(0.0, 1.0);
+    let filled = egui::Rect::from_min_max(rect.min, egui::pos2(split, rect.max.y));
     let rest = egui::Rect::from_min_max(egui::pos2(split, rect.min.y), rect.max);
     let pad = d.pad * 0.8;
     for (clip, name_c, val_c) in [(filled, Color32::WHITE, Color32::WHITE), (rest, p.dim, p.text)] {
@@ -860,7 +869,7 @@ fn bar(ui: &mut egui::Ui, p: &Pal, h: f32, frac: f32, color: Color32) -> egui::R
 }
 
 /// Power bar: gradient green -> amber -> red over the whole scale, filled up to `frac`.
-fn power_bar(ui: &mut egui::Ui, p: &Pal, h: f32, frac: f32, peak: f32) {
+fn power_bar(ui: &mut egui::Ui, p: &Pal, h: f32, frac: f32, peak: f32) -> egui::Rect {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
     let r = CornerRadius::same((h / 3.0).min(4.0) as u8);
     let painter = ui.painter();
@@ -895,6 +904,7 @@ fn power_bar(ui: &mut egui::Ui, p: &Pal, h: f32, frac: f32, peak: f32) {
             Stroke::new(3.0_f32, p.peak.gamma_multiply(0.85)),
         );
     }
+    rect
 }
 
 fn scale(ui: &mut egui::Ui, p: &Pal, d: &Dims, max_w: f32) {
@@ -1310,14 +1320,25 @@ impl eframe::App for App {
                     // ---------- SMALL: one panel, numbers only; the readouts are the keys ----------
                     section(ui, &p, d, |ui| {
                         ui.spacing_mut().item_spacing = Vec2::new(d.gap, d.gap);
-                        let pk = if self.peak > 0.0 { format!("pk {}", self.peak.round()) } else { String::new() };
-                        meter_label(ui, &p, d, "OUTPUT", &format!("{}", power.round()), "W", false, &pk);
-                        power_bar(ui, &p, d.big_bar, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
+                        // Row 1: output power, the usual bar (peak mark included) with the numbers on it.
+                        let h = d.tile + 4.0;
+                        let pk = if self.peak > 0.0 { format!("OUTPUT  pk {}", self.peak.round()) } else { "OUTPUT".into() };
+                        let r = power_bar(ui, &p, h + 2.0, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
+                        bar_text(ui, &p, d, r, pct(power, 0.0, max_w), &pk, &format!("{} W", power.round()));
+                        // Row 2: the SWRs, each a bar with its name and value written on it (ATU left, as on the amp).
+                        let (sa, su) = (num("swrAnt"), num("swrAtu"));
+                        let sw = |v: f32| if v > 0.0 { format!("{v:.2}") } else { "—".into() };
+                        let swr_c = |v: f32| if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
+                        let swr_f = |v: f32| if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 };
+                        ui.columns(2, |c| {
+                            text_bar(&mut c[0], &p, d, h, swr_f(su), swr_c(su), "SWR ATU", &sw(su));
+                            text_bar(&mut c[1], &p, d, h, swr_f(sa), swr_c(sa), "SWR ANT", &sw(sa));
+                        });
                         let s = |k: &str| if has_st { vstr(&st[k]) } else { String::new() };
                         let dash = |x: String| if x.is_empty() { "—".to_string() } else { x };
                         let operate = st["operate"] == true;
                         let en = |c: &str| port_open && live && !c.is_empty();
-                        // Row 1: the amp's settings, each a key.
+                        // Row 3: the amp's settings, each a key.
                         let mut ant = s("txAntenna");
                         let rx = s("rxAntenna");
                         if !rx.is_empty() && rx != "0r" {
@@ -1373,16 +1394,7 @@ impl eframe::App for App {
                             r.on_hover_text(tune_tip);
                             tile(&mut c[5], &p, d, "BANK", &if bank == "x" { "—".into() } else { dash(bank) }, p.text, p.panel2, false);
                         });
-                        // Rows 2 and 3: the meters, each a bar with its name and value written on it.
-                        let h = d.tile + 4.0;
-                        let (sa, su) = (num("swrAnt"), num("swrAtu"));
-                        let sw = |v: f32| if v > 0.0 { format!("{v:.2}") } else { "—".into() };
-                        let swr_c = |v: f32| if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
-                        let swr_f = |v: f32| if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 };
-                        ui.columns(2, |c| {
-                            text_bar(&mut c[0], &p, d, h, swr_f(sa), swr_c(sa), "SWR ANT", &sw(sa));
-                            text_bar(&mut c[1], &p, d, h, swr_f(su), swr_c(su), "SWR ATU", &sw(su));
-                        });
+                        // Row 4: V, I and temperature as bars.
                         let temp = num("tempUpper").max(num("tempLower")).max(num("tempCombiner"));
                         let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
                         let (v, i) = (num("voltage"), num("current"));
@@ -1409,8 +1421,8 @@ impl eframe::App for App {
                         };
                         if compact {
                             ui.columns(2, |c| {
-                                swr(&mut c[0], "SWR ANT", "swrAnt");
-                                swr(&mut c[1], "SWR ATU", "swrAtu");
+                                swr(&mut c[0], "SWR ATU", "swrAtu");
+                                swr(&mut c[1], "SWR ANT", "swrAnt");
                             });
                         } else {
                             swr(ui, "SWR ANT", "swrAnt");
