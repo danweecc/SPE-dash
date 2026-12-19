@@ -8,6 +8,7 @@ Works on any device with press(code)->frame, screen(), after_store() (see lab.py
 import copy
 import re
 
+from cat_settings import Cat
 from planner import (
     COMBINER,
     CONFIG,
@@ -83,7 +84,7 @@ class Engine:
             if 'STORING DATA' in '\n'.join(rows(f)):
                 self.dev.after_store()
                 continue
-            self.key(CAT if title(f) in ('CAT SETTING REPORT', 'SYSTEM INFO') else D)
+            self.key(CAT if title(f) in ('CAT SETTING REPORT', 'CAT SETTINGS REPORT', 'SYSTEM INFO') else D)
         raise Abort('cannot reach the home screen: ' + title(self.scr()))
 
     def here(self):
@@ -512,6 +513,12 @@ class Engine:
         self.key(D)
         return vals[COMBINER] == 'on'
 
+    def read_cat(self):
+        return Cat(self).read()
+
+    def restore_cat(self, snap, *, allow_unlock=False):
+        return Cat(self).restore(snap, allow_unlock)
+
     def read_all(self, *, allow_unlock=False):
         """Explicit multi-scope backup. Switching banks writes persistent state."""
         active = self.current_scope()
@@ -522,6 +529,7 @@ class Engine:
             'model': self.lib['model'],
             'firmware': self.lib['firmware'],
             'active': active,
+            'cat': self.read_cat(),
             'scopes': {},
         }
         if locked:
@@ -543,6 +551,8 @@ class Engine:
                 if not self._combiner():
                     raise Abort('COMBINER not restored')
             self.select_scope(active)
+            if not self.two:
+                Cat(self).select(result['cat']['active_input'])
         return result
 
     def _read_values(self, page):
@@ -576,6 +586,11 @@ class Engine:
                 raise Conflict('INPUT 2 blocked by target COMBINER')
             for pages in goals.values():
                 pages[CONFIG][COMBINER] = 'off'
+        cat = snap.get('cat')
+        if 'cat' in snap:
+            Cat(self).preflight(cat)
+            if self.two and cat['active_input'] != snap['active']:
+                raise Conflict('CAT and SET inputs disagree')
         original = self.current_scope()
         was_locked = self.two and self._combiner()
         if was_locked:
@@ -588,6 +603,8 @@ class Engine:
             seen = []
             for attempt in range(rounds):
                 for n in range(5):
+                    if n == 1 and cat:
+                        self.restore_cat(cat)
                     for side in self.scopes:
                         if side == second and (n == 1 or (self.two and n != 4)):
                             continue
@@ -607,7 +624,10 @@ class Engine:
                         if changes:
                             self._apply(changes)
                 # Recheck both grids after the last policy save and before any lock.
-                observed = self.read_all()['scopes']
+                checked = self.read_all()
+                if cat and checked['cat']['inputs'] != cat['inputs']:
+                    raise Abort('CAT changed during SET restoration')
+                observed = checked['scopes']
                 if observed == goals:
                     break
                 if observed in seen:
@@ -627,4 +647,8 @@ class Engine:
             if not self._combiner():
                 raise Abort('COMBINER not enabled')
         self.select_scope(snap['active'])
+        if cat:
+            Cat(self).select(cat['active_input'])
+            if self.read_cat() != cat:
+                raise Abort('final CAT mismatch')
         return {'verified': list(self.scopes), 'verified_before_lock': ['2'] if lock else []}
