@@ -1,7 +1,9 @@
 """Serve Menu Lab on a pseudo-terminal, so spe-server or the app's local mode can open it like an amp's serial port.
 Usage: python lab_pty.py <build> <eeprom.json>   (SPE_LAB must point at Menu Lab; Linux/macOS only)
-Prints the port path, then answers STATUS (a 1.3K in STANDBY), RCU_ON (the lab's screen) and menu keys."""
-import os, pty, sys, tty
+Prints the port path, then answers STATUS (a 1.3K in STANDBY), RCU_ON (the lab's screen) and menu keys.
+LAB_KEY_MS and LAB_FRAME_MS delay the key echo and the screen reply, to time a run as on a real amp.
+With LAB_COUNT set, prints a running count of keys and screen reads."""
+import os, pty, sys, time, tty
 
 from lab import LabDevice
 from screen import rows
@@ -19,6 +21,9 @@ def main():
     tty.setraw(slave)
     print(os.ttyname(slave), flush=True)
     buf = b''
+    key_s = float(os.environ.get('LAB_KEY_MS', 0)) / 1000
+    frame_s = float(os.environ.get('LAB_FRAME_MS', 0)) / 1000
+    keys = frames = 0
     while True:
         buf += os.read(master, 256)
         while True:
@@ -38,12 +43,18 @@ def main():
                 if 'STORING DATA' in ''.join(rows(f)):
                     f = dev.after_store()  # the lab has no timers: finish the save now
                 out = bytes(f)
+                frames += 1
+                time.sleep(frame_s)
             elif n == 1 and code < 0x80:
                 dev.press(code)
                 out = bytes([0xaa, 0xaa, 0xaa, 0x01, code, code])
+                keys += 1
+                time.sleep(key_s)
             else:
                 continue  # other host commands: no reply
             os.write(master, out)
+            if os.environ.get('LAB_COUNT') and code != 0x90:
+                print(f'keys {keys} screens {frames}', flush=True)
 
 
 if __name__ == '__main__':

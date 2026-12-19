@@ -209,7 +209,7 @@ impl AmpSettings {
             }
         });
         ui.label(
-            RichText::new("The amp must be in STANDBY. Reading takes about 15 s per bank; keys are pressed on the amp while it runs.")
+            RichText::new("The amp must be in STANDBY. A full read takes about 25 s (both banks and CAT); keys are pressed on the amp while it runs.")
                 .small()
                 .weak(),
         );
@@ -282,6 +282,15 @@ impl AmpSettings {
         });
         let scope = self.scope.clone();
         let Some(pages) = b.scopes.get(&scope) else { return };
+        // One label width for every page, so all the drop-down lists line up in one column.
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        let label_w = pages
+            .values()
+            .flatten()
+            .flat_map(|v| v.keys())
+            .map(|k| ui.fonts(|f| f.layout_no_wrap(k.clone(), font.clone(), Color32::WHITE).size().x))
+            .fold(0.0f32, f32::max)
+            + 12.0;
         egui::ScrollArea::vertical().max_height(ui.available_height() - 40.0).show(ui, |ui| {
             for (page, vals) in pages {
                 let title = page_title(&scope, page, two);
@@ -290,15 +299,22 @@ impl AmpSettings {
                         ui.label(RichText::new("hidden by the CONFIG setting: cannot be read now").weak());
                         return;
                     };
-                    egui::Grid::new((&scope, page, "grid")).num_columns(2).striped(true).show(ui, |ui| {
+                    egui::Grid::new((&scope, page, "grid")).num_columns(2).striped(true).min_col_width(0.0).show(ui, |ui| {
                         for (key, orig) in vals {
-                            ui.label(key);
+                            ui.allocate_ui_with_layout(
+                                egui::vec2(label_w, ui.spacing().interact_size.y),
+                                egui::Layout::left_to_right(egui::Align::Center),
+                                |ui| {
+                                    ui.set_min_width(label_w);
+                                    ui.label(key.as_str());
+                                },
+                            );
                             let k: Key = (scope.clone(), page.clone(), key.clone());
                             let mut cur = self.edits.get(&k).cloned().unwrap_or_else(|| orig.clone());
                             let opts = self.options(&scope, page, key);
                             ui.horizontal(|ui| {
                                 ui.add_enabled_ui(idle, |ui| {
-                                    egui::ComboBox::from_id_salt(&k).selected_text(&cur).show_ui(ui, |ui| {
+                                    egui::ComboBox::from_id_salt(&k).width(130.0).selected_text(&cur).show_ui(ui, |ui| {
                                         for o in &opts {
                                             ui.selectable_value(&mut cur, o.clone(), o);
                                         }
