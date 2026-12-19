@@ -405,20 +405,36 @@ impl AmpSettings {
         egui::ScrollArea::vertical().max_height(ui.available_height() - 40.0).show(ui, |ui| {
             for (page, vals) in pages {
                 let title = page_title(&scope, page, two);
-                // Each section in its own framed card, so sections stay apart in dark mode too.
-                let card = egui::Frame::group(ui.style())
-                    .fill(ui.visuals().extreme_bg_color)
-                    .stroke(egui::Stroke::new(1.0_f32, ui.visuals().widgets.inactive.fg_stroke.color.gamma_multiply(0.45)))
-                    .corner_radius(6.0)
-                    .inner_margin(egui::Margin::symmetric(8, 4));
+                // Each section is a card with a tinted title bar (like the web page), so sections
+                // stay apart in dark mode too. Click the bar to fold the section.
+                let v = ui.visuals().clone();
+                let id = ui.id().with(("section", &scope, page));
+                let open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(phase(page) != 4);
+                let card = egui::Frame::new()
+                    .fill(v.extreme_bg_color)
+                    .stroke(egui::Stroke::new(1.0_f32, v.widgets.inactive.fg_stroke.color.gamma_multiply(0.45)))
+                    .corner_radius(8.0);
                 card.show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                egui::CollapsingHeader::new(RichText::new(&title).strong()).id_salt((&scope, page)).default_open(phase(page) != 4).show(ui, |ui| {
+                let bar = egui::Frame::new()
+                    .fill(v.widgets.inactive.weak_bg_fill)
+                    .corner_radius(egui::CornerRadius { nw: 8, ne: 8, sw: if open { 0 } else { 8 }, se: if open { 0 } else { 8 } })
+                    .inner_margin(egui::Margin::symmetric(10, 7))
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.label(RichText::new(format!("{}  {title}", if open { "▼" } else { "▶" })).strong().size(14.5));
+                    });
+                if ui.interact(bar.response.rect, id.with("bar"), egui::Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                    ui.data_mut(|d| d.insert_temp(id, !open));
+                }
+                if open {
+                egui::Frame::new().inner_margin(egui::Margin { left: 10, right: 10, top: 6, bottom: 8 }).show(ui, |ui| {
+                    ui.spacing_mut().item_spacing.y = 6.0;
                     let Some(vals) = vals else {
                         ui.label(RichText::new("hidden by the CONFIG setting: cannot be read now").weak());
                         return;
                     };
-                    egui::Grid::new((&scope, page, "grid")).num_columns(2).striped(true).min_col_width(0.0).show(ui, |ui| {
+                    egui::Grid::new((&scope, page, "grid")).num_columns(2).spacing([12.0, 6.0]).min_col_width(0.0).show(ui, |ui| {
                         for (key, orig) in vals {
                             ui.allocate_ui_with_layout(
                                 egui::vec2(label_w, ui.spacing().interact_size.y),
@@ -452,8 +468,9 @@ impl AmpSettings {
                         }
                     });
                 });
+                }
                 });
-                ui.add_space(6.0);
+                ui.add_space(10.0);
             }
         });
         ui.separator();
