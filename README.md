@@ -30,7 +30,7 @@ spe-server detects and supports it too, also tested against a simulator only.
 > can't show the amp's menu screens, and while a menu is open the amp ignores OPERATE and the
 > other keys. Set up the amp's options (SET) and its transceiver link (CAT) on the amp itself and
 > use SPE-Dash to watch and operate it. To change those settings remotely, use SPE's Term
-> software for now. If enough people ask for it, menu support may be added later.
+> software for now. To explore the menus offline, try [SPE Menu Lab](#offline-menu-emulator).
 
 > [!NOTE]
 > **Temperature in °C or °F.** The amp can show °C or °F (its SET menu), but its status doesn't
@@ -191,11 +191,76 @@ and open `http://localhost:8099`. More in the manual's
 
 ## Offline menu emulator
 
-[SPE Menu Lab](tools/menu-lab/) lets you explore the CAT and SET menus, inspect
-1K-FA STATUS packets and compare virtual EEPROM changes without connecting an
-amplifier. The 1K-FA uses behavioral models. Other models require a matching
-local firmware image for live replay. The [changelog](tools/menu-lab/CHANGELOG.md)
-tracks the tool separately from SPE-dash.
+**[Download SPE Menu Lab v1.0.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.0.0/SPE-menu-lab-v1.0.0-tools.zip)**
+· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.0.0)
+· [Source and documentation](tools/menu-lab/)
+· [Changelog](tools/menu-lab/CHANGELOG.md)
+
+SPE Menu Lab is a standalone tool for exploring the Expert **CAT** and **SET** menus.
+Press virtual front-panel keys, inspect the LCD and see which actions change stored
+settings. It runs offline, without a dashboard server, serial port or amplifier.
+
+| 1K-FA · CAT report for both inputs | 1.3K-FA · choosing a CAT interface |
+| --- | --- |
+| [![Simulated 1K-FA showing ICOM on input 1 and Kenwood on input 2](docs/images/menu-lab-1k.png)](docs/images/menu-lab-1k.png) | [![1.3K-FA firmware replay with ICOM highlighted in the SET CAT menu](docs/images/menu-lab-13k.png)](docs/images/menu-lab-13k.png) |
+
+### Explore without firmware
+
+Extract the ZIP into a new folder. Open either of these files in a browser without
+installing Python or downloading firmware.
+
+- **`SPE-menu-atlas.html`** lets you browse menu trees, compare LCD layouts across
+  models and see what the keys do on each screen.
+- **`SPE-EEPROM.html`** lets you step through 303 recorded procedures. Try
+  **DISPLAY-down-up** to see why matching before-and-after values can hide writes.
+
+<details>
+<summary>View the EEPROM comparison showing two writes and zero net changes</summary>
+
+![The backlight value returns to its original setting after two write requests](docs/images/menu-lab-audit.png)
+
+</details>
+
+### Run the interactive panel
+
+Use Python 3.10 or later with Tk. Open a terminal in the extracted folder (or
+`tools/menu-lab` in a source checkout) and run the following commands. Use
+`python3` if that's the Python command on your system.
+
+```sh
+python -m pip install -r requirements.txt
+python panel.py
+```
+
+The **1K-FA Series I and Series II/III** options work immediately. Press **CAT**,
+then **Inspect** to decode the 35-byte STATUS packet for both inputs. These
+[behavioral models](tools/menu-lab/SPE-1K-behavior.md) use SPE's manuals and
+protocol guides. Their simulated saves cannot establish what a physical 1K-FA writes.
+
+### Supply firmware for the other models
+
+The public ZIP contains **no amplifier firmware**. To replay the menu code for a
+**1.3K-FA, 1.5K-FA, 1.5K-FA Taurus or 2K-FA**, you only need the image for the
+build you want to explore.
+
+1. Find your model and exact filename in the [supported firmware index](tools/menu-lab/SPE-firmware-index.csv).
+   Use a matching update file from SPE or your own archive. Extract the `.pk1`,
+   `.pk2`, `.pk3` or `.pk4` file if it came in a ZIP.
+2. Create a folder named `firmware` beside `panel.py`. Copy the file directly into
+   that folder, keeping its original name. For example, the June 2026 1.3K-FA build
+   uses `firmware/08_06_26_A_V3.pk2`.
+3. Select that build in the panel. Menu Lab checks the file's SHA-256 against
+   the index. If the check fails, verify the model and release. Renaming a
+   different image won't make it compatible.
+
+If you already have a Menu Lab `SPE-firmware-reference.zip`, you can instead
+place it unopened beside `panel.py`. An individual file in `firmware` takes precedence.
+
+To try a [virtual EEPROM comparison](tools/menu-lab/SPE-EEPROM.md), choose
+**Mark before**, navigate the menu, then choose **Compare**. **New EEPROM**
+creates a local file for settings you want to keep between sessions. The results
+describe the emulated firmware paths. A test with no observed writes cannot
+guarantee a read-only exit on real equipment.
 
 ## Acknowledgements
 
