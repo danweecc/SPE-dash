@@ -123,10 +123,15 @@ function kind(s) {
   if (!s) return 'none';
   const r = s.rows;
   if (r[0].includes('SETUP OPTIONS vs. INPUT') && r[2].includes('BEEP') && r[3].includes('START')) return 'main';
-  if (!isMenuFlag(s) && r[6].includes('BAND') && r[6].includes('ANT') && r[6].includes('CAT')) return 'home';
-  if (r[0].includes('ALARM') || r.some((x) => x.includes('ALARMS LOG') && !x.includes('CONFIG'))) return 'alarms';
+  // CAT report and SYSTEM INFO keep the status rows at the bottom, so test them before home.
+  if (r.some((x) => x.includes('CAT SETTING REPORT'))) return 'catreport';
   if (r.some((x) => x.includes('SYSTEM INFO')) || r.some((x) => x.includes('Calibration Invalidated'))) return 'sysinfo';
-  if (r[0].includes('CAT')) return 'catreport';
+  if (r[0].includes('ALARM') || r.some((x) => x.includes('ALARMS LOG') && !x.includes('CONFIG'))) return 'alarms';
+  // Home: status header row plus the standby logo text (EXPERT ...) or the OPERATE meters (PA OUT).
+  const header = r[6].includes('BAND') && r[6].includes('ANT') && r[6].includes('CAT');
+  const body = r.slice(0, 6).some((x) => x.includes('EXPERT') || x.includes('PA OUT'));
+  if (!isMenuFlag(s) && header && body) return 'home';
+  if (header) return 'unknown';
   if (r.some((x) => x.includes('DISPLAY SETTINGS'))) return 'displaypage';
   return 'page';
 }
@@ -140,7 +145,7 @@ const textOf = (s) => s.rows.map((r) => r.replace(/\s+$/, '')).join('\n');
 
 function allowedKey(code, s) {
   const k = kind(s);
-  if (code === 0x0c) return k !== 'alarms' && k !== 'none';
+  if (code === 0x0c) return k !== 'alarms' && k !== 'none' && k !== 'unknown';
   if (k === 'home') return [0x01, 0x0d, 0x0e, 0x11].includes(code);
   if (k === 'catreport' || k === 'sysinfo') return code === 0x0e;
   if (k === 'main') {
@@ -207,6 +212,7 @@ async function home(why) {
     if (k === 'home') return s;
     if (k === 'none') { log('  home: no LCD frame'); await sleep(500); continue; }
     if (k === 'alarms') throw new Error('on the ALARMS LOG screen: exit with SET by hand');
+    if (k === 'unknown') throw new Error(`unrecognised screen "${title(s)}": check the amp by hand`);
     const code = k === 'displaypage' ? 0x11 : (k === 'catreport' || k === 'sysinfo') ? 0x0e : 0x0c;
     log(`  home (${why}): on ${k} "${title(s)}", pressing ${KEYNAME[code]}`);
     if (!allowedKey(code, s)) throw new Error(`cannot leave ${k} safely`);
