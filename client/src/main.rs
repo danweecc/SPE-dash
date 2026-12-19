@@ -6,7 +6,8 @@
 //!            --local[=PORT] (local mode: open the amp's serial port here, no server; PORT is
 //!            remembered, e.g. --local=COM3 or --local=/dev/ttyUSB0),
 //!            --no-follow (don't close together with the program that started it),
-//!            --theme=auto|dark|light, --compact, --full (set and remember those),
+//!            --theme=auto|dark|light, --full, --compact, --small, --scale=80 (app size in %, 50 to 200)
+//!            (set and remember those),
 //!            --screenshot=file.png (testing: save the window 4 s after start, then quit).
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
@@ -30,6 +31,14 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const DEFAULT_SERVER: &str = "http://localhost:8080";
+/// App size limits and step (MENU > VIEW).
+const SCALE_MIN: f32 = 0.5;
+const SCALE_MAX: f32 = 2.0;
+const SCALE_STEP: f32 = 0.1;
+
+fn clamp_scale(z: f32) -> f32 {
+    if z.is_finite() { ((z / 0.05).round() * 0.05).clamp(SCALE_MIN, SCALE_MAX) } else { 1.0 }
+}
 
 // ---------- colours (same palette as style.css) ----------
 
@@ -99,7 +108,47 @@ const LIGHT: Pal = Pal {
     danger_bg: h(0xfbe1e1), danger_line: h(0xe59a9a),
 };
 
-// ---------- sizes: full and compact ----------
+// ---------- sizes: full, compact and small ----------
+
+/// The three layouts. SMALL: one header row, numbers instead of bars, no key panels (the
+/// readouts themselves are the keys: click BAND, INPUT, ANT, POWER, ATU or STANDBY).
+#[derive(Clone, Copy, PartialEq)]
+enum View {
+    Full,
+    Compact,
+    Small,
+}
+impl View {
+    fn parse(s: &str) -> Option<View> {
+        match s {
+            "full" => Some(View::Full),
+            "compact" => Some(View::Compact),
+            "small" => Some(View::Small),
+            _ => None,
+        }
+    }
+    fn key(self) -> &'static str {
+        match self {
+            View::Full => "full",
+            View::Compact => "compact",
+            View::Small => "small",
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            View::Full => "FULL SIZE",
+            View::Compact => "COMPACT",
+            View::Small => "SMALL",
+        }
+    }
+    fn next(self) -> View {
+        match self {
+            View::Full => View::Compact,
+            View::Compact => View::Small,
+            View::Small => View::Full,
+        }
+    }
+}
 
 struct Dims {
     font: f32,
@@ -126,6 +175,10 @@ const COMPACT: Dims = Dims {
     font: 13.0, small: 9.5, label: 10.5, val: 14.0, big: 20.0, tile: 13.0,
     main_h: 28.0, btn_h: 23.0, hdr_btn_h: 20.0, bar: 7.0, big_bar: 12.0, gap: 6.0, pad: 7.0, radius: 6,
 };
+const SMALL: Dims = Dims {
+    font: 12.0, small: 9.0, label: 9.5, val: 13.0, big: 15.0, tile: 12.5,
+    main_h: 22.0, btn_h: 20.0, hdr_btn_h: 18.0, bar: 4.0, big_bar: 7.0, gap: 4.0, pad: 5.0, radius: 5,
+};
 
 // ---------- saved settings ----------
 
@@ -133,6 +186,9 @@ const COMPACT: Dims = Dims {
 #[serde(default)]
 struct Prefs {
     theme: String, // auto | dark | light
+    /// full | compact | small ("" in settings saved before SMALL: then `compact` decides).
+    view: String,
+    /// Kept for older versions of the app: true unless the view is FULL SIZE.
     compact: bool,
     sound: bool,
     swr_thr: f32,
@@ -143,13 +199,23 @@ struct Prefs {
     alarm_seen: u64,
     /// AMP SETTINGS window: position and size [x, y, w, h] when it was last open.
     settings_win: Option<[f32; 4]>,
+    /// App size: scales everything (text, buttons, gaps) on top of the system's display scaling.
+    /// 1.0 = normal. MENU > VIEW, or Ctrl + / Ctrl - / Ctrl 0 as in a browser.
+    scale: f32,
 }
 impl Default for Prefs {
     fn default() -> Self {
-        Self { theme: "auto".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None }
+        Self { theme: "auto".into(), view: "full".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None, scale: 1.0 }
     }
 }
 impl Prefs {
+    fn view(&self) -> View {
+        View::parse(&self.view).unwrap_or(if self.compact { View::Compact } else { View::Full })
+    }
+    fn set_view(&mut self, v: View) {
+        self.view = v.key().into();
+        self.compact = v != View::Full;
+    }
     fn target(&self) -> Target {
         if self.local { Target::Local } else { Target::Server(self.server.clone()) }
     }
@@ -184,6 +250,10 @@ struct App {
     fitted: bool,
     /// MENU drop-down was open last frame (the MENU button is lit while it is).
     menu_open: bool,
+    /// App size the window's size was last matched to (see `rescale`); None until it is applied.
+    scale_seen: Option<f32>,
+    /// The window's width in points while the app size stayed the same (see `rescale`).
+    width_pts: f32,
 }
 
 impl App {
@@ -193,9 +263,14 @@ impl App {
         if let Some(t) = a.theme {
             prefs.theme = t;
         }
-        if let Some(c) = a.compact {
-            prefs.compact = c;
+        if let Some(v) = a.view {
+            prefs.set_view(v);
         }
+        prefs.set_view(prefs.view());
+        if let Some(z) = a.scale {
+            prefs.scale = z;
+        }
+        prefs.scale = clamp_scale(prefs.scale);
         if let Some(s) = server_arg {
             prefs.server = s;
             prefs.local = false;
@@ -238,6 +313,8 @@ impl App {
             info_note: String::new(),
             fitted: false,
             menu_open: false,
+            scale_seen: None,
+            width_pts: 0.0,
         }
     }
 
@@ -251,10 +328,10 @@ impl App {
         let en = |c: &str| port_open && live && !c.is_empty();
         let (bw, bh, fs) = (62.0, d.btn_h.max(26.0), d.small + 1.5);
         ui.horizontal(|ui| {
-            for (i, t) in ["KEYS", "AUDIO", "SERVER", "INFO"].into_iter().enumerate() {
+            for (i, t) in ["KEYS", "AUDIO", "VIEW", "SERVER", "INFO"].into_iter().enumerate() {
                 let on = self.menu_tab == i;
                 let (fg, fill, line) = if on { (p.text, p.panel2, p.hover_line) } else { (p.dim, p.panel, p.line) };
-                if button(ui, t, 78.5, bh, fs, fg, fill, line, true, d.radius) {
+                if button(ui, t, 62.0, bh, fs, fg, fill, line, true, d.radius) {
                     self.menu_tab = i;
                 }
             }
@@ -343,6 +420,8 @@ impl App {
                 }
             });
         } else if self.menu_tab == 2 {
+            self.view_tab(ui, p, d, fs, bh);
+        } else if self.menu_tab == 3 {
             ui.label(RichText::new("Amp connection").size(fs).color(p.dim));
             ui.horizontal(|ui| {
                 for (label, local) in [("SERVER", false), ("LOCAL PORT", true)] {
@@ -400,6 +479,109 @@ impl App {
         } else {
             self.info_tab(ui, p, d, live, fs, bh);
         }
+    }
+
+    /// MENU > VIEW: the app's size (all of it: text, buttons, gaps), for screens where even
+    /// COMPACT is too big, or for reading from across the room.
+    fn view_tab(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, fs: f32, bh: f32) {
+        ui.label(RichText::new("Layout").size(fs).color(p.dim));
+        ui.horizontal(|ui| {
+            let cur = self.prefs.view();
+            for v in [View::Full, View::Compact, View::Small] {
+                let on = cur == v;
+                let (fg, fill, line) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                if button(ui, v.label(), 84.0, bh, fs, fg, fill, line, true, d.radius) {
+                    self.prefs.set_view(v);
+                }
+            }
+        });
+        // Theme and sound are also header buttons, except in SMALL, which has room for neither.
+        ui.label(RichText::new("Theme and audio alerts").size(fs).color(p.dim));
+        ui.horizontal(|ui| {
+            for (label, v) in [("AUTO", "auto"), ("DARK", "dark"), ("LIGHT", "light")] {
+                let on = self.prefs.theme == v;
+                let (fg, fill, line) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                if button(ui, label, 62.0, bh, fs, fg, fill, line, true, d.radius) {
+                    self.prefs.theme = v.into();
+                }
+            }
+            let on = self.prefs.sound;
+            let (fg, fill, line) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+            if button(ui, if on { "SOUND ON" } else { "SOUND OFF" }, 84.0, bh, fs, fg, fill, line, true, d.radius) {
+                self.prefs.sound = !on;
+                self.settings.sound.store(!on, Ordering::Relaxed);
+            }
+        });
+        let z = self.prefs.scale;
+        ui.label(RichText::new(format!("App size: {:.0}%", z * 100.0)).size(fs).color(p.dim));
+        ui.horizontal(|ui| {
+            if button(ui, "SMALLER", 84.0, bh, fs, p.text, p.panel2, p.line, z > SCALE_MIN + 0.001, d.radius) {
+                self.set_scale(ui.ctx(), z - SCALE_STEP);
+            }
+            if button(ui, "BIGGER", 84.0, bh, fs, p.text, p.panel2, p.line, z < SCALE_MAX - 0.001, d.radius) {
+                self.set_scale(ui.ctx(), z + SCALE_STEP);
+            }
+            if button(ui, "100%", 62.0, bh, fs, p.text, p.panel2, p.line, (z - 1.0).abs() > 0.001, d.radius) {
+                self.set_scale(ui.ctx(), 1.0);
+            }
+        });
+        ui.horizontal(|ui| {
+            for v in [0.6f32, 0.7, 0.8, 0.9, 1.25, 1.5] {
+                let on = (z - v).abs() < 0.001;
+                let (fg, fill, line) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                if button(ui, &format!("{:.0}%", v * 100.0), 46.0, bh, fs, fg, fill, line, true, d.radius) {
+                    self.set_scale(ui.ctx(), v);
+                }
+            }
+        });
+        ui.label(
+            RichText::new("Scales everything, in any layout.\nShortcuts: Ctrl + / Ctrl − / Ctrl 0 (⌘ on a Mac).")
+                .size(fs - 1.0)
+                .color(p.dim),
+        );
+    }
+
+    fn set_scale(&mut self, ctx: &egui::Context, z: f32) {
+        self.prefs.scale = clamp_scale(z);
+        ctx.set_zoom_factor(self.prefs.scale);
+    }
+
+    /// Keep the window's size in step with the app size: when it changes, the window grows or
+    /// shrinks with it, so the layout looks the same, only bigger or smaller. Returns the width
+    /// (in points) the window should have, when it has to change.
+    fn rescale(&mut self, ctx: &egui::Context) -> Option<f32> {
+        // The window's real size: before it is known, egui reports a placeholder.
+        let (native, inner) = ctx.input(|i| (i.viewport().native_pixels_per_point, i.viewport().inner_rect));
+        let (native, inner) = (native?, inner?);
+        let Some(seen) = self.scale_seen else {
+            // First frame with a size: the window was opened at 100% (with the width eframe saved,
+            // in points). Keep that width in points, so the window opens at the saved size.
+            self.width_pts = inner.width();
+            self.scale_seen = Some(1.0);
+            ctx.set_zoom_factor(self.prefs.scale);
+            return None;
+        };
+        // Ctrl + / - / 0 change egui's zoom directly: remember (and limit) that too.
+        let zf = ctx.zoom_factor();
+        if (zf - self.prefs.scale).abs() > 0.001 {
+            self.prefs.scale = clamp_scale(zf);
+            if (self.prefs.scale - zf).abs() > 0.001 {
+                ctx.set_zoom_factor(self.prefs.scale);
+            }
+        }
+        // The size in effect this frame (a change takes effect on the frame after it was made).
+        let z = ctx.pixels_per_point() / native;
+        if (z - seen).abs() < 0.001 {
+            // Unchanged: follow the user's own resizing. (Right after a change the window can
+            // report its old size for a frame, which is the same width in points.)
+            self.width_pts = inner.width();
+            return None;
+        }
+        self.scale_seen = Some(z);
+        // The smallest window size is in points too: send it again in the new size.
+        ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(Vec2::new(300.0, 200.0)));
+        // Same width in points as before the change, so a new width on screen.
+        Some(self.width_pts)
     }
 
     /// MENU > INFO: what we know about this amp. Firmware and series come from SYSTEM INFO, read
@@ -530,13 +712,88 @@ fn setup_fonts(ctx: &egui::Context) {
 
 // ---------- small drawing helpers ----------
 
-fn chip(ui: &mut egui::Ui, text: &str, fg: Color32, bg: Color32, size: f32, min_w: f32, h: f32) {
+/// A status chip; `click`: it also works as a key (outlined, hand cursor).
+#[allow(clippy::too_many_arguments)]
+fn chip(ui: &mut egui::Ui, text: &str, fg: Color32, bg: Color32, size: f32, min_w: f32, h: f32, click: bool) -> egui::Response {
     let font = FontId::new(size, bold());
     let galley = ui.painter().layout_no_wrap(text.to_string(), font, fg);
     let w = (galley.size().x + size * 1.2).max(min_w);
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(w, h), Sense::hover());
+    let (rect, r) = ui.allocate_exact_size(Vec2::new(w, h), if click { Sense::click() } else { Sense::hover() });
     ui.painter().rect_filled(rect, CornerRadius::same(5), bg);
+    if click {
+        let line = if r.hovered() { ui.visuals().widgets.hovered.fg_stroke.color } else { ui.visuals().widgets.inactive.bg_stroke.color };
+        ui.painter().rect_stroke(rect, CornerRadius::same(5), Stroke::new(1.0_f32, line), egui::StrokeKind::Inside);
+    }
     ui.painter().galley(rect.center() - galley.size() / 2.0, galley, fg);
+    if click { r.on_hover_cursor(egui::CursorIcon::PointingHand) } else { r }
+}
+
+/// A small key with the power symbol (drawn: the UI fonts don't all have the ⏻ character).
+fn power_key(ui: &mut egui::Ui, size: Vec2, fg: Color32, bg: Color32, line: Color32, enabled: bool) -> egui::Response {
+    let (rect, r) = ui.allocate_exact_size(size, if enabled { Sense::click() } else { Sense::hover() });
+    let line = if enabled && r.hovered() { ui.visuals().widgets.hovered.fg_stroke.color } else { line };
+    let fg = if enabled { fg } else { fg.gamma_multiply(0.4) };
+    let painter = ui.painter();
+    painter.rect(rect, CornerRadius::same(4), bg, Stroke::new(1.0_f32, line), egui::StrokeKind::Inside);
+    let (c, rad) = (rect.center(), size.y * 0.27);
+    let st = Stroke::new(1.6_f32, fg);
+    // A ring open at the top, and a bar through the gap.
+    let pts: Vec<egui::Pos2> = (0..=24)
+        .map(|i| {
+            let a = (-90.0f32 + 40.0 + i as f32 * (360.0 - 80.0) / 24.0).to_radians();
+            c + Vec2::new(a.cos(), a.sin()) * rad
+        })
+        .collect();
+    painter.add(egui::Shape::line(pts, st));
+    painter.line_segment([c - Vec2::new(0.0, rad * 1.25), c - Vec2::new(0.0, rad * 0.25)], st);
+    if enabled { r.on_hover_cursor(egui::CursorIcon::PointingHand) } else { r }
+}
+
+/// A meter on one line: a bar with its name (left) and value (right) written on it. The text is
+/// white over the filled part and the normal text colour over the rest, so it reads in either theme.
+#[allow(clippy::too_many_arguments)]
+fn text_bar(ui: &mut egui::Ui, p: &Pal, d: &Dims, h: f32, frac: f32, color: Color32, name: &str, val: &str) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+    let r = CornerRadius::same(d.radius.saturating_sub(2));
+    let painter = ui.painter();
+    painter.rect_filled(rect, r, p.panel2);
+    let split = rect.left() + rect.width() * frac.clamp(0.0, 1.0);
+    let filled = egui::Rect::from_min_max(rect.min, egui::pos2(split, rect.max.y));
+    if frac > 0.0 {
+        painter.rect_filled(filled, r, color);
+    }
+    let rest = egui::Rect::from_min_max(egui::pos2(split, rect.min.y), rect.max);
+    let pad = d.pad * 0.8;
+    for (clip, name_c, val_c) in [(filled, Color32::WHITE, Color32::WHITE), (rest, p.dim, p.text)] {
+        let pt = painter.with_clip_rect(clip.intersect(painter.clip_rect()));
+        pt.text(egui::pos2(rect.left() + pad, rect.center().y), Align2::LEFT_CENTER, name, FontId::proportional(d.small), name_c);
+        pt.text(egui::pos2(rect.right() - pad, rect.center().y), Align2::RIGHT_CENTER, val, FontId::new(d.tile, bold()), val_c);
+    }
+}
+
+/// A readout tile: caption above a value. `key`: the tile is also a key (hover and click).
+#[allow(clippy::too_many_arguments)]
+fn tile(ui: &mut egui::Ui, p: &Pal, d: &Dims, lbl: &str, val: &str, fg: Color32, fill: Color32, key: bool) -> egui::Response {
+    let r = Frame::new()
+        .fill(fill)
+        .stroke(Stroke::new(1.0_f32, if key { p.line } else { fill }))
+        .corner_radius(CornerRadius::same(d.radius.saturating_sub(2)))
+        .inner_margin(Margin::symmetric((d.pad * 0.7) as i8, (d.pad * 0.5) as i8))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing.y = 0.0;
+            ui.add(egui::Label::new(RichText::new(lbl).size(d.small).color(p.dim)).truncate().selectable(false));
+            ui.add(egui::Label::new(RichText::new(val).size(d.tile).color(fg).family(bold())).truncate().selectable(false));
+        })
+        .response;
+    if !key {
+        return r;
+    }
+    let r = ui.interact(r.rect, r.id.with("key"), Sense::click());
+    if r.hovered() {
+        ui.painter().rect_stroke(r.rect, CornerRadius::same(d.radius.saturating_sub(2)), Stroke::new(1.0_f32, p.hover_line), egui::StrokeKind::Inside);
+    }
+    r.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 fn pill(ui: &mut egui::Ui, text: &str, fg: Color32, bg: Color32, size: f32) -> egui::Response {
@@ -688,6 +945,7 @@ impl eframe::App for App {
         if !self.fitted {
             self.fitted = onscreen::fit(ctx);
         }
+        let new_w = self.rescale(ctx);
         self.amp_settings.win = self.prefs.settings_win;
         self.amp_settings.show(ctx, &self.net);
         self.prefs.settings_win = self.amp_settings.win;
@@ -714,7 +972,9 @@ impl eframe::App for App {
             self.dark_applied = Some(dark);
         }
         let p = if dark { DARK } else { LIGHT };
-        let d = if self.prefs.compact { &COMPACT } else { &FULL };
+        let view = self.prefs.view();
+        let (compact, small) = (view != View::Full, view == View::Small);
+        let d = match view { View::Full => &FULL, View::Compact => &COMPACT, View::Small => &SMALL };
 
         let (msg, ws_up, ever_up, flash, last_change, ports, tune, tune_result, link, flash_at) = {
             let mut sh = self.net.shared.lock().unwrap();
@@ -802,7 +1062,9 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing = Vec2::new(d.gap * 0.6, d.gap * 0.5);
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(RichText::new(&title).size(d.font).color(p.text).family(bold()));
+                    // SMALL: just the model ("1.3K-FA"), the rest is on every SPE amp.
+                    let t = if small { title.strip_prefix("SPE EXPERT ").unwrap_or(&title) } else { &title };
+                    ui.label(RichText::new(t).size(d.font).color(p.text).family(bold()));
                     let conn = if !ws_up {
                         if local { "STARTING".to_string() } else if ever_up { "NO SERVER".to_string() } else { "CONNECTING".to_string() }
                     } else if !port_open {
@@ -831,7 +1093,7 @@ impl eframe::App for App {
                                         let mut pick = None;
                     let cb = egui::ComboBox::from_id_salt("port")
                         .selected_text(RichText::new(&serial).size(d.small + 1.0))
-                        .width(if self.prefs.compact { 70.0 } else { 110.0 })
+                        .width(if compact { 70.0 } else { 110.0 })
                         .show_ui(ui, |ui| {
                             for (path, label) in &ports {
                                 if ui.selectable_label(*path == serial, label).clicked() && *path != serial {
@@ -845,10 +1107,20 @@ impl eframe::App for App {
                     if let Some(path) = pick {
                         self.net.switch_port(path, ctx);
                     }
-                });
-                ui.horizontal_wrapped(|ui| {
                     let hb = d.hdr_btn_h;
                     let fs = d.small + 0.5;
+                    if small {
+                        // SMALL has no key panel: the amp's power is this toggle (OFF asks first).
+                        let (fg, bg, ln) = if live { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                        let r = power_key(ui, Vec2::new(hb + 6.0, hb), fg, bg, ln, port_open)
+                            .on_hover_text(if live { "Amp is on (click: SWITCH OFF)" } else { "Amp is off (click: POWER ON)" });
+                        if r.clicked() {
+                            if live { self.confirm_off = true } else { self.net.send("power_on") }
+                        }
+                    } else {
+                        ui.end_row();
+                    }
+                    if !small {
                     let theme_lbl = match self.prefs.theme.as_str() { "dark" => "DARK", "light" => "LIGHT", _ => "AUTO" };
                     let r = ui
                         .add_sized([0.0, hb], egui::Button::new(RichText::new(theme_lbl).size(fs).color(p.text).family(bold()))
@@ -861,12 +1133,17 @@ impl eframe::App for App {
                     if r.clicked() {
                         self.prefs.theme = match self.prefs.theme.as_str() { "auto" => "dark", "dark" => "light", _ => "auto" }.into();
                     }
-                    let cl = if self.prefs.compact { "FULL SIZE" } else { "COMPACT" };
-                    if ui.add_sized([0.0, hb], egui::Button::new(RichText::new(cl).size(fs).color(p.text).family(bold()))
-                        .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line))).clicked()
-                    {
-                        self.prefs.compact = !self.prefs.compact;
                     }
+                    // The view in use; a click goes to the next one (FULL SIZE, COMPACT, SMALL).
+                    let vl = if small { "SMALL" } else { view.label() };
+                    if ui.add_sized([0.0, hb], egui::Button::new(RichText::new(vl).size(fs).color(p.text).family(bold()))
+                        .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line)))
+                        .on_hover_text(format!("{} view (click: {})", view.label(), view.next().label()))
+                        .clicked()
+                    {
+                        self.prefs.set_view(view.next());
+                    }
+                    if !small {
                     let on = self.prefs.sound;
                     let (fg, bg, ln) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
                     if ui.add_sized([0.0, hb], egui::Button::new(RichText::new(if on { "SOUND ON" } else { "SOUND OFF" }).size(fs).color(fg).family(bold()))
@@ -874,6 +1151,7 @@ impl eframe::App for App {
                     {
                         self.prefs.sound = !on;
                         self.settings.sound.store(!on, Ordering::Relaxed);
+                    }
                     }
                     let (mfg, mbg, mln) = if self.menu_open { (p.text, p.on_bg, p.blue) } else { (p.text, p.panel2, p.line) };
                     let mb = egui::Button::new(RichText::new("MENU").size(fs).color(mfg).family(bold()))
@@ -927,10 +1205,16 @@ impl eframe::App for App {
                         ctx.request_repaint_after(Duration::from_millis((500 - ms % 500) as u64 + 5));
                         if ms < 500 { ("STANDBY", p.on_green, p.green) } else { ("STANDBY", p.green_ink, p.panel2) }
                     };
-                    chip(ui, t, fg, bg, d.font, if self.prefs.compact { 0.0 } else { 90.0 }, hb);
+                    let r = chip(ui, t, fg, bg, d.font, if compact { 0.0 } else { 90.0 }, hb, small && live);
+                    if small && live {
+                        // SMALL has no GO OPERATE / GO STANDBY button: the chip is the key.
+                        if r.on_hover_text(if operate { "Click: GO STANDBY" } else { "Click: GO OPERATE" }).clicked() {
+                            self.net.send("operate");
+                        }
+                    }
                     let tx = live && st["tx"] == true;
                     chip(ui, if st["tx"] == true { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
-                        if tx { p.red } else { p.panel2 }, d.font, if self.prefs.compact { 0.0 } else { 50.0 }, hb);
+                        if tx { p.red } else { p.panel2 }, d.font, if compact { 0.0 } else { 50.0 }, hb, false);
                 });
             })
             .response
@@ -980,6 +1264,7 @@ impl eframe::App for App {
         }
 
         // ---------- footer ----------
+        if !small {
         used_h += egui::TopBottomPanel::bottom("foot")
             .frame(Frame::new().fill(p.bg).inner_margin(Margin::symmetric((d.pad + 2.0) as i8, 3)))
             .show(ctx, |ui| {
@@ -1011,6 +1296,7 @@ impl eframe::App for App {
             .response
             .rect
             .height();
+        }
         let mut body_h = 0.0f32;
 
         // ---------- body ----------
@@ -1020,6 +1306,93 @@ impl eframe::App for App {
                 egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                     ui.spacing_mut().item_spacing.y = d.gap;
                     let num = |k: &str| if has_st { vnum(&st[k]) } else { 0.0 };
+                    if small {
+                    // ---------- SMALL: one panel, numbers only; the readouts are the keys ----------
+                    section(ui, &p, d, |ui| {
+                        ui.spacing_mut().item_spacing = Vec2::new(d.gap, d.gap);
+                        let pk = if self.peak > 0.0 { format!("pk {}", self.peak.round()) } else { String::new() };
+                        meter_label(ui, &p, d, "OUTPUT", &format!("{}", power.round()), "W", false, &pk);
+                        power_bar(ui, &p, d.big_bar, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
+                        let s = |k: &str| if has_st { vstr(&st[k]) } else { String::new() };
+                        let dash = |x: String| if x.is_empty() { "—".to_string() } else { x };
+                        let operate = st["operate"] == true;
+                        let en = |c: &str| port_open && live && !c.is_empty();
+                        // Row 1: the amp's settings, each a key.
+                        let mut ant = s("txAntenna");
+                        let rx = s("rxAntenna");
+                        if !rx.is_empty() && rx != "0r" {
+                            ant += &format!("/{rx}");
+                        }
+                        let mut atu = s("atuText");
+                        if atu.is_empty() {
+                            atu = s("atu");
+                        }
+                        atu = atu.split(' ').filter(|w| *w != "ATU" && *w != "ANT").collect::<Vec<_>>().join(" ");
+                        let (mut atu_fg, mut atu_fill) = (p.text, p.panel2);
+                        match tune {
+                            TuneView::Idle => {}
+                            TuneView::Armed => (atu, atu_fg, atu_fill) = ("ARMED".into(), p.amber_ink, p.warn_bg),
+                            TuneView::Tuning { .. } => (atu, atu_fg, atu_fill) = ("TUNING".into(), p.amber_ink, p.warn_bg),
+                        }
+                        let bank = s("bank");
+                        let tx_busy = st["tx"] == true && tune == TuneView::Idle;
+                        let tune_ok = en("tune") && (tune != TuneView::Idle || (!operate && !tx_busy));
+                        let tune_tip = if tune != TuneView::Idle {
+                            "Click: cancel TUNE"
+                        } else if operate {
+                            "TUNE works only in STANDBY"
+                        } else if tx_busy {
+                            "Stop transmitting first: TUNE arms only with no signal present"
+                        } else {
+                            "Click: TUNE"
+                        };
+                        let pwr_tip = if model == "10K" { "Click: power HALF / FULL" } else { "Click: power L / M / H" };
+                        ui.columns(6, |c| {
+                            let r = tile(&mut c[0], &p, d, "BAND", &dash(s("band")), p.text, p.panel2, en("band_up"));
+                            if r.clicked() {
+                                self.net.send("band_up");
+                            } else if r.secondary_clicked() {
+                                self.net.send("band_down");
+                            }
+                            r.on_hover_text("Click: band up · right-click: band down");
+                            for (i, lbl, val, cmd, tip) in [
+                                (1, "INPUT", dash(s("input")), "input", "Click: next input"),
+                                (2, "ANT", dash(ant), "antenna", "Click: next antenna"),
+                                (4, "POWER", dash(s("levelText")), "power", pwr_tip),
+                            ] {
+                                let r = tile(&mut c[i], &p, d, lbl, &val, p.text, p.panel2, en(cmd));
+                                if r.clicked() {
+                                    self.net.send(cmd);
+                                }
+                                r.on_hover_text(tip);
+                            }
+                            let r = tile(&mut c[3], &p, d, "ATU", &dash(atu), atu_fg, atu_fill, tune_ok);
+                            if r.clicked() {
+                                self.net.send("tune");
+                            }
+                            r.on_hover_text(tune_tip);
+                            tile(&mut c[5], &p, d, "BANK", &if bank == "x" { "—".into() } else { dash(bank) }, p.text, p.panel2, false);
+                        });
+                        // Rows 2 and 3: the meters, each a bar with its name and value written on it.
+                        let h = d.tile + 4.0;
+                        let (sa, su) = (num("swrAnt"), num("swrAtu"));
+                        let sw = |v: f32| if v > 0.0 { format!("{v:.2}") } else { "—".into() };
+                        let swr_c = |v: f32| if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
+                        let swr_f = |v: f32| if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 };
+                        ui.columns(2, |c| {
+                            text_bar(&mut c[0], &p, d, h, swr_f(sa), swr_c(sa), "SWR ANT", &sw(sa));
+                            text_bar(&mut c[1], &p, d, h, swr_f(su), swr_c(su), "SWR ATU", &sw(su));
+                        });
+                        let temp = num("tempUpper").max(num("tempLower")).max(num("tempCombiner"));
+                        let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
+                        let (v, i) = (num("voltage"), num("current"));
+                        ui.columns(3, |c| {
+                            text_bar(&mut c[0], &p, d, h, pct(v, 0.0, volt_scale), p.blue, "V", &format!("{v:.1} V"));
+                            text_bar(&mut c[1], &p, d, h, pct(i, 0.0, amp_scale), p.violet, "I", &format!("{i:.1} A"));
+                            text_bar(&mut c[2], &p, d, h, pct(temp, 0.0, temp_scale), tc, "TEMP", &format!("{}°{temp_unit}", temp.round()));
+                        });
+                    });
+                    } else {
 
                     // meters
                     section(ui, &p, d, |ui| {
@@ -1027,11 +1400,21 @@ impl eframe::App for App {
                         meter_label(ui, &p, d, "OUTPUT", &format!("{}", power.round()), "W", true, &pk);
                         power_bar(ui, &p, d.big_bar, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
                         scale(ui, &p, d, max_w);
-                        for (name, k) in [("SWR ANT", "swrAnt"), ("SWR ATU", "swrAtu")] {
+                        // COMPACT: the two SWR bars side by side, on one line.
+                        let swr = |ui: &mut egui::Ui, name: &str, k: &str| {
                             let v = num(k);
                             meter_label(ui, &p, d, name, &if v > 0.0 { format!("{v:.2}") } else { "—".into() }, "", false, "");
                             let c = if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
                             bar(ui, &p, d.bar, if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 }, c);
+                        };
+                        if compact {
+                            ui.columns(2, |c| {
+                                swr(&mut c[0], "SWR ANT", "swrAnt");
+                                swr(&mut c[1], "SWR ATU", "swrAtu");
+                            });
+                        } else {
+                            swr(ui, "SWR ANT", "swrAnt");
+                            swr(ui, "SWR ATU", "swrAtu");
                         }
                         let temp = num("tempUpper").max(num("tempLower")).max(num("tempCombiner"));
                         ui.columns(3, |c| {
@@ -1059,7 +1442,7 @@ impl eframe::App for App {
                         if atu.is_empty() {
                             atu = s("atu");
                         }
-                        if self.prefs.compact {
+                        if compact {
                             // The label already says ATU: "ATU ON" -> "ON", "TUNABLE ANT" -> "TUNABLE".
                             atu = atu.split(' ').filter(|w| *w != "ATU" && *w != "ANT").collect::<Vec<_>>().join(" ");
                         }
@@ -1069,10 +1452,10 @@ impl eframe::App for App {
                             ("INPUT", dash(s("input"))),
                             ("ANTENNA", dash(ant)),
                             ("ATU", dash(atu)),
-                            (if self.prefs.compact { "POWER" } else { "POWER LVL" }, dash(s("levelText"))),
+                            (if compact { "POWER" } else { "POWER LVL" }, dash(s("levelText"))),
                             ("BANK", if bank == "x" { "—".into() } else { dash(bank) }),
                         ];
-                        let per_row = if self.prefs.compact { 6 } else { 3 };
+                        let per_row = if compact { 6 } else { 3 };
                         for row in tiles.chunks(per_row) {
                             ui.columns(per_row, |c| {
                                 for (i, (lbl, val)) in row.iter().enumerate() {
@@ -1150,7 +1533,7 @@ impl eframe::App for App {
                             });
                         };
                         keys(ui, &self.net, &[("INPUT", "input"), ("BAND −", "band_down"), ("BAND +", "band_up"), ("ANT", "antenna"),
-                            (if self.prefs.compact { "POWER" } else if model == "10K" { "POWER HALF/FULL" } else { "POWER L/M/H" }, "power")], p.panel2);
+                            (if compact { "POWER" } else if model == "10K" { "POWER HALF/FULL" } else { "POWER L/M/H" }, "power")], p.panel2);
 
                         ui.horizontal(|ui| {
                             let w = row_w(ui, 2, g);
@@ -1162,6 +1545,7 @@ impl eframe::App for App {
                             }
                         });
                     });
+                    }
                     body_h = ui.min_rect().height();
                 });
             });
@@ -1174,8 +1558,8 @@ impl eframe::App for App {
             (i.screen_rect(), v.maximized.unwrap_or(false) || v.fullscreen.unwrap_or(false), v.monitor_size)
         });
         let want = monitor.map_or(want, |m| want.min(m.y - 60.0));
-        if !maxed && body_h > 0.0 && (cur.height() - want).abs() > 1.0 {
-            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(Vec2::new(cur.width(), want)));
+        if !maxed && body_h > 0.0 && (new_w.is_some() || (cur.height() - want).abs() > 1.0) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(Vec2::new(new_w.unwrap_or(cur.width()), want)));
         }
 
         if self.confirm_off {
@@ -1232,7 +1616,9 @@ struct Args {
     local: Option<Option<String>>,
     follow: bool,
     theme: Option<String>,
-    compact: Option<bool>,
+    view: Option<View>,
+    /// --scale=80 or --scale=0.8: app size.
+    scale: Option<f32>,
     screenshot: Option<String>,
 }
 
@@ -1253,9 +1639,13 @@ fn main() -> eframe::Result {
         } else if let Some(v) = x.strip_prefix("--theme=") {
             a.theme = Some(v.to_string());
         } else if x == "--compact" {
-            a.compact = Some(true);
+            a.view = Some(View::Compact);
         } else if x == "--full" {
-            a.compact = Some(false);
+            a.view = Some(View::Full);
+        } else if x == "--small" {
+            a.view = Some(View::Small);
+        } else if let Some(v) = x.strip_prefix("--scale=") {
+            a.scale = v.trim_end_matches('%').parse::<f32>().ok().map(|z| if z > 5.0 { z / 100.0 } else { z });
         } else if let Some(v) = x.strip_prefix("--screenshot=") {
             a.screenshot = Some(v.to_string());
         }

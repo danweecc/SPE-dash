@@ -159,7 +159,7 @@ Dashboard" scheduled task and firewall rule for a copy in this folder.
 | **ONLINE** pill | the link to the amp: green ONLINE, red when the amp doesn't answer or the port is closed (see [section 7](#7-warnings-alarms-and-connection-states)). Hover over it for link statistics: the share of unanswered requests over the last minute and the totals since the server started |
 | Port menu | the serial port the server uses. Open it to pick another; the list is refreshed each time (USB plugged in or out) and the choice is saved |
 | **AUTO / DARK / LIGHT** | theme ([section 8](#8-themes-and-compact-view)) |
-| **COMPACT / FULL SIZE** | layout ([section 8](#8-themes-and-compact-view)) |
+| **COMPACT / FULL SIZE** | layout ([section 8](#8-themes-and-compact-view)); the app also has **SMALL** ([section 9](#small-view-and-app-size)) |
 | **SOUND ON / OFF** | audio alerts ([section 6](#6-alerts-and-sounds)) |
 | **MENU** | a drop-down with four tabs: **KEYS** (tuner and menu keys, and AMP SETTINGS…), **AUDIO** (alert settings and tests), **TEMP** (temperature units) and **INFO** ([amp information](#amp-information-menu--info)). Keys pressed in it leave it open; click outside it or press Esc to close it |
 | Mode chip | **OPERATE** (red), **STANDBY** (green, blinks after an unexpected drop to STANDBY), **ARMED** / **TUNING** (amber, blinking) |
@@ -420,11 +420,12 @@ in [local mode](#local-mode-no-server), on the computer wired to the amp.
 | ![SPE Dash transmitting](images/native-transmit.png) | ![SPE Dash standby, light](images/native-standby-light.png) | ![SPE Dash compact](images/native-compact.png) |
 
 - Same layout, themes, compact view, keys and sounds as the web page. Sounds work without a
-  click.
-- The **MENU** button in the header opens four tabs: **KEYS** (the tuner keys, DISPLAY,
+  click. The app also has a third, **SMALL** view and an app size setting
+  ([below](#small-view-and-app-size)).
+- The **MENU** button in the header opens five tabs: **KEYS** (the tuner keys, DISPLAY,
   backlight and [AMP SETTINGS…](#12-amp-settings-set-and-cat); the menu stays open while you
   press, so L and C can be stepped repeatedly), **AUDIO** (SWR threshold and sound tests),
-  **SERVER** (SERVER or LOCAL PORT; the server address, typed and confirmed with CONNECT or
+  **VIEW** (layout, theme, sound on/off and [app size](#small-view-and-app-size)), **SERVER** (SERVER or LOCAL PORT; the server address, typed and confirmed with CONNECT or
   Enter; and the [temperature unit](#temperature-units): AUTO, °C or °F) and **INFO**
   ([amp information](#amp-information-menu--info)).
 - Window size, position and settings are saved by the app (Windows `%APPDATA%\spe-dash\data`,
@@ -436,6 +437,31 @@ in [local mode](#local-mode-no-server), on the computer wired to the amp.
 - On the Mac, programs whose file picker shows every app as a folder can run
   `/Applications/SPE Dash.app/Contents/Resources/spe-dash.sh` instead; it closes along with them.
   For a launcher that runs `.sh` files, `SPE-Dash.sh` in this folder does the same.
+
+### SMALL view and app size
+
+The header's layout button cycles **FULL SIZE** → **COMPACT** → **SMALL** (it shows the one in
+use). SMALL is about a third of COMPACT's height, for a strip at the edge of the screen:
+
+| SMALL, dark | SMALL, light | SMALL at 80% |
+| --- | --- | --- |
+| ![SMALL view](images/native-small.png) | ![SMALL view, light](images/native-small-light.png) | ![SMALL at 80%](images/native-small-80.png) |
+
+- One header row: the model, the link pill, the port, a **power key** (green while the amp is on;
+  click to switch it off, with the usual question, or on), **SMALL** and **MENU**, the mode chip
+  and RX/TX. Theme and sound are in **MENU → VIEW**; the footer is left out.
+- There are no key panels: the readouts are the keys. Click the **mode chip** for GO OPERATE /
+  GO STANDBY, **BAND** for band up (right-click: band down), **INPUT**, **ANT** and **POWER** to
+  step them, and **ATU** for TUNE (STANDBY only, as the TUNE key; it shows ARMED / TUNING and
+  cancels while it does). Keys are outlined and light up under the mouse; hover for what a click
+  does. The tuner and menu keys stay in MENU → KEYS.
+- The meters are one-line bars with the value written on them (SWR ANT and SWR ATU side by side,
+  then V, I and temperature), coloured as in the other views.
+
+**App size** (MENU → VIEW: SMALLER, BIGGER, 100% or a preset, from 50% to 200%) scales the whole
+app, text, buttons and gaps alike, in any layout, on top of the system's display scaling. The
+window grows or shrinks with it. **Ctrl +**, **Ctrl −** and **Ctrl 0** (⌘ on the Mac) do the
+same, as in a browser. The size is remembered. COMPACT also puts the two SWR bars side by side.
 
 ### Local mode (no server)
 
@@ -532,7 +558,8 @@ Command-line options:
 | `--server=http://host:port` | server to connect to (remembered, and turns local mode off). Default: the last one used, else `http://localhost:8080` |
 | `--local`, `--local=PORT` | local mode (remembered), optionally with the amp's port, e.g. `--local=COM3` or `--local=/dev/ttyUSB0` |
 | `--theme=auto\|dark\|light` | set and remember the theme |
-| `--compact`, `--full` | set and remember the layout |
+| `--full`, `--compact`, `--small` | set and remember the layout |
+| `--scale=80` | set and remember the app size in % (50 to 200) |
 | `--no-follow` | don't close together with the program that started it |
 | `--screenshot=file.png` | testing: save the window after 4 s and quit |
 

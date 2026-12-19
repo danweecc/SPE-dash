@@ -8,8 +8,8 @@ use eframe::egui;
 /// Check the window `ctx` belongs to (call it in that viewport) and move it if any part of it
 /// is outside the nearest monitor's work area. Returns true once the check could be made.
 pub fn fit(ctx: &egui::Context) -> bool {
-    let (outer, ppp) = ctx.input(|i| (i.viewport().outer_rect, i.viewport().native_pixels_per_point));
-    let (Some(r), Some(ppp)) = (outer, ppp) else { return false };
+    // Window rects are in egui points, which include the app size (zoom), so convert with it.
+    let (Some(r), ppp) = (ctx.input(|i| i.viewport().outer_rect), ctx.pixels_per_point()) else { return false };
     if let Some(pos) = place(r, ppp) {
         ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(pos));
     }
