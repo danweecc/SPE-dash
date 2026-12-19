@@ -169,6 +169,8 @@ struct App {
     shot: Option<(String, Instant, bool)>,
     menu_tab: usize,
     amp_settings: amp_settings::AmpSettings,
+    /// When the last flash message appeared, so each new refusal or error is heard once.
+    flash_heard: Option<Instant>,
 }
 
 impl App {
@@ -218,6 +220,7 @@ impl App {
             shot: a.screenshot.map(|f| (f, Instant::now(), false)),
             menu_tab: 0,
             amp_settings: Default::default(),
+            flash_heard: None,
         }
     }
 
@@ -565,7 +568,7 @@ impl eframe::App for App {
         let p = if dark { DARK } else { LIGHT };
         let d = if self.prefs.compact { &COMPACT } else { &FULL };
 
-        let (msg, ws_up, ever_up, flash, last_change, ports, tune, tune_result, link) = {
+        let (msg, ws_up, ever_up, flash, last_change, ports, tune, tune_result, link, flash_at) = {
             let mut sh = self.net.shared.lock().unwrap();
             if sh.flash.as_ref().is_some_and(|(_, t)| t.elapsed() > Duration::from_secs(5)) {
                 sh.flash = None;
@@ -583,8 +586,16 @@ impl eframe::App for App {
                 sh.tune,
                 sh.tune_result.as_ref().map(|(t, ok, _)| (t.clone(), *ok)),
                 sh.msg.as_ref().map(|m| sh.link.describe(m)),
+                sh.flash.as_ref().map(|f| f.1),
             )
         };
+        // A refused command or failed request shows a flash message: sound the warning once for each.
+        if flash_at.is_some() && flash_at != self.flash_heard {
+            self.net.cue(Cue::Warn);
+        }
+        if flash_at.is_some() {
+            self.flash_heard = flash_at;
+        }
         if flash.is_some() || tune_result.is_some() {
             ctx.request_repaint_after(Duration::from_millis(500));
         }

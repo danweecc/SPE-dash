@@ -12,6 +12,7 @@ use spe_core::menu::planner::{phase, stop_key, CONFIG, MODES};
 use spe_core::menu::Library;
 
 use crate::net::Net;
+use crate::sound::Cue;
 
 type Key = (String, String, String); // (scope, page, stop)
 
@@ -174,6 +175,12 @@ impl AmpSettings {
             (sh.settings_busy.clone(), sh.settings_progress.clone(), sh.settings_reply.take())
         };
         if let Some((action, v)) = reply {
+            // A refusal or failure gets the warning tone; a finished change or restore the "done" chime.
+            match (v["ok"] == true, action.as_str()) {
+                (false, _) => net.cue(Cue::Warn),
+                (true, "apply" | "restoreAll") => net.cue(Cue::TuneDone),
+                _ => {}
+            }
             self.on_reply(&action, v);
         }
         let id = egui::ViewportId::from_hash_of("spe-amp-settings");

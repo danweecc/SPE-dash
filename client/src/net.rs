@@ -15,10 +15,15 @@ use tungstenite::Message;
 pub struct Settings {
     pub sound: AtomicBool,
     swr_thr: AtomicU32,
+    /// When a key was last pressed here (its click already played; skip the band-change click).
+    last_press: Mutex<Option<Instant>>,
 }
 impl Settings {
     pub fn new(sound: bool, thr: f32) -> Self {
-        Self { sound: AtomicBool::new(sound), swr_thr: AtomicU32::new(thr.to_bits()) }
+        Self { sound: AtomicBool::new(sound), swr_thr: AtomicU32::new(thr.to_bits()), last_press: Mutex::new(None) }
+    }
+    fn pressed_recently(&self) -> bool {
+        self.last_press.lock().unwrap().is_some_and(|t| t.elapsed() < Duration::from_secs(2))
     }
     pub fn set_thr(&self, v: f32) {
         self.swr_thr.store(v.to_bits(), Ordering::Relaxed);
@@ -152,6 +157,8 @@ pub struct Net {
     pub shared: Arc<Mutex<Shared>>,
     target: Arc<Mutex<Target>>,
     req_tx: Sender<Req>,
+    settings: Arc<Settings>,
+    snd: Sender<Cue>,
 }
 
 impl Net {
@@ -161,10 +168,10 @@ impl Net {
         let target = Arc::new(Mutex::new(target));
         let (req_tx, req_rx) = channel();
         {
-            let c = Conn { shared: shared.clone(), target: target.clone(), req_rx, settings, snd, ctx };
+            let c = Conn { shared: shared.clone(), target: target.clone(), req_rx, settings: settings.clone(), snd: snd.clone(), ctx };
             std::thread::spawn(move || conn_loop(c));
         }
-        Self { shared, target, req_tx }
+        Self { shared, target, req_tx, settings, snd }
     }
 
     pub fn target(&self) -> Target {
@@ -175,7 +182,17 @@ impl Net {
         *self.target.lock().unwrap() = t;
     }
 
+    /// Plays a cue if sound is switched on.
+    pub fn cue(&self, c: Cue) {
+        if self.settings.sound.load(Ordering::Relaxed) {
+            let _ = self.snd.send(c);
+        }
+    }
+
+    /// Sends a key or command to the amp, with a click so the press is heard.
     pub fn send(&self, cmd: &str) {
+        self.cue(Cue::Click);
+        *self.settings.last_press.lock().unwrap() = Some(Instant::now());
         let _ = self.req_tx.send(Req::Cmd(cmd.to_string()));
     }
 
@@ -237,6 +254,7 @@ impl Net {
     /// thread in local mode. The reply lands in Shared::settings_reply; progress meanwhile in
     /// Shared::settings_progress.
     pub fn settings(&self, req: Value, ctx: &eframe::egui::Context) {
+        self.cue(Cue::Click);
         let action = req["action"].as_str().unwrap_or("").to_string();
         {
             let mut sh = self.shared.lock().unwrap();
@@ -657,7 +675,7 @@ impl Cues {
             self.prev_band = None;
         } else {
             let b = vstr(&st["bandCode"]);
-            if self.prev_band.as_ref().is_some_and(|p| *p != b) {
+            if self.prev_band.as_ref().is_some_and(|p| *p != b) && !set.pressed_recently() {
                 play(Cue::Click);
             }
             self.prev_band = Some(b);

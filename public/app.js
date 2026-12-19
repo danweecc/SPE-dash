@@ -298,14 +298,15 @@
     if (last) render(last);
   }
 
-  let prevBand = null, swrTimer = null, prevOperate = null, userOperateAt = -1e9;
+  let prevBand = null, swrTimer = null, prevOperate = null, userOperateAt = -1e9, userPressAt = -1e9;
   const swrThreshold = () => Number($('swrThr').value);
   const ANT_SWR_LIMIT = 5.0; // fixed antenna-SWR warning level
   function audioCues(live, st) {
     // Band change click (not on page load or when the amp comes back online).
     if (!live) prevBand = null;
     else {
-      if (prevBand !== null && st.bandCode !== prevBand) SpeSound.click();
+      // (not right after a press here: that press already clicked)
+      if (prevBand !== null && st.bandCode !== prevBand && performance.now() - userPressAt > 2000) SpeSound.click();
       prevBand = st.bandCode;
     }
     // OPERATE -> STANDBY while the amp stays on, unless this page just pressed the key.
@@ -451,6 +452,7 @@
   }
 
   function flash(msg) {
+    SpeSound.warn(); // a refused command or failed request is heard as well as shown
     const b = $('banner');
     b.className = 'banner warn';
     b.textContent = msg;
@@ -463,7 +465,11 @@
     if (btn.dataset.confirm && !confirm(btn.dataset.confirm)) return;
     if (btn.dataset.cmd === 'operate' || btn.dataset.cmd === 'tune') userOperateAt = performance.now();
     if (btn.dataset.cmd === 'tune') tuneKey();
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ cmd: btn.dataset.cmd }));
+    if (ws && ws.readyState === 1) {
+      SpeSound.click(); // hear the press
+      userPressAt = performance.now();
+      ws.send(JSON.stringify({ cmd: btn.dataset.cmd }));
+    }
     btn.classList.add('busy');
     setTimeout(() => btn.classList.remove('busy'), 250);
   });
