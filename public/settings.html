@@ -25,8 +25,12 @@
   .sp progress { width: 100%; height: 14px; accent-color: var(--blue); }
   .sp .scopes button { padding: 6px 14px; font-size: 13px; }
   .sp .scopes button.sel { background: var(--on-bg); border-color: var(--on-line); }
-  .sp details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
-  .sp summary { cursor: pointer; font-weight: 700; letter-spacing: .04em; padding: 4px 0; }
+  /* Each section is a card with a tinted title bar, so sections stay apart in dark mode too. */
+  .sp details { background: var(--panel); border: 1px solid var(--hover-line); border-radius: 8px; padding: 0 10px 4px; overflow: hidden; }
+  .sp details + details { margin-top: 10px; }
+  .sp summary { cursor: pointer; font-weight: 700; letter-spacing: .04em; padding: 7px 10px; margin: 0 -10px;
+    background: var(--panel2); border-bottom: 1px solid var(--line); }
+  .sp details:not([open]) summary { border-bottom: 0; }
   /* One grid for labels and lists, the same column widths on every page, so lists line up. */
   .sp .rows { display: grid; grid-template-columns: minmax(0, 300px) var(--listw, 150px) auto; gap: 4px 12px; align-items: center; padding: 4px 0 6px; }
   .sp .rows label { font-size: 13px; color: var(--dim); }

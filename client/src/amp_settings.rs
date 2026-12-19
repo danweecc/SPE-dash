@@ -405,7 +405,15 @@ impl AmpSettings {
         egui::ScrollArea::vertical().max_height(ui.available_height() - 40.0).show(ui, |ui| {
             for (page, vals) in pages {
                 let title = page_title(&scope, page, two);
-                egui::CollapsingHeader::new(&title).id_salt((&scope, page)).default_open(phase(page) != 4).show(ui, |ui| {
+                // Each section in its own framed card, so sections stay apart in dark mode too.
+                let card = egui::Frame::group(ui.style())
+                    .fill(ui.visuals().extreme_bg_color)
+                    .stroke(egui::Stroke::new(1.0_f32, ui.visuals().widgets.inactive.fg_stroke.color.gamma_multiply(0.45)))
+                    .corner_radius(6.0)
+                    .inner_margin(egui::Margin::symmetric(8, 4));
+                card.show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                egui::CollapsingHeader::new(RichText::new(&title).strong()).id_salt((&scope, page)).default_open(phase(page) != 4).show(ui, |ui| {
                     let Some(vals) = vals else {
                         ui.label(RichText::new("hidden by the CONFIG setting: cannot be read now").weak());
                         return;
@@ -444,6 +452,8 @@ impl AmpSettings {
                         }
                     });
                 });
+                });
+                ui.add_space(6.0);
             }
         });
         ui.separator();
