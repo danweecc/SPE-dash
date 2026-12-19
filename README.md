@@ -26,7 +26,7 @@ spe-server detects and supports it too, also tested against a simulator only.
 > SPE advises checking the amp's settings after updating from an old release.
 
 > [!NOTE]
-> **Amp settings (new in 0.5.1).** *MENU → KEYS → AMP SETTINGS…* reads every SET and CAT
+> **Amp settings (new in 0.5.1, polished in 0.5.2).** *MENU → KEYS → AMP SETTINGS…* reads every SET and CAT
 > setting, lets you change them (only the changes are written), and saves or restores backups.
 > The amp has no command for this, so the dashboard presses the amp's menu keys and reads its
 > screen, which takes about 20 s and needs the amp in STANDBY. Tested on a 1.3K-FA; the 1K-FA
