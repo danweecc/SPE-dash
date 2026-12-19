@@ -191,8 +191,8 @@ and open `http://localhost:8099`. More in the manual's
 
 ## Offline menu emulator
 
-**[Download SPE Menu Lab v1.0.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.0.0/SPE-menu-lab-v1.0.0-tools.zip)**
-· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.0.0)
+**[Download SPE Menu Lab v1.0.1 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.0.1/SPE-menu-lab-v1.0.1-tools.zip)**
+· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.0.1)
 · [Source and documentation](tools/menu-lab/)
 · [Changelog](tools/menu-lab/CHANGELOG.md)
 

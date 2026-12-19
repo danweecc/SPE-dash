@@ -2,6 +2,18 @@
 
 Menu Lab has its own version, independent of SPE-dash, the protocol revision and the amplifier firmware date. The panel title, VERSION file and command-line version identify the installed code.
 
+## 1.0.1 (2026-12-19)
+
+### Virtual EEPROM fixes
+
+- Reload both antenna assignment tables on reset and when reopening a saved image across all 11 firmware profiles. This also supplies the opposite table when TUN ANT or RX ANT saves both.
+- Initialize the missing band count for the May 2021 1.5K-FA profile (13_05_21_A.pk3). The emulator uses 12 table positions inferred from related builds. ANTENNA SAVE now records 24 byte requests.
+- Add disk persistence tests for distinct assignments in both banks or inputs. Refresh the 303 EEPROM comparisons, LCD evidence, interactive viewer and 379 DISPLAY and shutdown checks.
+
+### Upgrading
+
+The virtual EEPROM format is unchanged. Extract into a fresh folder and supply your matching firmware locally. Keep a backup of existing images. The fix reloads stored assignments but cannot recover bytes overwritten by a previous save. The 1K-FA behavioral models are unchanged.
+
 ## 1.0.0 (2026-12-19)
 
 First numbered release. Earlier copies named SPE-menu-lab.zip had no reliable version identifier.

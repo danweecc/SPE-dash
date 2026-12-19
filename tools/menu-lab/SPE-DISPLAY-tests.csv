@@ -104,38 +104,38 @@
 2,24_01_24_A_V3.pk3,TUNEABLE ANTENNAS PORT,s>>>>>>>>>s>>>>s,>,1200,0,0,"TUNABLE ANTENNAS ON BANK ""A""|ANT1: Yes",—,—,—,stayed or nested
 2,24_01_24_A_V3.pk3,"RX-ALSO/RX-ONLY ANTENNA ON BANK ""A""",s>>>>>>>>>>s,—,ANT1: RX Also,0,0,standby,same,134,none,returned
 2,24_01_24_A_V3.pk3,"RX-ALSO/RX-ONLY ANTENNA ON BANK ""A""",s>>>>>>>>>>s,s,ANT1: RX Also,0,0,standby,same,134,none,preview cleared
-3,13_05_21_A.pk3,CAT SETTING REPORT,c,—,CAT SETTING REPORT,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,System info (simulated calibration flag),cc,—,System info (simulated calibration flag),0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,SETUP OPTIONS vs. INPUT 1,s,—,CONFIG,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,SETUP OPTIONS vs. INPUT 1,s,>>>>>s,BEEP    Off,0,0,standby,different,47,00001,OFF differs
-3,13_05_21_A.pk3,SETUP OPTIONS vs. INPUT 1,s,>>>>>>s,START   Oprt,0,0,standby,different,47,00001,OFF differs
-3,13_05_21_A.pk3,OTHER SETTINGS,ss,—,[*] BNK A,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,OTHER SETTINGS,ss,>s,[ ] BNK B,0,0,standby,same,47,none,preview cleared
-3,13_05_21_A.pk3,"SET ANTENNA ON BANK ""A""",s>s,—,"SET ANTENNA ON BANK ""A""",0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,"SET ANTENNA ON BANK ""A""",s>s,s,"SET ANTENNA ON BANK ""A""",0,0,standby,same,47,none,preview cleared
-3,13_05_21_A.pk3,SET CAT INTERFACE ON INPUT 1,s>>s,—,NONE,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,SET CAT INTERFACE ON INPUT 1,s>>s,>,NONE,0,0,standby,same,47,none,cursor only or unverified
-3,13_05_21_A.pk3,SET CAT BAUD-RATE ON INPUT 1,s>>s>s,—,1200,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,SET CAT BAUD-RATE ON INPUT 1,s>>s>s,>,1200,0,0,standby,same,47,none,cursor only or unverified
-3,13_05_21_A.pk3,SET YAESU MODEL ON INPUT 1,s>>s>>>s,—,FT100,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,SET YAESU MODEL ON INPUT 1,s>>s>>>s,>,FT100,0,0,standby,same,47,none,cursor only or unverified
-3,13_05_21_A.pk3,SET TEN-TEC MODEL ON INPUT 1,s>>s>>>>s,—,OMNI VII,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,SET TEN-TEC MODEL ON INPUT 1,s>>s>>>>s,>,OMNI VII,0,0,standby,same,47,none,cursor only or unverified
-3,13_05_21_A.pk3,"MANUAL TUNE ON BANK ""A""",s>>>s,—,"MANUAL TUNE ON BANK ""A""",0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,"MANUAL TUNE ON BANK ""A""",s>>>s,l,"MANUAL TUNE ON BANK ""A""",0,0,standby,same,47,none,cursor only or unverified
-3,13_05_21_A.pk3,DISPLAY SETTINGS,s>>>>s,—,DISPLAY SETTINGS,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,DISPLAY SETTINGS,s>>>>s,l,DISPLAY SETTINGS,0,1,standby,same,47,07FFF,write before return
-3,13_05_21_A.pk3,TEMPERATURE AND FANS,s>>>>>>>s,—,TEMPERATURE SCALE,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,TEMPERATURE AND FANS,s>>>>>>>s,s,TEMPERATURE SCALE,0,0,standby,different,47,00001,OFF differs
-3,13_05_21_A.pk3,TEMPERATURE AND FANS,s>>>>>>>s,>s,FAN MANAGEMENT,0,0,standby,different,47,00001,OFF differs
+3,13_05_21_A.pk3,CAT SETTING REPORT,c,—,CAT SETTING REPORT,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,System info (simulated calibration flag),cc,—,System info (simulated calibration flag),0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,SETUP OPTIONS vs. INPUT 1,s,—,CONFIG,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,SETUP OPTIONS vs. INPUT 1,s,>>>>>s,BEEP    Off,0,0,standby,different,130,00001,OFF differs
+3,13_05_21_A.pk3,SETUP OPTIONS vs. INPUT 1,s,>>>>>>s,START   Oprt,0,0,standby,different,130,00001,OFF differs
+3,13_05_21_A.pk3,OTHER SETTINGS,ss,—,[*] BNK A,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,OTHER SETTINGS,ss,>s,[ ] BNK B,0,0,standby,same,130,none,preview cleared
+3,13_05_21_A.pk3,"SET ANTENNA ON BANK ""A""",s>s,—,N,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,"SET ANTENNA ON BANK ""A""",s>s,s,N,0,0,standby,same,130,none,preview cleared
+3,13_05_21_A.pk3,SET CAT INTERFACE ON INPUT 1,s>>s,—,NONE,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,SET CAT INTERFACE ON INPUT 1,s>>s,>,NONE,0,0,standby,same,130,none,cursor only or unverified
+3,13_05_21_A.pk3,SET CAT BAUD-RATE ON INPUT 1,s>>s>s,—,1200,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,SET CAT BAUD-RATE ON INPUT 1,s>>s>s,>,1200,0,0,standby,same,130,none,cursor only or unverified
+3,13_05_21_A.pk3,SET YAESU MODEL ON INPUT 1,s>>s>>>s,—,FT100,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,SET YAESU MODEL ON INPUT 1,s>>s>>>s,>,FT100,0,0,standby,same,130,none,cursor only or unverified
+3,13_05_21_A.pk3,SET TEN-TEC MODEL ON INPUT 1,s>>s>>>>s,—,OMNI VII,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,SET TEN-TEC MODEL ON INPUT 1,s>>s>>>>s,>,OMNI VII,0,0,standby,same,130,none,cursor only or unverified
+3,13_05_21_A.pk3,"MANUAL TUNE ON BANK ""A""",s>>>s,—,"MANUAL TUNE ON BANK ""A""",0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,"MANUAL TUNE ON BANK ""A""",s>>>s,l,"MANUAL TUNE ON BANK ""A""",0,0,standby,same,130,none,cursor only or unverified
+3,13_05_21_A.pk3,DISPLAY SETTINGS,s>>>>s,—,DISPLAY SETTINGS,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,DISPLAY SETTINGS,s>>>>s,l,DISPLAY SETTINGS,0,1,standby,same,130,07FFF,write before return
+3,13_05_21_A.pk3,TEMPERATURE AND FANS,s>>>>>>>s,—,TEMPERATURE SCALE,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,TEMPERATURE AND FANS,s>>>>>>>s,s,TEMPERATURE SCALE,0,0,standby,different,130,00001,OFF differs
+3,13_05_21_A.pk3,TEMPERATURE AND FANS,s>>>>>>>s,>s,FAN MANAGEMENT,0,0,standby,different,130,00001,OFF differs
 3,13_05_21_A.pk3,ALARMS LOG,s>>>>>>>>s,—,ALARMS LOG,0,0,OP Time:       0:00:00|,—,—,—,stayed or nested
 3,13_05_21_A.pk3,Operating time,s>>>>>>>>sd,—,Operating time,0,0,ALARMS LOG|,—,—,—,stayed or nested
-3,13_05_21_A.pk3,"TUNABLE ANTENNAS ON BANK ""A""",s>>>>>>>>>s,—,ANT1: Yes,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,"TUNABLE ANTENNAS ON BANK ""A""",s>>>>>>>>>s,s,ANT1: Yes,0,0,standby,same,47,none,preview cleared
+3,13_05_21_A.pk3,"TUNABLE ANTENNAS ON BANK ""A""",s>>>>>>>>>s,—,ANT1: Yes,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,"TUNABLE ANTENNAS ON BANK ""A""",s>>>>>>>>>s,s,ANT1: Yes,0,0,standby,same,130,none,preview cleared
 3,13_05_21_A.pk3,TUNEABLE ANTENNAS PORT,s>>>>>>>>>s>>>>s,—,1200,0,0,"TUNABLE ANTENNAS ON BANK ""A""|ANT1: Yes",—,—,—,stayed or nested
 3,13_05_21_A.pk3,TUNEABLE ANTENNAS PORT,s>>>>>>>>>s>>>>s,>,1200,0,0,"TUNABLE ANTENNAS ON BANK ""A""|ANT1: Yes",—,—,—,stayed or nested
-3,13_05_21_A.pk3,"RX-ONLY ANTENNA ON BANK ""A""",s>>>>>>>>>>s,—,ANT2: No,0,0,standby,same,47,none,returned
-3,13_05_21_A.pk3,"RX-ONLY ANTENNA ON BANK ""A""",s>>>>>>>>>>s,s,ANT2: No,0,0,standby,same,47,none,preview cleared
+3,13_05_21_A.pk3,"RX-ONLY ANTENNA ON BANK ""A""",s>>>>>>>>>>s,—,ANT2: No,0,0,standby,same,130,none,returned
+3,13_05_21_A.pk3,"RX-ONLY ANTENNA ON BANK ""A""",s>>>>>>>>>>s,s,ANT2: No,0,0,standby,same,130,none,preview cleared
 4,13_08_20_D.pk1,CAT SETTINGS REPORT,c,—,CAT SETTINGS REPORT,0,0,standby,same,107,none,returned
 4,13_08_20_D.pk1,SYSTEM INFO,cc,—,SYSTEM INFO,0,0,standby,same,107,none,returned
 4,13_08_20_D.pk1,SETUP OPTIONS vs. INPUT 1,s,—,CONFIG,0,0,standby,same,107,none,returned

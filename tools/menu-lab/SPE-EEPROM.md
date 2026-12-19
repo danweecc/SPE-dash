@@ -4,7 +4,7 @@ Open **SPE-EEPROM.html** for a step-by-step comparison. Start with build 7 and r
 
 ## What qualifies for an inspection
 
-Of 303 controlled procedures, 132 issued no observed writes, 58 issued only same-value writes, 11 changed and restored bytes, 101 ended with different bytes and one remains unresolved. These counts describe the selected experiments. They do not measure the probability of a safe exit.
+Of 303 controlled procedures, 132 issued no observed writes, 59 issued only same-value writes, 11 changed and restored bytes and 101 ended with different bytes. These counts describe the selected experiments. They do not measure the probability of a safe exit.
 
 | Procedure | Observation | Consequence |
 |---|---|---|
@@ -13,7 +13,7 @@ Of 303 controlled procedures, 132 issued no observed writes, 58 issued only same
 | CONFIG SAVE and TEMP/FANS SAVE where tested | Same-value writes after baseline preparation | Restoring values before SAVE can preserve data while still writing. |
 | BEEP toggle then DISPLAY | No write. Reopening SET shows On. Reload before saving returns Off. Later SET EXIT saves On at byte 00001, changing 00 to 02 in this fixture. | DISPLAY can leave an edit in RAM. A later operation can commit it. |
 | DISPLAY light down then up | 07FFF changes from 08 to 07 and back to 08 | Two immediate writes. A snapshot comparison alone misses them. |
-| Antenna SAVE on 13_05_21_A.pk3 | STORING DATA appears with zero monitored writes | Unresolved. Never approve this as a read-only exit. |
+| Antenna SAVE on 13_05_21_A.pk3 | 24 same-value byte requests on the unchanged grid | Exclude from zero-write inspection. Version 1.0.0 lacked the synthetic band count. |
 | CAT NONE on 09_11_21_B_V3.pk2 | 118 byte requests on selection | No confirmation barrier on this path. |
 | CAT NONE on builds 1, 2, 6, 7 and 8 | Confirmation appears. NO then SAVE produced no monitored write. YES then SAVE issued 118 requests. | Identify the actual confirmation screen before acting. |
 
@@ -60,7 +60,7 @@ In virtual mode m marks a baseline, ? prints the comparison, r reloads and q exi
 
 ## Model boundaries
 
-Images are sparse JSON, bound to package index, filename and SHA-256. Missing bytes mean synthetic zero. The display seed sets 07FFF, 08000, 08001 and 08002 to 08, 6E, 6E and 08 respectively. These are reproducible test values, not factory dumps. JSON byte values are decimal. Addresses are hexadecimal. Source code in eeprom.py identifies the three configuration loader entry points per build. The RAM seed supplies startup context and the working display pair is restored separately. The optional bank B override is synthetic.
+Images are sparse JSON, bound to package index, filename and SHA-256. Missing bytes mean synthetic zero. The display seed sets 07FFF, 08000, 08001 and 08002 to 08, 6E, 6E and 08 respectively. These are reproducible test values, not factory dumps. JSON byte values are decimal. Addresses are hexadecimal. Source code in eeprom.py identifies the three configuration readers and the additional antenna reader per build. The latter runs for both banks or inputs on each virtual load. For 13_05_21_A.pk3 the emulator seeds RAM 0x1A2 with 12 table positions inferred from related builds. The RAM seed supplies startup context and the working display pair is restored separately. The optional bank B override is synthetic.
 
 At the monitored writer, A0 supplies the logical address and the low byte of A1 supplies data. The aligned fill routine at writer + FC hex expands into 64 byte requests. The reader at writer + 218 hex returns a byte through the A1 pointer. The model assumes success. Unaligned fills are rejected. A failed key rolls back that event in memory, with attempted operations retained in the incomplete audit. Earlier completed keys remain committed. The before and after snapshots count net differences. The ordered log counts each request even if the file contents stay identical.
 
