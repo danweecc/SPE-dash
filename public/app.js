@@ -384,7 +384,7 @@
       tuneEvent(tune.txSeen ? tuneResultEv(st.tx)
         : performance.now() - tune.cancelAt < 2000 ? note('TUNE CANCELLED')
         // The amp drops the armed state ~3 s after arming without a carrier.
-        : ev('TUNE TIMED OUT: NO SIGNAL RECEIVED', false));
+        : ev('TUNE TIMED OUT: NO CARRIER DETECTED', false));
     }
   }
   function tuneTick() {

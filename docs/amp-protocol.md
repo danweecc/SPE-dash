@@ -412,7 +412,7 @@ Default timings (all in the settings file):
 | `afterCmdMs` | 60 ms | STATUS poll after an ACKed key, to read back its effect |
 | `offlineAfterMs` | 4000 ms | no STATUS for this long = amp offline |
 | `lcdTickMs` | 300 ms | RCU_ON interval while watching the LCD |
-| `watchTuneLedInStandby` | false | also watch the LCD all the time in STANDBY |
+| `followTuneLedInStandby` | true | also watch the LCD all the time in STANDBY |
 
 Other fixed timings: the clients get a status message at least every 5 s even with no change;
 a lost port is reopened after 3 s; after a port switch, after 300 ms.
@@ -506,7 +506,12 @@ in LCD frames by sending RCU_ON every `lcdTickMs`, but only while a tune is poss
 - 4 s after a TUNE key;
 - 5 s more each time a frame shows the LED on (armed or tuning);
 - 3 s after each STATUS that shows TX in STANDBY;
-- always in STANDBY if `watchTuneLedInStandby` is set.
+- always in STANDBY while `followTuneLedInStandby` is set (the default), so a TUNE from the front
+  panel or KTerm is seen as soon as it arms.
+
+Each tune is logged from LED on to LED off: who armed it (a dashboard TUNE in the last 5 s, or
+the front panel / another program), when the carrier came, and the end: no carrier (timed out or
+cancelled), no power (warning `W`), or the last SWR at the ATU and antenna.
 
 The LED goes off when the tune ends, while the carrier may still be on. On the 1K-FA the TUNE
 flag in STATUS is used instead.

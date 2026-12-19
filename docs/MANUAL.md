@@ -298,11 +298,16 @@ Other outcomes, shown as a banner for 12 seconds:
 | --- | --- | --- |
 | TUNE ENDED · SWR ATU x TOO HIGH | the tuner finished above your SWR warning threshold | warning |
 | TUNE CANCELLED | you pressed CANCEL TUNE | none |
-| TUNE TIMED OUT: NO SIGNAL RECEIVED | no carrier within about 3 s, so the amp cancelled | warning |
+| TUNE TIMED OUT: NO CARRIER DETECTED | no carrier within about 3 s, so the amp cancelled | warning |
 | TUNE FAILED: NO POWER FROM THE RADIO | the amp saw no drive power | warning |
 | TUNE DIDN'T ARM (IT ARMS ONLY WITH NO SIGNAL PRESENT) | TUNE pressed while a signal was present | none |
 | STILL TUNING AFTER 20 S · SWR ATU x | the tune is taking long (e.g. SWR reads infinite); it keeps following | warning |
 | TUNE STOPPED: AMP NOT RESPONDING | the amp stopped answering during a tune | warning |
+
+A TUNE pressed on the amp's front panel, or from KTerm, shows the same way (ARMED at once, then
+TUNING and a result banner). The server also logs every tune: `tune armed (front panel or
+another program)`, `tune: carrier on, tuning`, and how it ended, e.g. `tune ended after 3.1 s with
+no carrier (timed out or cancelled)` or `tune ended after 4.2 s: SWR ATU 1.20, ANT 1.35`.
 
 TUNE is greyed out in OPERATE ("press GO STANDBY first") and while transmitting, except to
 cancel. A tune started from the amp's front panel is shown once the carrier is on.
@@ -584,7 +589,7 @@ defaults, and the file is created with the defaults when it doesn't exist.
 | `offlineAfterMs` | 4000 | no reply for this long = amp offline |
 | `lcdTickMs` | 300 | LCD-frame interval while following the TUNE LED |
 | `tempUnit` | `auto` | the unit the amp shows temperatures in: `auto` (guessed from the first reading after the amp comes on: below 58 = °C, 58 or more = °F), `C` or `F`. The dashboards change and save it. See [Temperature units](#temperature-units) |
-| `watchTuneLedInStandby` | false | follow the TUNE LED all the time in STANDBY, so a front-panel TUNE shows ARMED |
+| `followTuneLedInStandby` | true | follow the TUNE LED all the time in STANDBY, so a TUNE from the front panel or KTerm shows ARMED at once and gets the same result banners. `false` reads the LCD only around a dashboard TUNE or while transmitting in STANDBY. (It replaces `watchTuneLedInStandby`, off by default before, which is no longer read.) |
 | `disableRcuOnConnect` | false | send RCU_OFF on connect (leave off while KTerm shares the port) |
 | `logFile` | `logs/server.log` | `""` = console only; the previous run's log is kept as `server.old.log` |
 | `publicDir` | `""` | serve the page from this folder instead of the built-in copy |
