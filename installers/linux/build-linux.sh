@@ -10,9 +10,10 @@
 set -e
 . "$HOME/.cargo/env"
 # Keep local paths (home folder, user name) out of the binaries' panic messages.
-export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~"
 export PATH="$HOME/.local/bin:$PATH"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# The project folder too (under WSL it is outside $HOME): the shared core/ crate is built from its full path.
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~ --remap-path-prefix=$ROOT=spe-dash"
 DIST="$ROOT/dist"
 # Build folder outside Dropbox (and on the Linux file system: much faster under WSL).
 export CARGO_TARGET_DIR="$HOME/.cache/spe-dash-linux-target"

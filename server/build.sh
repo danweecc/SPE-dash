@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/.cache/spe-server-target}"
-RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~" cargo build --release
+# The project folder too: the shared core/ crate is built from its full path.
+RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~ --remap-path-prefix=$(cd .. && pwd)=spe-dash" cargo build --release
 cp "$CARGO_TARGET_DIR/release/spe-server" ../spe-server
 echo "Built $(cd .. && pwd)/spe-server"

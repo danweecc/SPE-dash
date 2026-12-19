@@ -4,7 +4,7 @@ rem   spe-server-setup-<version>.exe  the server, run at boot (needs admin to in
 rem   spe-dash-setup-<version>.exe    the native app (installs per user, no admin)
 rem Needs Rust, the VS C++ build tools and Inno Setup 6 (winget install JRSoftware.InnoSetup).
 setlocal
-set "ROOT=%~dp0..\.."
+for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
 if not exist "%ISCC%" set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
 if not exist "%ISCC%" (
@@ -15,7 +15,8 @@ if not exist "%ISCC%" (
 rem Build both programs into a staging folder (spe-server.exe may be locked by the running server).
 set "PATH=%USERPROFILE%\.cargo\bin;%PATH%"
 rem Keep local paths (home folder, user name) out of the binaries' panic messages.
-set "RUSTFLAGS=%RUSTFLAGS% --remap-path-prefix=%USERPROFILE%=~"
+rem The project folder too: the shared core\ crate is built from its full path.
+set "RUSTFLAGS=%RUSTFLAGS% --remap-path-prefix=%USERPROFILE%=~ --remap-path-prefix=%ROOT%=spe-dash"
 set "CARGO_TARGET_DIR=%LOCALAPPDATA%\spe-server-target"
 pushd "%ROOT%\server" && cargo build --release || exit /b 1
 popd
