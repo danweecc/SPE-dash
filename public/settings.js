@@ -332,6 +332,8 @@
     const now = two() ? String(st.input) : st.bank;
     if (!now || now === backup.active || now === followed) return;
     followed = now;
+    // Already read (e.g. B, then back to A): just show it as the active one.
+    if (now in backup.scopes) { backup.active = now; scope = now; render(); return; }
     note(`The amp is now on ${scopeName(now)}: reading it.`, true);
     readAll({ only: 'active', cat: false });
   }

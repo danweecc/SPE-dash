@@ -381,6 +381,14 @@ impl AmpSettings {
                 });
                 if let Some(now) = now.filter(|n| *n != b.active && self.followed.as_deref() != Some(n.as_str())) {
                     self.followed = Some(now.clone());
+                    // Already read (e.g. B, then back to A): just show it as the active one.
+                    if b.scopes.contains_key(&now) {
+                        if let Some(b) = &mut self.backup {
+                            b.active = now.clone();
+                        }
+                        self.scope = now;
+                        return self.show(ctx, net);
+                    }
                     self.note = Some((format!("The amp is now on {} {now}: reading it.", if b.model == "2K-FA" { "input" } else { "bank" }), true));
                     let unlock = self.allow_unlock;
                     self.start(net, ctx, json!({ "action": "readAll", "only": "active", "cat": false, "allowUnlock": unlock }));
