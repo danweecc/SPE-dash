@@ -568,6 +568,9 @@ struct Cues {
     prev_operate: Option<bool>,
     /// When this client last pressed the OPERATE/STANDBY key.
     pub user_operate: Option<Instant>,
+    /// `at` of the latest alarm event already sounded (None until the first status).
+    alarm_heard: Option<u64>,
+    last_alarm_tone: Option<Instant>,
 }
 
 impl Cues {
@@ -604,12 +607,22 @@ impl Cues {
             }
             self.prev_band = Some(b);
         }
-        // OPERATE -> STANDBY while the amp stays on, unless this client just pressed the key.
+        // A new alarm kept by the server (not one from before this connection): the alarm tone.
+        let ev = &m["alarmEvent"];
+        let at = ev["at"].as_u64().unwrap_or(0);
+        if self.alarm_heard.is_some_and(|h| h != at) && ev["kind"] == "alarm" {
+            play(Cue::Alarm);
+            self.last_alarm_tone = Some(Instant::now());
+        }
+        self.alarm_heard = Some(at);
+        // OPERATE -> STANDBY while the amp stays on, unless this client just pressed the key
+        // (or the alarm tone just said why).
         if !live {
             self.prev_operate = None;
         } else {
             let op = st["operate"] == true;
-            let mine = self.user_operate.is_some_and(|t| t.elapsed() < Duration::from_secs(5));
+            let mine = self.user_operate.is_some_and(|t| t.elapsed() < Duration::from_secs(5))
+                || self.last_alarm_tone.is_some_and(|t| t.elapsed() < Duration::from_secs(3));
             if self.prev_operate == Some(true) && !op && !mine {
                 play(Cue::Standby);
             }

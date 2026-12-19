@@ -11,6 +11,7 @@ pub enum Cue {
     PowerOff,
     Standby,
     TuneDone,
+    Alarm,
 }
 
 const SR: u32 = 44_100;
@@ -56,6 +57,13 @@ fn render(cue: Cue) -> Vec<f32> {
         Cue::TuneDone => {
             tone(&mut b, 784.0, 0.0, 0.16, 0.2, true);
             tone(&mut b, 1175.0, 0.13, 0.3, 0.2, true);
+        }
+        // Fast high-low siren, four times: the amp reported an alarm.
+        Cue::Alarm => {
+            for i in 0..4 {
+                tone(&mut b, 1568.0, i as f32 * 0.24, 0.1, 0.2, false);
+                tone(&mut b, 1047.0, i as f32 * 0.24 + 0.12, 0.1, 0.2, false);
+            }
         }
         // Three quick beeps: the amp dropped out of OPERATE.
         Cue::Standby => {

@@ -186,13 +186,54 @@
     $('i-bank').textContent = st.bank === 'x' ? '—' : st.bank;
 
     audioCues(live, st);
+    alarmCue(m.alarmEvent);
 
-    const b = $('banner');
+    const b = $('banner'), ev = keptAlarm(m.alarmEvent);
+    b.title = '';
     if (live && st.alarmText) { b.className = 'banner alarm'; b.textContent = 'ALARM: ' + st.alarmText; }
+    else if (ev) {
+      // Kept until dismissed: the amp may have shown it for a moment only.
+      b.className = 'banner kept ' + (ev.kind === 'alarm' ? 'alarm-kept' : 'warn');
+      b.textContent = alarmLine(ev) + '  ✕';
+      b.title = alarmDetails(ev) + '\n\nClick to dismiss';
+    }
     else if (tuneResult) { b.className = 'banner ' + (tuneResult.ok ? 'ok' : 'warn'); b.textContent = tuneResult.text; }
     else if (live && st.warningText) { b.className = 'banner warn'; b.textContent = 'WARNING: ' + st.warningText; }
     else b.className = 'banner hidden';
   }
+
+  // ---- latest alarm or trip, kept by the server (alarmEvent) until a newer one ----
+  // Shown until dismissed on this page; a new alarm sounds the alarm tone once.
+  let alarmSeen = Number(localStorage.getItem('spe.alarmSeen')) || 0;
+  let alarmHeard = null, alarmToneAt = -1e9;
+  const keptAlarm = (ev) => (ev && ev.at > alarmSeen ? ev : null);
+  const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  function alarmLine(ev) {
+    let t = `${ev.kind === 'alarm' ? 'ALARM' : 'LEFT OPERATE'} at ${clock(ev.at)}: ${ev.kind === 'alarm' ? ev.text : 'no alarm reported'}`;
+    if (ev.warnings && ev.warnings.length) t += ` · ${ev.warnings.join(', ')}`;
+    if (ev.screen && ev.screen.length) t += ` · screen: ${ev.screen[0]}`;
+    return t;
+  }
+  function alarmDetails(ev) {
+    return [`${ev.text} (${new Date(ev.at).toLocaleString()})`,
+      `Warnings: ${ev.warnings && ev.warnings.length ? ev.warnings.join(', ') : 'none'}`,
+      `Amp screen: ${ev.screen && ev.screen.length ? ev.screen.join('\n  ') : 'not read'}`].join('\n');
+  }
+  function alarmCue(ev) {
+    const at = ev ? ev.at : 0;
+    if (alarmHeard === null) { alarmHeard = at; return; } // not for an event from before this page opened
+    if (at !== alarmHeard) {
+      alarmHeard = at;
+      if (ev && ev.kind === 'alarm') { SpeSound.alarm(); alarmToneAt = performance.now(); }
+    }
+  }
+  $('banner').addEventListener('click', () => {
+    const ev = last && keptAlarm(last.alarmEvent);
+    if (!ev || $('banner').classList.contains('alarm')) return;
+    alarmSeen = ev.at;
+    localStorage.setItem('spe.alarmSeen', String(ev.at));
+    render(last);
+  });
 
   // ---- audio cues (non-blocking: tones are scheduled on the audio thread) ----
   // Power on/off: the amp starting or stopping to answer while the serial port stays open.
@@ -312,7 +353,9 @@
     if (!live) prevOperate = null;
     else {
       if (tuneActive()) userOperateAt = performance.now(); // the amp drops to STANDBY for a tune
-      if (prevOperate === true && !st.operate && performance.now() - userOperateAt > 5000) SpeSound.standby();
+      // (Not right after the alarm tone: the alarm already said why.)
+      const now = performance.now();
+      if (prevOperate === true && !st.operate && now - userOperateAt > 5000 && now - alarmToneAt > 3000) SpeSound.standby();
       prevOperate = !!st.operate;
     }
     // High SWR while transmitting: ATU SWR (what the amp sees) at the chosen threshold, or
@@ -403,6 +446,7 @@
   $('testOff').addEventListener('click', () => SpeSound.test('powerOff'));
   $('testStby').addEventListener('click', () => SpeSound.test('standby'));
   $('testTuned').addEventListener('click', () => SpeSound.test('tuneDone'));
+  $('testAlarm').addEventListener('click', () => SpeSound.test('alarm'));
 
   // MENU drop-down (same tabs as the desktop app's MENU). Pressing a key inside leaves it
   // open, so L/C can be stepped repeatedly; a click outside or Esc closes it.

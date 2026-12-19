@@ -311,6 +311,7 @@ there are no sound files, no dialogs, and nothing blocks the screen.
 | Event | Sound |
 | --- | --- |
 | **High SWR** while transmitting: ATU SWR at or above your threshold (default 2.0), antenna SWR at or above 5.0, or an SWR warning or alarm from the amp | two-tone beep, repeated every second while it lasts |
+| **Amp alarm** (SWR exceeding limits, input overdriving, protection, overheating, combiner) | fast high-low siren, four times |
 | **Dropped to STANDBY** while the amp stays on | three quick beeps, and the STANDBY chip blinks |
 | **Amp on** (starts answering) | rising three-note chime |
 | **Amp off** (stops answering, about 4 s after switch-off) | falling three-note chime |
@@ -324,7 +325,9 @@ Details:
 
 - **Dropped to STANDBY** is silent if you pressed GO STANDBY in that same window within the last
   5 seconds; a press from another window, KTerm or a hardware controller still beeps. A tune never
-  triggers it (the amp drops to STANDBY for a tune).
+  triggers it (the amp drops to STANDBY for a tune). It's also skipped right after the alarm
+  siren, which already says why.
+- **Amp alarm** plays once per new alarm, not for an alarm from before the page or app opened.
 - **Amp on/off**: the dashboard can't tell "switched off" from "stopped answering", so a lost
   link also plays the off chime. There's no chime when a page loads, when you switch ports, or
   when the server restarts.
@@ -355,6 +358,22 @@ text:
 | Warning | Alarm |
 | --- | --- |
 | ![Warning banner](images/web-warning.png) | ![Alarm banner](images/web-alarm.png) |
+
+**Alarms and trips stay on screen.** An amp alarm usually drops it to STANDBY, and the amp may
+report the alarm for a moment only. So the server keeps the latest one, and the dashboard keeps
+showing it after the amp clears it: "ALARM at 21:14:05: INPUT OVERDRIVING", with any warnings
+the amp reported around it and the text on the amp's screen. Click the banner to dismiss it
+(per browser, or per app). Hover over it for the full details.
+
+When the amp leaves OPERATE without being told to (not from a dashboard, and not for a tune), the
+server treats it as a possible protection trip: for 3 seconds it polls STATUS fast and reads the
+amp's screen, so whatever the amp reported or showed is recorded. If no alarm turns up, an amber
+"LEFT OPERATE at …: no alarm reported" banner shows what was on the screen. Pressing OPERATE on
+the amp's front panel, or from KTerm or a hardware controller, also shows this banner.
+
+Every alarm, warning and trip is also written to the server's log (or the app's log in local
+mode) with the time, e.g. `amp trip: INPUT OVERDRIVING; warnings: ALARM AMPLIFIER; screen: …`.
+The 1K-FA has no screen read-out, so its trips record only what STATUS reported.
 
 The pill next to the model name shows the link to the amp:
 
@@ -679,5 +698,6 @@ scripts and service files).
 | `GET /api/ports` | the available serial ports |
 | `POST /api/port` with `{"path":"COM3"}` | switch to that port (and save it) |
 | `POST /api/temp-unit` with `{"unit":"auto"}` | temperature unit setting: `auto`, `C` or `F` (saved). The status message carries `tempUnit` (`"C"`, `"F"`, or `null` before a reading) and `tempUnitSetting` |
+| (status message) `alarmEvent` | the latest amp alarm or trip, or `null`: `{at, kind, code, text, warnings, screen}` (see [amp-protocol.md](amp-protocol.md#warnings-alarms-and-trips)) |
 | `POST /api/cmd/<name>` | press a key: `operate tune input band_down band_up antenna power l_minus l_plus c_minus c_plus display cat left right set backlight_on backlight_off switch_off power_on` |
 | WebSocket `/ws` | pushes `{"type":"status", …}` on every change; send `{"cmd":"<name>"}` to press a key |
