@@ -68,7 +68,8 @@ for a in Payload Scripts; do
   fi
 done
 rm -f "$DIST/spe-server-$SV.pkg"
-(cd "$X" && xar -cf "$DIST/spe-server-$SV.pkg" --compression none PackageInfo Bom Payload Scripts)
+# --distribution: keep only names, modes and data, not the builder's user name as file owner.
+(cd "$X" && xar -cf "$DIST/spe-server-$SV.pkg" --compression none --distribution PackageInfo Bom Payload Scripts)
 
 # ---------- app .dmg ----------
 APP="$STAGE/dmg/SPE Dash.app"
