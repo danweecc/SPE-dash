@@ -124,8 +124,11 @@ button.danger { background: var(--danger-bg); border-color: var(--danger-line); 
    it stays on screen wherever the header wraps the button to. */
 .menupop { position: fixed; z-index: 20; width: 340px; max-width: calc(100vw - 24px);
   display: flex; flex-direction: column; gap: 8px; padding: 10px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+  background: var(--panel); border: 1.5px solid var(--blue); border-radius: 10px;
+  /* Stand out from the dashboard: a deep shadow, and a huge spread shadow that dims the
+     whole page behind the open drop-down (like the desktop app). */
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .75), 0 0 0 200vmax rgba(0, 0, 0, .59); }
+:root[data-theme="light"] .menupop { box-shadow: 0 8px 28px rgba(0, 0, 0, .35), 0 0 0 200vmax rgba(0, 0, 0, .51); }
 .menupop.hidden { display: none; }
 .menupop .tabs { display: flex; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .menupop .tabs button { flex: 1 1 0; padding: 8px 6px; font-size: 13px; min-width: 0;
@@ -134,7 +137,7 @@ button.danger { background: var(--danger-bg); border-color: var(--danger-line); 
 .menupop .tab { display: flex; flex-direction: column; gap: 8px; }
 .menupop .tab:not(.on) { display: none; }
 .menupop .tab button { padding: 12px 8px; }
-#menuBtn.open { border-color: var(--hover-line); background: var(--panel2); }
+#menuBtn.open { border-color: var(--blue); background: var(--on-bg); }
 .power { margin-top: auto; }
 
 /* Compact view: text at ~80-90%, but much smaller buttons, bars and spacing, in one narrow
