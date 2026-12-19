@@ -373,7 +373,8 @@ pub enum Frame {
     Status(Status),
     Ack(u8),
     /// `menu`: a SET menu page is open (the amp ignores OPERATE until DISPLAY closes it).
-    Lcd { tune_led: bool, menu: bool, text: String },
+    /// `raw`: the whole frame (AA AA AA 6A ...), for the menu settings engine (crate::menu).
+    Lcd { tune_led: bool, menu: bool, text: String, raw: Vec<u8> },
     /// Why, and the bytes (for the debug log).
     Bad(&'static str, Vec<u8>),
 }
@@ -460,7 +461,7 @@ impl Parser {
                         return;
                     }
                     let p = &self.buf[4..LCD_FRAME_LEN];
-                    out.push(Frame::Lcd { tune_led: p[4] & 0x40 == 0, menu: p[4] & 0x20 == 0, text: lcd_text(p) });
+                    out.push(Frame::Lcd { tune_led: p[4] & 0x40 == 0, menu: p[4] & 0x20 == 0, text: lcd_text(p), raw: self.buf[..LCD_FRAME_LEN].to_vec() });
                     self.buf.drain(..LCD_FRAME_LEN);
                 }
                 _ => {
@@ -602,7 +603,7 @@ mod tests {
         }
         assert!(matches!(&out[0], Frame::Status(s) if s.raw == format!("{RAW:<67}")));
         assert_eq!(out[1], Frame::Ack(0x09));
-        assert_eq!(out[2], Frame::Lcd { tune_led: true, menu: false, text: "Standby".into() });
+        assert!(matches!(&out[2], Frame::Lcd { tune_led: true, menu: false, text, raw } if text == "Standby" && raw.len() == LCD_FRAME_LEN));
         assert_eq!(out.len(), 3);
     }
 
@@ -662,14 +663,14 @@ mod tests {
         p.push(&lcd_frame(LCD_MENU), &mut out);
         p.push(&lcd_frame(LCD_STANDBY), &mut out);
         match &out[0] {
-            Frame::Lcd { tune_led, menu, text } => {
+            Frame::Lcd { tune_led, menu, text, .. } => {
                 assert!(!tune_led && *menu);
                 assert!(text.starts_with("OTHER SETTINGS"), "{text}");
             }
             f => panic!("{f:?}"),
         }
         match &out[1] {
-            Frame::Lcd { tune_led, menu, text } => {
+            Frame::Lcd { tune_led, menu, text, .. } => {
                 assert!(!tune_led && !menu);
                 assert!(text.contains("EXPERT 1.3K-FA") && text.contains("Standby"), "{text}");
             }

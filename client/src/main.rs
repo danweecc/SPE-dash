@@ -11,6 +11,7 @@
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+mod amp_settings;
 mod net;
 mod parent;
 mod sound;
@@ -167,6 +168,7 @@ struct App {
     dark_applied: Option<bool>,
     shot: Option<(String, Instant, bool)>,
     menu_tab: usize,
+    amp_settings: amp_settings::AmpSettings,
 }
 
 impl App {
@@ -215,6 +217,7 @@ impl App {
             dark_applied: None,
             shot: a.screenshot.map(|f| (f, Instant::now(), false)),
             menu_tab: 0,
+            amp_settings: Default::default(),
         }
     }
 
@@ -257,6 +260,11 @@ impl App {
                     }
                 }
             });
+            // Read, change, back up and restore the amp's SET/CAT settings in a window of its own.
+            if button(ui, "AMP SETTINGS…", bw * 5.0 + g * 3.0, bh, fs, p.text, p.panel2, p.line, true, d.radius) {
+                self.amp_settings.open = true;
+                ui.close_menu();
+            }
         } else if self.menu_tab == 1 {
             ui.label(RichText::new("ATU SWR warning at or above").size(fs).color(p.dim));
             ui.horizontal(|ui| {
@@ -543,6 +551,7 @@ impl eframe::App for App {
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.amp_settings.show(ctx, &self.net);
         // Theme: AUTO follows the system (egui gets the OS theme and its changes).
         let dark = match self.prefs.theme.as_str() {
             "dark" => true,

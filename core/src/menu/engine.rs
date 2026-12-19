@@ -127,6 +127,10 @@ pub struct Engine<Dv: Device> {
     main: Option<Ring>,
     kinds: HashMap<(String, String), (String, String)>,
     pub log: Box<dyn FnMut(&str) + Send>,
+    /// Progress for a bar: (what, done, total). Called as each page or step finishes.
+    pub progress: Box<dyn FnMut(&str, usize, usize) + Send>,
+    /// During a multi-part job: (label prefix, steps already done, total steps).
+    span: Option<(String, usize, usize)>,
 }
 
 impl<Dv: Device> Engine<Dv> {
@@ -141,7 +145,7 @@ impl<Dv: Device> Engine<Dv> {
             }
         }
         let two = lib.model == "2K-FA";
-        Engine { dev, lib, two, scope: None, main: None, kinds, log: Box::new(|_| {}) }
+        Engine { dev, lib, two, scope: None, main: None, kinds, log: Box::new(|_| {}), progress: Box::new(|_, _, _| {}), span: None }
     }
 
     // ---------- primitives ----------
@@ -364,7 +368,10 @@ impl<Dv: Device> Engine<Dv> {
         let mut pages = Pages::new();
         pages.insert("MAIN".into(), Some(vals));
         let names: Vec<String> = self.lib.pages.keys().cloned().collect();
-        for name in names {
+        let total = names.len() + 1;
+        self.report("MAIN", 1, total);
+        for (i, name) in names.into_iter().enumerate() {
+            self.report(&name, i + 2, total);
             match self.open_page(&name) {
                 Err(MenuError::Unavailable(_)) => {
                     pages.insert(name, None);
@@ -387,6 +394,17 @@ impl<Dv: Device> Engine<Dv> {
             system_info,
             scope: self.scope.clone(),
         })
+    }
+
+    fn report(&mut self, what: &str, done: usize, total: usize) {
+        match &self.span {
+            Some((label, off, all)) => {
+                let w = format!("{label}{what}");
+                let (o, a) = (*off, *all);
+                (self.progress)(&w, o + done, a)
+            }
+            None => (self.progress)(what, done, total),
+        }
     }
 
     // ---------- change ----------
@@ -811,6 +829,9 @@ impl<Dv: Device> Engine<Dv> {
         if locked && !allow_unlock {
             return Err(MenuError::Unavailable("INPUT 2 requires temporarily disabling COMBINER".into()));
         }
+        let per = self.lib.pages.len() + 1;
+        let total = 1 + 2 * per;
+        self.report("CAT settings", 0, total);
         let catsnap = self.read_cat()?;
         if locked {
             self.apply_raw(&chg(CONFIG, COMBINER, "off"))?;
@@ -820,9 +841,13 @@ impl<Dv: Device> Engine<Dv> {
         }
         let mut scopes = IndexMap::new();
         let body = (|| -> Result<()> {
-            for side in self.scopes() {
+            for (n, side) in self.scopes().into_iter().enumerate() {
                 self.select_scope(side)?;
-                let mut pages = self.read()?.pages;
+                let label = if self.two { format!("Input {side}: ") } else { format!("Bank {side}: ") };
+                self.span = Some((label, 1 + n * per, total));
+                let read = self.read();
+                self.span = None;
+                let mut pages = read?.pages;
                 validate(&self.lib, &pages, true)?;
                 if locked {
                     if let Some(Some(c)) = pages.get_mut(CONFIG) {

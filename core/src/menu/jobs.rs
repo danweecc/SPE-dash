@@ -1,0 +1,127 @@
+//! JSON requests for the settings engine, shared by spe-server (POST /api/settings) and the app's
+//! local mode. Each request runs to completion on the amp thread; status polling pauses meanwhile.
+//!
+//! Requests ({"action": ...}):
+//! - identify {refresh?}: firmware from SYSTEM INFO, matched to a built-in library
+//! - read: the current bank/input's SET pages (+ CAT report and SYSTEM INFO text)
+//! - readAll {allowUnlock?}: full backup (CAT both inputs, SET both banks / both 2K inputs)
+//! - apply {changes: [[page, stop, value], ...], scope?}: change only these values
+//! - restoreAll {backup, allowUnlock?}: bring the amp back to a backup (differences only)
+
+use serde_json::{json, Value};
+
+use super::engine::{Backup, Engine};
+use super::keys::CAT;
+use super::library::Library;
+use super::screen::{rows, title};
+use super::{Changes, Device, MenuError, Result};
+
+/// Find the firmware on SYSTEM INFO (home -> CAT -> CAT) and its library.
+pub fn identify<D: Device>(dev: &mut D) -> Result<(Library, Vec<String>)> {
+    let any = Library::by_build(0).expect("built-in library");
+    let mut e = Engine::new(dev, any);
+    let r = (|| -> Result<(Library, Vec<String>)> {
+        e.go_home()?;
+        let f = e.key(CAT)?;
+        if !title(&f).starts_with("CAT SETTING") {
+            e.go_home()?;
+            return Err(MenuError::Abort(format!("CAT showed {}, not the CAT report", title(&f))));
+        }
+        // Second CAT screen: SYSTEM INFO (model, firmware, series, IP). Its title row can carry a
+        // warning instead (Menu Lab shows "Calibration Invalidated"), so match on the content.
+        let f = e.key(CAT)?;
+        let info: Vec<String> = rows(&f).iter().map(|r| r.trim_end().to_string()).collect();
+        if title(&f) != "HOME" {
+            e.key(CAT)?; // third CAT returns home
+        }
+        e.go_home()?;
+        if !info.iter().any(|r| r.contains("EXPERT")) {
+            return Err(MenuError::Abort(format!("expected SYSTEM INFO, got {}", title(&f))));
+        }
+        let text = info.join("\n");
+        match Library::all().into_iter().find(|l| text.contains(&l.firmware)) {
+            Some(lib) => Ok((lib, info)),
+            None => Err(MenuError::Conflict(format!(
+                "this firmware is not in the settings library yet (SYSTEM INFO: {})",
+                info.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" / ")
+            ))),
+        }
+    })();
+    r
+}
+
+fn err(e: MenuError) -> Value {
+    json!({ "ok": false, "error": e.msg(), "kind": format!("{e:?}").split('(').next().unwrap_or("").to_lowercase() })
+}
+
+fn changes_from(v: &Value) -> std::result::Result<Changes, String> {
+    let list = v.as_array().ok_or("changes must be a list of [page, stop, value]")?;
+    let mut c = Changes::new();
+    for item in list {
+        let t: Vec<&str> = item.as_array().map(|a| a.iter().filter_map(|x| x.as_str()).collect()).unwrap_or_default();
+        if t.len() != 3 {
+            return Err("each change is [page, stop, value]".into());
+        }
+        c.insert((t[0].to_string(), t[1].to_string()), t[2].to_string());
+    }
+    Ok(c)
+}
+
+/// Run one request. `firmware` caches the identified firmware between requests (cleared by
+/// identify with refresh, or when the amp changes).
+pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<String>, progress: impl FnMut(&str, usize, usize) + Send + 'static) -> Value {
+    let action = req["action"].as_str().unwrap_or("");
+    let allow_unlock = req["allowUnlock"].as_bool().unwrap_or(false);
+    if action == "identify" && req["refresh"].as_bool().unwrap_or(false) {
+        *firmware = None;
+    }
+    let lib = match firmware.as_deref().and_then(Library::for_firmware) {
+        Some(lib) => lib,
+        None => {
+            match identify(&mut dev) {
+                Ok((lib, _)) => {
+                    *firmware = Some(lib.firmware.clone());
+                    lib
+                }
+                Err(e) => return err(e),
+            }
+        }
+    };
+    let head = json!({ "model": lib.model, "firmware": lib.firmware, "build": lib.build });
+    let mut e = Engine::new(dev, lib);
+    e.log = Box::new(|m| crate::log!("settings: {m}"));
+    e.progress = Box::new(progress);
+    let out: Result<Value> = match action {
+        "identify" => Ok(json!({})),
+        "read" => e.read().map(|s| serde_json::to_value(s).unwrap()),
+        "readAll" => e.read_all(allow_unlock).map(|s| serde_json::to_value(s).unwrap()),
+        "apply" => match changes_from(&req["changes"]) {
+            Err(m) => Err(MenuError::Conflict(m)),
+            Ok(c) => (|| {
+                if let Some(scope) = req["scope"].as_str() {
+                    e.select_scope(scope)?;
+                }
+                e.apply(&c)?;
+                Ok(json!({ "applied": c.len() }))
+            })(),
+        },
+        "restoreAll" => match serde_json::from_value::<Backup>(req["backup"].clone()) {
+            Err(x) => Err(MenuError::Conflict(format!("not a settings backup: {x}"))),
+            Ok(b) => e.restore_all(&b, allow_unlock, 4).map(|r| serde_json::to_value(r).unwrap()),
+        },
+        _ => Err(MenuError::Conflict(format!("unknown settings action '{action}'"))),
+    };
+    match out {
+        Ok(mut v) => {
+            if let (Some(o), Some(h)) = (v.as_object_mut(), head.as_object()) {
+                for (k, x) in h {
+                    o.entry(k.clone()).or_insert(x.clone());
+                }
+                o.insert("ok".into(), json!(true));
+            }
+            v
+        }
+        Err(x) => err(x),
+    }
+}
+

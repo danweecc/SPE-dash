@@ -1,0 +1,332 @@
+//! The "Amp settings" window: read the amp's SET and CAT settings through its menus (spe-core's
+//! menu engine), edit them here, apply only the differences, and save / restore backups. Works the
+//! same with a server and in local mode (Net::settings picks the route).
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use eframe::egui::{self, Color32, RichText};
+use serde_json::{json, Value};
+use spe_core::menu::engine::{canon, Backup};
+use spe_core::menu::planner::{phase, stop_key, CONFIG, MODES};
+use spe_core::menu::Library;
+
+use crate::net::Net;
+
+type Key = (String, String, String); // (scope, page, stop)
+
+#[derive(Default)]
+pub struct AmpSettings {
+    pub open: bool,
+    backup: Option<Backup>,
+    lib: Option<Library>,
+    edits: BTreeMap<Key, String>,
+    scope: String,
+    note: Option<(String, bool)>,
+    pending: Option<Value>,
+    files: Vec<PathBuf>,
+    pick: usize,
+    confirm_restore: bool,
+    allow_unlock: bool,
+}
+
+fn backups_dir() -> Option<PathBuf> {
+    eframe::storage_dir("spe-dash").map(|d| d.join("amp-backups"))
+}
+
+fn page_title(scope: &str, page: &str, two: bool) -> String {
+    let p = if page == "MAIN" { "SETUP OPTIONS (main menu)".to_string() } else { page.to_string() };
+    if two { p.replace("INPUT 1", &format!("INPUT {scope}")) } else { p.replace("BANK \"A\"", &format!("BANK \"{scope}\"")) }
+}
+
+impl AmpSettings {
+    fn shared_page(&self, page: &str) -> bool {
+        let two = self.lib.as_ref().map(|l| l.model == "2K-FA").unwrap_or(false);
+        phase(page) == 1 || (two && phase(page) != 4)
+    }
+
+    fn value(&self, scope: &str, page: &str, key: &str) -> Option<String> {
+        if let Some(v) = self.edits.get(&(scope.into(), page.into(), key.into())) {
+            return Some(v.clone());
+        }
+        self.backup.as_ref()?.scopes.get(scope)?.get(page)?.as_ref()?.get(key).cloned()
+    }
+
+    /// The values a stop can take (from the firmware's library; grids: ports and local bypass).
+    fn options(&self, scope: &str, page: &str, key: &str) -> Vec<String> {
+        let Some(lib) = &self.lib else { return vec![] };
+        if page == CONFIG {
+            return vec!["off".into(), "on".into()];
+        }
+        if phase(page) == 4 {
+            let two = lib.model == "2K-FA";
+            let wide = two || MODES.iter().any(|m| self.value(scope, CONFIG, m).as_deref() == Some("on"));
+            let tun = lib.pages.keys().find(|p| phase(p) == 2).cloned().unwrap_or_default();
+            let mut out = vec!["NO".to_string()];
+            for port in 1..=(if wide { 6 } else { 4 }) {
+                out.push(port.to_string());
+                if self.value(scope, &tun, &format!("SET ANTENNA {port} AS TUNABLE TYPE")).as_deref() == Some("No") {
+                    out.push(format!("{port}b"));
+                }
+            }
+            return out;
+        }
+        let stops = if page == "MAIN" { &lib.main.stops } else { match lib.pages.get(page) { Some(p) => &p.stops, None => return vec![] } };
+        let mut out: Vec<String> = Vec::new();
+        for st in stops {
+            if st.kind == "cycle" && stop_key(&st.help, &st.label) == key {
+                for v in st.values.clone().unwrap_or_default() {
+                    let c = canon(&v);
+                    if !out.contains(&c) {
+                        out.push(c);
+                    }
+                }
+            }
+        }
+        if out.is_empty() && phase(page) == 2 {
+            out = vec!["Yes".into(), "No".into()];
+        }
+        out
+    }
+
+    fn start(&mut self, net: &Net, ctx: &egui::Context, req: Value) {
+        self.note = None;
+        self.pending = Some(req.clone());
+        net.settings(req, ctx);
+    }
+
+    fn refresh_files(&mut self) {
+        self.files = backups_dir()
+            .and_then(|d| std::fs::read_dir(d).ok())
+            .map(|r| r.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "json")).collect())
+            .unwrap_or_default();
+        self.files.sort();
+        self.files.reverse();
+        self.pick = self.pick.min(self.files.len().saturating_sub(1));
+    }
+
+    fn save_backup(&mut self) {
+        let Some(b) = &self.backup else { return };
+        let Some(dir) = backups_dir() else { return };
+        let name = format!("{}-{}-{}.json", b.model, b.firmware, chrono::Local::now().format("%Y%m%d-%H%M%S"));
+        let r = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(dir.join(&name), serde_json::to_vec_pretty(b).unwrap()));
+        self.note = Some(match r {
+            Ok(()) => (format!("Saved {name}"), true),
+            Err(e) => (format!("Backup not saved: {e}"), false),
+        });
+        self.refresh_files();
+    }
+
+    /// Take a finished job's reply.
+    fn on_reply(&mut self, action: &str, v: Value) {
+        let req = self.pending.take();
+        if v["ok"] != true {
+            self.note = Some((v["error"].as_str().unwrap_or("failed").to_string(), false));
+            return;
+        }
+        match action {
+            "readAll" => match serde_json::from_value::<Backup>(v.clone()) {
+                Ok(b) => {
+                    self.lib = Library::for_firmware(&b.firmware);
+                    if !b.scopes.contains_key(&self.scope) {
+                        self.scope = b.active.clone();
+                    }
+                    self.backup = Some(b);
+                    self.edits.clear();
+                    self.note = Some(("Settings read. Change values below, then APPLY.".into(), true));
+                }
+                Err(e) => self.note = Some((format!("unexpected reply: {e}"), false)),
+            },
+            "apply" => {
+                // The engine checked every changed page on the LCD before saving it.
+                let edits = std::mem::take(&mut self.edits);
+                let n = edits.len();
+                let shared: Vec<bool> = edits.keys().map(|(_, p, _)| self.shared_page(p)).collect();
+                if let Some(b) = &mut self.backup {
+                    for (((scope, page, key), val), shared) in edits.into_iter().zip(shared) {
+                        let scopes: Vec<String> = if shared { b.scopes.keys().cloned().collect() } else { vec![scope] };
+                        for s in scopes {
+                            if let Some(Some(vals)) = b.scopes.get_mut(&s).and_then(|p| p.get_mut(&page).map(|x| x.as_mut())) {
+                                vals.insert(key.clone(), val.clone());
+                            }
+                        }
+                    }
+                }
+                self.note = Some((format!("Applied {n} change{}.", if n == 1 { "" } else { "s" }), true));
+            }
+            "restoreAll" => {
+                if let Some(b) = req.and_then(|r| serde_json::from_value::<Backup>(r["backup"].clone()).ok()) {
+                    self.backup = Some(b);
+                    self.edits.clear();
+                }
+                self.note = Some(("Backup restored and checked on the amp.".into(), true));
+            }
+            _ => {}
+        }
+    }
+
+    pub fn show(&mut self, ctx: &egui::Context, net: &Net) {
+        if !self.open {
+            return;
+        }
+        let (busy, progress, reply) = {
+            let mut sh = net.shared.lock().unwrap();
+            (sh.settings_busy.clone(), sh.settings_progress.clone(), sh.settings_reply.take())
+        };
+        if let Some((action, v)) = reply {
+            self.on_reply(&action, v);
+        }
+        let id = egui::ViewportId::from_hash_of("spe-amp-settings");
+        let vb = egui::ViewportBuilder::default().with_title("SPE Dash: amp settings").with_inner_size([640.0, 720.0]);
+        ctx.show_viewport_immediate(id, vb, |ctx, _| {
+            if ctx.input(|i| i.viewport().close_requested()) {
+                self.open = false;
+            }
+            egui::CentralPanel::default().show(ctx, |ui| self.ui(ui, net, busy.as_deref(), progress.clone()));
+        });
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui, net: &Net, busy: Option<&str>, progress: Option<(String, usize, usize)>) {
+        let ctx = ui.ctx().clone();
+        let idle = busy.is_none();
+        ui.horizontal(|ui| {
+            if ui.add_enabled(idle, egui::Button::new("READ SETTINGS")).clicked() {
+                let unlock = self.allow_unlock;
+                self.start(net, &ctx, json!({ "action": "readAll", "allowUnlock": unlock }));
+            }
+            if ui.add_enabled(idle && self.backup.is_some(), egui::Button::new("SAVE BACKUP")).clicked() {
+                self.save_backup();
+            }
+            if let Some(b) = &self.backup {
+                ui.label(RichText::new(format!("{}  firmware {}", b.model, b.firmware)).weak());
+            }
+        });
+        ui.label(
+            RichText::new("The amp must be in STANDBY. Reading takes about 15 s per bank; keys are pressed on the amp while it runs.")
+                .small()
+                .weak(),
+        );
+        if self.backup.as_ref().is_some_and(|b| b.model == "2K-FA") {
+            ui.checkbox(&mut self.allow_unlock, "Allow COMBINER to be switched off briefly to reach INPUT 2");
+        }
+        if let Some(action) = busy {
+            let (what, done, total) = progress.unwrap_or(("starting".into(), 0, 1));
+            let frac = if total > 0 { done as f32 / total as f32 } else { 0.0 };
+            let verb = match action {
+                "readAll" | "read" => "Reading",
+                "apply" => "Applying",
+                "restoreAll" => "Restoring",
+                _ => "Working",
+            };
+            ui.add(egui::ProgressBar::new(frac).text(format!("{verb}: {what} ({done}/{total})")).animate(true));
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(200));
+        }
+        if let Some((msg, ok)) = &self.note {
+            ui.colored_label(if *ok { Color32::from_rgb(60, 170, 90) } else { Color32::from_rgb(220, 70, 60) }, msg);
+        }
+        ui.separator();
+        // Restore from a saved backup.
+        if self.files.is_empty() {
+            self.refresh_files();
+        }
+        ui.horizontal(|ui| {
+            ui.label("Backups:");
+            let names: Vec<String> = self.files.iter().map(|p| p.file_name().unwrap_or_default().to_string_lossy().into_owned()).collect();
+            egui::ComboBox::from_id_salt("backup-file")
+                .width(300.0)
+                .selected_text(names.get(self.pick).cloned().unwrap_or_else(|| "none saved yet".into()))
+                .show_ui(ui, |ui| {
+                    for (i, n) in names.iter().enumerate() {
+                        ui.selectable_value(&mut self.pick, i, n);
+                    }
+                });
+            ui.checkbox(&mut self.confirm_restore, "confirm");
+            let can = idle && self.confirm_restore && !self.files.is_empty();
+            if ui.add_enabled(can, egui::Button::new("RESTORE")).clicked() {
+                self.confirm_restore = false;
+                match std::fs::read(&self.files[self.pick]).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()) {
+                    Some(b) => {
+                        let unlock = self.allow_unlock;
+                        self.start(net, &ctx, json!({ "action": "restoreAll", "backup": b, "allowUnlock": unlock }));
+                    }
+                    None => self.note = Some(("cannot read that backup file".into(), false)),
+                }
+            }
+        });
+        let Some(b) = self.backup.clone() else {
+            ui.label("Press READ SETTINGS to load the amp's settings.");
+            return;
+        };
+        let two = b.model == "2K-FA";
+        ui.separator();
+        ui.label(RichText::new("CAT (read only)").strong());
+        for (side, x) in &b.cat.inputs {
+            let parts: Vec<String> = x.values().map(|v| v.as_str().map(String::from).unwrap_or(v.to_string())).collect();
+            let active = if *side == b.cat.active_input { "  (selected)" } else { "" };
+            ui.label(format!("INPUT {side}: {}{active}", parts.join(", ")));
+        }
+        ui.separator();
+        ui.horizontal(|ui| {
+            for s in b.scopes.keys() {
+                let label = if two { format!("INPUT {s}") } else { format!("BANK {s}") };
+                let label = if *s == b.active { format!("{label} (active)") } else { label };
+                ui.selectable_value(&mut self.scope, s.clone(), label);
+            }
+        });
+        let scope = self.scope.clone();
+        let Some(pages) = b.scopes.get(&scope) else { return };
+        egui::ScrollArea::vertical().max_height(ui.available_height() - 40.0).show(ui, |ui| {
+            for (page, vals) in pages {
+                let title = page_title(&scope, page, two);
+                egui::CollapsingHeader::new(&title).id_salt((&scope, page)).default_open(phase(page) != 4).show(ui, |ui| {
+                    let Some(vals) = vals else {
+                        ui.label(RichText::new("hidden by the CONFIG setting: cannot be read now").weak());
+                        return;
+                    };
+                    egui::Grid::new((&scope, page, "grid")).num_columns(2).striped(true).show(ui, |ui| {
+                        for (key, orig) in vals {
+                            ui.label(key);
+                            let k: Key = (scope.clone(), page.clone(), key.clone());
+                            let mut cur = self.edits.get(&k).cloned().unwrap_or_else(|| orig.clone());
+                            let opts = self.options(&scope, page, key);
+                            ui.horizontal(|ui| {
+                                ui.add_enabled_ui(idle, |ui| {
+                                    egui::ComboBox::from_id_salt(&k).selected_text(&cur).show_ui(ui, |ui| {
+                                        for o in &opts {
+                                            ui.selectable_value(&mut cur, o.clone(), o);
+                                        }
+                                    });
+                                });
+                                if &cur != orig {
+                                    ui.colored_label(Color32::from_rgb(230, 160, 40), format!("was {orig}"));
+                                }
+                            });
+                            if &cur != orig {
+                                self.edits.insert(k, cur);
+                            } else {
+                                self.edits.remove(&k);
+                            }
+                            ui.end_row();
+                        }
+                    });
+                });
+            }
+        });
+        ui.separator();
+        let mine: Vec<(Key, String)> = self.edits.iter().filter(|(k, _)| k.0 == scope).map(|(k, v)| (k.clone(), v.clone())).collect();
+        let others = self.edits.len() - mine.len();
+        ui.horizontal(|ui| {
+            let label = format!("APPLY {} CHANGE{}", mine.len(), if mine.len() == 1 { "" } else { "S" });
+            if ui.add_enabled(idle && !mine.is_empty(), egui::Button::new(label)).clicked() {
+                let changes: Vec<Value> = mine.iter().map(|((_, p, k), v)| json!([p, k, v])).collect();
+                self.start(net, &ctx, json!({ "action": "apply", "scope": scope, "changes": changes }));
+            }
+            if ui.add_enabled(idle && !self.edits.is_empty(), egui::Button::new("DISCARD CHANGES")).clicked() {
+                self.edits.clear();
+            }
+            if others > 0 {
+                ui.label(RichText::new(format!("{others} more on the other {}", if two { "input" } else { "bank" })).weak());
+            }
+        });
+    }
+}

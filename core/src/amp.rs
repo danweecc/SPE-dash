@@ -24,6 +24,9 @@ pub enum Ctl {
     SwitchPort(String, oneshot::Sender<Value>),
     /// Temperature unit setting: "auto", "C" or "F".
     TempUnit(String, oneshot::Sender<Value>),
+    /// A settings job for the menu engine (see crate::menu::jobs). Runs to completion; status
+    /// polling pauses meanwhile and progress goes out as "settingsProgress" messages.
+    Settings(Value, oneshot::Sender<Value>),
 }
 
 /// What the web side reads: the latest status message, and a feed of every message.
@@ -160,6 +163,8 @@ struct Amp {
     menu_exit_wait: Duration,
     /// From the latest LCD frame: a SET menu page is open. Cleared before each check.
     lcd_menu: Option<bool>,
+    /// Firmware found on SYSTEM INFO by the settings engine; read once per amp (see settings).
+    menu_firmware: Option<(String, String)>,
 }
 
 /// Stuck-in-menu failsafe. While one of the amp's menus (SET) or info pages (CAT) is open, it
@@ -226,6 +231,7 @@ impl Amp {
             operate_wait: Duration::from_millis(2500),
             menu_exit_wait: Duration::from_millis(800),
             lcd_menu: None,
+            menu_firmware: None,
             cfg,
         }
     }
@@ -260,6 +266,10 @@ impl Amp {
                     }
                     Ctl::TempUnit(unit, r) => {
                         let v = reply(self.set_temp_unit(&unit));
+                        let _ = r.send(v);
+                    }
+                    Ctl::Settings(req, r) => {
+                        let v = self.settings(req);
                         let _ = r.send(v);
                     }
                 }
@@ -747,7 +757,7 @@ impl Amp {
                     self.schedule_poll(Some(self.cfg.after_cmd_ms)); // read back the effect of the key
                 }
             }
-            Frame::Lcd { tune_led, menu, text } => {
+            Frame::Lcd { tune_led, menu, text, .. } => {
                 *self.stats.lcd_frames.get_or_insert(0) += 1;
                 self.lcd_menu = Some(menu);
                 if tune_led {
@@ -915,6 +925,152 @@ impl Amp {
 
     fn send_all(&self, v: Value) {
         let _ = self.out.feed.send(v.to_string());
+    }
+
+    // ---------- settings (menu engine) ----------
+
+    /// Run one settings job (crate::menu::jobs) with the amp's keys and LCD. Only in STANDBY:
+    /// the amp's menus do not open in OPERATE, and a menu must never be open while transmitting.
+    fn settings(&mut self, req: Value) -> Value {
+        let fail = |e: &str| json!({ "ok": false, "error": e });
+        if self.port.is_none() || !self.online {
+            return fail("the amp is not connected");
+        }
+        if self.one_k {
+            return fail("reading settings through the menus is not available for the 1K-FA yet");
+        }
+        match &self.status {
+            Some(st) if st.tx => return fail("the amp is transmitting"),
+            Some(st) if st.operate => return fail("put the amp in STANDBY first: its menus do not open in OPERATE"),
+            None => return fail("no status from the amp yet"),
+            _ => {}
+        }
+        // A different amp on the port (model in STATUS changed): identify the firmware again.
+        let model = self.status.as_ref().map(|s| s.model.clone()).unwrap_or_default();
+        log!("settings: {} ({model})", req["action"].as_str().unwrap_or("?"));
+        self.pending = None;
+        self.poll_at = None;
+        let out = self.out.clone();
+        let progress = move |what: &str, done: usize, total: usize| {
+            let msg = json!({ "type": "settingsProgress", "what": what, "done": done, "total": total });
+            let _ = out.feed.send(msg.to_string());
+        };
+        let mut fw = self.menu_firmware.take().filter(|(m, _)| *m == model).map(|(_, f)| f);
+        let started = Instant::now();
+        let v = crate::menu::jobs::run(AmpDev { amp: self, frame: Vec::new(), keys: 0 }, &req, &mut fw, progress);
+        self.menu_firmware = fw.map(|f| (model, f));
+        log!(
+            "settings: {} in {:.1} s{}",
+            if v["ok"] == true { "done" } else { "stopped" },
+            started.elapsed().as_secs_f64(),
+            v["error"].as_str().map(|e| format!(": {e}")).unwrap_or_default()
+        );
+        self.send_all(json!({ "type": "settingsProgress", "done": 1, "total": 1, "finished": true }));
+        self.parser = Parser::default();
+        self.schedule_poll(Some(0));
+        self.broadcast_status();
+        v
+    }
+}
+
+/// The amp as a menu engine device: press a key (wait for its ACK), then poll LCD frames until two
+/// in a row are identical, so the engine never reads half a redraw. Waits are bounded by the
+/// configured timeouts, not by assumed key timings.
+struct AmpDev<'a> {
+    amp: &'a mut Amp,
+    frame: Vec<u8>,
+    keys: u64,
+}
+
+impl AmpDev<'_> {
+    fn wait(&mut self, ms: u64, want: impl Fn(&Frame) -> bool) -> crate::menu::Result<Option<Frame>> {
+        let until = Instant::now() + Duration::from_millis(ms);
+        let mut buf = [0u8; 1024];
+        while Instant::now() < until {
+            let Some(port) = self.amp.port.as_mut() else {
+                return Err(crate::menu::MenuError::Abort("serial port closed".into()));
+            };
+            match port.read(&mut buf) {
+                Ok(n) if n > 0 => {
+                    self.amp.stats.rx_bytes += n as u64;
+                    let mut frames = Vec::new();
+                    self.amp.parser.push(&buf[..n], &mut frames);
+                    for f in frames {
+                        if want(&f) {
+                            return Ok(Some(f));
+                        }
+                    }
+                }
+                Ok(_) => {}
+                Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {}
+                Err(e) => return Err(crate::menu::MenuError::Abort(format!("serial error: {e}"))),
+            }
+        }
+        Ok(None)
+    }
+
+    fn poll(&mut self) -> crate::menu::Result<Vec<u8>> {
+        let t = self.amp.cfg.response_timeout_ms.max(300);
+        for _ in 0..4 {
+            if !self.amp.write(&protocol::packet(protocol::RCU_ON)) {
+                return Err(crate::menu::MenuError::Abort("serial write failed".into()));
+            }
+            if let Some(Frame::Lcd { raw, .. }) = self.wait(t, |f| matches!(f, Frame::Lcd { .. }))? {
+                *self.amp.stats.lcd_frames.get_or_insert(0) += 1;
+                return Ok(raw);
+            }
+        }
+        Err(crate::menu::MenuError::Abort("the amp sent no LCD frame".into()))
+    }
+
+    fn settle(&mut self) -> crate::menu::Result<Vec<u8>> {
+        let until = Instant::now() + Duration::from_millis(4000);
+        let mut a = self.poll()?;
+        while Instant::now() < until {
+            let b = self.poll()?;
+            if a == b {
+                self.frame = b;
+                return Ok(self.frame.clone());
+            }
+            a = b;
+        }
+        Err(crate::menu::MenuError::Abort("the LCD did not settle".into()))
+    }
+}
+
+impl crate::menu::Device for AmpDev<'_> {
+    fn press(&mut self, key: u8) -> crate::menu::Result<Vec<u8>> {
+        if !crate::menu::keys::ALLOWED.contains(&key) {
+            return Err(crate::menu::MenuError::Abort(format!("key {key:#04x} refused")));
+        }
+        if !self.amp.write(&protocol::packet(key)) {
+            return Err(crate::menu::MenuError::Abort("serial write failed".into()));
+        }
+        self.keys += 1;
+        // The ACK is sometimes dropped although the key acted: the screen is what counts.
+        let ack = self.wait(self.amp.cfg.cmd_ack_timeout_ms, |f| *f == Frame::Ack(key))?;
+        if ack.is_none() {
+            *self.amp.stats.no_ack.get_or_insert(0) += 1;
+        }
+        self.settle()
+    }
+
+    fn screen(&mut self) -> crate::menu::Result<Vec<u8>> {
+        if self.frame.is_empty() {
+            self.settle()?;
+        }
+        Ok(self.frame.clone())
+    }
+
+    fn after_store(&mut self) -> crate::menu::Result<Vec<u8>> {
+        for _ in 0..75 {
+            std::thread::sleep(Duration::from_millis(200));
+            let f = self.poll()?;
+            if !crate::menu::screen::rows(&f).concat().contains("STORING DATA") {
+                return self.settle();
+            }
+        }
+        Err(crate::menu::MenuError::Abort("STORING DATA did not finish".into()))
     }
 }
 
@@ -1194,4 +1350,199 @@ fn perm_hint(path: &str, service: bool) -> String {
 #[cfg(not(target_os = "linux"))]
 fn perm_hint(_: &str, _: bool) -> String {
     String::new()
+}
+
+#[cfg(test)]
+mod lab_tests {
+    //! The settings engine through the whole amp link (Ctl::Settings, key ACKs, RCU_ON frames)
+    //! against SPE Menu Lab on a fake serial port. Skipped unless SPE_LAB is set.
+    use super::*;
+    use serialport::{ClearBuffer, DataBits, FlowControl, Parity, SerialPort, StopBits};
+    use std::io::{BufRead, BufReader};
+    use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+
+    struct Lab {
+        _child: Child,
+        tx: ChildStdin,
+        rx: BufReader<ChildStdout>,
+        out: VecDeque<u8>,
+        inbuf: Vec<u8>,
+    }
+    static LAB: Mutex<Option<Lab>> = Mutex::new(None);
+
+    impl Lab {
+        fn call(&mut self, cmd: &str) -> Vec<u8> {
+            writeln!(self.tx, "{cmd}").unwrap();
+            self.tx.flush().unwrap();
+            let mut s = String::new();
+            self.rx.read_line(&mut s).unwrap();
+            let s = s.trim();
+            assert!(!s.starts_with('E'), "lab: {s}");
+            (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
+        }
+        fn status() -> Vec<u8> {
+            // 1.3K in STANDBY, RX (as protocol.rs's recorded STATUS).
+            let mut data = b",13K,S,R,A,1,03,1a,0r,L,0000, 0.00, 0.00, 0.0, 0.0, 25,000,000,N,N,".to_vec();
+            data.resize(67, b' ');
+            let sum: u32 = data.iter().map(|&b| b as u32).sum();
+            let mut f = vec![0xaa, 0xaa, 0xaa, 0x43];
+            f.extend(&data);
+            f.extend([(sum & 0xff) as u8, (sum >> 8) as u8, b',', 0x0d, 0x0a]);
+            f
+        }
+        fn packet(&mut self, code: u8) {
+            match code {
+                protocol::STATUS => self.out.extend(Self::status()),
+                protocol::RCU_ON => {
+                    let mut f = self.call("s");
+                    if crate::menu::screen::rows(&f).concat().contains("STORING DATA") {
+                        f = self.call("a"); // the lab has no timers: finish the save now
+                    }
+                    self.out.extend(f);
+                }
+                k => {
+                    self.call(&format!("p {k:02x}"));
+                    self.out.extend([0xaa, 0xaa, 0xaa, 0x01, k, k]);
+                }
+            }
+        }
+    }
+
+    struct LabPort;
+    impl Read for LabPort {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            let mut g = LAB.lock().unwrap();
+            let l = g.as_mut().unwrap();
+            if l.out.is_empty() {
+                drop(g);
+                std::thread::sleep(Duration::from_millis(2));
+                return Err(std::io::ErrorKind::TimedOut.into());
+            }
+            let n = buf.len().min(l.out.len());
+            for b in buf.iter_mut().take(n) {
+                *b = l.out.pop_front().unwrap();
+            }
+            Ok(n)
+        }
+    }
+    impl Write for LabPort {
+        fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+            let mut g = LAB.lock().unwrap();
+            let l = g.as_mut().unwrap();
+            l.inbuf.extend(b);
+            while l.inbuf.len() >= 6 {
+                if l.inbuf[..4] != [0x55, 0x55, 0x55, 0x01] {
+                    l.inbuf.remove(0);
+                    continue;
+                }
+                let code = l.inbuf[4];
+                l.inbuf.drain(..6);
+                l.packet(code);
+            }
+            Ok(b.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    impl SerialPort for LabPort {
+        fn name(&self) -> Option<String> { Some("LAB".into()) }
+        fn baud_rate(&self) -> serialport::Result<u32> { Ok(115200) }
+        fn data_bits(&self) -> serialport::Result<DataBits> { Ok(DataBits::Eight) }
+        fn flow_control(&self) -> serialport::Result<FlowControl> { Ok(FlowControl::None) }
+        fn parity(&self) -> serialport::Result<Parity> { Ok(Parity::None) }
+        fn stop_bits(&self) -> serialport::Result<StopBits> { Ok(StopBits::One) }
+        fn timeout(&self) -> Duration { Duration::from_millis(10) }
+        fn set_baud_rate(&mut self, _: u32) -> serialport::Result<()> { Ok(()) }
+        fn set_data_bits(&mut self, _: DataBits) -> serialport::Result<()> { Ok(()) }
+        fn set_flow_control(&mut self, _: FlowControl) -> serialport::Result<()> { Ok(()) }
+        fn set_parity(&mut self, _: Parity) -> serialport::Result<()> { Ok(()) }
+        fn set_stop_bits(&mut self, _: StopBits) -> serialport::Result<()> { Ok(()) }
+        fn set_timeout(&mut self, _: Duration) -> serialport::Result<()> { Ok(()) }
+        fn write_request_to_send(&mut self, _: bool) -> serialport::Result<()> { Ok(()) }
+        fn write_data_terminal_ready(&mut self, _: bool) -> serialport::Result<()> { Ok(()) }
+        fn read_clear_to_send(&mut self) -> serialport::Result<bool> { Ok(false) }
+        fn read_data_set_ready(&mut self) -> serialport::Result<bool> { Ok(false) }
+        fn read_ring_indicator(&mut self) -> serialport::Result<bool> { Ok(false) }
+        fn read_carrier_detect(&mut self) -> serialport::Result<bool> { Ok(false) }
+        fn bytes_to_read(&self) -> serialport::Result<u32> { Ok(0) }
+        fn bytes_to_write(&self) -> serialport::Result<u32> { Ok(0) }
+        fn clear(&self, _: ClearBuffer) -> serialport::Result<()> { Ok(()) }
+        fn try_clone(&self) -> serialport::Result<Box<dyn SerialPort>> { Ok(Box::new(LabPort)) }
+        fn set_break(&self) -> serialport::Result<()> { Ok(()) }
+        fn clear_break(&self) -> serialport::Result<()> { Ok(()) }
+    }
+    fn open_lab(_: &str, _: u32) -> serialport::Result<Box<dyn SerialPort>> {
+        Ok(Box::new(LabPort))
+    }
+
+    #[test]
+    fn settings_jobs_through_the_amp_link() {
+        if std::env::var("SPE_LAB").is_err() {
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("spe-amp-lab-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::remove_file(dir.join("ee.json"));
+        let tools = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../tools/menu-settings");
+        let mut child = Command::new("python3")
+            .args(["lab_bridge.py", "0"])
+            .arg(dir.join("ee.json"))
+            .current_dir(tools)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let (tx, rx) = (child.stdin.take().unwrap(), BufReader::new(child.stdout.take().unwrap()));
+        *LAB.lock().unwrap() = Some(Lab { _child: child, tx, rx, out: VecDeque::new(), inbuf: Vec::new() });
+
+        let mut cfg = Config::default();
+        cfg.serial_port = "LAB".into();
+        cfg.amp_protocol = "newer".into();
+        let (feed, mut sub) = broadcast::channel(4096);
+        let out = Arc::new(Out { latest: Mutex::new(String::new()), feed });
+        let host = Host { about: json!({ "version": "test", "local": true }), service: false };
+        let mut amp = Amp::new(cfg, dir.join("config.json"), out.clone(), host);
+        amp.opener = open_lab;
+        let (ctl, crx) = std::sync::mpsc::channel();
+        let h = std::thread::spawn(move || amp.run(crx));
+        let ask = |req: Value| {
+            let (t, r) = oneshot::channel();
+            ctl.send(Ctl::Settings(req, t)).unwrap();
+            r.blocking_recv().unwrap()
+        };
+        let t = Instant::now();
+        while !serde_json::from_str::<Value>(&out.latest.lock().unwrap()).map(|v| v["online"] == true).unwrap_or(false) {
+            assert!(t.elapsed() < Duration::from_secs(5), "amp never came online");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let id = ask(json!({ "action": "identify" }));
+        assert_eq!((id["ok"].as_bool(), id["firmware"].as_str()), (Some(true), Some("09_11_21_B_V3")), "{id}");
+        let backup = ask(json!({ "action": "readAll" }));
+        assert_eq!(backup["ok"], true, "{backup}");
+        let mut progress = 0;
+        while let Ok(m) = sub.try_recv() {
+            if m.contains("settingsProgress") {
+                progress += 1;
+            }
+        }
+        assert!(progress > 10, "progress messages: {progress}");
+        let grid = "SET ANTENNA ON BANK \"A\"";
+        let r = ask(json!({ "action": "apply", "changes": [[grid, "SET 1st ANTENNA ON 20m BAND", "2"], ["MAIN", "KEYBOARD BEEP On/Off", "On"]] }));
+        assert_eq!(r["ok"], true, "{r}");
+        let now = ask(json!({ "action": "read" }));
+        assert_eq!(now["pages"][grid]["SET 1st ANTENNA ON 20m BAND"], "2");
+        let bad = ask(json!({ "action": "apply", "changes": [[grid, "SET 2nd ANTENNA ON 20m BAND", "2"]] }));
+        assert_eq!((bad["ok"].as_bool(), bad["kind"].as_str()), (Some(false), Some("conflict")), "{bad}");
+        let mut b = backup.clone();
+        for k in ["ok", "build"] {
+            b.as_object_mut().unwrap().remove(k);
+        }
+        let r = ask(json!({ "action": "restoreAll", "backup": b }));
+        assert_eq!(r["ok"], true, "{r}");
+        let again = ask(json!({ "action": "readAll" }));
+        assert_eq!(again["scopes"], backup["scopes"]);
+        assert_eq!(again["cat"], backup["cat"]);
+        let _ = h;
+    }
 }

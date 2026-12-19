@@ -7,6 +7,7 @@
 
 pub mod cat;
 pub mod engine;
+pub mod jobs;
 pub mod library;
 pub mod planner;
 pub mod screen;
@@ -89,4 +90,16 @@ pub trait Device {
     fn screen(&mut self) -> Result<Vec<u8>>;
     /// Called while the LCD shows STORING DATA: wait until the save has finished.
     fn after_store(&mut self) -> Result<Vec<u8>>;
+}
+
+impl<D: Device + ?Sized> Device for &mut D {
+    fn press(&mut self, key: u8) -> Result<Vec<u8>> {
+        (**self).press(key)
+    }
+    fn screen(&mut self) -> Result<Vec<u8>> {
+        (**self).screen()
+    }
+    fn after_store(&mut self) -> Result<Vec<u8>> {
+        (**self).after_store()
+    }
 }

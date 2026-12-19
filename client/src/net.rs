@@ -45,6 +45,11 @@ pub struct Shared {
     pub tune_result: Option<(String, bool, Instant)>,
     /// Missed amp replies over the last minute, from the server's counters.
     pub link: Link,
+    /// Amp settings (menu engine): the running job's action, its progress (what, done, total),
+    /// and the last reply (action, JSON).
+    pub settings_busy: Option<String>,
+    pub settings_progress: Option<(String, usize, usize)>,
+    pub settings_reply: Option<(String, Value)>,
 }
 
 /// True when two status messages differ only in the counters (stats, lastSeen).
@@ -139,6 +144,8 @@ enum Req {
     /// Local mode only (a server is asked over HTTP).
     Port(String),
     TempUnit(String),
+    /// Amp settings job (see spe_core::menu::jobs).
+    Settings(Value),
 }
 
 pub struct Net {
@@ -223,6 +230,41 @@ impl Net {
                 let _ = self.req_tx.send(Req::TempUnit(unit.to_string()));
             }
             Target::Server(base) => self.post(base, "temp-unit", json!({ "unit": unit }), "temperature unit not saved", ctx),
+        }
+    }
+
+    /// Start an amp settings job (spe_core::menu::jobs): on the server, or on this app's own amp
+    /// thread in local mode. The reply lands in Shared::settings_reply; progress meanwhile in
+    /// Shared::settings_progress.
+    pub fn settings(&self, req: Value, ctx: &eframe::egui::Context) {
+        let action = req["action"].as_str().unwrap_or("").to_string();
+        {
+            let mut sh = self.shared.lock().unwrap();
+            sh.settings_busy = Some(action.clone());
+            sh.settings_progress = None;
+        }
+        match self.target() {
+            Target::Local => {
+                let _ = self.req_tx.send(Req::Settings(req));
+            }
+            Target::Server(base) => {
+                let (shared, ctx) = (self.shared.clone(), ctx.clone());
+                std::thread::spawn(move || {
+                    // A full restore can take several minutes on a real amp.
+                    let r = ureq::post(&format!("{base}/api/settings")).timeout(Duration::from_secs(20 * 60)).send_json(req);
+                    let v: Value = match r {
+                        Ok(r) => r.into_json().unwrap_or_default(),
+                        Err(ureq::Error::Status(404, _)) => json!({ "ok": false, "error": "this server is too old for amp settings" }),
+                        Err(ureq::Error::Status(_, r)) => r.into_json().unwrap_or_default(),
+                        Err(e) => json!({ "ok": false, "error": e.to_string() }),
+                    };
+                    let mut sh = shared.lock().unwrap();
+                    sh.settings_busy = None;
+                    sh.settings_reply = Some((action, v));
+                    drop(sh);
+                    ctx.request_repaint();
+                });
+            }
         }
     }
 
@@ -335,6 +377,13 @@ impl Session {
                 sh.last_change = Some(chrono::Local::now());
             }
             sh.msg = Some(v);
+        } else if v["type"] == "settingsProgress" {
+            let mut sh = l.shared.lock().unwrap();
+            sh.settings_progress = if v["finished"] == true {
+                None
+            } else {
+                Some((vstr(&v["what"]), v["done"].as_u64().unwrap_or(0) as usize, v["total"].as_u64().unwrap_or(1) as usize))
+            };
         } else if v["type"] == "cmd" && v["ok"] == false {
             let err = v["error"].as_str().unwrap_or("command failed").to_string();
             l.shared.lock().unwrap().flash = Some((err, Instant::now()));
@@ -495,12 +544,21 @@ pub mod local {
                     }
                     Req::Port(p) => ("port".to_string(), Ctl::SwitchPort(p, tx)),
                     Req::TempUnit(u) => ("tempUnit".to_string(), Ctl::TempUnit(u, tx)),
+                    Req::Settings(v) => (format!("settings:{}", v["action"].as_str().unwrap_or("")), Ctl::Settings(v, tx)),
                 };
                 if ctl.send(c).is_ok() {
                     waiting.push((what, reply));
                 }
             }
             waiting.retain_mut(|(what, reply)| match reply.try_recv() {
+                Ok(v) if what.starts_with("settings:") => {
+                    let mut sh = l.shared.lock().unwrap();
+                    sh.settings_busy = None;
+                    sh.settings_reply = Some((what["settings:".len()..].to_string(), v));
+                    drop(sh);
+                    l.ctx.request_repaint();
+                    false
+                }
                 Ok(v) => {
                     if v["ok"] == false {
                         let err = v["error"].as_str().map(String::from).unwrap_or(format!("{what} failed"));
