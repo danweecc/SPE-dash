@@ -613,8 +613,10 @@ Open it from **MENU → KEYS → AMP SETTINGS…**. The web page opens it in a n
 
 ![MENU → KEYS with AMP SETTINGS…](images/web-keys-open.png)
 
-**The amp must be in STANDBY**, not transmitting, and switched on. The dashboard refuses to start
-otherwise, and nothing is sent to the amp.
+**The amp must be switched on and in STANDBY.** Until it is, AMP SETTINGS… is greyed out in the
+MENU, and a line under it says why: the amp is off, it's in OPERATE, or it's a 1K-FA. If the amp
+goes into OPERATE or transmits while the settings are open, the dashboard won't start a job, and
+nothing is sent to the amp.
 
 ### How it reads the settings
 
@@ -655,8 +657,10 @@ Opening the window reads the **CAT settings and the active bank** right away. Th
   antennas, TEMPERATURE AND FANS and so on. Click a page's title to fold it.
 - **Banks**: the amp only shows the pages of the bank that's in use. To read the other bank it has
   to switch to it and back, and the amp saves its bank choice each time (you'll see **STORING**
-  twice). So the other bank is only read when you ask: open its tab and press **READ BANK B**,
-  or press **SAVE BACKUP**. Its settings don't change.
+  twice). So the other bank isn't read when the settings open. **Clicking its tab reads it
+  straight away** (the tab says "not read" until then). **READ BANK B** on that tab and
+  **SAVE BACKUP** read it too. Its settings don't change, only the amp's bank choice is saved and
+  put back.
 
   ![Bank B not read yet](images/web-settings-bank-b.png)
 - If the bank changes, on the amp or through the dashboard, the window reads the new bank by
@@ -737,6 +741,13 @@ after the first settings read. **READ FIRMWARE** reads it on demand (amp in STAN
 
 The app's AMP SETTINGS window works the same way. Backups are listed in it, and RESTORE uses the
 one you pick.
+
+- The window **remembers its position and size** and opens there next time.
+- **On Windows, both the main window and the settings window are kept on screen.** When either
+  opens, it's moved fully onto the nearest screen, clear of the taskbar. So if you go from two
+  monitors to one, a window saved on the missing monitor comes back onto the one you have. On a
+  Mac, macOS does this itself. (The web page opens in a browser tab, so the browser decides
+  where.)
 
 | Settings window | Bank not read yet |
 | --- | --- |
