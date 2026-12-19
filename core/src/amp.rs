@@ -957,7 +957,7 @@ impl Amp {
         };
         let mut fw = self.menu_firmware.take().filter(|(m, _)| *m == model).map(|(_, f)| f);
         let started = Instant::now();
-        let v = crate::menu::jobs::run(AmpDev { amp: self, frame: Vec::new(), keys: 0 }, &req, &mut fw, progress);
+        let mut v = crate::menu::jobs::run(AmpDev { amp: self, frame: Vec::new(), keys: 0 }, &req, &mut fw, progress);
         self.menu_firmware = fw.map(|f| (model, f));
         log!(
             "settings: {} in {:.1} s{}",
@@ -966,6 +966,13 @@ impl Amp {
             v["error"].as_str().map(|e| format!(": {e}")).unwrap_or_default()
         );
         self.send_all(json!({ "type": "settingsProgress", "done": 1, "total": 1, "finished": true }));
+        // The job stopped because nothing answered (power cut, cable pulled): show the amp offline
+        // now instead of after the watchdog's delay, so a new job is refused at once.
+        if v["ok"] != true && self.last_seen_at.is_some_and(|t| t.elapsed() > Duration::from_millis(1000)) {
+            self.set_offline();
+            let e = format!("{} (the amp stopped answering: power or cable?)", v["error"].as_str().unwrap_or("stopped"));
+            v["error"] = json!(e);
+        }
         self.parser = Parser::default();
         self.schedule_poll(Some(0));
         self.broadcast_status();
