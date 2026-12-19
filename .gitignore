@@ -20,3 +20,6 @@ server-url.txt
 Thumbs.db
 *conflicted copy*
 *.tmp
+
+# Test builds handed out for trying a branch (not part of the repo)
+test-builds/
