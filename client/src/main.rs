@@ -167,6 +167,8 @@ struct App {
     dark_applied: Option<bool>,
     shot: Option<(String, Instant, bool)>,
     menu_tab: usize,
+    /// MENU drop-down was open last frame (the MENU button is lit while it is).
+    menu_open: bool,
 }
 
 impl App {
@@ -215,6 +217,7 @@ impl App {
             dark_applied: None,
             shot: a.screenshot.map(|f| (f, Instant::now(), false)),
             menu_tab: 0,
+            menu_open: false,
         }
     }
 
@@ -707,9 +710,39 @@ impl eframe::App for App {
                         self.prefs.sound = !on;
                         self.settings.sound.store(!on, Ordering::Relaxed);
                     }
-                    let mb = egui::Button::new(RichText::new("MENU").size(fs).color(p.text).family(bold()))
-                        .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line)).min_size(Vec2::new(0.0, hb));
-                    egui::menu::menu_custom_button(ui, mb, |ui| self.menu(ui, &p, d, port_open, live, (&temp_setting, &temp_unit)));
+                    let (mfg, mbg, mln) = if self.menu_open { (p.text, p.on_bg, p.blue) } else { (p.text, p.panel2, p.line) };
+                    let mb = egui::Button::new(RichText::new("MENU").size(fs).color(mfg).family(bold()))
+                        .fill(mbg).stroke(Stroke::new(1.0_f32, mln)).min_size(Vec2::new(0.0, hb));
+                    // The drop-down must stand out from the dashboard: give it a blue edge and a
+                    // deep shadow (egui draws it with the context style, so swap that in just for it).
+                    let saved = ctx.style();
+                    ctx.style_mut(|s| {
+                        s.visuals.window_fill = p.panel;
+                        s.visuals.window_stroke = Stroke::new(1.5_f32, p.blue);
+                        s.visuals.popup_shadow = egui::Shadow {
+                            offset: [0, 8],
+                            blur: 28,
+                            spread: 2,
+                            color: Color32::from_black_alpha(if dark { 200 } else { 90 }),
+                        };
+                    });
+                    // (egui's `inner` is only Some on the frame the menu closes, so note it ourselves.)
+                    let mut open = false;
+                    egui::menu::menu_custom_button(ui, mb, |ui| {
+                        open = true;
+                        self.menu(ui, &p, d, port_open, live, (&temp_setting, &temp_unit))
+                    });
+                    ctx.set_style(saved);
+                    if open {
+                        // Dim the dashboard behind the open drop-down (a layer between the panels and the pop-up).
+                        let dim = Color32::from_black_alpha(if dark { 150 } else { 130 });
+                        ctx.layer_painter(egui::LayerId::new(egui::Order::Middle, egui::Id::new("menu_dim")))
+                            .rect_filled(ctx.screen_rect(), 0.0, dim);
+                    }
+                    if open != self.menu_open {
+                        self.menu_open = open;
+                        ctx.request_repaint();
+                    }
                     let operate = st["operate"] == true;
                     let (t, fg, bg) = if !has_st {
                         ("—", p.dim, p.panel2)
