@@ -451,7 +451,7 @@ impl AmpSettings {
             }
         });
         ui.label(
-            RichText::new("The amp must be in STANDBY. Opening reads CAT and the active bank (about 20 s); nothing is saved on the amp; keys are pressed on the amp while it runs.")
+            RichText::new("Opening reads CAT and the active bank (about 20 s); nothing is saved on the amp; keys are pressed on the amp while it runs.")
                 .small()
                 .weak(),
         );
