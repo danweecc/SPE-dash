@@ -626,7 +626,7 @@ dependencies = [
 
 [[package]]
 name = "spe-core"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "indexmap",
  "serde",
@@ -637,7 +637,7 @@ dependencies = [
 
 [[package]]
 name = "spe-server"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "axum",
  "include_dir",
