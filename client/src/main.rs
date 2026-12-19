@@ -1145,7 +1145,14 @@ impl eframe::App for App {
             .frame(Frame::new().fill(p.panel).inner_margin(Margin::symmetric((d.pad + 2.0) as i8, (d.pad * 0.6) as i8)))
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing = Vec2::new(d.gap * 0.6, d.gap * 0.5);
-                ui.horizontal_wrapped(|ui| {
+                // COMPACT and SMALL: the power key keeps the top right corner; the rest wraps
+                // in the width left of it.
+                let key = Vec2::new(d.hdr_btn_h + 6.0, d.hdr_btn_h);
+                let full_w = ui.available_width();
+                let wrap_w = if compact { full_w - key.x - d.gap } else { full_w };
+                ui.horizontal_top(|ui| {
+                ui.allocate_ui_with_layout(Vec2::new(wrap_w, 0.0), Layout::left_to_right(Align::Center).with_main_wrap(true), |ui| {
+                    ui.set_max_width(wrap_w);
                     // SMALL: just the model ("1.3K-FA"), the rest is on every SPE amp.
                     let t = if small { title.strip_prefix("SPE EXPERT ").unwrap_or(&title) } else { &title };
                     ui.label(RichText::new(t).size(d.font).color(p.text).family(bold()));
@@ -1296,15 +1303,18 @@ impl eframe::App for App {
                     let tx = live && st["tx"] == true;
                     chip(ui, if st["tx"] == true { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
                         if tx { p.red } else { p.panel2 }, d.font, if compact { 0.0 } else { 50.0 }, hb, false);
-                    if compact {
-                        // COMPACT and SMALL have no key panel: the amp's power is this toggle, last in the row (OFF asks first).
+                });
+                if compact {
+                    // COMPACT and SMALL have no key panel: the amp's power is this toggle (OFF asks first).
+                    ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
                         let (fg, bg, ln) = if live { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
-                        let r = power_key(ui, Vec2::new(hb + 6.0, hb), fg, bg, ln, port_open)
+                        let r = power_key(ui, key, fg, bg, ln, port_open)
                             .on_hover_text(if live { "Amp is on (click: SWITCH OFF)" } else { "Amp is off (click: POWER ON)" });
                         if r.clicked() {
                             if live { self.confirm_off = true } else { self.net.send("power_on") }
                         }
-                    }
+                    });
+                }
                 });
             })
             .response
