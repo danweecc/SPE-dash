@@ -61,6 +61,8 @@ button.warn.tuning { background: var(--warn-bg); border-color: var(--warn-line);
 .banner.warn { background: var(--warn-bg); color: var(--amber-ink); }
 .banner.ok { background: var(--ok-bg); color: var(--green-ink); }
 .banner.alarm { background: var(--alarm-bg); color: #fff; animation: blink 1s steps(2) infinite; }
+.banner.alarm-kept { background: var(--alarm-bg); color: #fff; }
+.banner.kept { cursor: pointer; }
 .hidden { display: none; }
 @keyframes blink { 50% { opacity: .7; } }
 

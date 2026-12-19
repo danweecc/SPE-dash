@@ -91,6 +91,14 @@ window.SpeSound = (() => {
       if (!playable(force)) return;
       [0, 0.15, 0.3].forEach((at) => tone(660, at, 0.09, 0.18));
     },
+    // Fast high-low siren, four times: the amp reported an alarm.
+    alarm(force) {
+      if (!playable(force)) return;
+      for (let i = 0; i < 4; i++) {
+        tone(1568, i * 0.24, 0.1, 0.2);
+        tone(1047, i * 0.24 + 0.12, 0.1, 0.2);
+      }
+    },
     // Two-tone pair: high SWR (repeated by the caller while the condition lasts).
     warn(force) {
       if (!playable(force)) return;
