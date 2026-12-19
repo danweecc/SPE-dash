@@ -400,7 +400,10 @@ impl Session {
             sh.settings_progress = if v["finished"] == true {
                 None
             } else {
-                Some((vstr(&v["what"]), v["done"].as_u64().unwrap_or(0) as usize, v["total"].as_u64().unwrap_or(1) as usize))
+                // Another window's job still running ahead of ours (ours waits in line behind it).
+                let other = v["action"].as_str().is_some_and(|a| sh.settings_busy.as_deref().is_some_and(|b| b != a));
+                let what = if other { format!("finishing a job started elsewhere: {}", vstr(&v["what"])) } else { vstr(&v["what"]) };
+                Some((what, v["done"].as_u64().unwrap_or(0) as usize, v["total"].as_u64().unwrap_or(1) as usize))
             };
         } else if v["type"] == "cmd" && v["ok"] == false {
             let err = v["error"].as_str().unwrap_or("command failed").to_string();

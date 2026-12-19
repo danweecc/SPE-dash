@@ -171,6 +171,8 @@ struct App {
     amp_settings: amp_settings::AmpSettings,
     /// When the last flash message appeared, so each new refusal or error is heard once.
     flash_heard: Option<Instant>,
+    /// When closing was held back because a settings job was running in local mode.
+    close_held: Option<Instant>,
 }
 
 impl App {
@@ -221,6 +223,7 @@ impl App {
             menu_tab: 0,
             amp_settings: Default::default(),
             flash_heard: None,
+            close_held: None,
         }
     }
 
@@ -265,7 +268,7 @@ impl App {
             });
             // Read, change, back up and restore the amp's SET/CAT settings in a window of its own.
             if button(ui, "AMP SETTINGS…", bw * 5.0 + g * 3.0, bh, fs, p.text, p.panel2, p.line, true, d.radius) {
-                self.amp_settings.open = true;
+                self.amp_settings.open_window();
                 ui.close_menu();
             }
         } else if self.menu_tab == 1 {
@@ -555,6 +558,18 @@ impl eframe::App for App {
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.amp_settings.show(ctx, &self.net);
+        // In local mode a settings job runs inside this app: quitting would stop it halfway, with
+        // the amp left in a menu and possibly half its changes made. Hold the first close back and
+        // say so; a second close within 10 s quits anyway. (Through a server the job carries on.)
+        if ctx.input(|i| i.viewport().close_requested()) && matches!(self.net.target(), Target::Local) {
+            let busy = self.net.shared.lock().unwrap().settings_busy.clone();
+            if busy.is_some() && self.close_held.is_none_or(|t| t.elapsed() > Duration::from_secs(10)) {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                self.close_held = Some(Instant::now());
+                self.net.shared.lock().unwrap().flash =
+                    Some(("Amp settings job still running: closing now stops it halfway. Wait, or close again to quit anyway.".into(), Instant::now()));
+            }
+        }
         // Theme: AUTO follows the system (egui gets the OS theme and its changes).
         let dark = match self.prefs.theme.as_str() {
             "dark" => true,

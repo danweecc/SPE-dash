@@ -21,6 +21,8 @@ type Key = (String, String, String); // (scope, page, stop)
 #[derive(Default)]
 pub struct AmpSettings {
     pub open: bool,
+    /// Read the amp as soon as the window can (set each time the window is opened).
+    want_read: bool,
     backup: Option<Backup>,
     lib: Option<Library>,
     edits: BTreeMap<Key, String>,
@@ -283,6 +285,14 @@ impl AmpSettings {
         }
     }
 
+    /// Open the window; it reads the amp's settings straight away.
+    pub fn open_window(&mut self) {
+        if !self.open {
+            self.open = true;
+            self.want_read = true;
+        }
+    }
+
     pub fn show(&mut self, ctx: &egui::Context, net: &Net) {
         if !self.open {
             return;
@@ -300,8 +310,16 @@ impl AmpSettings {
             }
             self.on_reply(&action, v);
         }
+        // Each time the window opens, read the amp first. If a job is still running (the window was
+        // closed and opened again while it ran), wait for it and read afterwards.
+        if self.want_read && busy.is_none() {
+            self.want_read = false;
+            let unlock = self.allow_unlock;
+            self.start(net, ctx, json!({ "action": "readAll", "allowUnlock": unlock }));
+            return self.show(ctx, net);
+        }
         let id = egui::ViewportId::from_hash_of("spe-amp-settings");
-        let vb = egui::ViewportBuilder::default().with_title("SPE Dash: amp settings").with_inner_size([640.0, 720.0]);
+        let vb = egui::ViewportBuilder::default().with_title("SPE Dash: amp settings").with_inner_size([544.0, 720.0]);
         ctx.show_viewport_immediate(id, vb, |ctx, _| {
             if ctx.input(|i| i.viewport().close_requested()) {
                 self.open = false;
@@ -326,7 +344,7 @@ impl AmpSettings {
             }
         });
         ui.label(
-            RichText::new("The amp must be in STANDBY. A full read takes about 25 s (both banks and CAT); keys are pressed on the amp while it runs.")
+            RichText::new("The amp must be in STANDBY. A full read takes about 40 s (both banks and CAT); keys are pressed on the amp while it runs.")
                 .small()
                 .weak(),
         );
@@ -339,6 +357,7 @@ impl AmpSettings {
             let verb = match action {
                 "readAll" | "read" => "Reading",
                 "apply" => "Applying",
+                "applyCat" => "Writing CAT",
                 "restoreAll" => "Restoring",
                 _ => "Working",
             };
@@ -389,7 +408,7 @@ impl AmpSettings {
             }
         });
         let Some(b) = self.backup.clone() else {
-            ui.label("Press READ SETTINGS to load the amp's settings.");
+            ui.label(if busy.is_some() { "Reading the amp's settings…" } else { "Press READ SETTINGS to load the amp's settings." });
             return;
         };
         let two = b.model == "2K-FA";

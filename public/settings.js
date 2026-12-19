@@ -53,7 +53,11 @@
       p.hidden = false;
       p.max = m.total || 1;
       p.value = m.done || 0;
-      note(`${busy === 'apply' ? 'Applying' : busy === 'restoreAll' ? 'Restoring' : 'Reading'}: ${m.what} (${m.done}/${m.total})`, true);
+      const act = m.action || busy;
+      const verb = { apply: 'Applying', applyCat: 'Writing CAT', restoreAll: 'Restoring' }[act] || 'Reading';
+      // A job started earlier (this page reloaded, or another window) is still running: ours waits for it.
+      const other = busy && m.action && m.action !== busy ? 'Finishing a job started earlier, then reading. ' : '';
+      note(`${other}${verb}: ${m.what} (${m.done}/${m.total})`, true);
     };
     ws.onclose = () => setTimeout(connect, 2000);
   }
@@ -272,7 +276,7 @@
     $('others').textContent = others ? `${others} more on the other ${two() ? 'input' : 'bank'}` : '';
   }
 
-  $('read').addEventListener('click', async () => {
+  async function readAll() {
     const v = await ask({ action: 'readAll', allowUnlock: $('unlock').checked, choices: true });
     if (!v) return;
     choices = v.choices || {};
@@ -284,7 +288,8 @@
     scope = backup.active in backup.scopes ? backup.active : Object.keys(backup.scopes)[0];
     note('Settings read. Change values below, then APPLY.', true);
     render();
-  });
+  }
+  $('read').addEventListener('click', readAll);
 
   $('apply').addEventListener('click', async () => {
     const mine = Object.entries(edits).filter(([x]) => x.split('\u0000')[0] === scope);
@@ -370,4 +375,6 @@
 
   connect();
   render();
+  // Read as soon as the page opens, so it always starts from what the amp really has.
+  readAll();
 })();

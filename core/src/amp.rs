@@ -951,8 +951,10 @@ impl Amp {
         self.pending = None;
         self.poll_at = None;
         let out = self.out.clone();
+        // The action goes with each message, so a window opened while a job runs can say what it is.
+        let action = req["action"].as_str().unwrap_or("").to_string();
         let progress = move |what: &str, done: usize, total: usize| {
-            let msg = json!({ "type": "settingsProgress", "what": what, "done": done, "total": total });
+            let msg = json!({ "type": "settingsProgress", "action": action, "what": what, "done": done, "total": total });
             let _ = out.feed.send(msg.to_string());
         };
         let mut fw = self.menu_firmware.take().filter(|(m, _)| *m == model).map(|(_, f)| f);
