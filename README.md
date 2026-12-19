@@ -189,6 +189,14 @@ without an amplifier, run the demo server, `node tools/mock-server.js tx` (after
 and open `http://localhost:8099`. More in the manual's
 [Building from source](docs/MANUAL.md#building-from-source) section.
 
+## Offline menu emulator
+
+[SPE Menu Lab](tools/menu-lab/) lets you explore the CAT and SET menus, inspect
+1K-FA STATUS packets and compare virtual EEPROM changes without connecting an
+amplifier. The 1K-FA uses behavioral models. Other models require a matching
+local firmware image for live replay. The [changelog](tools/menu-lab/CHANGELOG.md)
+tracks the tool separately from SPE-dash.
+
 ## Acknowledgements
 
 This project relies on these documents, programs and projects:

@@ -1,0 +1,17 @@
+__pycache__/
+firmware/
+*.pk[1234]
+*.zip
+!evidence.zip
+*.bin
+!spe-font.bin
+!samples1k/*.bin
+*.json
+!legacy.json
+!builds.json
+!graph[0-9].json
+!graph10.json
+!samples1k/*.json
+*.sha256
+results/
+replay/
