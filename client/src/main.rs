@@ -184,6 +184,8 @@ struct App {
     fitted: bool,
     /// MENU drop-down was open last frame (the MENU button is lit while it is).
     menu_open: bool,
+    /// The amp's current alarm or warning text, hidden with a click until it changes.
+    banner_hidden: Option<String>,
 }
 
 impl App {
@@ -238,6 +240,7 @@ impl App {
             info_note: String::new(),
             fitted: false,
             menu_open: false,
+            banner_hidden: None,
         }
     }
 
@@ -940,43 +943,60 @@ impl eframe::App for App {
         // ---------- banner: alarm / warning / command error ----------
         // The latest alarm or trip kept by the server stays until dismissed with a click: the amp
         // may have reported it for a moment only.
+        // Any banner goes away with a click anywhere on it. The amp's current alarm or warning
+        // stays hidden until its text changes.
         let ev = &msg["alarmEvent"];
         let kept = (ws_up && ev["at"].as_u64().is_some_and(|at| at > self.prefs.alarm_seen)).then(|| alarm_texts(ev));
-        let mut kept_shown = false;
+        let live_text = |k: &str, label: &str| {
+            let t = vstr(&st[k]);
+            (live && !t.is_empty()).then(|| format!("{label}: {t}"))
+        };
+        let (live_alarm, live_warn) = (live_text("alarmText", "ALARM"), live_text("warningText", "WARNING"));
+        if self.banner_hidden.as_ref().is_some_and(|h| Some(h) != live_alarm.as_ref() && Some(h) != live_warn.as_ref()) {
+            self.banner_hidden = None;
+        }
+        let shown = |t: &Option<String>| t.clone().filter(|t| self.banner_hidden.as_ref() != Some(t));
+        enum Kind {
+            Flash,
+            Live,
+            Kept,
+            Tune,
+        }
         let banner = if let Some(f) = &flash {
-            Some((f.clone(), p.amber_ink, p.warn_bg))
-        } else if live && !vstr(&st["alarmText"]).is_empty() {
-            Some((format!("ALARM: {}", vstr(&st["alarmText"])), Color32::WHITE, p.alarm_bg))
+            Some((Kind::Flash, f.clone(), p.amber_ink, p.warn_bg))
+        } else if let Some(t) = shown(&live_alarm) {
+            Some((Kind::Live, t, Color32::WHITE, p.alarm_bg))
         } else if let Some((line, _)) = &kept {
-            kept_shown = true;
             let alarm = ev["kind"] == "alarm";
-            Some((format!("{line}  ×"), if alarm { Color32::WHITE } else { p.amber_ink }, if alarm { p.alarm_bg } else { p.warn_bg }))
+            Some((Kind::Kept, format!("{line}  ×"), if alarm { Color32::WHITE } else { p.amber_ink }, if alarm { p.alarm_bg } else { p.warn_bg }))
         } else if let Some((t, ok)) = &tune_result {
-            Some((t.clone(), if *ok { p.green_ink } else { p.amber_ink }, if *ok { p.ok_bg } else { p.warn_bg }))
-        } else if live && !vstr(&st["warningText"]).is_empty() {
-            Some((format!("WARNING: {}", vstr(&st["warningText"])), p.amber_ink, p.warn_bg))
+            Some((Kind::Tune, t.clone(), if *ok { p.green_ink } else { p.amber_ink }, if *ok { p.ok_bg } else { p.warn_bg }))
+        } else if let Some(t) = shown(&live_warn) {
+            Some((Kind::Live, t, p.amber_ink, p.warn_bg))
         } else {
             None
         };
-        if let Some((text, fg, bg)) = banner {
-            used_h += egui::TopBottomPanel::top("banner")
+        if let Some((kind, text, fg, bg)) = banner {
+            let r = egui::TopBottomPanel::top("banner")
                 .frame(Frame::new().fill(bg).inner_margin(Margin::symmetric(8, (d.pad * 0.5) as i8)))
                 .show(ctx, |ui| {
-                    ui.vertical_centered(|ui| {
-                        let label = egui::Label::new(RichText::new(text).size(d.font).color(fg).family(bold()));
-                        if let (true, Some((_, details))) = (kept_shown, &kept) {
-                            let r = ui.add(label.sense(egui::Sense::click())).on_hover_text(format!("{details}\n\nClick to dismiss"));
-                            if r.clicked() {
-                                self.prefs.alarm_seen = ev["at"].as_u64().unwrap_or(0);
-                            }
-                        } else {
-                            ui.add(label);
-                        }
-                    });
+                    ui.vertical_centered(|ui| ui.add(egui::Label::new(RichText::new(&text).size(d.font).color(fg).family(bold())).selectable(false)));
                 })
-                .response
-                .rect
-                .height();
+                .response;
+            used_h += r.rect.height();
+            let tip = match (&kind, &kept) {
+                (Kind::Kept, Some((_, details))) => format!("{details}\n\nClick to dismiss"),
+                _ => "Click to dismiss".into(),
+            };
+            let r = r.interact(egui::Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(tip);
+            if r.clicked() {
+                match kind {
+                    Kind::Flash => self.net.shared.lock().unwrap().flash = None,
+                    Kind::Tune => self.net.shared.lock().unwrap().tune_result = None,
+                    Kind::Kept => self.prefs.alarm_seen = ev["at"].as_u64().unwrap_or(0),
+                    Kind::Live => self.banner_hidden = Some(text),
+                }
+            }
         }
 
         // ---------- footer ----------

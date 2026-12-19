@@ -866,7 +866,7 @@ impl Tune {
                     note("TUNE CANCELLED")
                 } else {
                     // The amp drops the armed state ~3 s after arming without a carrier.
-                    ev("TUNE TIMED OUT: NO SIGNAL RECEIVED", false, true)
+                    ev("TUNE TIMED OUT: NO CARRIER DETECTED", false, true)
                 };
                 *self = Tune { led_mode: true, ..Default::default() };
                 r
@@ -986,12 +986,12 @@ mod tests {
 
     // Captured: LED on 11:42:07.9, off by itself 11:42:11.0, no key, no TX.
     #[test]
-    fn led_armed_timeout_is_no_signal() {
+    fn led_armed_timeout_is_no_carrier() {
         let mut t = Tune::default();
         t.on_key();
         t.on_status(&led(false, 0.0, 0.0, Some(true)), 2.0);
         let e = t.on_status(&led(false, 0.0, 0.0, Some(false)), 2.0).unwrap();
-        assert!(!e.quiet && !e.ok && e.text.contains("NO SIGNAL"), "{e:?}");
+        assert!(!e.quiet && !e.ok && e.text.contains("NO CARRIER"), "{e:?}");
     }
 
     #[test]
