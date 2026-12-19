@@ -21,6 +21,10 @@ type Key = (String, String, String); // (scope, page, stop)
 #[derive(Default)]
 pub struct AmpSettings {
     pub open: bool,
+    /// Window position and size [x, y, w, h], kept in the app's settings.
+    pub win: Option<[f32; 4]>,
+    /// Checked to be fully on screen since it opened.
+    fitted: bool,
     /// Read the amp as soon as the window can (set each time the window is opened).
     want_read: bool,
     backup: Option<Backup>,
@@ -343,6 +347,7 @@ impl AmpSettings {
         if !self.open {
             self.open = true;
             self.want_read = true;
+            self.fitted = false;
         }
     }
 
@@ -397,8 +402,19 @@ impl AmpSettings {
             }
         }
         let id = egui::ViewportId::from_hash_of("spe-amp-settings");
-        let vb = egui::ViewportBuilder::default().with_title("SPE Dash: amp settings").with_inner_size([544.0, 720.0]);
+        let mut vb = egui::ViewportBuilder::default().with_title("SPE Dash: amp settings").with_inner_size([544.0, 720.0]);
+        if let Some([x, y, w, h]) = self.win {
+            vb = vb.with_position([x, y]).with_inner_size([w.max(300.0), h.max(200.0)]);
+        }
         ctx.show_viewport_immediate(id, vb, |ctx, _| {
+            if !self.fitted {
+                self.fitted = crate::onscreen::fit(ctx);
+            }
+            // Remember where the window is, so it opens there next time.
+            let (outer, inner) = ctx.input(|i| (i.viewport().outer_rect, i.viewport().inner_rect));
+            if let (Some(o), Some(r)) = (outer, inner) {
+                self.win = Some([o.min.x, o.min.y, r.width(), r.height()]);
+            }
             if ctx.input(|i| i.viewport().close_requested()) {
                 self.open = false;
             }
@@ -510,16 +526,21 @@ impl AmpSettings {
             for s in Self::all_scopes(&b) {
                 let label = if two { format!("INPUT {s}") } else { format!("BANK {s}") };
                 let label = if s == b.active { format!("{label} (active)") } else if !b.scopes.contains_key(s) { format!("{label} (not read)") } else { label };
-                ui.selectable_value(&mut self.scope, s.to_string(), label);
+                // Picking a bank that hasn't been read reads it straight away.
+                if ui.selectable_value(&mut self.scope, s.to_string(), label).clicked() && idle && !b.scopes.contains_key(s) {
+                    self.read_scope(net, &ctx, s);
+                }
             }
         });
         let scope = self.scope.clone();
         let Some(pages) = b.scopes.get(&scope) else {
             let name = self.scope_name(&scope);
             let cap = if two { format!("Input {scope}") } else { format!("Bank {scope}") };
-            ui.label(format!(
-                "{cap} hasn't been read. Reading it switches the amp to {name} and back; the amp saves its bank choice each time (STORING shows twice). Its settings don't change."
-            ));
+            ui.label(if busy.is_some() {
+                format!("Reading {name}: the amp switches to it and back, and saves its bank choice each time (STORING shows twice). Its settings don't change.")
+            } else {
+                format!("{cap} hasn't been read. Reading it switches the amp to {name} and back; the amp saves its bank choice each time (STORING shows twice). Its settings don't change.")
+            });
             if ui.add_enabled(idle, egui::Button::new(format!("READ {}", name.to_uppercase()))).clicked() {
                 self.read_scope(net, &ctx, &scope);
             }

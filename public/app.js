@@ -159,6 +159,14 @@
       `last change ${lastChange} · ` +
       (m.server ? `server ${m.server.version}` : 'Node.js server');
     renderInfo(m);
+    // AMP SETTINGS only with the amp on and in STANDBY: its menus don't open in OPERATE.
+    const why = !live ? 'needs the amp switched on' : (m.protocol || '').startsWith('1K') ? 'not available for the 1K-FA'
+      : st.tx || st.operate ? 'put the amp in STANDBY first' : '';
+    $('settingsLink').classList.toggle('off', !!why);
+    $('settingsLink').setAttribute('aria-disabled', String(!!why));
+    $('settingsLink').tabIndex = why ? -1 : 0;
+    $('settingsWhy').hidden = !why;
+    $('settingsWhy').textContent = why ? `AMP SETTINGS: ${why}` : '';
     $('foot').title = m.server ? `spe-server ${m.server.version}, built ${m.server.built}` : 'Old Node.js server (server.js)';
 
     if (!st) return;
