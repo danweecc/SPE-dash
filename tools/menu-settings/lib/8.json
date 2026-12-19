@@ -986,30 +986,5 @@
     "kind": "commit"
    }
   ]
- },
- "rules": {
-  "modes": [
-   "COMBINER MODE",
-   "REMOTE ANTENNA SWITCH",
-   "SO2R MATRIX ANTENNA SWITCH"
-  ],
-  "hides": {
-   "REMOTE ANTENNA SWITCH": [
-    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\""
-   ],
-   "SO2R MATRIX ANTENNA SWITCH": [
-    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\""
-   ],
-   "COMBINER MODE": [
-    "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\""
-   ]
-  },
-  "single": [
-   {
-    "page": "RX-ALSO/RX-ONLY ANTENNA ON BANK \"A\"",
-    "value": "RX Only"
-   }
-  ],
-  "config_page": "OTHER SETTINGS"
  }
 }
