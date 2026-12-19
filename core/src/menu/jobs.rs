@@ -67,20 +67,40 @@ fn changes_from(v: &Value) -> std::result::Result<Changes, String> {
     Ok(c)
 }
 
+/// What SYSTEM INFO told us about the amp (kept between requests).
+#[derive(Clone, Debug, Default)]
+pub struct Ident {
+    pub firmware: String,
+    /// The SYSTEM INFO screen's text rows (model, firmware, series, IP address).
+    pub info: Vec<String>,
+}
+
+impl Ident {
+    /// Model, firmware, series and IP address as shown on SYSTEM INFO.
+    pub fn json(&self) -> Value {
+        let rows: Vec<&str> = self.info.iter().map(|r| r.trim()).filter(|r| !r.is_empty()).collect();
+        let model = rows.iter().find(|r| r.starts_with("EXPERT")).map(|r| r.to_string());
+        let series = rows.iter().find(|r| r.to_lowercase().contains("series")).map(|r| r.to_string());
+        let ip = rows.iter().find_map(|r| r.strip_prefix("IP ADDR:")).map(|r| r.trim().to_string())
+            .map(|ip| if ip == "0.0.0.0" { "not set".to_string() } else { ip });
+        json!({ "firmware": self.firmware, "model": model, "series": series, "ip": ip })
+    }
+}
+
 /// Run one request. `firmware` caches the identified firmware between requests (cleared by
 /// identify with refresh, or when the amp changes).
-pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<String>, progress: impl FnMut(&str, usize, usize) + Send + 'static) -> Value {
+pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<Ident>, progress: impl FnMut(&str, usize, usize) + Send + 'static) -> Value {
     let action = req["action"].as_str().unwrap_or("");
     let allow_unlock = req["allowUnlock"].as_bool().unwrap_or(false);
     if action == "identify" && req["refresh"].as_bool().unwrap_or(false) {
         *firmware = None;
     }
-    let lib = match firmware.as_deref().and_then(Library::for_firmware) {
+    let lib = match firmware.as_ref().and_then(|f| Library::for_firmware(&f.firmware)) {
         Some(lib) => lib,
         None => {
             match identify(&mut dev) {
-                Ok((lib, _)) => {
-                    *firmware = Some(lib.firmware.clone());
+                Ok((lib, info)) => {
+                    *firmware = Some(Ident { firmware: lib.firmware.clone(), info: info.into_iter().take(6).collect() });
                     lib
                 }
                 Err(e) => return err(e),
@@ -92,7 +112,7 @@ pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<String>, pr
     e.log = Box::new(|m| crate::log!("settings: {m}"));
     e.progress = Box::new(progress);
     let out: Result<Value> = match action {
-        "identify" => Ok(json!({})),
+        "identify" => Ok(json!({ "info": firmware.as_ref().map(|f| f.json()) })),
         "read" => e.read().map(|s| serde_json::to_value(s).unwrap()),
         "readAll" => e.read_all(allow_unlock).map(|s| {
             let mut v = serde_json::to_value(s).unwrap();

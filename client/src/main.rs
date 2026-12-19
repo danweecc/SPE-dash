@@ -173,6 +173,8 @@ struct App {
     flash_heard: Option<Instant>,
     /// When closing was held back because a settings job was running in local mode.
     close_held: Option<Instant>,
+    /// MENU > INFO: why READ FIRMWARE failed.
+    info_note: String,
 }
 
 impl App {
@@ -224,6 +226,7 @@ impl App {
             amp_settings: Default::default(),
             flash_heard: None,
             close_held: None,
+            info_note: String::new(),
         }
     }
 
@@ -237,10 +240,10 @@ impl App {
         let en = |c: &str| port_open && live && !c.is_empty();
         let (bw, bh, fs) = (62.0, d.btn_h.max(26.0), d.small + 1.5);
         ui.horizontal(|ui| {
-            for (i, t) in ["KEYS", "AUDIO", "SERVER"].into_iter().enumerate() {
+            for (i, t) in ["KEYS", "AUDIO", "SERVER", "INFO"].into_iter().enumerate() {
                 let on = self.menu_tab == i;
                 let (fg, fill, line) = if on { (p.text, p.panel2, p.hover_line) } else { (p.dim, p.panel, p.line) };
-                if button(ui, t, 106.0, bh, fs, fg, fill, line, true, d.radius) {
+                if button(ui, t, 78.5, bh, fs, fg, fill, line, true, d.radius) {
                     self.menu_tab = i;
                 }
             }
@@ -305,7 +308,7 @@ impl App {
                     }
                 }
             });
-        } else {
+        } else if self.menu_tab == 2 {
             ui.label(RichText::new("Amp connection").size(fs).color(p.dim));
             ui.horizontal(|ui| {
                 for (label, local) in [("SERVER", false), ("LOCAL PORT", true)] {
@@ -360,7 +363,97 @@ impl App {
                     }
                 }
             });
+        } else {
+            self.info_tab(ui, p, d, live, fs, bh);
         }
+    }
+
+    /// MENU > INFO: what we know about this amp. Firmware and series come from SYSTEM INFO, read
+    /// the first time amp settings are used (or with READ FIRMWARE).
+    fn info_tab(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, live: bool, fs: f32, bh: f32) {
+        let (m, busy) = {
+            let mut sh = self.net.shared.lock().unwrap();
+            if sh.settings_reply.as_ref().is_some_and(|(a, _)| a == "identify") {
+                let (_, v) = sh.settings_reply.take().unwrap();
+                self.info_note = if v["ok"] == true { String::new() } else { format!("Not read: {}", v["error"].as_str().unwrap_or("failed")) };
+            }
+            (sh.msg.clone().unwrap_or_default(), sh.settings_busy.clone())
+        };
+        let st = &m["status"];
+        let pr = &st["profile"];
+        let ai = &m["ampInfo"];
+        let u = m["tempUnit"].as_str().map(|u| format!("°{u}")).unwrap_or_default();
+        let s = |v: &Value| v.as_str().filter(|x| !x.is_empty()).map(String::from);
+        let n = |v: &Value| v.as_u64().map(|x| x.to_string());
+        let rows: Vec<(&str, Option<String>)> = vec![
+            ("Model", s(&pr["name"]).or_else(|| s(&ai["model"]))),
+            ("Firmware", if ai.is_null() { Some("not read yet".into()) } else { s(&ai["firmware"]) }),
+            ("Series", s(&ai["series"])),
+            ("Amp IP address", s(&ai["ip"])),
+            (
+                "Power levels",
+                pr["levelWatts"].is_object().then(|| ["L", "M", "H"].map(|k| format!("{k} {} W", pr["levelWatts"][k])).join(" · ")),
+            ),
+            ("Antennas", n(&pr["antennas"])),
+            ("Temperature", pr["tempWarn"].as_u64().map(|w| format!("warning {w}{u}, hot {}{u}", pr["tempHot"]))),
+            (
+                "Now",
+                st.is_object().then(|| format!("input {} · bank {} · {} · ant {}", st["input"], vstr(&st["bank"]), vstr(&st["band"]), st["txAntenna"])),
+            ),
+            (
+                "Serial port",
+                s(&m["serialPort"]).map(|sp| match n(&m["baud"]) {
+                    Some(b) => format!("{sp} @ {b} baud"),
+                    None => sp,
+                }),
+            ),
+            ("Protocol", s(&m["protocol"])),
+            (
+                "Link",
+                Some(format!(
+                    "{} status replies · {} bad · {} missed",
+                    m["stats"]["frames"].as_u64().unwrap_or(0),
+                    m["stats"]["badFrames"].as_u64().unwrap_or(0),
+                    m["stats"]["missed"].as_u64().unwrap_or(0)
+                )),
+            ),
+            (
+                "Server",
+                if matches!(self.net.target(), Target::Local) {
+                    Some("none (local mode)".into())
+                } else {
+                    s(&m["server"]["version"]).map(|v| format!("spe-server {v} (built {})", vstr(&m["server"]["built"])))
+                },
+            ),
+            ("App", Some(format!("spe-dash {}", env!("CARGO_PKG_VERSION")))),
+        ];
+        egui::Grid::new("amp-info").num_columns(2).spacing([12.0, 3.0]).show(ui, |ui| {
+            for (k, v) in rows {
+                if let Some(v) = v {
+                    ui.label(RichText::new(k).size(fs).color(p.dim));
+                    ui.label(RichText::new(v).size(fs).color(p.text));
+                    ui.end_row();
+                }
+            }
+        });
+        let one_k = m["protocol"].as_str().is_some_and(|x| x.starts_with("1K"));
+        let ok = live && st["operate"] != true && !one_k && busy.is_none();
+        let label = if busy.as_deref() == Some("identify") {
+            "READING…"
+        } else if ai.is_null() {
+            "READ FIRMWARE"
+        } else {
+            "READ FIRMWARE AGAIN"
+        };
+        if button(ui, label, 326.0, bh, fs, p.text, p.panel2, p.line, ok, d.radius) {
+            self.info_note.clear();
+            self.net.settings(serde_json::json!({ "action": "identify", "refresh": !ai.is_null() }), ui.ctx());
+        }
+        ui.label(
+            RichText::new(if self.info_note.is_empty() { "Reads SYSTEM INFO on the amp (CAT key). The amp must be in STANDBY." } else { &self.info_note })
+                .size(fs - 1.0)
+                .color(if self.info_note.is_empty() { p.dim } else { p.red_ink }),
+        );
     }
 
     fn test(&mut self, c: Cue) {

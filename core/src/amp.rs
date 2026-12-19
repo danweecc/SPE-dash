@@ -164,7 +164,7 @@ struct Amp {
     /// From the latest LCD frame: a SET menu page is open. Cleared before each check.
     lcd_menu: Option<bool>,
     /// Firmware found on SYSTEM INFO by the settings engine; read once per amp (see settings).
-    menu_firmware: Option<(String, String)>,
+    menu_firmware: Option<(String, crate::menu::jobs::Ident)>,
 }
 
 /// Stuck-in-menu failsafe. While one of the amp's menus (SET) or info pages (CAT) is open, it
@@ -899,6 +899,8 @@ impl Amp {
             "portError": self.port_error,
             "portHint": self.port_hint,
             "serialPort": self.cfg.serial_port,
+            "baud": self.baud(),
+            "protocol": self.proto_name(),
             "lastSeen": self.last_seen,
             "status": self.status.as_ref().map(|st| {
                 let mut st = st.clone();
@@ -913,6 +915,8 @@ impl Amp {
             "stats": self.stats,
             "tuneLed": self.tune_led,
             "server": self.host.about,
+            // Firmware, series and IP address from SYSTEM INFO, once a settings job has read it.
+            "ampInfo": self.menu_firmware.as_ref().filter(|(m, _)| self.status.as_ref().is_some_and(|s| s.model == *m)).map(|(_, f)| f.json()),
         })
     }
 

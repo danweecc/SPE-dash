@@ -135,6 +135,10 @@ button.danger { background: var(--danger-bg); border-color: var(--danger-line); 
 .menupop .tab { display: flex; flex-direction: column; gap: 8px; }
 .menupop .tab:not(.on) { display: none; }
 .menupop .tab button { padding: 12px 8px; }
+.menupop dl.info { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+.menupop dl.info dt { color: var(--dim); }
+.menupop dl.info dd { margin: 0; overflow-wrap: anywhere; }
+.menupop .dim { color: var(--dim); font-size: 12px; }
 #menuBtn.open { border-color: var(--hover-line); background: var(--panel2); }
 .power { margin-top: auto; }
 
