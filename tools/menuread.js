@@ -165,7 +165,26 @@ function snapshot(label, s) {
 }
 
 // Press one key from a verified screen `from`, then poll the screen until `want(s)` or timeout.
-async function press(code, from, want, label, timeout = 2500) {
+// Timeout per key adapts to the amp: at least 2.5 s, or 5x the slowest step seen so far.
+let slowestMs = 0;
+const keyTimeout = () => Math.max(2500, 5 * slowestMs);
+
+// A screen counts as settled once two frames in a row have the same cells and highlight.
+async function settled(s, limitMs = 3000) {
+  const body = (x) => x.hex.slice(18, 18 + 640 * 2 + 80);
+  const tEnd = now() + Math.max(limitMs, keyTimeout());
+  let prev = s;
+  while (now() < tEnd) {
+    await sleep(60);
+    const next = await readLcd();
+    if (!next) continue;
+    if (body(next) === body(prev)) return next;
+    prev = next;
+  }
+  throw new Stop(`screen "${title(prev)}" did not settle`);
+}
+
+async function press(code, from, want, label, timeout = keyTimeout()) {
   await guard();
   if (!allowedKey(code, from)) throw new Stop(`key ${KEYNAME[code]} not allowed on screen "${title(from)}" (${kind(from)})`);
   const tSend = now();
@@ -186,6 +205,7 @@ async function press(code, from, want, label, timeout = 2500) {
     await sleep(40);
   }
   const ok = !!(s && want(s));
+  if (ok) slowestMs = Math.max(slowestMs, s.at - tSend);
   const step = { label, key: KEYNAME[code], ackMs: tAck === null ? null : tAck - tSend, changeMs: tChange, doneMs: ok ? s.at - tSend : null, polls, ok, to: s ? title(s) : 'no frame', focus: s && kind(s) === 'main' ? mainFocus(s) : undefined };
   steps.push(step);
   log(`  ${KEYNAME[code].padEnd(7)} ${label.padEnd(28)} ack=${step.ackMs ?? '-'}ms change=${step.changeMs ?? '-'}ms done=${step.doneMs ?? '-'}ms -> ${kind(s)} "${step.to}"${step.focus ? ` [${step.focus}]` : ''}`);
@@ -254,10 +274,10 @@ async function catReport(result) {
   log('-- CAT report');
   let s = await home('cat start');
   s = await press(KEY.cat, s, (x) => kind(x) === 'catreport', 'CAT setting report');
-  await sleep(150); s = (await freshScreen()) || s;
+  s = await settled(s);
   result.catReport = textOf(s);
   s = await press(KEY.cat, s, (x) => kind(x) === 'sysinfo', 'system info');
-  await sleep(150); s = (await freshScreen()) || s;
+  s = await settled(s);
   result.systemInfo = textOf(s);
   const m = s.rows[2].slice(13).trim();
   if (m) result.firmware = m.split(/\s+/)[0];
@@ -315,8 +335,7 @@ async function readPages(result) {
     s = await moveTo(s, p);
     if (!ENTER_OK.has(mainFocus(s)) || mainFocus(s) !== p) throw new Stop(`focus is ${mainFocus(s)}, not ${p}`);
     s = await press(KEY.set, s, (x) => kind(x) !== 'main' && kind(x) !== 'home' && kind(x) !== 'none', `enter ${p}`);
-    await sleep(300);
-    const again = (await freshScreen()) || s;
+    const again = await settled(s);
     if (kind(again) === 'alarms' || kind(again) === 'home' || kind(again) === 'main') throw new Stop(`entered ${p} but now on ${kind(again)}`);
     result.pages[p] = { text: textOf(again), focus: again.selected.map((z) => z.label), flags: hex(again.flags), parsed: SPELCD.settings(again) };
     snapshot(`page ${p}`, again);
@@ -412,7 +431,7 @@ port.open(async (err) => {
   summary.endScreen = endScreen ? kind(endScreen) : 'none';
   const ok = steps.filter((x) => x.ok && x.doneMs !== null).map((x) => x.doneMs).sort((a, b) => a - b);
   const pct = (p) => ok.length ? ok[Math.min(ok.length - 1, Math.floor(p * ok.length))] : null;
-  summary.timing = { keys: keysSent, steps: steps.length, medianMs: pct(0.5), p90Ms: pct(0.9), maxMs: ok.length ? ok[ok.length - 1] : null, missingAcks: steps.filter((x) => x.ackMs === null).length, totalS: now() / 1000 };
+  summary.timing = { slowestMs, finalTimeoutMs: keyTimeout(), keys: keysSent, steps: steps.length, medianMs: pct(0.5), p90Ms: pct(0.9), maxMs: ok.length ? ok[ok.length - 1] : null, missingAcks: steps.filter((x) => x.ackMs === null).length, totalS: now() / 1000 };
   log(`end: ${end ? `${end.so} ${end.rt} input=${end.input} warn=${end.warn}` : 'no STATUS'}, screen ${summary.endScreen}`);
   log(`timing: ${steps.length} steps, median ${summary.timing.medianMs} ms, p90 ${summary.timing.p90Ms} ms, max ${summary.timing.maxMs} ms, missing acks ${summary.timing.missingAcks}`);
   fs.writeFileSync(outBase + '.json', JSON.stringify(summary, null, 2));
