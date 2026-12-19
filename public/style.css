@@ -98,6 +98,10 @@ section { background: var(--panel); border: 1px solid var(--line); border-radius
 .controls { display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .row button { flex: 1 1 0; }
+/* Equal widths where they fit, but never narrower than the longest word: with only
+   min-width: 64px a label like WARNING or STANDBY spilled out of the button. The row
+   wraps instead. (Compact view sets min-width: 0 and ellipsis further down.) */
+.row button { min-width: min-content; }
 button { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
   border-radius: 8px; padding: 14px 8px; font: inherit; font-weight: 700; letter-spacing: .05em;
   cursor: pointer; min-width: 64px; touch-action: manipulation; }
