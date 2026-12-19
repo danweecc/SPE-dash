@@ -247,17 +247,24 @@
     audioCues(live, st);
     alarmCue(m.alarmEvent);
 
+    // Any banner goes away with a click anywhere on it; the amp's current alarm or warning stays
+    // hidden until its text changes.
     const b = $('banner'), ev = keptAlarm(m.alarmEvent);
-    b.title = '';
-    if (live && st.alarmText) { b.className = 'banner alarm'; b.textContent = 'ALARM: ' + st.alarmText; }
+    const liveAlarm = live && st.alarmText ? 'ALARM: ' + st.alarmText : '';
+    const liveWarn = live && st.warningText ? 'WARNING: ' + st.warningText : '';
+    if (bannerHidden && bannerHidden !== liveAlarm && bannerHidden !== liveWarn) bannerHidden = '';
+    b.title = 'Click to dismiss';
+    bannerKind = 'live';
+    if (liveAlarm && liveAlarm !== bannerHidden) { b.className = 'banner alarm'; b.textContent = liveAlarm; }
     else if (ev) {
       // Kept until dismissed: the amp may have shown it for a moment only.
-      b.className = 'banner kept ' + (ev.kind === 'alarm' ? 'alarm-kept' : 'warn');
-      b.textContent = alarmLine(ev) + '  ✕';
+      bannerKind = 'kept';
+      b.className = 'banner ' + (ev.kind === 'alarm' ? 'alarm-kept' : 'warn');
+      b.textContent = alarmLine(ev) + '  ×';
       b.title = alarmDetails(ev) + '\n\nClick to dismiss';
     }
-    else if (tuneResult) { b.className = 'banner ' + (tuneResult.ok ? 'ok' : 'warn'); b.textContent = tuneResult.text; }
-    else if (live && st.warningText) { b.className = 'banner warn'; b.textContent = 'WARNING: ' + st.warningText; }
+    else if (tuneResult) { bannerKind = 'tune'; b.className = 'banner ' + (tuneResult.ok ? 'ok' : 'warn'); b.textContent = tuneResult.text; }
+    else if (liveWarn && liveWarn !== bannerHidden) { b.className = 'banner warn'; b.textContent = liveWarn; }
     else b.className = 'banner hidden';
   }
 
@@ -289,12 +296,19 @@
       if (ev && ev.kind === 'alarm') { SpeSound.alarm(); alarmToneAt = performance.now(); }
     }
   }
+  // A click anywhere on the banner dismisses whatever it shows.
+  let bannerKind = '', bannerHidden = '';
   $('banner').addEventListener('click', () => {
     const ev = last && keptAlarm(last.alarmEvent);
-    if (!ev || $('banner').classList.contains('alarm')) return;
-    alarmSeen = ev.at;
-    localStorage.setItem('spe.alarmSeen', String(ev.at));
-    render(last);
+    if (bannerKind === 'kept' && ev) {
+      alarmSeen = ev.at;
+      localStorage.setItem('spe.alarmSeen', String(ev.at));
+    } else if (bannerKind === 'tune') {
+      tuneResult = null;
+    } else if (bannerKind === 'live') {
+      bannerHidden = $('banner').textContent;
+    } // 'flash': just show what's under it
+    if (last) render(last); else $('banner').className = 'banner hidden';
   });
 
   // ---- audio cues (non-blocking: tones are scheduled on the audio thread) ----
@@ -562,6 +576,8 @@
     const b = $('banner');
     b.className = 'banner warn';
     b.textContent = msg;
+    b.title = 'Click to dismiss';
+    bannerKind = 'flash';
     setTimeout(() => last && render(last), 5000);
   }
 

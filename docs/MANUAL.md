@@ -292,7 +292,7 @@ amp's LCD data to follow the front-panel **TUNE LED**. The dashboard walks you t
 | --- | --- | --- |
 | ![Armed](images/web-tune-armed.png) | ![Tuning](images/native-tuning.png) | ![Done](images/web-tune-done.png) |
 
-Other outcomes, shown as a banner for 12 seconds:
+Other outcomes, shown as a banner for 12 seconds (or until you click it):
 
 | Banner | Meaning | Sound |
 | --- | --- | --- |
@@ -373,6 +373,10 @@ report the alarm for a moment only. So the server keeps the latest one, and the 
 showing it after the amp clears it: "ALARM at 21:14:05: INPUT OVERDRIVING", with any warnings
 the amp reported around it and the text on the amp's screen. Click the banner to dismiss it
 (per browser, or per app).
+
+**Any banner closes with a click anywhere on it:** a kept alarm, a tune result, a command
+error, or the amp's current warning or alarm. A current warning or alarm stays hidden until the
+amp reports a different one.
 
 When the amp leaves OPERATE without being told to (not from a dashboard, and not for a tune), the
 server treats it as a possible protection trip: for 3 seconds it polls STATUS fast and reads the
