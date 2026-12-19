@@ -107,7 +107,7 @@
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
-3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,antenna-last-item,s>s<s,unresolved storage screen,0,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,24,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
@@ -116,10 +116,10 @@
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
-3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,33,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,116,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
 3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
-3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,33,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+3,1.5K-FA,13_05_21_A.pk3,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,116,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
 4,2K-FA,13_08_20_D.pk1,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,8,2,2,080DA=00->3F 080DC=00->02,SETUP OPTIONS vs. INPUT 1,EXIT
 4,2K-FA,13_08_20_D.pk1,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,8,0,0,,SETUP OPTIONS vs. INPUT 1,EXIT
 4,2K-FA,13_08_20_D.pk1,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,

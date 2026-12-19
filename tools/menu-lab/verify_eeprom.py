@@ -4,6 +4,28 @@ from pathlib import Path
 from emulator import new,builds,rows,focus,EEPROM
 from eeprom import profile
 
+def check_antenna_tables(i,a,path):
+    """Save distinct 160 m assignments, then reopen each table from disk."""
+    two=i in (4,5,10)
+    size=22 if two else 24
+    def enter(side):
+        n=EEPROM(i,a,path)
+        step=new(i,bank_b=bool(side and not two),eeprom=n)[1]
+        route=('i' if two and side else '')+('ss' if i==9 else 's>s')
+        b=step(route)
+        assert not n.report()['byte_requests'], (i,side)
+        return n,step,rows(b)[1].split('30 m:')[0]
+    # SET skips a port already occupied in the same band.
+    for side,keys in enumerate(('s>ss<<s','ss>s<<s')):
+        n,step,_=enter(side)
+        step(keys)
+        assert n.report()['byte_requests']==size, (i,side)
+    for side,packed in enumerate((0x31,0x12)):
+        n,_,row=enter(side)
+        assert n.cells[0x8100+size*side]==packed, (i,side)
+        ports=[int(c) for c in row.split(':',1)[1] if c.isdigit()]
+        assert ports==[packed&15,packed>>4], (i,side,row)
+
 def verify(out):
     out=Path(out)
     out.mkdir(exist_ok=False)
@@ -16,6 +38,7 @@ def verify(out):
                 return EEPROM(i,a)
             def reopen(path):
                 return EEPROM(i,a,path)
+            check_antenna_tables(i,a,Path(tmp)/f'{i}-antenna.json')
             seed=fresh()
             boot(seed)('s<s')
             assert seed.report()['byte_requests']

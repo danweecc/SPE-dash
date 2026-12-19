@@ -8,6 +8,10 @@ LOADERS = ['8ff4 9318 a174','8ff4 9318 a1ac','9240 9564 a3b8','8994 8c88 9ab4',
            '83b0 8548 8fb8','82fc 8518 8f88','9114 9438 a2bc','8ff4 9318 a1ac',
            '8ff4 9318 a1ac','7c00 7d84 8ba8','83b0 8548 8fb8']
 
+# Native table reader, indexed by the same firmware profile as LOADERS.
+ANTENNA_LOADERS = (0xa5dc, 0xa614, 0xa820, 0x9f1c, 0xcd2c, 0xce74,
+                   0xa724, 0xa614, 0xa614, 0x8f48, 0xcd2c)
+
 def diff(old,new):
     return {f'{k:05X}':[old.get(k,0),new.get(k,0)] for k in sorted(old.keys()|new.keys())
             if old.get(k,0)!=new.get(k,0)}
@@ -114,11 +118,24 @@ class EEPROM:
         for pc in (reader,writer,fill):
             cpu.mem_write(pc&0x1fffffff,bytes.fromhex('0800e00321100000'))
             cpu.hook_add(UC_HOOK_CODE,access,begin=pc,end=pc)
-        self.run('load',lambda:[call(int(h,16)) for h in LOADERS[i].split()])
-        # Standalone startup omits the PWM initialization. Restore the working pair.
-        for addr,v in a['ram'].items():
-            if v in (8,110):
-                cpu.mem_write(int(addr),bytes([self.cells.get(0x7fff+(v==110),0)]))
+        def load():
+            for h in LOADERS[i].split():
+                call(int(h,16))
+            # Standalone startup omits the PWM initialization. Restore the working pair.
+            for addr,v in a['ram'].items():
+                if v in (8,110):
+                    cpu.mem_write(int(addr),bytes([self.cells.get(0x7fff+(v==110),0)]))
+
+            # The May 2021 1.5K startup normally supplies a band count. Use
+            # the 12 table positions inferred from the other banked profiles.
+            if a['file']=='13_05_21_A.pk3':
+                cpu.mem_write(0x1a2, bytes([12]))
+            # Both tables are needed even when editing only one bank/input.
+            # The firmware can save both from a single TUN ANT or RX ANT page.
+            for table in (0, 1):
+                cpu.reg_write(UC_MIPS_REG_A0, table)
+                call(ANTENNA_LOADERS[i])
+        self.run('load',load)
 
 def profile(i):
     if i==0:return 'CI-V editor · before SPE two-way cutover'

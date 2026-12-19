@@ -4,7 +4,7 @@ This is an offline companion to SPE-menu-atlas.html. Choose the exact package in
 
 ## Leaving without changing the configuration
 
-**OFF saves pending settings. DISPLAY is page-specific.** On all 11 images, BEEP → DISPLAY → OFF persisted the edit through a virtual reload. Shutdown requested 47 to 134 byte writes in this experiment. Never use OFF to discard edits. Even EXIT on the top-level setup screen led to STORING DATA on all eleven tested builds.
+**OFF saves pending settings. DISPLAY is page-specific.** On all 11 images, BEEP → DISPLAY → OFF persisted the edit through a virtual reload. Shutdown requested 107 to 134 byte writes in this experiment. Never use OFF to discard edits. Even EXIT on the top-level setup screen led to STORING DATA on all eleven tested builds.
 
 ### What one DISPLAY event does
 
