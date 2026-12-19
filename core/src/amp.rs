@@ -932,7 +932,7 @@ impl Amp {
     /// Run one settings job (crate::menu::jobs) with the amp's keys and LCD. Only in STANDBY:
     /// the amp's menus do not open in OPERATE, and a menu must never be open while transmitting.
     fn settings(&mut self, req: Value) -> Value {
-        let fail = |e: &str| json!({ "ok": false, "error": e });
+        let fail = |e: &str| json!({ "ok": false, "error": e, "kind": "refused" });
         if self.port.is_none() || !self.online {
             return fail("the amp is not connected");
         }
@@ -970,8 +970,7 @@ impl Amp {
         // now instead of after the watchdog's delay, so a new job is refused at once.
         if v["ok"] != true && self.last_seen_at.is_some_and(|t| t.elapsed() > Duration::from_millis(1000)) {
             self.set_offline();
-            let e = format!("{} (the amp stopped answering: power or cable?)", v["error"].as_str().unwrap_or("stopped"));
-            v["error"] = json!(e);
+            v["error"] = json!("the amp stopped answering (power or cable?)");
         }
         self.parser = Parser::default();
         self.schedule_poll(Some(0));

@@ -272,7 +272,7 @@ impl Net {
                     let r = ureq::post(&format!("{base}/api/settings")).timeout(Duration::from_secs(20 * 60)).send_json(req);
                     let v: Value = match r {
                         Ok(r) => r.into_json().unwrap_or_default(),
-                        Err(ureq::Error::Status(404, _)) => json!({ "ok": false, "error": "this server is too old for amp settings" }),
+                        Err(ureq::Error::Status(404, _)) => json!({ "ok": false, "error": "this server is too old for amp settings", "kind": "refused" }),
                         Err(ureq::Error::Status(_, r)) => r.into_json().unwrap_or_default(),
                         Err(e) => json!({ "ok": false, "error": e.to_string() }),
                     };

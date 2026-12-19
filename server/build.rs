@@ -3,6 +3,7 @@
 fn main() {
     println!("cargo:rerun-if-changed=../public");
     println!("cargo:rerun-if-changed=src");
+    println!("cargo:rerun-if-changed=../core/src"); // the amp side lives in spe-core
     println!("cargo:rerun-if-changed=Cargo.toml");
     println!("cargo:rustc-env=BUILD_DATE={}", stamp());
 }

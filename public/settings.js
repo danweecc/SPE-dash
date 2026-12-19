@@ -13,6 +13,7 @@
   let edits = {};      // "scope\u0000page\u0000stop" -> value
   let scope = '';
   let busy = null;
+  let stale = null; // a write that stopped part way: the amp may not match the page until read again
   let restoreFile = null;
   let catProfile = null; // the firmware's CAT choices
   let catEdit = null;    // edited CAT inputs (null: as read)
@@ -67,13 +68,25 @@
     let v;
     try {
       const r = await fetch('/api/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req) });
-      v = r.status === 404 ? { ok: false, error: 'this server is too old for amp settings' } : await r.json();
+      v = r.status === 404 ? { ok: false, error: 'this server is too old for amp settings', kind: 'refused' } : await r.json();
     } catch (e) {
       v = { ok: false, error: String(e) };
     }
     busy = null;
     $('prog').hidden = true;
-    if (!v.ok) { SpeSound.warn(); note(v.error || 'failed', false); render(); return null; }
+    if (!v.ok) {
+      SpeSound.warn();
+      const err = v.error || 'failed';
+      if (v.kind === 'conflict' || v.kind === 'refused') note(`Refused, nothing was sent to the amp: ${err}`, false);
+      else if (['readAll', 'read', 'identify'].includes(req.action)) note(`The read did not finish (${err}). Nothing on the amp was changed.`, false);
+      else {
+        note(err, false);
+        stale = `The write did not finish (${err}). The amp's settings may now differ from what is shown here. Press READ SETTINGS to see what the amp really has, then apply again or restore your backup.`;
+      }
+      render();
+      return null;
+    }
+    if (req.action === 'readAll') stale = null;
     if (req.action !== 'readAll') SpeSound.tuneDone();
     return v;
   }
@@ -166,7 +179,7 @@
     }
     cat.append(rows);
     $('catBar').hidden = !catEdit;
-    $('applyCat').disabled = !idle || !catEdit || !$('confirmCat').checked;
+    $('applyCat').disabled = !idle || !catEdit || !$('confirmCat').checked || !!stale;
   }
 
   const open = {}; // page -> details open?
@@ -177,6 +190,8 @@
     $('save').disabled = !idle || !backup;
     $('restore').disabled = !idle || !restoreFile || !$('confirm').checked;
     $('unlockWrap').hidden = !two();
+    $('stale').hidden = !stale;
+    $('stale').textContent = stale ? '⚠ ' + stale : '';
     $('fw').textContent = backup ? `${backup.model}  firmware ${backup.firmware}` : '';
     const cat = $('cat');
     cat.replaceChildren();
@@ -251,7 +266,7 @@
     const all = Object.keys(edits);
     const mine = all.filter((x) => x.split('\u0000')[0] === scope);
     $('apply').textContent = `APPLY ${mine.length} CHANGE${mine.length === 1 ? '' : 'S'}`;
-    $('apply').disabled = !idle || !mine.length;
+    $('apply').disabled = !idle || !mine.length || !!stale;
     $('discard').disabled = !idle || !all.length;
     const others = all.length - mine.length;
     $('others').textContent = others ? `${others} more on the other ${two() ? 'input' : 'bank'}` : '';

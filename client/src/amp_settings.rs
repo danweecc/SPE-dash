@@ -26,6 +26,8 @@ pub struct AmpSettings {
     edits: BTreeMap<Key, String>,
     scope: String,
     note: Option<(String, bool)>,
+    /// A write that stopped part way: the amp may not match what is shown until it is read again.
+    stale: Option<String>,
     pending: Option<Value>,
     files: Vec<PathBuf>,
     pick: usize,
@@ -167,7 +169,7 @@ impl AmpSettings {
         if dirty {
             ui.horizontal(|ui| {
                 ui.checkbox(&mut self.confirm_cat, "confirm (a wrong CAT setting cuts off that input's radio)");
-                if ui.add_enabled(idle && self.confirm_cat, egui::Button::new("APPLY CAT")).clicked() {
+                if ui.add_enabled(idle && self.confirm_cat && self.stale.is_none(), egui::Button::new("APPLY CAT")).clicked() {
                     let mut c = b.cat.clone();
                     c.inputs = cur;
                     let req = json!({ "action": "applyCat", "cat": c, "allowUnlock": self.allow_unlock });
@@ -213,8 +215,23 @@ impl AmpSettings {
     fn on_reply(&mut self, action: &str, v: Value) {
         let req = self.pending.take();
         if v["ok"] != true {
-            self.note = Some((v["error"].as_str().unwrap_or("failed").to_string(), false));
+            let err = v["error"].as_str().unwrap_or("failed").to_string();
+            let refused = v["kind"] == "conflict" || v["kind"] == "refused"; // stopped before any key was pressed
+            self.note = Some(match (action, refused) {
+                (_, true) => (format!("Refused, nothing was sent to the amp: {err}"), false),
+                ("readAll" | "read" | "identify", _) => (format!("The read did not finish ({err}). Nothing on the amp was changed."), false),
+                _ => {
+                    self.stale = Some(format!(
+                        "The write did not finish ({err}). The amp's settings may now differ from what is shown here. \
+                         Press READ SETTINGS to see what the amp really has, then apply again or restore your backup."
+                    ));
+                    (err, false)
+                }
+            });
             return;
+        }
+        if action == "readAll" {
+            self.stale = None;
         }
         match action {
             "readAll" => match serde_json::from_value::<Backup>(v.clone()) {
@@ -330,6 +347,17 @@ impl AmpSettings {
         }
         if let Some((msg, ok)) = &self.note {
             ui.colored_label(if *ok { Color32::from_rgb(60, 170, 90) } else { Color32::from_rgb(220, 70, 60) }, msg);
+        }
+        if let Some(w) = &self.stale {
+            egui::Frame::new()
+                .fill(Color32::from_rgb(90, 30, 30))
+                .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(220, 70, 60)))
+                .corner_radius(6.0)
+                .inner_margin(egui::Margin::symmetric(10, 8))
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(RichText::new(format!("⚠ {w}")).color(Color32::WHITE).strong());
+                });
         }
         ui.separator();
         // Restore from a saved backup.
@@ -478,7 +506,7 @@ impl AmpSettings {
         let others = self.edits.len() - mine.len();
         ui.horizontal(|ui| {
             let label = format!("APPLY {} CHANGE{}", mine.len(), if mine.len() == 1 { "" } else { "S" });
-            if ui.add_enabled(idle && !mine.is_empty(), egui::Button::new(label)).clicked() {
+            if ui.add_enabled(idle && !mine.is_empty() && self.stale.is_none(), egui::Button::new(label)).clicked() {
                 let changes: Vec<Value> = mine.iter().map(|((_, p, k), v)| json!([p, k, v])).collect();
                 self.start(net, &ctx, json!({ "action": "apply", "scope": scope, "changes": changes }));
             }
