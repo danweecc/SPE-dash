@@ -164,7 +164,8 @@ and open `http://localhost:8099`. More in the manual's
 This project relies on these documents, programs and projects:
 
 - **SPE Expert Application Programmer's Guide** (Rev. 1.1) from SPE, which documents the
-  amplifier's serial protocol: the frames, the STATUS command and the key codes.
+  amplifier's serial protocol: the frames, the STATUS command and the key codes. How SPE-dash uses
+  it is described in [docs/amp-protocol.md](docs/amp-protocol.md).
 - **SPE Term 1.3K (KTerm)**, the reference for how the amp behaves, and whose power-on sequence
   on the USB control lines the dashboard reproduces.
 - **VSPE** (Virtual Serial Ports Emulator) by Eterlogic, for sharing the amp's port with KTerm
