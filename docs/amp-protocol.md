@@ -437,11 +437,16 @@ on every poll. The latest alarm is kept as `alarmEvent` in every status message
 clients can keep showing an alarm that was only in STATUS for a moment.
 
 **Trip capture.** STATUS going from OPERATE to STANDBY counts as a trip unless a client sent
-OPERATE or OFF in the last 5 s, or TUNE in the last 20 s, or the TUNE LED is on. On a trip the
+OPERATE or OFF in the last 5 s, or TUNE in the last 20 s, or the TUNE LED is on, or the amp came
+online less than 30 s ago (a CAT ERROR is common at power-on while the radio link settles; that
+drop is only logged). On a trip the
 server, for 3 s:
 
 - polls STATUS at `pollMs.tx` instead of `pollMs.standby`;
-- asks for LCD frames (newer models) and keeps up to 4 different screen texts (not menu pages);
+- asks for LCD frames (newer models) and keeps up to 4 different screen texts (tidied: one space
+  between words, runs under 3 characters dropped). The text above the mode line ("Standby"),
+  less the usual "EXPERT … / Solid State / Fully Automatic" title, is kept as `message`
+  (e.g. `CAT ERROR`);
 - adds every warning it sees to the event.
 
 An alarm reported up to 3 s before the drop, or during the capture, becomes the event

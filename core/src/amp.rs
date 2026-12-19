@@ -177,6 +177,8 @@ struct Amp {
     warn_logged: Vec<(String, Instant)>,
     /// `at` of the event the last trip capture went to.
     trip_event_at: u64,
+    /// When the amp last came online (see STARTUP_GRACE).
+    online_at: Option<Instant>,
 }
 
 /// Stuck-in-menu failsafe. While one of the amp's menus (SET) or info pages (CAT) is open, it
@@ -209,11 +211,13 @@ pub struct AlarmEvent {
     pub warnings: Vec<String>,
     /// Text on the amp's screen just after it left OPERATE (newer models; not the 1K-FA).
     pub screen: Vec<String>,
+    /// The message the amp showed above its mode line (e.g. "CAT ERROR"), "" if none was seen.
+    pub message: String,
 }
 
 impl AlarmEvent {
     fn new(kind: &'static str, code: &str, text: &str) -> Self {
-        Self { at: epoch_ms(), kind, code: code.into(), text: text.into(), warnings: Vec::new(), screen: Vec::new() }
+        Self { at: epoch_ms(), kind, code: code.into(), text: text.into(), warnings: Vec::new(), screen: Vec::new(), message: String::new() }
     }
 }
 
@@ -224,8 +228,27 @@ const TRIP_CAUSE_WINDOW: u64 = 3000;
 /// Screen texts kept per event, and the longest kept.
 const SCREEN_LINES: usize = 4;
 const SCREEN_CHARS: usize = 160;
+/// After the amp comes online it may leave OPERATE while its CAT link to the radio settles
+/// ("CAT ERROR" at power-on): logged, not treated as a trip, for this long.
+const STARTUP_GRACE: Duration = Duration::from_secs(30);
 /// The same warning isn't logged again within this time (an SWR warning can flicker each poll).
 const WARN_LOG_QUIET: Duration = Duration::from_secs(10);
+
+/// The message on the amp's normal screen, from LCD text (`lcd_text`): the runs above the mode
+/// line ("Standby" / "Operate"), less the usual title ("EXPERT 1.3K-FA / Solid State / Fully
+/// Automatic"). "CAT ERROR / Standby / BAND ..." gives "CAT ERROR"; a menu page gives "".
+fn screen_message(text: &str) -> String {
+    let runs: Vec<&str> = text.split(" / ").map(str::trim).collect();
+    let Some(mode) = runs.iter().position(|r| r.eq_ignore_ascii_case("standby") || r.eq_ignore_ascii_case("operate")) else {
+        return String::new();
+    };
+    runs[..mode]
+        .iter()
+        .filter(|r| !(r.starts_with("EXPERT") || r.eq_ignore_ascii_case("solid state") || r.eq_ignore_ascii_case("fully automatic")))
+        .copied()
+        .collect::<Vec<_>>()
+        .join(" / ")
+}
 
 type Opener = fn(&str, u32) -> serialport::Result<Box<dyn serialport::SerialPort>>;
 
@@ -284,6 +307,7 @@ impl Amp {
             mode_cmd_until: None,
             warn_logged: Vec::new(),
             trip_event_at: 0,
+            online_at: None,
             cfg,
         }
     }
@@ -905,6 +929,7 @@ impl Amp {
         }
         if !self.online {
             self.online = true;
+            self.online_at = Some(Instant::now());
             log!("amplifier online: {} ({}){}", st.profile.name, st.model, if st.profile.known { "" } else { ", unknown model: meter scales guessed" });
         }
         if !self.one_k && !st.operate && (st.tx || self.cfg.watch_tune_led_in_standby) {
@@ -1027,7 +1052,10 @@ impl Amp {
             }
         }
         let commanded = self.mode_cmd_until.is_some_and(|t| now < t) || self.tune_led == Some(true);
-        if prev_operate && !st.operate && !commanded && self.trip_until.is_none() {
+        let starting = self.online_at.is_some_and(|t| now.duration_since(t) < STARTUP_GRACE);
+        if prev_operate && !st.operate && !commanded && starting {
+            log!("amp left OPERATE {} s after coming online: not treated as a trip (start-up)", self.online_at.map_or(0, |t| now.duration_since(t).as_secs()));
+        } else if prev_operate && !st.operate && !commanded && self.trip_until.is_none() {
             // An alarm reported in the last few seconds, and not already tied to an earlier trip.
             let cause = self.alarm_event.as_ref().is_some_and(|e| {
                 e.kind == "alarm" && e.at != self.trip_event_at && epoch_ms().saturating_sub(e.at) < TRIP_CAUSE_WINDOW
@@ -1068,13 +1096,34 @@ impl Amp {
         if tune_led {
             return self.not_a_trip();
         }
-        let t: String = text.chars().take(SCREEN_CHARS).collect();
+        // Tidy: one space between words, and no stray status-row characters ("C L") at the end.
+        let t: String = text
+            .split(" / ")
+            .map(|r| r.split_whitespace().collect::<Vec<_>>().join(" "))
+            .filter(|r| r.chars().filter(|c| !c.is_whitespace()).count() >= 3)
+            .collect::<Vec<_>>()
+            .join(" / ")
+            .chars()
+            .take(SCREEN_CHARS)
+            .collect();
         if t.is_empty() {
             return;
         }
-        if let Some(e) = self.alarm_event.as_mut().filter(|e| e.screen.len() < SCREEN_LINES && !e.screen.contains(&t)) {
-            e.screen.push(t);
-            self.broadcast_status();
+        let msg = screen_message(&t);
+        if let Some(e) = self.alarm_event.as_mut() {
+            let mut changed = false;
+            if e.message.is_empty() && !msg.is_empty() {
+                log!("amp screen message: {msg}");
+                e.message = msg;
+                changed = true;
+            }
+            if e.screen.len() < SCREEN_LINES && !e.screen.contains(&t) {
+                e.screen.push(t);
+                changed = true;
+            }
+            if changed {
+                self.broadcast_status();
+            }
         }
     }
 
@@ -1094,7 +1143,8 @@ impl Amp {
         if let Some(e) = &self.alarm_event {
             let warnings = if e.warnings.is_empty() { "none".to_string() } else { e.warnings.join(", ") };
             let screen = if e.screen.is_empty() { "not read".to_string() } else { e.screen.join(" | ") };
-            log!("amp trip: {}; warnings: {warnings}; screen: {screen}", e.text);
+            let msg = if e.message.is_empty() { String::new() } else { format!("; message: {}", e.message) };
+            log!("amp trip: {}{msg}; warnings: {warnings}; screen: {screen}", e.text);
         }
         self.broadcast_status();
     }
@@ -1419,8 +1469,22 @@ mod tests {
     }
 
     #[test]
+    fn finds_the_screen_message() {
+        let cat = "CAT ERROR / Standby / BAND / ANT / BNK / CAT / OUT / SWR / TEMP 1 / 20m / KENWD / LOW / --.-- / C L";
+        assert_eq!(screen_message(cat), "CAT ERROR");
+        let normal = "EXPERT 1.3K-FA / Solid State / Fully Automatic / Standby / BAND / ANT / 40m";
+        assert_eq!(screen_message(normal), "");
+        assert_eq!(screen_message("SETUP OPTIONS / BEEP / START"), "");
+    }
+
+    #[test]
     fn keeps_alarms_and_captures_trips() {
         let mut amp = test_amp("alarms");
+        amp.on_status(st13("O", "N", "N"));
+        // Leaving OPERATE just after coming online (CAT still settling) is not a trip.
+        amp.on_status(st13("S", "N", "N"));
+        assert!(amp.trip_until.is_none() && amp.alarm_event.is_none());
+        amp.online_at = Some(Instant::now() - STARTUP_GRACE);
         amp.on_status(st13("O", "N", "N"));
         assert!(amp.alarm_event.is_none());
         // An alarm, then the drop to STANDBY: one alarm event, with the screen and warnings after it.
@@ -1446,6 +1510,9 @@ mod tests {
         amp.on_status(st13("S", "N", "N"));
         let e = amp.alarm_event.clone().unwrap();
         assert!(e.at > at && e.kind == "trip" && e.code.is_empty());
+        lcd(&mut amp, "CAT ERROR / Standby   / BAND / 20m / --.-- / C                L");
+        let m = amp.alarm_event.clone().unwrap();
+        assert_eq!((m.message.as_str(), m.screen[0].as_str()), ("CAT ERROR", "CAT ERROR / Standby / BAND / 20m / --.--"));
         amp.on_status(st13("S", "N", "S"));
         let e2 = amp.alarm_event.clone().unwrap();
         assert_eq!((e2.at, e2.kind, e2.text.as_str()), (e.at, "alarm", "SWR EXCEEDING LIMITS"));

@@ -268,9 +268,11 @@
   const keptAlarm = (ev) => (ev && ev.at > alarmSeen ? ev : null);
   const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   function alarmLine(ev) {
-    let t = `${ev.kind === 'alarm' ? 'ALARM' : 'LEFT OPERATE'} at ${clock(ev.at)}: ${ev.kind === 'alarm' ? ev.text : 'no alarm reported'}`;
+    // The screen message (e.g. CAT ERROR) is the headline of a trip; the whole screen is in the tooltip.
+    const msg = ev.message || '';
+    let t = ev.kind === 'alarm' ? `ALARM at ${clock(ev.at)}: ${ev.text}` : `LEFT OPERATE at ${clock(ev.at)}: ${msg || 'no alarm reported'}`;
     if (ev.warnings && ev.warnings.length) t += ` · ${ev.warnings.join(', ')}`;
-    if (ev.screen && ev.screen.length) t += ` · screen: ${ev.screen[0]}`;
+    if (ev.kind === 'alarm' && msg) t += ` · screen: ${msg}`;
     return t;
   }
   function alarmDetails(ev) {

@@ -1283,13 +1283,16 @@ fn alarm_texts(ev: &Value) -> (String, String) {
     let mut line = if alarm {
         format!("ALARM at {time}: {}", vstr(&ev["text"]))
     } else {
-        format!("LEFT OPERATE at {time}: no alarm reported")
+        // The screen message (e.g. CAT ERROR) is the headline of a trip; the whole screen is in the details.
+        let msg = vstr(&ev["message"]);
+        format!("LEFT OPERATE at {time}: {}", if msg.is_empty() { "no alarm reported".into() } else { msg })
     };
     if !warnings.is_empty() {
         line += &format!(" · {}", warnings.join(", "));
     }
-    if let Some(s) = screen.first() {
-        line += &format!(" · screen: {s}");
+    let msg = vstr(&ev["message"]);
+    if alarm && !msg.is_empty() {
+        line += &format!(" · screen: {msg}");
     }
     let details = format!(
         "{} ({})\nWarnings: {}\nAmp screen: {}",
