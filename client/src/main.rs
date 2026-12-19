@@ -950,7 +950,7 @@ impl eframe::App for App {
         } else if let Some((line, _)) = &kept {
             kept_shown = true;
             let alarm = ev["kind"] == "alarm";
-            Some((format!("{line}  ✕"), if alarm { Color32::WHITE } else { p.amber_ink }, if alarm { p.alarm_bg } else { p.warn_bg }))
+            Some((format!("{line}  ×"), if alarm { Color32::WHITE } else { p.amber_ink }, if alarm { p.alarm_bg } else { p.warn_bg }))
         } else if let Some((t, ok)) = &tune_result {
             Some((t.clone(), if *ok { p.green_ink } else { p.amber_ink }, if *ok { p.ok_bg } else { p.warn_bg }))
         } else if live && !vstr(&st["warningText"]).is_empty() {

@@ -375,7 +375,8 @@ amp's screen, so whatever the amp reported or showed is recorded. If no alarm tu
 banner shows the message on the amp's screen, e.g. "LEFT OPERATE at 21:38:08: CAT ERROR", or "no
 alarm reported" when there was none (hover for the whole screen). In the first 30 seconds after
 the amp comes on it isn't treated as a trip, because the amp can drop out of OPERATE with a CAT
-ERROR while its link to the radio settles; the log still notes it. Pressing OPERATE on
+ERROR while its link to the radio settles; the log still notes it. Switching the amp off from
+Term, KTerm or its front panel doesn't count either. Pressing OPERATE on
 the amp's front panel, or from KTerm or a hardware controller, also shows this banner.
 
 Every alarm, warning and trip is also written to the server's log (or the app's log in local

@@ -439,7 +439,12 @@ clients can keep showing an alarm that was only in STATUS for a moment.
 **Trip capture.** STATUS going from OPERATE to STANDBY counts as a trip unless a client sent
 OPERATE or OFF in the last 5 s, or TUNE in the last 20 s, or the TUNE LED is on, or the amp came
 online less than 30 s ago (a CAT ERROR is common at power-on while the radio link settles; that
-drop is only logged). On a trip the
+drop is only logged).
+
+A trip with no alarm is held back from the clients until it is confirmed: at the end of the
+capture the amp must still be answering (a STATUS in the last 500 ms). If it goes offline
+instead, it was switched off (from Term, KTerm or its front panel, which also passes through
+STANDBY), and the previous event is put back. On a trip the
 server, for 3 s:
 
 - polls STATUS at `pollMs.tx` instead of `pollMs.standby`;
