@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPE · LCD workbench</title>
+<style>
+*{box-sizing:border-box}body{background:#edf0eb;color:#1b3531;font:16px system-ui;margin:0}main{max-width:1060px;margin:36px auto;padding:0 24px}
+header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:22px}h1{margin:4px 0;font-size:clamp(24px,4vw,36px);letter-spacing:-1px}
+small,.tag{font:600 12px monospace;letter-spacing:1.5px;text-transform:uppercase}.tag{padding:9px 13px;border:1px solid #a1b4a8;border-radius:30px}
+button{border:1px solid #adbbb2;background:transparent;border-radius:6px;color:inherit;padding:9px 14px;font:600 14px system-ui;cursor:pointer}button:hover{background:#d5ded7}button.active{background:#155c50;color:white}
+section{margin:18px 0;background:#fff;border:1px solid #d6dcd4;border-radius:12px;padding:20px}#panel{background:#24312f;color:#f1f6f2;padding:clamp(12px,3vw,28px);box-shadow:0 5px 12px #22352e22}canvas{image-rendering:pixelated;width:100%;display:block}#lcd{border:7px solid #111c1b;border-radius:5px}#note{font-size:14px;color:#c5d5cf;line-height:1.6;margin:15px 0 0}
+h2{margin:0 0 12px;font-size:19px}#leds{display:flex;gap:18px;flex-wrap:wrap;font:12px monospace;margin:16px 0 0}i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#62736c;margin-right:6px}.on{background:#ade56d;box-shadow:0 0 7px #a7ff61aa}p{line-height:1.55;margin:8px 0}input{accent-color:#155c50}input[type=range]{width:min(22vw,230px)}label{display:inline-flex;align-items:center;gap:8px}textarea{width:100%;height:85px;font:14px monospace;padding:10px;border:1px solid #adbbb2;display:block;margin:12px 0}output{font-family:monospace}#error{color:#a92515}details{padding:8px 0}summary{cursor:pointer;font-weight:600}#glyphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:8px;margin:16px 0}#glyphs div{text-align:center;font:13px monospace}#glyphs canvas{width:30px;margin:0 auto 3px}footer{font-size:13px;color:#48605a}
+</style>
+<main><header><div><small>Expert 1.3K-FA &nbsp; / &nbsp; 09_11_21_B_V3</small><h1>LCD workbench</h1></div><span class="tag">Offline · 240 × 64</span></header>
+<nav id="tabs"></nav>
+<section id="panel"><canvas id="lcd" aria-label="Decoded amplifier display"></canvas><div id="leds"></div><p id="note"></p></section>
+<section id="controls" hidden><h2>Meter on the last row</h2><div class="line">
+<label>Level <input type="range" id="level" min="0" max="40" value="16"><output id="lv"></output></label>
+<label>Peak <input type="range" id="peak" min="0" max="40" value="31"><output id="pv"></output></label>
+<label><input type="checkbox" id="over">Overrange</label></div><p id="hex" style="font:14px monospace;overflow-wrap:anywhere"></p></section>
+<section><h2>Inspect a capture</h2><p>Paste one reply in hex, including the AA AA AA 6A header or just the 367 bytes after it. Spaces and line breaks are fine.</p>
+<textarea id="raw" aria-label="Frame hex" placeholder="AA AA AA 6A 01 95 FE 01 F8 …" spellcheck="false"></textarea><div class="line"><button id="show" class="active">Decode frame</button><button id="load">Load selected example</button><span id="error" role="alert"></span></div></section>
+<section><details id="chars"><summary>103 custom glyphs · 80 through E6</summary><div id="glyphs"></div></details>
+<details><summary>How to read this preview</summary><p>The standby and other settings samples come from SPE-dash’s captured frames. The setup, temperature and fan pages use firmware emulation with synthetic values. The meter test uses the original firmware routine with test inputs. The adjustable last row is generated in JavaScript.</p><p>Custom characters use the firmware’s pixel data. Printable text approximates the LCD controller’s built-in font. Colors and pixel spacing are presentation choices. The display does not connect to an amplifier.</p></details></section>
+<footer>All decoding takes place locally. The example menu screens are snapshots. No key presses are sent.</footer></main>
+<script src="spe-lcd.js"></script><script>
+const samples={"MENU": "aaaaaa6a0195fe01d88d8d8d8d8d8d8d8d8d8d8d8d002f342825320033253434292e2733008d8d8d8d8d8d8d8d8d8d8d8d0000000000000000000000000000000000000000000000000000000000000000000000000000000000003bae3d00222e2b00210000000000003b003d0032252d2f342500212e3400333729342328000000003b003d00222e2b00220000000000003b003d00332f1232002d2134322938000000000000000000000000000000000000000000000000003b003d00232f2d22292e25320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003321362500008d8d8d00332534002d252d2f32390022212e2b00262f3200212e34252e2e21330f213435008d8d8d003b999a3d3b9b9c3d1a33252c25233400000000000000000000003b3325343d1a2328212e27250000040404040404040404040404000000000000000000000000000000000000000000000000000000ac29", "STANDBY": "aaaaaa6a0195fe01f8b0b1b2b3b3b3b3b4b5b3b6b7b3b8b9bab3b3b3b89f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9fa2bbbcbdbebebebfc0c1c2c3c1c2c4c5c2c2c2c2c600000025383025323400110e132b0d26210000a1c7c8c9c9c9c9cac6c2cbccc2cdcecfcfcfcfd0c2000000334f4c49440033544154450000000000a1d1d2d2d2d2d3d4c2d5d6d2d7d8d9d2d2d2dadbc200000026554c4c59002155544f4d4154494300a1dcbebebebebedddedfbebebebebebe003354414e44425900a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a38d8d8d8e8d8d8d8d8e8d8d8d8e8d8d8d8e8d8d8d8d8d8e8d8d8d8d8d8e8d8d8d8d8d8e8d8d8d8d8d292e008f22212e248f212e348f222e2b8f00232134008f002f3534008f00333732008f0034252d300011008f0014104d8f0011008f0021008f2b252e37248f002c2f37008f0d0d0e0d0d8f001213aa23000000000000000000000000000000000000000000000000000000000000000000000000000000003a92", "Setup": "aaaaaa6a0195fe01d88d8d8d8d8d8d003325343530002f3034292f2e330056530e00292e3035340011008d8d8d8d8d8d8d00232f2e2629270000000000000000242933302c213900000000000000212c21322d33002c2f270000212e34252e2e210000000000000022252530000000002f464600000034352e00212e340000000000232134000000000000000000000033342132340000002f505254000032380000212e3400000000002d212e35212c0034352e2500000034252d300f26212e3300000000002538293400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008d8d8d8d8d8d8d8d8d8d8d8d002f342825320033253434292e2733008d8d8d8d8d8d8d8d8d8d8d8d003b999a3d3b9b9c3d1a33252c252334000000000000000000003b3325343d1a232f2e2629322d0002020202020202020202020202000000000000000000000000000000000000000000000000000000f930", "Temperature": "aaaaaa6a0195fe01d88d8d8d8d8d8d8d8d8d0034252d302532213435322500212e240026212e33008d8d8d8d8d8d8d8d8d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000034252d3025322134353225003323212c2500000026212832252e282529340000000000000000000026212e002d212e2127252d252e34000000000000232f2e342533340000000000000000000000000000000000000000000000000000000000000000000000000000000000000000332136250000000000000000000000000000000000000000000000000000000000000000000000000000000000008d8d8d8d003325340023252c33293533002f3200262132252e28252934003323212c25008d8d8d8d003b999a3d3b9b9c3d1a33252c252334000000000000000000003b3325343d1a232f2e2629322d0000000404040404040404040404040404040404040400000000000000000000000000000000000000f825", "Fan": "aaaaaa6a0195fe01d88d8d8d8d8d8d8d8d8d0034252d302532213435322500212e240026212e33008d8d8d8d8d8d8d8d8d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000034252d3025322134353225003323212c2500000023252c332935330000000000000000000000000026212e002d212e2127252d252e340000000000002e2f322d212c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000332136250000000000000000000000000000000000000000000000000000000000000000000000000000000000008d8d8d8d8d8d8d8d8d8d8d8d003325340026212e00302f2c292339008d8d8d8d8d8d8d8d8d8d8d8d003b999a3d3b9b9c3d1a33252c252334000000000000000000003b3325343d1a232f2e2629322d00000008080808080808080808080808080808000000000000000000000000000000000000000000000d2c", "Save": "aaaaaa6a0195fe01d88d8d8d8d8d8d8d8d8d0034252d302532213435322500212e240026212e33008d8d8d8d8d8d8d8d8d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000034252d3025322134353225003323212c2500000023252c332935330000000000000000000000000026212e002d212e2127252d252e340000000000002e2f322d212c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000332136250000000000000000000000000000000000000000000000000000000000000000000000000000000000008d8d8d8d8d8d8d8d00332136250033253434292e273300212e240025382934008d8d8d8d8d8d8d8d003b999a3d3b9b9c3d1a33252c252334000000000000000000003b3325343d1a232f2e2629322d0000000000000000000000000000000000000000000000000000000000000000001010101010101000d128", "Meters": "aaaaaa6a0195fe01e881828282828382828282838282828283828282828400000000000000000000000000000000000000858287828283828282828382828282838282828284000000000000000000000000000000000000008588888886838282828783828282828382828282840000000000000000000000000000000000000085888888888b8888828283828286828382828282840000000000000000000000000000000000000085888888888b888888888b888682828a82828282840000000000000000000000000000000000000085888888888b888888888b888888888b82878282840000000000000000000000000000000000000085888888888b888888888b888888888b888888888c0000000000000000000000000000000000000085888888888b888888888b888888888b88888888ad00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009c58"};
+const $=id=>document.getElementById(id);
+let current='STANDBY';
+function render(s,note){
+ SPELCD.draw($('lcd'),s,{scale:4});
+ $('leds').replaceChildren();
+ for(const [name,mask] of [['TX',8],['OPERATE',16],['SET',32],['TUNE',64],['WARNING',128]]){
+  const t=document.createElement('span'),dot=document.createElement('i');if(!(s.flags&mask))dot.className='on';t.append(dot,name);$('leds').append(t)
+ }
+ const a=SPELCD.settings(s);
+ $('note').textContent=note+'   ·   Flags '+s.flags.toString(16).toUpperCase().padStart(2,'0')+(a.focus.length?'   ·   Selected '+a.focus.join(', '):'')+(a.page==='setup'?'   ·   Beep '+a.beep+'   ·   Startup '+a.startup:a.page==='temperature'?'   ·   '+a.temperature+'   ·   '+a.fan:'');
+}
+function choose(k){
+ current=k;$('error').textContent='';$('controls').hidden=k!=='Meters';
+ for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.k===k);
+ let s=SPELCD.decode(samples[k]);
+ if(k==='Meters'){
+  const v=+$('level').value,p=+$('peak').value;
+  $('lv').value=v;$('pv').value=p;
+  const bar=SPELCD.meter(v,p,$('over').checked);
+  for(let r=0;r<8;r++){
+   let label=r===7?'Adjustable':['Empty','1 / 5','8 / 19','15 / 26','24 / 31','31 / 35','39 / 40'][r];
+   s.cells.set(Array.from(label,c=>c.charCodeAt(0)-32),r*40+24)
+  }
+  s.cells.set(bar,280);
+  $('hex').textContent=Array.from(bar,n=>n.toString(16)).join(' ').toUpperCase();
+ }
+ render(s,k==='Meters'?'Level / peak in 40 steps':k==='MENU'||k==='STANDBY'?'Captured on a 1.3K-FA':'Emulated screen');
+}
+for(const [k,label] of Object.entries({STANDBY:'Standby',MENU:'Other settings',Setup:'Setup',Temperature:'Temperature',Fan:'Fan',Save:'Save',Meters:'Meters'})){
+ const b=document.createElement('button');b.textContent=label;b.dataset.k=k;b.onclick=()=>choose(k);$('tabs').append(b)
+}
+$('controls').oninput=()=>choose('Meters');
+$('load').onclick=()=>{$('raw').value=samples[current];$('error').textContent=''};
+$('show').onclick=()=>{try{let s=SPELCD.decode($('raw').value);render(s,'Checksum verified');$('error').textContent='';$('controls').hidden=true;for(const b of $('tabs').children)b.classList.remove('active')}catch(e){$('error').textContent=e.message+' · Previous display retained'}};
+for(let i=128;i<=230;i++){
+ const d=document.createElement('div'),c=document.createElement('canvas');c.width=6;c.height=8;
+ const ctx=c.getContext('2d');ctx.fillStyle='#bfd69b';ctx.fillRect(0,0,6,8);ctx.fillStyle='#122d29';
+ for(let y=0;y<8;y++)for(let x=0;x<6;x++)if(SPELCD.font[i*8+y]&(32>>x))ctx.fillRect(x,y,1,1);
+ d.append(c,i.toString(16).toUpperCase());$('glyphs').append(d);
+}
+choose(current);
+</script></html>

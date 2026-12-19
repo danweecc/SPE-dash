@@ -1,9 +1,15 @@
-# Amplifier serial protocol, as SPE-dash uses it
+# Amplifier serial protocol and firmware reference
 
-This page describes what spe-server and the app's local mode actually send to the amplifier
-and what they expect back. It documents **our implementation** (the shared Rust crate in
-`core/`), not everything the amp firmware can do. Where our use is partial or based on
-guesswork, the [Gaps](#gaps-and-open-questions) section says so.
+This page documents how SPE-dash talks to the amplifier. The
+[Expert 1.3K-FA firmware reference](expert-13k/README.md) describes additional behavior
+found in `09_11_21_B_V3`. It includes [example replies](expert-13k/examples/),
+[a Python decoder](expert-13k/spe_decode.py), [an LCD renderer](expert-13k/spe-lcd.js)
+and [offline tests](expert-13k/README.md#offline-examples). These tools run separately
+from the dashboards.
+
+> **Avoid command sweeps.** A single byte can erase logs, reset settings or change
+> service data. Model and screen context matter. In particular the original 1K-FA
+> uses a different protocol.
 
 Sources in the code:
 
@@ -19,6 +25,7 @@ newer models, and *EXPERT 1K-FA Communication Protocol Specifications* Rev 1.0 f
 
 ## Contents
 
+- [Expert 1.3K-FA firmware findings](#expert-13k-fa-firmware-findings)
 - [Link settings](#link-settings)
 - [Framing](#framing)
 - [Commands we send (1.3K / 1.5K / 2K-FA)](#commands-we-send-13k--15k--2k-fa)
@@ -28,6 +35,29 @@ newer models, and *EXPERT 1K-FA Communication Protocol Specifications* Rev 1.0 f
 - [The request loop and timing](#the-request-loop-and-timing)
 - [How each function is handled](#how-each-function-is-handled)
 - [Gaps and open questions](#gaps-and-open-questions)
+
+## Expert 1.3K-FA firmware findings
+
+The table summarizes the normal UART application in one firmware image. The remaining
+sections describe what the SPE-dash client currently sends and consumes. Disassembly
+and emulation establish the packet formats. Two [recorded LCD frames](expert-13k/examples/)
+also verify the display checksum and layout. Menu writes still need hardware confirmation.
+
+| Request | Firmware behavior | Details |
+| --- | --- | --- |
+| `80` | One LCD snapshot, occasionally followed by antenna data | [Display layout](expert-13k/README.md#lcd-record) |
+| `81` | Eight-byte input report, despite the client name RCU_OFF | [Short replies](expert-13k/README.md#short-replies) |
+| `82` / `83` | Restore the configured backlight or switch it off without a key echo | [Command map](expert-13k/README.md#command-map) |
+| `90` | STATUS with a 16-bit sum and trailer | [Field offsets](expert-13k/README.md#status) |
+| `94` | One-byte form reads the working serial number. Some numbers yield truncated replies | [Serial number](expert-13k/README.md#short-replies) |
+| `99` | Per-band power table as plain CSV, ending in LF then S, without an AA header | [Export format](expert-13k/README.md#power-table) |
+
+The firmware exposes no general user-setting writer on this link. For a specific
+preference, read the current value and cursor, send one key, then check the next screen.
+See [user settings](expert-13k/README.md#user-settings) and the
+[temperature example](expert-13k/README.md#worked-example). A key echo only confirms
+receipt. Saving can commit several pending values together. The dashboards currently
+block SET and CAT.
 
 ## Link settings
 
@@ -87,14 +117,15 @@ Every command is one data byte: `55 55 55 01 cc cc`.
 | --- | --- | --- | --- |
 | `90` | STATUS | every poll (see [timing](#the-request-loop-and-timing)) | STATUS frame (CNT `43`) |
 | `80` | RCU_ON | only while watching the TUNE LED or checking for an open menu | one LCD frame (CNT `6A`) per request |
-| `81` | RCU_OFF | once on connect, **only** if `disableRcuOnConnect` is true (off by default, so KTerm can share the port) | none expected |
+| `81` | RCU_OFF | once on connect, **only** if `disableRcuOnConnect` is true (off by default, so KTerm can share the port) | none expected by SPE-dash. See the [1.3K-FA reply](expert-13k/README.md#short-replies) |
 
 The amp sends one LCD frame per RCU_ON and then nothing more until the next RCU_ON (measured
 2026-12-03), so the LCD is pulled, never streamed by us.
 
 ### Keys
 
-Keys mirror the amp's front-panel buttons. The amp answers each with an ACK echoing the code.
+Front-panel keys normally produce an ACK echoing the code. The two backlight
+commands use a different handler on `09_11_21_B_V3` and do not produce that echo.
 
 | Code | Key name (API) | Front panel | Sent by the dashboards? |
 | --- | --- | --- | --- |
@@ -173,6 +204,9 @@ are valid. Numbers are read like JavaScript's `parseFloat` (leading spaces and z
 **Alarms:** `S` SWR EXCEEDING LIMITS, `A` AMPLIFIER PROTECTION, `D` INPUT OVERDRIVING,
 `H` EXCESS OVERHEATING, `C` COMBINER FAULT, `N` none. Anything else is shown as `ALARM <letter>`.
 
+In `09_11_21_B_V3`, warning `2` means an SO2R antenna selection error.
+See [diagnostic codes and priority](expert-13k/README.md#diagnostic-codes).
+
 STATUS has **no TUNE flag and no temperature unit**. The TUNE LED comes from the LCD frame; the
 unit is guessed (see [Temperature](#temperature)).
 
@@ -182,8 +216,23 @@ unit is guessed (see [Temperature](#temperature)).
 
 ### LCD frame (CNT `6A`)
 
-`AA AA AA 6A` followed by 367 bytes (371 in all, including whatever checksum the amp appends,
-which we don't check). Characters are stored as ASCII − 0x20.
+SPE-dash consumes a 371-byte base frame starting with `AA AA AA 6A` and skips
+checksum verification. On `09_11_21_B_V3`, these are the zero-based frame offsets.
+
+| Bytes | Meaning |
+| --- | --- |
+| 3–6 | Length `6A 01` and complement `95 FE` |
+| 7–8 | Constant `01` followed by active-low indicators |
+| 9–328 | 40 columns × 8 rows. Add `0x20` to printable codes. Custom glyphs include the logo and meter segments |
+| 329–368 | Reverse video. Column c uses byte 329 + c, with bit r selecting row r |
+| 369–370 | Sum of bytes 7 through 368, modulo 65536, low byte first |
+
+Optional `SO=`, `RS=` or `CB=` suffixes can extend the record to 378 or 376 bytes.
+See the [glyph encoding](expert-13k/README.md#character-generator) and
+[meter algorithm](expert-13k/README.md#meters). Open the
+[LCD workbench](expert-13k/LCD-workbench.html) locally alongside `spe-lcd.js`.
+
+![Decoded standby capture from the 1.3K-FA](expert-13k/figures/STANDBY.png)
 
 We use only three things from it:
 
@@ -363,6 +412,11 @@ first reading after the amp comes online: below 58 is °C, 58 or more is °F. Th
 setting (`auto`, `C`, `F`) overrides the guess. Meter limits (amber 60 °C, red 75 °C, full scale
 90 °C) are converted when the unit is °F.
 
+The captured 1.3K-FA standby layout shows the unit explicitly at frame bytes
+327–328 (`AA 23` for °C, `AA 26` for °F). The example renderer extracts it when
+the TEMP heading is present. The STATUS padding is also a [unit hint](expert-13k/README.md#status)
+on this version. The application still uses the heuristic above.
+
 ### Model profile
 
 The model ID picks the meter scales and power levels sent to the clients with each status:
@@ -377,19 +431,16 @@ The model ID picks the meter scales and power levels sent to the clients with ea
 
 ## Gaps and open questions
 
-Our use covers what the dashboards need, which is a small part of what the amp can do. A
-separate analysis of the amp firmware is extracting its full command set; these are the places
-where that may add or correct something:
-
-- **Commands:** we use only STATUS (`90`), RCU_ON / RCU_OFF (`80` / `81`), the key codes
-  `01`–`11` and the backlight codes `82` / `83`. We know of no command that reads the firmware
-  version, the SET menu settings (such as the temperature unit), or sets a band, antenna or
-  power level directly.
-- **RCU_ON isn't in the Programmer's Guide.** We know it from KTerm (which polls RCU_ON and reads
-  the LCD frame rather than using STATUS) and from vu2cpl/spe-remote.
-- **LCD frame layout:** only payload byte 4 (bits `40` and `20`) and the text are understood.
-  The other flag bits, LED states, bar graphs and text positions aren't decoded. The menu bit was
-  seen on a 1.3K-FA only.
+- **Firmware coverage.** The [reference](expert-13k/README.md) covers one image.
+  The electrical meaning of the `81` input bits, units of some `99` columns and
+  differences across models remain open. The ordinary LCD font is approximate.
+- **Direct controls.** STATUS reports band, antenna and power level. No direct
+  setters for them were found in the normal dispatcher. The firmware version
+  appears on the [system information screen](expert-13k/README.md#keys-and-version).
+- **LCD support.** SPE-dash still consumes just the two flags and printable text.
+  The example renderer also decodes custom characters and reverse video.
+- **RCU_ON.** This command was known from KTerm and vu2cpl/spe-remote. The firmware
+  handler returns a snapshot on demand.
 - **Unknown letters:** warning and alarm letters not in our tables are shown as
   `WARNING x` / `ALARM x`.
 - **1K-FA:** flag bits `40` and `20`, the SETUP bytes, the sub-band and the frequency aren't
