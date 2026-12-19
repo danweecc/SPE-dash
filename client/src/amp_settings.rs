@@ -25,6 +25,10 @@ pub struct AmpSettings {
     pub win: Option<[f32; 4]>,
     /// Checked to be fully on screen since it opened.
     fitted: bool,
+    /// `win` as it was when the window opened. The viewport is built from this, not from `win`:
+    /// egui resizes and moves the window whenever the builder changes, so building it from the
+    /// live size fought the user's own resize and made the window tremble.
+    open_at: Option<[f32; 4]>,
     /// Read the amp as soon as the window can (set each time the window is opened).
     want_read: bool,
     backup: Option<Backup>,
@@ -348,6 +352,7 @@ impl AmpSettings {
             self.open = true;
             self.want_read = true;
             self.fitted = false;
+            self.open_at = self.win;
         }
     }
 
@@ -403,7 +408,7 @@ impl AmpSettings {
         }
         let id = egui::ViewportId::from_hash_of("spe-amp-settings");
         let mut vb = egui::ViewportBuilder::default().with_title("SPE Dash: amp settings").with_inner_size([544.0, 720.0]);
-        if let Some([x, y, w, h]) = self.win {
+        if let Some([x, y, w, h]) = self.open_at {
             vb = vb.with_position([x, y]).with_inner_size([w.max(300.0), h.max(200.0)]);
         }
         ctx.show_viewport_immediate(id, vb, |ctx, _| {
