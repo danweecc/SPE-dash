@@ -31,10 +31,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const DEFAULT_SERVER: &str = "http://localhost:8080";
-/// App size limits and step (MENU > VIEW).
+/// App size limits (MENU > SIZE).
 const SCALE_MIN: f32 = 0.5;
 const SCALE_MAX: f32 = 2.0;
-const SCALE_STEP: f32 = 0.1;
 
 fn clamp_scale(z: f32) -> f32 {
     if z.is_finite() { ((z / 0.05).round() * 0.05).clamp(SCALE_MIN, SCALE_MAX) } else { 1.0 }
@@ -254,6 +253,10 @@ struct App {
     scale_seen: Option<f32>,
     /// The window's width in points while the app size stayed the same (see `rescale`).
     width_pts: f32,
+    /// MENU > SIZE: the slider's value while it is being dragged.
+    scale_drag: Option<f32>,
+    /// Bottom of the open MENU drop-down (0 when closed): the window is kept at least this tall.
+    menu_bottom: f32,
 }
 
 impl App {
@@ -315,6 +318,8 @@ impl App {
             menu_open: false,
             scale_seen: None,
             width_pts: 0.0,
+            scale_drag: None,
+            menu_bottom: 0.0,
         }
     }
 
@@ -328,7 +333,7 @@ impl App {
         let en = |c: &str| port_open && live && !c.is_empty();
         let (bw, bh, fs) = (62.0, d.btn_h.max(26.0), d.small + 1.5);
         ui.horizontal(|ui| {
-            for (i, t) in ["KEYS", "AUDIO", "VIEW", "SERVER", "INFO"].into_iter().enumerate() {
+            for (i, t) in ["KEYS", "AUDIO", "SIZE", "SERVER", "INFO"].into_iter().enumerate() {
                 let on = self.menu_tab == i;
                 let (fg, fill, line) = if on { (p.text, p.panel2, p.hover_line) } else { (p.dim, p.panel, p.line) };
                 if button(ui, t, 62.0, bh, fs, fg, fill, line, true, d.radius) {
@@ -481,9 +486,102 @@ impl App {
         }
     }
 
-    /// MENU > VIEW: the app's size (all of it: text, buttons, gaps), for screens where even
+    /// COMPACT and SMALL: the amp's settings as tiles that are also its keys (they replace the
+    /// key panels): BAND (click up, right-click down), INPUT, ANT and POWER step, ATU is TUNE.
+    #[allow(clippy::too_many_arguments)]
+    fn key_tiles(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, st: &Value, has_st: bool, port_open: bool, live: bool, tune: TuneView, model: &str) {
+        let s = |k: &str| if has_st { vstr(&st[k]) } else { String::new() };
+        let dash = |x: String| if x.is_empty() { "—".to_string() } else { x };
+        let operate = st["operate"] == true;
+        let en = |c: &str| port_open && live && !c.is_empty();
+        let mut ant = s("txAntenna");
+        let rx = s("rxAntenna");
+        if !rx.is_empty() && rx != "0r" {
+            ant += &format!("/{rx}");
+        }
+        let mut atu = s("atuText");
+        if atu.is_empty() {
+            atu = s("atu");
+        }
+        atu = atu.split(' ').filter(|w| *w != "ATU" && *w != "ANT").collect::<Vec<_>>().join(" ");
+        let (mut atu_fg, mut atu_fill) = (p.text, p.panel2);
+        match tune {
+            TuneView::Idle => {}
+            TuneView::Armed => (atu, atu_fg, atu_fill) = ("ARMED".into(), p.amber_ink, p.warn_bg),
+            TuneView::Tuning { .. } => (atu, atu_fg, atu_fill) = ("TUNING".into(), p.amber_ink, p.warn_bg),
+        }
+        let bank = s("bank");
+        let tx_busy = st["tx"] == true && tune == TuneView::Idle;
+        let tune_ok = en("tune") && (tune != TuneView::Idle || (!operate && !tx_busy));
+        let tune_tip = if tune != TuneView::Idle {
+            "Click: cancel TUNE"
+        } else if operate {
+            "TUNE works only in STANDBY"
+        } else if tx_busy {
+            "Stop transmitting first: TUNE arms only with no signal present"
+        } else {
+            "Click: TUNE"
+        };
+        let pwr_tip = if model == "10K" { "Click: power HALF / FULL" } else { "Click: power L / M / H" };
+        ui.columns(6, |c| {
+            let r = tile(&mut c[0], p, d, "BAND", &dash(s("band")), p.text, p.panel2, en("band_up"));
+            if r.clicked() {
+                self.net.send("band_up");
+            } else if r.secondary_clicked() {
+                self.net.send("band_down");
+            }
+            r.on_hover_text("Click: band up · right-click: band down");
+            for (i, lbl, val, cmd, tip) in [
+                (1, "INPUT", dash(s("input")), "input", "Click: next input"),
+                (2, "ANT", dash(ant), "antenna", "Click: next antenna"),
+                (4, "POWER", dash(s("levelText")), "power", pwr_tip),
+            ] {
+                let r = tile(&mut c[i], p, d, lbl, &val, p.text, p.panel2, en(cmd));
+                if r.clicked() {
+                    self.net.send(cmd);
+                }
+                r.on_hover_text(tip);
+            }
+            let r = tile(&mut c[3], p, d, "ATU", &dash(atu), atu_fg, atu_fill, tune_ok);
+            if r.clicked() {
+                self.net.send("tune");
+            }
+            r.on_hover_text(tune_tip);
+            tile(&mut c[5], p, d, "BANK", &if bank == "x" { "—".into() } else { dash(bank) }, p.text, p.panel2, false);
+        });
+    }
+
+    /// MENU > SIZE: the app's size (all of it: text, buttons, gaps), for screens where even
     /// COMPACT is too big, or for reading from across the room.
     fn view_tab(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, fs: f32, bh: f32) {
+        // A slider; the new size is applied when it is let go (applied while dragging, the
+        // slider itself would grow or shrink under the pointer).
+        let z = self.prefs.scale;
+        let mut v = self.scale_drag.unwrap_or(z) * 100.0;
+        ui.label(RichText::new(format!("App size: {:.0}%", v)).size(fs).color(p.dim));
+        ui.horizontal(|ui| {
+            ui.spacing_mut().slider_width = 200.0;
+            let r = ui.add(
+                egui::Slider::new(&mut v, SCALE_MIN * 100.0..=SCALE_MAX * 100.0)
+                    .step_by(5.0)
+                    .show_value(false),
+            );
+            if r.dragged() {
+                self.scale_drag = Some(v / 100.0);
+            } else if r.changed() || r.drag_stopped() {
+                self.scale_drag = None;
+                self.set_scale(ui.ctx(), v / 100.0);
+            }
+            if button(ui, "RESET", 62.0, bh, fs, p.text, p.panel2, p.line, (z - 1.0).abs() > 0.001, d.radius) {
+                self.scale_drag = None;
+                self.set_scale(ui.ctx(), 1.0);
+            }
+        });
+        ui.label(
+            RichText::new("Scales everything, in any layout.\nShortcuts: Ctrl + / Ctrl − / Ctrl 0 (⌘ on a Mac).")
+                .size(fs - 1.0)
+                .color(p.dim),
+        );
         ui.label(RichText::new("Layout").size(fs).color(p.dim));
         ui.horizontal(|ui| {
             let cur = self.prefs.view();
@@ -512,33 +610,6 @@ impl App {
                 self.settings.sound.store(!on, Ordering::Relaxed);
             }
         });
-        let z = self.prefs.scale;
-        ui.label(RichText::new(format!("App size: {:.0}%", z * 100.0)).size(fs).color(p.dim));
-        ui.horizontal(|ui| {
-            if button(ui, "SMALLER", 84.0, bh, fs, p.text, p.panel2, p.line, z > SCALE_MIN + 0.001, d.radius) {
-                self.set_scale(ui.ctx(), z - SCALE_STEP);
-            }
-            if button(ui, "BIGGER", 84.0, bh, fs, p.text, p.panel2, p.line, z < SCALE_MAX - 0.001, d.radius) {
-                self.set_scale(ui.ctx(), z + SCALE_STEP);
-            }
-            if button(ui, "100%", 62.0, bh, fs, p.text, p.panel2, p.line, (z - 1.0).abs() > 0.001, d.radius) {
-                self.set_scale(ui.ctx(), 1.0);
-            }
-        });
-        ui.horizontal(|ui| {
-            for v in [0.6f32, 0.7, 0.8, 0.9, 1.25, 1.5] {
-                let on = (z - v).abs() < 0.001;
-                let (fg, fill, line) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
-                if button(ui, &format!("{:.0}%", v * 100.0), 46.0, bh, fs, fg, fill, line, true, d.radius) {
-                    self.set_scale(ui.ctx(), v);
-                }
-            }
-        });
-        ui.label(
-            RichText::new("Scales everything, in any layout.\nShortcuts: Ctrl + / Ctrl − / Ctrl 0 (⌘ on a Mac).")
-                .size(fs - 1.0)
-                .color(p.dim),
-        );
     }
 
     fn set_scale(&mut self, ctx: &egui::Context, z: f32) {
@@ -1119,15 +1190,7 @@ impl eframe::App for App {
                     }
                     let hb = d.hdr_btn_h;
                     let fs = d.small + 0.5;
-                    if small {
-                        // SMALL has no key panel: the amp's power is this toggle (OFF asks first).
-                        let (fg, bg, ln) = if live { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
-                        let r = power_key(ui, Vec2::new(hb + 6.0, hb), fg, bg, ln, port_open)
-                            .on_hover_text(if live { "Amp is on (click: SWITCH OFF)" } else { "Amp is off (click: POWER ON)" });
-                        if r.clicked() {
-                            if live { self.confirm_off = true } else { self.net.send("power_on") }
-                        }
-                    } else {
+                    if !small {
                         ui.end_row();
                     }
                     if !small {
@@ -1148,7 +1211,7 @@ impl eframe::App for App {
                     let vl = if small { "SMALL" } else { view.label() };
                     if ui.add_sized([0.0, hb], egui::Button::new(RichText::new(vl).size(fs).color(p.text).family(bold()))
                         .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line)))
-                        .on_hover_text(format!("{} view (click: {})", view.label(), view.next().label()))
+                        .on_hover_text(format!("{} layout (click: {})\nApp size: MENU > SIZE, or Ctrl + / Ctrl − / Ctrl 0", view.label(), view.next().label()))
                         .clicked()
                     {
                         self.prefs.set_view(view.next());
@@ -1183,7 +1246,9 @@ impl eframe::App for App {
                     let mut open = false;
                     egui::menu::menu_custom_button(ui, mb, |ui| {
                         open = true;
-                        self.menu(ui, &p, d, port_open, live, (&temp_setting, &temp_unit))
+                        self.menu(ui, &p, d, port_open, live, (&temp_setting, &temp_unit));
+                        // Where the drop-down ends: a short window (SMALL) grows to show all of it.
+                        self.menu_bottom = ui.min_rect().bottom() + 2.0 * d.pad + 8.0;
                     });
                     ctx.set_style(saved);
                     if open {
@@ -1191,6 +1256,9 @@ impl eframe::App for App {
                         let dim = Color32::from_black_alpha(if dark { 150 } else { 130 });
                         ctx.layer_painter(egui::LayerId::new(egui::Order::Middle, egui::Id::new("menu_dim")))
                             .rect_filled(ctx.screen_rect(), 0.0, dim);
+                    }
+                    if !open {
+                        self.menu_bottom = 0.0;
                     }
                     if open != self.menu_open {
                         self.menu_open = open;
@@ -1215,9 +1283,9 @@ impl eframe::App for App {
                         ctx.request_repaint_after(Duration::from_millis((500 - ms % 500) as u64 + 5));
                         if ms < 500 { ("STANDBY", p.on_green, p.green) } else { ("STANDBY", p.green_ink, p.panel2) }
                     };
-                    let r = chip(ui, t, fg, bg, d.font, if compact { 0.0 } else { 90.0 }, hb, small && live);
-                    if small && live {
-                        // SMALL has no GO OPERATE / GO STANDBY button: the chip is the key.
+                    let r = chip(ui, t, fg, bg, d.font, if compact { 0.0 } else { 90.0 }, hb, compact && live);
+                    if compact && live {
+                        // COMPACT and SMALL have no GO OPERATE / GO STANDBY button: the chip is the key.
                         if r.on_hover_text(if operate { "Click: GO STANDBY" } else { "Click: GO OPERATE" }).clicked() {
                             self.net.send("operate");
                         }
@@ -1225,6 +1293,15 @@ impl eframe::App for App {
                     let tx = live && st["tx"] == true;
                     chip(ui, if st["tx"] == true { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
                         if tx { p.red } else { p.panel2 }, d.font, if compact { 0.0 } else { 50.0 }, hb, false);
+                    if compact {
+                        // COMPACT and SMALL have no key panel: the amp's power is this toggle, last in the row (OFF asks first).
+                        let (fg, bg, ln) = if live { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                        let r = power_key(ui, Vec2::new(hb + 6.0, hb), fg, bg, ln, port_open)
+                            .on_hover_text(if live { "Amp is on (click: SWITCH OFF)" } else { "Amp is off (click: POWER ON)" });
+                        if r.clicked() {
+                            if live { self.confirm_off = true } else { self.net.send("power_on") }
+                        }
+                    }
                 });
             })
             .response
@@ -1334,66 +1411,8 @@ impl eframe::App for App {
                             text_bar(&mut c[0], &p, d, h, swr_f(su), swr_c(su), "SWR ATU", &sw(su));
                             text_bar(&mut c[1], &p, d, h, swr_f(sa), swr_c(sa), "SWR ANT", &sw(sa));
                         });
-                        let s = |k: &str| if has_st { vstr(&st[k]) } else { String::new() };
-                        let dash = |x: String| if x.is_empty() { "—".to_string() } else { x };
-                        let operate = st["operate"] == true;
-                        let en = |c: &str| port_open && live && !c.is_empty();
                         // Row 3: the amp's settings, each a key.
-                        let mut ant = s("txAntenna");
-                        let rx = s("rxAntenna");
-                        if !rx.is_empty() && rx != "0r" {
-                            ant += &format!("/{rx}");
-                        }
-                        let mut atu = s("atuText");
-                        if atu.is_empty() {
-                            atu = s("atu");
-                        }
-                        atu = atu.split(' ').filter(|w| *w != "ATU" && *w != "ANT").collect::<Vec<_>>().join(" ");
-                        let (mut atu_fg, mut atu_fill) = (p.text, p.panel2);
-                        match tune {
-                            TuneView::Idle => {}
-                            TuneView::Armed => (atu, atu_fg, atu_fill) = ("ARMED".into(), p.amber_ink, p.warn_bg),
-                            TuneView::Tuning { .. } => (atu, atu_fg, atu_fill) = ("TUNING".into(), p.amber_ink, p.warn_bg),
-                        }
-                        let bank = s("bank");
-                        let tx_busy = st["tx"] == true && tune == TuneView::Idle;
-                        let tune_ok = en("tune") && (tune != TuneView::Idle || (!operate && !tx_busy));
-                        let tune_tip = if tune != TuneView::Idle {
-                            "Click: cancel TUNE"
-                        } else if operate {
-                            "TUNE works only in STANDBY"
-                        } else if tx_busy {
-                            "Stop transmitting first: TUNE arms only with no signal present"
-                        } else {
-                            "Click: TUNE"
-                        };
-                        let pwr_tip = if model == "10K" { "Click: power HALF / FULL" } else { "Click: power L / M / H" };
-                        ui.columns(6, |c| {
-                            let r = tile(&mut c[0], &p, d, "BAND", &dash(s("band")), p.text, p.panel2, en("band_up"));
-                            if r.clicked() {
-                                self.net.send("band_up");
-                            } else if r.secondary_clicked() {
-                                self.net.send("band_down");
-                            }
-                            r.on_hover_text("Click: band up · right-click: band down");
-                            for (i, lbl, val, cmd, tip) in [
-                                (1, "INPUT", dash(s("input")), "input", "Click: next input"),
-                                (2, "ANT", dash(ant), "antenna", "Click: next antenna"),
-                                (4, "POWER", dash(s("levelText")), "power", pwr_tip),
-                            ] {
-                                let r = tile(&mut c[i], &p, d, lbl, &val, p.text, p.panel2, en(cmd));
-                                if r.clicked() {
-                                    self.net.send(cmd);
-                                }
-                                r.on_hover_text(tip);
-                            }
-                            let r = tile(&mut c[3], &p, d, "ATU", &dash(atu), atu_fg, atu_fill, tune_ok);
-                            if r.clicked() {
-                                self.net.send("tune");
-                            }
-                            r.on_hover_text(tune_tip);
-                            tile(&mut c[5], &p, d, "BANK", &if bank == "x" { "—".into() } else { dash(bank) }, p.text, p.panel2, false);
-                        });
+                        self.key_tiles(ui, &p, d, st, has_st, port_open, live, tune, &model);
                         // Row 4: V, I and temperature as bars.
                         let temp = num("tempUpper").max(num("tempLower")).max(num("tempCombiner"));
                         let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
@@ -1441,7 +1460,10 @@ impl eframe::App for App {
                         });
                     });
 
-                    // info tiles
+                    // info tiles: in COMPACT also the keys, in place of the key panels below
+                    if compact {
+                        section(ui, &p, d, |ui| self.key_tiles(ui, &p, d, st, has_st, port_open, live, tune, &model));
+                    } else {
                     section(ui, &p, d, |ui| {
                         let s = |k: &str| if has_st { vstr(&st[k]) } else { String::new() };
                         let dash = |x: String| if x.is_empty() { "—".to_string() } else { x };
@@ -1486,6 +1508,10 @@ impl eframe::App for App {
                         }
                     });
 
+                    }
+
+                    // controls (FULL SIZE only: COMPACT and SMALL use the tiles and header chip)
+                    if !compact {
                     // controls
                     section(ui, &p, d, |ui| {
                         let g = d.gap * 0.6;
@@ -1538,6 +1564,10 @@ impl eframe::App for App {
                             ui.horizontal(|ui| {
                                 let w = row_w(ui, list.len(), g);
                                 for (label, cmd) in list {
+                                    // A label wider than its key (POWER L/M/H in a narrow window) would
+                                    // widen the key and push the row past the window: shrink its text.
+                                    let tw = ui.painter().layout_no_wrap(label.to_string(), FontId::new(fs, bold()), p.text).size().x;
+                                    let fs = if tw > w - 10.0 { (fs * (w - 10.0) / tw).max(7.0) } else { fs };
                                     if button(ui, label, w, d.btn_h, fs, p.text, fill, p.line, en(cmd), d.radius) {
                                         net.send(cmd);
                                     }
@@ -1558,13 +1588,14 @@ impl eframe::App for App {
                         });
                     });
                     }
+                    }
                     body_h = ui.min_rect().height();
                 });
             });
 
         // Fit the window's height to the content (the width stays the user's). Grows when a
         // section is opened or a banner appears, shrinks back afterwards; never beyond the screen.
-        let want = (used_h + body_h + 2.0 * d.gap).ceil();
+        let want = (used_h + body_h + 2.0 * d.gap).max(self.menu_bottom).ceil();
         let (cur, maxed, monitor) = ctx.input(|i| {
             let v = i.viewport();
             (i.screen_rect(), v.maximized.unwrap_or(false) || v.fullscreen.unwrap_or(false), v.monitor_size)
