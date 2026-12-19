@@ -995,6 +995,11 @@ impl AmpDev<'_> {
                     self.amp.stats.rx_bytes += n as u64;
                     let mut frames = Vec::new();
                     self.amp.parser.push(&buf[..n], &mut frames);
+                    if !frames.is_empty() {
+                        // The amp is answering: keep it online through a long settings job.
+                        self.amp.last_seen = epoch_ms();
+                        self.amp.last_seen_at = Some(Instant::now());
+                    }
                     for f in frames {
                         if want(&f) {
                             return Ok(Some(f));

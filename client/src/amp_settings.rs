@@ -291,6 +291,22 @@ impl AmpSettings {
             .map(|k| ui.fonts(|f| f.layout_no_wrap(k.clone(), font.clone(), Color32::WHITE).size().x))
             .fold(0.0f32, f32::max)
             + 12.0;
+        // Lists only as wide as their longest choice on this page set (FAHRENHEIT is the longest on
+        // every build so far), plus room for the arrow.
+        let mut texts: Vec<String> = Vec::new();
+        for (p, v) in pages {
+            for (k, orig) in v.iter().flatten() {
+                texts.extend(self.options(&scope, p, k));
+                texts.push(orig.clone());
+            }
+        }
+        let list_w = texts
+            .into_iter()
+            .map(|o| ui.fonts(|f| f.layout_no_wrap(o, font.clone(), Color32::WHITE).size().x))
+            .fold(0.0f32, f32::max)
+            + ui.spacing().icon_width
+            + ui.spacing().button_padding.x * 2.0
+            + 4.0;
         egui::ScrollArea::vertical().max_height(ui.available_height() - 40.0).show(ui, |ui| {
             for (page, vals) in pages {
                 let title = page_title(&scope, page, two);
@@ -314,7 +330,7 @@ impl AmpSettings {
                             let opts = self.options(&scope, page, key);
                             ui.horizontal(|ui| {
                                 ui.add_enabled_ui(idle, |ui| {
-                                    egui::ComboBox::from_id_salt(&k).width(130.0).selected_text(&cur).show_ui(ui, |ui| {
+                                    egui::ComboBox::from_id_salt(&k).width(list_w).selected_text(&cur).show_ui(ui, |ui| {
                                         for o in &opts {
                                             ui.selectable_value(&mut cur, o.clone(), o);
                                         }

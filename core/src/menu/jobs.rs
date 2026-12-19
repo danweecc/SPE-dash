@@ -94,7 +94,13 @@ pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<String>, pr
     let out: Result<Value> = match action {
         "identify" => Ok(json!({})),
         "read" => e.read().map(|s| serde_json::to_value(s).unwrap()),
-        "readAll" => e.read_all(allow_unlock).map(|s| serde_json::to_value(s).unwrap()),
+        "readAll" => e.read_all(allow_unlock).map(|s| {
+            let mut v = serde_json::to_value(s).unwrap();
+            if req["choices"] == true {
+                v["choices"] = serde_json::to_value(super::planner::choices(&e.lib)).unwrap();
+            }
+            v
+        }),
         "apply" => match changes_from(&req["changes"]) {
             Err(m) => Err(MenuError::Conflict(m)),
             Ok(c) => (|| {

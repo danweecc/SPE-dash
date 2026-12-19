@@ -1,0 +1,272 @@
+'use strict';
+// Amp settings page: read the amp's SET and CAT settings through the server (POST /api/settings,
+// spe-core's menu engine), edit them here, apply only the differences, and save / restore backups
+// as files. Same behaviour as the app's AMP SETTINGS window.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const CONFIG = 'OTHER SETTINGS';
+  const MODES = ['REMOTE ANTENNA SWITCH', 'SO2R MATRIX ANTENNA SWITCH', 'COMBINER MODE'];
+  const phase = (p) => (p === CONFIG ? 0 : p.startsWith('TUNABLE') ? 2 : p.startsWith('RX-') ? 3 : p.startsWith('SET ANTENNA') ? 4 : 1);
+
+  let backup = null;   // last full read (or applied edits merged in)
+  let choices = {};    // page -> stop -> values, from the firmware's library
+  let edits = {};      // "scope\u0000page\u0000stop" -> value
+  let scope = '';
+  let busy = null;
+  let restoreFile = null;
+  const two = () => backup && backup.model === '2K-FA';
+  const K = (s, p, k) => [s, p, k].join('\u0000');
+
+  function note(text, ok) {
+    const n = $('note');
+    n.textContent = text || '';
+    n.className = 'note ' + (text ? (ok ? 'ok' : 'bad') : '');
+  }
+
+  // Progress from the amp link, over the dashboard's WebSocket.
+  function connect() {
+    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.type !== 'settingsProgress') return;
+      const p = $('prog');
+      if (m.finished) { p.hidden = !busy; p.removeAttribute('value'); return; }
+      p.hidden = false;
+      p.max = m.total || 1;
+      p.value = m.done || 0;
+      note(`${busy === 'apply' ? 'Applying' : busy === 'restoreAll' ? 'Restoring' : 'Reading'}: ${m.what} (${m.done}/${m.total})`, true);
+    };
+    ws.onclose = () => setTimeout(connect, 2000);
+  }
+
+  async function ask(req) {
+    busy = req.action;
+    SpeSound.click();
+    note(req.action === 'readAll' ? 'Reading…' : 'Working…', true);
+    $('prog').hidden = false;
+    $('prog').removeAttribute('value');
+    render();
+    let v;
+    try {
+      const r = await fetch('/api/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req) });
+      v = r.status === 404 ? { ok: false, error: 'this server is too old for amp settings' } : await r.json();
+    } catch (e) {
+      v = { ok: false, error: String(e) };
+    }
+    busy = null;
+    $('prog').hidden = true;
+    if (!v.ok) { SpeSound.warn(); note(v.error || 'failed', false); render(); return null; }
+    if (req.action !== 'readAll') SpeSound.tuneDone();
+    return v;
+  }
+
+  function value(s, p, k) {
+    const e = edits[K(s, p, k)];
+    if (e !== undefined) return e;
+    const pg = backup && backup.scopes[s] && backup.scopes[s][p];
+    return pg ? pg[k] : undefined;
+  }
+
+  // The values a stop can take: the library's list; grids: ports (6 with a mode on, or on the 2K)
+  // and local bypass "Nb" for antennas that are not tunable.
+  function options(s, p, k) {
+    if (p === CONFIG) return ['off', 'on'];
+    if (phase(p) === 4) {
+      const wide = two() || MODES.some((m) => value(s, CONFIG, m) === 'on');
+      const tun = Object.keys(backup.scopes[s]).find((x) => phase(x) === 2);
+      const out = ['NO'];
+      for (let n = 1; n <= (wide ? 6 : 4); n++) {
+        out.push(String(n));
+        if (tun && value(s, tun, `SET ANTENNA ${n} AS TUNABLE TYPE`) === 'No') out.push(n + 'b');
+      }
+      return out;
+    }
+    const lib = (choices[p] || {})[k];
+    if (lib && lib.length) return lib;
+    return phase(p) === 2 ? ['Yes', 'No'] : [];
+  }
+
+  // Pages shared by both banks (or, on the 2K, both inputs except the grids).
+  const shared = (p) => phase(p) === 1 || (two() && phase(p) !== 4);
+
+  function title(s, p) {
+    const t = p === 'MAIN' ? 'SETUP OPTIONS (main menu)' : p;
+    return two() ? t.replace('INPUT 1', `INPUT ${s}`) : t.replace('BANK "A"', `BANK "${s}"`);
+  }
+
+  const open = {}; // page -> details open?
+  function render() {
+    const idle = !busy;
+    $('read').disabled = !idle;
+    $('openBtn').disabled = !idle;
+    $('save').disabled = !idle || !backup;
+    $('restore').disabled = !idle || !restoreFile || !$('confirm').checked;
+    $('unlockWrap').hidden = !two();
+    $('fw').textContent = backup ? `${backup.model}  firmware ${backup.firmware}` : '';
+    const cat = $('cat');
+    cat.replaceChildren();
+    const pages = $('pages');
+    pages.replaceChildren();
+    const sc = $('scopes');
+    sc.replaceChildren();
+    if (!backup) { $('apply').disabled = true; $('discard').disabled = true; $('others').textContent = ''; return; }
+
+    const h = document.createElement('div');
+    h.innerHTML = '<b>CAT (read only)</b>';
+    cat.append(h);
+    for (const [side, x] of Object.entries(backup.cat.inputs || {})) {
+      const d = document.createElement('div');
+      d.textContent = `INPUT ${side}: ${Object.values(x).join(', ')}${side === backup.cat.active_input ? '  (selected)' : ''}`;
+      cat.append(d);
+    }
+
+    for (const s of Object.keys(backup.scopes)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `${two() ? 'INPUT' : 'BANK'} ${s}${s === backup.active ? ' (active)' : ''}`;
+      b.className = s === scope ? 'sel' : '';
+      b.addEventListener('click', () => { scope = s; render(); });
+      sc.append(b);
+    }
+
+    // Lists as wide as the longest choice (FAHRENHEIT on every build so far), the same on every page.
+    let longest = 3;
+    for (const [p, vals] of Object.entries(backup.scopes[scope] || {})) {
+      for (const [k, v] of Object.entries(vals || {})) for (const o of [v, ...options(scope, p, k)]) longest = Math.max(longest, String(o).length);
+    }
+    pages.style.setProperty('--listw', `calc(${longest}ch + 34px)`);
+    for (const [p, vals] of Object.entries(backup.scopes[scope] || {})) {
+      const det = document.createElement('details');
+      det.open = open[p] !== undefined ? open[p] : phase(p) !== 4;
+      det.addEventListener('toggle', () => { open[p] = det.open; });
+      const sum = document.createElement('summary');
+      sum.textContent = title(scope, p);
+      det.append(sum);
+      if (!vals) {
+        const d = document.createElement('div');
+        d.className = 'dim';
+        d.textContent = 'hidden by the CONFIG setting: cannot be read now';
+        det.append(d);
+      } else {
+        const rows = document.createElement('div');
+        rows.className = 'rows';
+        for (const [k, orig] of Object.entries(vals)) {
+          const lab = document.createElement('label');
+          lab.textContent = k;
+          const sel = document.createElement('select');
+          sel.disabled = !idle;
+          const cur = value(scope, p, k);
+          const opts = options(scope, p, k);
+          if (!opts.includes(cur)) opts.unshift(cur);
+          for (const o of opts) {
+            const op = document.createElement('option');
+            op.value = op.textContent = o;
+            sel.append(op);
+          }
+          sel.value = cur;
+          sel.addEventListener('change', () => {
+            if (sel.value === orig) delete edits[K(scope, p, k)];
+            else edits[K(scope, p, k)] = sel.value;
+            render();
+          });
+          const was = document.createElement('span');
+          was.className = 'was';
+          was.textContent = cur !== orig ? `was ${orig}` : '';
+          rows.append(lab, sel, was);
+        }
+        det.append(rows);
+      }
+      pages.append(det);
+    }
+
+    const all = Object.keys(edits);
+    const mine = all.filter((x) => x.split('\u0000')[0] === scope);
+    $('apply').textContent = `APPLY ${mine.length} CHANGE${mine.length === 1 ? '' : 'S'}`;
+    $('apply').disabled = !idle || !mine.length;
+    $('discard').disabled = !idle || !all.length;
+    const others = all.length - mine.length;
+    $('others').textContent = others ? `${others} more on the other ${two() ? 'input' : 'bank'}` : '';
+  }
+
+  $('read').addEventListener('click', async () => {
+    const v = await ask({ action: 'readAll', allowUnlock: $('unlock').checked, choices: true });
+    if (!v) return;
+    choices = v.choices || {};
+    delete v.choices; delete v.ok; delete v.build;
+    backup = v;
+    edits = {};
+    scope = backup.active in backup.scopes ? backup.active : Object.keys(backup.scopes)[0];
+    note('Settings read. Change values below, then APPLY.', true);
+    render();
+  });
+
+  $('apply').addEventListener('click', async () => {
+    const mine = Object.entries(edits).filter(([x]) => x.split('\u0000')[0] === scope);
+    const changes = mine.map(([x, v]) => { const [, p, k] = x.split('\u0000'); return [p, k, v]; });
+    const s = scope;
+    const v = await ask({ action: 'apply', scope: s, changes });
+    if (!v) return;
+    // The amp now holds these values: merge them into the read (shared pages on every scope).
+    for (const [x, val] of mine) {
+      const [, p, k] = x.split('\u0000');
+      for (const t of shared(p) ? Object.keys(backup.scopes) : [s]) {
+        const pg = backup.scopes[t][p];
+        if (pg) pg[k] = val;
+      }
+      delete edits[x];
+    }
+    note(`Applied ${mine.length} change${mine.length === 1 ? '' : 's'}.`, true);
+    render();
+  });
+
+  $('discard').addEventListener('click', () => { edits = {}; render(); });
+
+  $('save').addEventListener('click', () => {
+    SpeSound.click();
+    const ts = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+    const name = `${backup.model}-${backup.firmware}-${ts}.json`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    note(`Saved ${name} (in your browser's downloads).`, true);
+  });
+
+  $('openBtn').addEventListener('click', () => $('file').click());
+  $('file').addEventListener('change', async () => {
+    const f = $('file').files[0];
+    $('file').value = '';
+    if (!f) return;
+    try {
+      const b = JSON.parse(await f.text());
+      if (!b.scopes || !b.cat || !b.firmware) throw new Error('not a settings backup');
+      if (backup && b.firmware !== backup.firmware) note(`Note: this backup is from firmware ${b.firmware}, the amp has ${backup.firmware}.`, false);
+      restoreFile = { name: f.name, backup: b };
+      $('restoreName').textContent = `${f.name} (${b.model}, firmware ${b.firmware})`;
+      $('confirm').checked = false;
+      $('restoreBar').hidden = false;
+    } catch (e) {
+      SpeSound.warn();
+      note(`${f.name}: ${e.message}`, false);
+    }
+    render();
+  });
+  $('confirm').addEventListener('change', render);
+  $('cancelRestore').addEventListener('click', () => { restoreFile = null; $('restoreBar').hidden = true; render(); });
+  $('restore').addEventListener('click', async () => {
+    const b = restoreFile.backup;
+    const v = await ask({ action: 'restoreAll', backup: b, allowUnlock: $('unlock').checked });
+    if (!v) return;
+    backup = JSON.parse(JSON.stringify(b));
+    edits = {};
+    if (!(scope in backup.scopes)) scope = backup.active;
+    restoreFile = null;
+    $('restoreBar').hidden = true;
+    note('Backup restored and checked on the amp.', true);
+    render();
+  });
+
+  connect();
+  render();
+})();

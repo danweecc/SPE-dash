@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPE Dash: amp settings</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script>
+// Same theme choice as the dashboard (set there with the AUTO / DARK / LIGHT button).
+(() => {
+  const pref = localStorage.getItem('spe.theme') || 'auto';
+  document.documentElement.dataset.theme = pref === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
+})();
+</script>
+<style>
+  [hidden] { display: none !important; }
+  .sp { max-width: 760px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
+  .sp .sbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sp .sbar button { padding: 8px 14px; font-size: 13px; }
+  .sp .dim { color: var(--dim); font-size: 13px; }
+  .sp .note { font-size: 14px; font-weight: 600; }
+  .sp .note.ok { color: var(--green-ink); }
+  .sp .note.bad { color: var(--red-ink); }
+  .sp progress { width: 100%; height: 14px; accent-color: var(--blue); }
+  .sp .scopes button { padding: 6px 14px; font-size: 13px; }
+  .sp .scopes button.sel { background: var(--on-bg); border-color: var(--on-line); }
+  .sp details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .sp summary { cursor: pointer; font-weight: 700; letter-spacing: .04em; padding: 4px 0; }
+  /* One grid for labels and lists, the same column widths on every page, so lists line up. */
+  .sp .rows { display: grid; grid-template-columns: minmax(0, 300px) var(--listw, 150px) auto; gap: 4px 12px; align-items: center; padding: 4px 0 6px; }
+  .sp .rows label { font-size: 13px; color: var(--dim); }
+  .sp .rows select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 13px; width: var(--listw, 150px); }
+  .sp .rows select:disabled { opacity: .5; }
+  .sp .was { color: var(--amber-ink); font-size: 12px; font-weight: 600; }
+  .sp .cat { font-size: 13px; }
+  @media (max-width: 560px) { .sp .rows { grid-template-columns: 1fr var(--listw, 130px); } .sp .was { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><span>AMP SETTINGS</span><span id="fw" class="dim"></span></div>
+  <div class="modes"><a href="/" class="dim">◀ dashboard</a></div>
+</header>
+<div class="sp">
+  <div class="sbar">
+    <button id="read" type="button">READ SETTINGS</button>
+    <button id="save" type="button" disabled>SAVE BACKUP</button>
+    <button id="openBtn" type="button">RESTORE A BACKUP…</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <label class="dim" id="unlockWrap" hidden><input type="checkbox" id="unlock"> allow switching COMBINER off briefly (2K)</label>
+  </div>
+  <div class="dim">The amp must be in STANDBY. A full read takes about 25 s (both banks and CAT); keys are pressed on the amp while it runs. Backups are saved as files by your browser.</div>
+  <progress id="prog" hidden></progress>
+  <div id="note" class="note"></div>
+  <div id="restoreBar" class="sbar" hidden>
+    <span id="restoreName" class="dim"></span>
+    <label class="dim"><input type="checkbox" id="confirm"> confirm</label>
+    <button id="restore" type="button" disabled>RESTORE</button>
+    <button id="cancelRestore" type="button">CANCEL</button>
+  </div>
+  <div id="cat" class="cat"></div>
+  <div id="scopes" class="sbar scopes"></div>
+  <div id="pages"></div>
+  <div class="sbar">
+    <button id="apply" type="button" disabled>APPLY 0 CHANGES</button>
+    <button id="discard" type="button" disabled>DISCARD CHANGES</button>
+    <span id="others" class="dim"></span>
+  </div>
+</div>
+<script src="sound.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

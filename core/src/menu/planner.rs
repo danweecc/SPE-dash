@@ -210,3 +210,28 @@ pub fn proposed(lib: &Library, current: &Pages, changes: &Changes) -> Result<()>
     }
     validate(lib, &pages, false)
 }
+
+/// The values each cycle stop can take, by page and stop key, from the firmware's library (for
+/// editors that have no library of their own, such as the web page). CONFIG pages are on/off and
+/// tunable-antenna pages Yes/No; antenna grids are left out (their ports depend on other settings).
+pub fn choices(lib: &Library) -> indexmap::IndexMap<String, indexmap::IndexMap<String, Vec<String>>> {
+    let mut out = indexmap::IndexMap::new();
+    let pages = std::iter::once(("MAIN", &lib.main.stops)).chain(lib.pages.iter().map(|(n, p)| (n.as_str(), &p.stops)));
+    for (name, stops) in pages {
+        if phase(name) == 4 {
+            continue;
+        }
+        let mut m: indexmap::IndexMap<String, Vec<String>> = indexmap::IndexMap::new();
+        for st in stops.iter().filter(|s| s.kind == "cycle") {
+            let vals = m.entry(stop_key(&st.help, &st.label)).or_default();
+            for v in st.values.clone().unwrap_or_default() {
+                let c = super::engine::canon(&v);
+                if !vals.contains(&c) {
+                    vals.push(c);
+                }
+            }
+        }
+        out.insert(name.to_string(), m);
+    }
+    out
+}
