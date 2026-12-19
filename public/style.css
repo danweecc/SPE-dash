@@ -38,13 +38,13 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .pill.off { background: var(--bad-bg); color: var(--red-ink); }
 #portSel { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
   border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
-button.sound { padding: 6px 12px; font-size: 12px; min-width: 0; }
+button.sound { padding: 6px 12px; font-size: 12px; min-width: 0; white-space: nowrap; }
 button.sound.on { background: var(--ok-bg); border-color: var(--ok-line); color: var(--green-ink); }
 button.sound.locked { background: var(--warn-bg); border-color: var(--warn-line); color: var(--amber-ink); }
 .swrthr { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 13px; flex: 1 1 100%; }
 .swrthr select { background: var(--panel); color: var(--text); border: 1px solid var(--line);
   border-radius: 6px; padding: 6px; font: inherit; }
-.modes { display: flex; gap: 8px; }
+.modes { display: flex; flex-wrap: wrap; gap: 8px; }
 .mode { font-weight: 800; letter-spacing: .1em; padding: 6px 14px; border-radius: 6px;
   background: var(--panel2); color: var(--dim); min-width: 70px; text-align: center; }
 .mode.oper { background: var(--red); color: #fff; }
@@ -117,11 +117,22 @@ button.primary.isoper { background: var(--panel2); border-color: var(--ok-line);
 button.warn { background: var(--tune-bg); border-color: var(--tune-line); }
 button.on { background: var(--on-bg); border-color: var(--on-line); }
 button.danger { background: var(--danger-bg); border-color: var(--danger-line); }
-details { background: var(--panel2); border-radius: 8px; padding: 8px 10px; }
-details[open] { padding-bottom: 10px; }
-details .row { margin-top: 8px; }
-details button { background: var(--panel); }
-summary { cursor: pointer; color: var(--dim); font-size: 13px; }
+/* MENU: a drop-down under the header button, like the desktop app's MENU, with tabs for the
+   tuner/menu keys, audio alerts and temperature units. app.js places it (position: fixed) so
+   it stays on screen wherever the header wraps the button to. */
+.menupop { position: fixed; z-index: 20; width: 340px; max-width: calc(100vw - 24px);
+  display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.menupop.hidden { display: none; }
+.menupop .tabs { display: flex; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.menupop .tabs button { flex: 1 1 0; padding: 8px 6px; font-size: 13px; min-width: 0;
+  background: var(--panel); color: var(--dim); }
+.menupop .tabs button.on { background: var(--panel2); color: var(--text); border-color: var(--hover-line); }
+.menupop .tab { display: flex; flex-direction: column; gap: 8px; }
+.menupop .tab:not(.on) { display: none; }
+.menupop .tab button { padding: 12px 8px; }
+#menuBtn.open { border-color: var(--hover-line); background: var(--panel2); }
 .power { margin-top: auto; }
 
 /* Compact view: text at ~80-90%, but much smaller buttons, bars and spacing, in one narrow
@@ -157,10 +168,10 @@ html.compact body { font-size: 13px; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .compact .long { display: none; }
 .compact .main button { padding: 5px 4px; font-size: 12px; }
-.compact details { padding: 2px 6px; border-radius: 5px; }
-.compact details[open] { padding-bottom: 5px; }
-.compact details .row { margin-top: 4px; }
-.compact summary { font-size: 11px; }
+.compact .menupop { width: 260px; padding: 6px; gap: 4px; border-radius: 6px; }
+.compact .menupop .tabs { gap: 4px; padding-bottom: 4px; }
+.compact .menupop .tab { gap: 4px; }
+.compact .menupop .tabs button, .compact .menupop .tab button { padding: 5px 4px; font-size: 11px; }
 .compact .swrthr { font-size: 11px; }
 .compact .swrthr select { padding: 1px 2px; }
 .compact footer { font-size: 10px; padding: 2px 0 6px; text-align: left; margin-left: 8px; }

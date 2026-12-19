@@ -35,7 +35,7 @@ spe-server detects and supports it too, also tested against a simulator only.
 > [!NOTE]
 > **Temperature in °C or °F.** The amp can show °C or °F (its SET menu), but its status doesn't
 > say which. The server guesses from the first reading after the amp comes on: **below 58 is °C,
-> 58 or more is °F**. If it guesses wrong, pick °C or °F under *Temperature units* on the page
+> 58 or more is °F**. If it guesses wrong, pick °C or °F under *MENU → TEMP* on the page
 > (native app: MENU → SERVER). See [Temperature units](docs/MANUAL.md#temperature-units).
 
 ![The dashboard while transmitting](docs/images/web-transmit.png)

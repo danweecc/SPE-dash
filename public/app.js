@@ -404,6 +404,40 @@
   $('testStby').addEventListener('click', () => SpeSound.test('standby'));
   $('testTuned').addEventListener('click', () => SpeSound.test('tuneDone'));
 
+  // MENU drop-down (same tabs as the desktop app's MENU). Pressing a key inside leaves it
+  // open, so L/C can be stepped repeatedly; a click outside or Esc closes it.
+  const menuBtn = $('menuBtn');
+  const menuPop = $('menuPop');
+  const placeMenu = () => {
+    const r = menuBtn.getBoundingClientRect();
+    const w = menuPop.offsetWidth;
+    menuPop.style.top = `${r.bottom + 6}px`;
+    menuPop.style.left = `${Math.max(12, Math.min(r.right - w, innerWidth - w - 12))}px`;
+  };
+  const showMenu = (open) => {
+    menuPop.classList.toggle('hidden', !open);
+    menuBtn.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    if (open) placeMenu();
+  };
+  const menuTab = (t) => {
+    if (!menuPop.querySelector(`.tab[data-tab="${t}"]`)) t = 'keys';
+    menuPop.querySelectorAll('[data-tab]').forEach((el) => el.classList.toggle('on', el.dataset.tab === t));
+    localStorage.setItem('spe.menuTab', t);
+  };
+  menuTab(localStorage.getItem('spe.menuTab') || 'keys');
+  menuBtn.addEventListener('click', () => showMenu(menuPop.classList.contains('hidden')));
+  menuPop.querySelector('.tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (b) menuTab(b.dataset.tab);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!menuPop.classList.contains('hidden') && !menuPop.contains(e.target) && !menuBtn.contains(e.target)) showMenu(false);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showMenu(false); });
+  for (const ev of ['resize', 'scroll']) addEventListener(ev, () => { if (!menuPop.classList.contains('hidden')) placeMenu(); }, { passive: true });
+  $('compactBtn').addEventListener('click', () => { if (!menuPop.classList.contains('hidden')) placeMenu(); });
+
   // Peak marker decays smoothly only while it is above the live value.
   function updatePeak() {
     const cur = last && last.status ? last.status.power : 0;

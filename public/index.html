@@ -55,6 +55,64 @@ setInterval(() => speTheme.apply(), 5000);
     <button id="themeBtn" class="sound" title="Theme: follow the system, dark or light">AUTO</button>
     <button id="compactBtn" class="sound" title="Switch between full-size and compact (half-size) view">COMPACT</button>
     <button id="soundBtn" class="sound" title="Audio alerts">SOUND ON</button>
+    <div class="menuwrap">
+      <button id="menuBtn" class="sound" type="button" aria-haspopup="true" aria-expanded="false" title="Tuner and menu keys, audio alerts, temperature units">MENU</button>
+      <div id="menuPop" class="menupop hidden" role="dialog" aria-label="Menu">
+        <div class="tabs">
+          <button type="button" data-tab="keys">KEYS</button>
+          <button type="button" data-tab="audio">AUDIO</button>
+          <button type="button" data-tab="temp">TEMP</button>
+        </div>
+        <div class="tab" data-tab="keys">
+          <div class="row">
+            <button data-cmd="l_minus">L −</button>
+            <button data-cmd="l_plus">L +</button>
+            <button data-cmd="c_minus">C −</button>
+            <button data-cmd="c_plus">C +</button>
+          </div>
+          <div class="row">
+            <button data-cmd="display">DISPLAY</button>
+            <button data-cmd="left">◀</button>
+            <button data-cmd="right">▶</button>
+          </div>
+          <div class="row">
+            <button data-cmd="backlight_on">BACKLIGHT ON</button>
+            <button data-cmd="backlight_off">BACKLIGHT OFF</button>
+          </div>
+        </div>
+        <div class="tab" data-tab="audio">
+          <div class="row">
+            <label class="swrthr">ATU SWR warning ≥
+              <select id="swrThr">
+                <option>1.5</option><option>1.8</option><option>2.0</option><option>2.5</option><option>3.0</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <button id="testClick" type="button">TEST CLICK</button>
+            <button id="testWarn" type="button">TEST WARNING</button>
+          </div>
+          <div class="row">
+            <button id="testOn" type="button">TEST ON</button>
+            <button id="testOff" type="button">TEST OFF</button>
+          </div>
+          <div class="row">
+            <button id="testStby" type="button">TEST STANDBY</button>
+            <button id="testTuned" type="button">TEST TUNED</button>
+          </div>
+        </div>
+        <div class="tab" data-tab="temp">
+          <div class="row">
+            <label class="swrthr" title="The amp's STATUS doesn't say which unit its menu is set to. Auto guesses from the first reading after the amp comes on: below 58 is °C, 58 or more °F.">Amp shows temperatures in
+              <select id="tempUnit">
+                <option value="auto">Auto</option><option value="C">°C</option><option value="F">°F</option>
+              </select>
+              <span id="tempUnitNote"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
     <span id="opmode" class="mode">—</span>
     <span id="txrx" class="mode">RX</span>
   </div>
@@ -115,51 +173,6 @@ setInterval(() => speTheme.apply(), 5000);
       <button data-cmd="antenna">ANT</button>
       <button data-cmd="power" title="Power level LOW / MID / HIGH">POWER<span class="long"> L/M/H</span></button>
     </div>
-    <details>
-      <summary>Tuner / menu keys</summary>
-      <div class="row">
-        <button data-cmd="l_minus">L −</button>
-        <button data-cmd="l_plus">L +</button>
-        <button data-cmd="c_minus">C −</button>
-        <button data-cmd="c_plus">C +</button>
-      </div>
-      <div class="row">
-        <button data-cmd="display">DISPLAY</button>
-        <button data-cmd="left">◀</button>
-        <button data-cmd="right">▶</button>
-      </div>
-      <div class="row">
-        <button data-cmd="backlight_on">BACKLIGHT ON</button>
-        <button data-cmd="backlight_off">BACKLIGHT OFF</button>
-      </div>
-    </details>
-    <details>
-      <summary>Audio alerts</summary>
-      <div class="row">
-        <label class="swrthr">ATU SWR warning ≥
-          <select id="swrThr">
-            <option>1.5</option><option>1.8</option><option>2.0</option><option>2.5</option><option>3.0</option>
-          </select>
-        </label>
-        <button id="testClick" type="button">TEST CLICK</button>
-        <button id="testWarn" type="button">TEST WARNING</button>
-        <button id="testOn" type="button">TEST ON</button>
-        <button id="testOff" type="button">TEST OFF</button>
-        <button id="testStby" type="button">TEST STANDBY</button>
-        <button id="testTuned" type="button">TEST TUNED</button>
-      </div>
-    </details>
-    <details>
-      <summary>Temperature units</summary>
-      <div class="row">
-        <label class="swrthr" title="The amp's STATUS doesn't say which unit its menu is set to. Auto guesses from the first reading after the amp comes on: below 58 is °C, 58 or more °F.">Amp shows temperatures in
-          <select id="tempUnit">
-            <option value="auto">Auto</option><option value="C">°C</option><option value="F">°F</option>
-          </select>
-          <span id="tempUnitNote"></span>
-        </label>
-      </div>
-    </details>
     <div class="row power">
       <button data-cmd="power_on" class="on">POWER ON</button>
       <button data-cmd="switch_off" class="danger" data-confirm="Switch the amplifier OFF?">SWITCH OFF</button>

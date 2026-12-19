@@ -160,6 +160,7 @@ Dashboard" scheduled task and firewall rule for a copy in this folder.
 | **AUTO / DARK / LIGHT** | theme ([section 8](#8-themes-and-compact-view)) |
 | **COMPACT / FULL SIZE** | layout ([section 8](#8-themes-and-compact-view)) |
 | **SOUND ON / OFF** | audio alerts ([section 6](#6-alerts-and-sounds)) |
+| **MENU** | a drop-down with three tabs: **KEYS** (tuner and menu keys), **AUDIO** (alert settings and tests) and **TEMP** (temperature units). Keys pressed in it leave it open; click outside it or press Esc to close it |
 | Mode chip | **OPERATE** (red), **STANDBY** (green, blinks after an unexpected drop to STANDBY), **ARMED** / **TUNING** (amber, blinking) |
 | **RX / TX** | red **TX** while the amp is transmitting |
 
@@ -197,7 +198,7 @@ uses the same unit, but it doesn't say which one. So the server works it out:
 - **°C** or **°F**: set it yourself if Auto guesses wrong (for example an amp in °F starting up in
   a room colder than 58 °F). Your choice always wins over the guess.
 
-Change it under **Temperature units** on the web page, or **MENU → SERVER** in the native app.
+Change it under **MENU → TEMP** on the web page, or **MENU → SERVER** in the native app.
 It is saved on the server (`tempUnit` in its settings file), so every client shows the same. With
 Auto, the page shows what was guessed, e.g. "Auto (guessed °C)", and the server log has a line
 like `temperature unit: °C, guessed from the first reading (31)`.
@@ -235,9 +236,10 @@ its effect about 60 ms later. Keys are greyed out while the amp is off or the po
 | **POWER ON** | (control lines) | only enabled while the amp is off |
 | **SWITCH OFF** | OFF | asks for confirmation first |
 
-Open **Tuner / menu keys** for the rest of the front panel:
+Open **MENU → KEYS** in the header for the rest of the front panel (the native app has the same
+MENU):
 
-![Tuner / menu keys and audio alerts opened](images/web-keys-open.png)
+![MENU open on the KEYS tab](images/web-keys-open.png)
 
 **L −**, **L +**, **C −**, **C +** (manual tuner adjustment), **DISPLAY**, **◀**, **▶**,
 **BACKLIGHT ON** and **BACKLIGHT OFF**.
@@ -327,8 +329,8 @@ Details:
   link also plays the off chime. There's no chime when a page loads, when you switch ports, or
   when the server restarts.
 - **Band change** doesn't click on page load or when the amp comes online.
-- The **SOUND** button switches all alerts off and on (on by default). Under **Audio alerts**
-  (web page) or **MENU → AUDIO** (app) you can choose the ATU SWR threshold (1.5, 1.8, 2.0, 2.5,
+- The **SOUND** button switches all alerts off and on (on by default). Under **MENU → AUDIO**
+  (web page and app) you can choose the ATU SWR threshold (1.5, 1.8, 2.0, 2.5,
   3.0) and play each sound with the **TEST** buttons. A test also switches alerts on, so a test
   you hear means alerts will play. Settings are kept per browser, or per app installation.
 
