@@ -12,6 +12,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod amp_settings;
+mod onscreen;
 mod net;
 mod parent;
 mod sound;
@@ -140,10 +141,12 @@ struct Prefs {
     local: bool,
     /// `at` of the latest alarm event dismissed in this window (see the banner).
     alarm_seen: u64,
+    /// AMP SETTINGS window: position and size [x, y, w, h] when it was last open.
+    settings_win: Option<[f32; 4]>,
 }
 impl Default for Prefs {
     fn default() -> Self {
-        Self { theme: "auto".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0 }
+        Self { theme: "auto".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None }
     }
 }
 impl Prefs {
@@ -177,6 +180,8 @@ struct App {
     close_held: Option<Instant>,
     /// MENU > INFO: why READ FIRMWARE failed.
     info_note: String,
+    /// The window was checked to be fully on screen (done once, when it opens).
+    fitted: bool,
     /// MENU drop-down was open last frame (the MENU button is lit while it is).
     menu_open: bool,
 }
@@ -231,6 +236,7 @@ impl App {
             flash_heard: None,
             close_held: None,
             info_note: String::new(),
+            fitted: false,
             menu_open: false,
         }
     }
@@ -275,9 +281,27 @@ impl App {
                 }
             });
             // Read, change, back up and restore the amp's SET/CAT settings in a window of its own.
-            if button(ui, "AMP SETTINGS…", bw * 5.0 + g * 3.0, bh, fs, p.text, p.panel2, p.line, true, d.radius) {
+            // Only with the amp on and in STANDBY: its menus don't open in OPERATE.
+            let why = {
+                let sh = self.net.shared.lock().unwrap();
+                let m = sh.msg.clone().unwrap_or_default();
+                let st = &m["status"];
+                if !live || !st.is_object() {
+                    Some("needs the amp switched on")
+                } else if m["protocol"].as_str().is_some_and(|x| x.starts_with("1K")) {
+                    Some("not available for the 1K-FA")
+                } else if st["tx"] == true || st["operate"] == true {
+                    Some("put the amp in STANDBY first")
+                } else {
+                    None
+                }
+            };
+            if button(ui, "AMP SETTINGS…", bw * 5.0 + g * 3.0, bh, fs, p.text, p.panel2, p.line, why.is_none(), d.radius) {
                 self.amp_settings.open_window();
                 ui.close_menu();
+            }
+            if let Some(w) = why {
+                ui.label(RichText::new(format!("AMP SETTINGS: {w}")).size(fs - 1.0).color(p.dim));
             }
         } else if self.menu_tab == 1 {
             ui.label(RichText::new("ATU SWR warning at or above").size(fs).color(p.dim));
@@ -660,7 +684,13 @@ impl eframe::App for App {
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // A saved position can be off screen after a monitor was unplugged: move it back.
+        if !self.fitted {
+            self.fitted = onscreen::fit(ctx);
+        }
+        self.amp_settings.win = self.prefs.settings_win;
         self.amp_settings.show(ctx, &self.net);
+        self.prefs.settings_win = self.amp_settings.win;
         // In local mode a settings job runs inside this app: quitting would stop it halfway, with
         // the amp left in a menu and possibly half its changes made. Hold the first close back and
         // say so; a second close within 10 s quits anyway. (Through a server the job carries on.)

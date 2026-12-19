@@ -214,14 +214,18 @@
       b.type = 'button';
       b.textContent = `${two() ? 'INPUT' : 'BANK'} ${s}${s === backup.active ? ' (active)' : !(s in backup.scopes) ? ' (not read)' : ''}`;
       b.className = s === scope ? 'sel' : '';
-      b.addEventListener('click', () => { scope = s; render(); });
+      // Picking a bank that hasn't been read reads it straight away.
+      b.addEventListener('click', () => {
+        scope = s;
+        if (!busy && !(s in backup.scopes)) readAll({ only: s, cat: false }); else render();
+      });
       sc.append(b);
     }
 
     if (!(scope in backup.scopes)) {
       const d = document.createElement('div');
       d.className = 'dim';
-      d.textContent = `${two() ? 'Input' : 'Bank'} ${scope} hasn't been read. Reading it switches the amp to ${scopeName(scope)} and back; the amp saves its bank choice each time (STORING shows twice). Its settings don't change.`;
+      d.textContent = busy ? `Reading ${scopeName(scope)}: the amp switches to it and back, and saves its bank choice each time (STORING shows twice). Its settings don't change.` : `${two() ? 'Input' : 'Bank'} ${scope} hasn't been read. Reading it switches the amp to ${scopeName(scope)} and back; the amp saves its bank choice each time (STORING shows twice). Its settings don't change.`;
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = `READ ${scopeName(scope).toUpperCase()}`;

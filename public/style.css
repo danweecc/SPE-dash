@@ -114,6 +114,8 @@ button.busy { outline: 2px solid var(--blue); }
 a.btnlink { flex: 1 1 0; display: block; text-align: center; text-decoration: none; background: var(--panel2); color: var(--text);
   border: 1px solid var(--line); border-radius: 8px; padding: 14px 8px; font-weight: 700; letter-spacing: .05em; }
 a.btnlink:hover { border-color: var(--hover-line); }
+a.btnlink.off { opacity: .4; cursor: not-allowed; pointer-events: none; }
+.menupop .why { color: var(--dim); font-size: 12px; text-align: center; }
 .main button { padding: 20px 8px; font-size: 17px; }
 /* Outlined (dark fill, coloured text) so the action button doesn't look like the solid
    mode chips in the header. */
