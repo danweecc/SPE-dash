@@ -5,6 +5,7 @@
 pub mod amp;
 pub mod config;
 pub mod logging;
+pub mod menu;
 pub mod ports;
 pub mod proto1k;
 pub mod protocol;

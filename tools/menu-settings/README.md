@@ -108,3 +108,13 @@ The planner checks mutually exclusive modes, hidden RX targets, competing RX-onl
 Full restore establishes CONFIG in both banks first, then CAT, shared preferences, TUN ANT, accessible RX ANT and finally both assignment grids. Policy saves can rewrite both grids. The engine re-reads the pages, stops on repeated differences and returns to the backed-up selector on success. See the [EEPROM study](https://github.com/danweecc/SPE-dash/tree/main/docs/eeprom-study).
 
 Verification covers visible SET controls supported by the library. The engine derives tunable and receive indications from the policy pages. A displayed `r` can conceal an underlying bypass flag. Hidden values, skipped bands, active per-band slot preferences, tuning memories and byte-for-byte image identity cannot be certified. The single-scope reader includes CAT and system report text for reference. Display adjustments, PORT rate and hardware operation are outside the restore API. The original 1K-FA is outside these firmware tests.
+
+## Rust port (spe-core)
+
+`core/src/menu` is a port of `engine.py`, `planner.py` and `cat_settings.py`, used by the server and by the app's local mode. `export_libs.py` copies `lib/*.json` into `core/menu-libs/` with each build's CAT choices. `lab_bridge.py` lets the Rust tests drive Menu Lab:
+
+~~~bash
+SPE_LAB=/path/to/menu-lab cargo test --test menu_lab -- --nocapture   # from core/; MENU_LAB_BUILDS=0,4,9 limits builds
+~~~
+
+The Rust tests are the same as `test_lab.py`, `test_scopes.py` and `test_cat.py`. Without SPE_LAB they are skipped.
