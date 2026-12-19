@@ -221,7 +221,7 @@
     if (!(scope in backup.scopes)) {
       const d = document.createElement('div');
       d.className = 'dim';
-      d.textContent = `${scopeName(scope)} hasn't been read. Reading it switches the amp to ${scopeName(scope)} and back; the amp saves its bank choice each time (STORING shows twice). Its settings don't change.`;
+      d.textContent = `${two() ? 'Input' : 'Bank'} ${scope} hasn't been read. Reading it switches the amp to ${scopeName(scope)} and back; the amp saves its bank choice each time (STORING shows twice). Its settings don't change.`;
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = `READ ${scopeName(scope).toUpperCase()}`;

@@ -516,8 +516,9 @@ impl AmpSettings {
         let scope = self.scope.clone();
         let Some(pages) = b.scopes.get(&scope) else {
             let name = self.scope_name(&scope);
+            let cap = if two { format!("Input {scope}") } else { format!("Bank {scope}") };
             ui.label(format!(
-                "{name} hasn't been read. Reading it switches the amp to {name} and back; the amp saves its bank choice each time (STORING shows twice). Its settings don't change."
+                "{cap} hasn't been read. Reading it switches the amp to {name} and back; the amp saves its bank choice each time (STORING shows twice). Its settings don't change."
             ));
             if ui.add_enabled(idle, egui::Button::new(format!("READ {}", name.to_uppercase()))).clicked() {
                 self.read_scope(net, &ctx, &scope);

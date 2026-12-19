@@ -26,11 +26,13 @@ spe-server detects and supports it too, also tested against a simulator only.
 > SPE advises checking the amp's settings after updating from an old release.
 
 > [!NOTE]
-> **The dashboard has no SET or CAT key.** It can't show the amp's menu screens.
-> While a menu is open, the amp ignores OPERATE and the other keys. Set up
-> the amp's options (SET) and transceiver link (CAT) on the amp itself or remotely with
-> SPE's Term software. To explore the menus offline, try [SPE Menu Lab](#offline-menu-emulator)
-> or [back up and restore simulated settings](#offline-backup-and-restore).
+> **Amp settings (new in 0.5.1).** *MENU → KEYS → AMP SETTINGS…* reads every SET and CAT
+> setting, lets you change them (only the changes are written), and saves or restores backups.
+> The amp has no command for this, so the dashboard presses the amp's menu keys and reads its
+> screen, which takes about 20 s and needs the amp in STANDBY. Tested on a 1.3K-FA; the 1K-FA
+> isn't supported. How it works and its limits: [Amp settings](docs/MANUAL.md#12-amp-settings-set-and-cat).
+> There is still no plain SET or CAT key: while a menu is open, the amp ignores OPERATE and the
+> other keys.
 
 > [!NOTE]
 > **Temperature in °C or °F.** The amp can show °C or °F (its SET menu), but its status doesn't
@@ -96,8 +98,10 @@ The footer says **local mode** when the app is talking to the port itself.
   antenna and ATU SWR, PA voltage and current, temperature (°C or °F, detected automatically).
 - Band, input, antenna, ATU, power level and memory bank at a glance.
 - The amp's operating keys, including the tuner keys (L/C, DISPLAY, arrows, backlight), plus
-  POWER ON (it pulses the USB control lines, as KTerm does) and SWITCH OFF. SET and CAT are
-  left out on purpose (see the note above).
+  POWER ON (it pulses the USB control lines, as KTerm does) and SWITCH OFF.
+- **Amp settings**: read, change, back up and restore the SET and CAT settings through the amp's
+  own menus, from the web page or the app ([how it works](docs/MANUAL.md#12-amp-settings-set-and-cat)).
+- **Amp info** (MENU → INFO): model, firmware, series, link details.
 - **Guided TUNE**: follows the front-panel TUNE LED through *armed*, *tuning* and *done*, shows
   the live SWR, and tells you when to stop transmitting and which SWR the tuner reached.
 - **Audio alerts**: high SWR, amp dropped to STANDBY, amp on / off, band change, tune finished.
@@ -106,6 +110,10 @@ The footer says **local mode** when the app is talking to the port itself.
 - Serial port picked from a menu in the page; the choice is saved on the server.
 - Installers for Windows, macOS, Linux PCs and Raspberry Pi. The server is one ~2 MB program
   with the web page built in, and nothing else to install.
+
+| Amp settings | Amp info |
+| --- | --- |
+| ![Amp settings page](docs/images/web-settings-edit.png) | ![MENU → INFO](docs/images/web-info.png) |
 
 | Native app | Compact view | Light theme |
 | --- | --- | --- |
@@ -267,6 +275,8 @@ guarantee a read-only exit on real equipment.
 The [Python prototype](tools/menu-settings/) saves the emulator's CAT and SET
 settings to JSON and restores them by pressing virtual keys and checking the LCD.
 It runs separately from the dashboard and has no connection to a physical amplifier.
+(The dashboard itself does this on a real amp since 0.5.1: see
+[Amp settings](docs/MANUAL.md#12-amp-settings-set-and-cat).)
 Use a **source checkout of SPE-dash** for this example. The standalone Menu Lab
 ZIP does not include the backup and restore code.
 

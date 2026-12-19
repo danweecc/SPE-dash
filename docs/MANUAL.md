@@ -17,11 +17,12 @@ Contents
 9. [The native app (SPE Dash)](#9-the-native-app-spe-dash)
 10. [Browser launchers](#10-browser-launchers)
 11. [Server settings](#11-server-settings)
-12. [Security](#security)
-13. [Troubleshooting](#13-troubleshooting)
-14. [Building from source](#building-from-source)
-15. [How it talks to the amplifier](#15-how-it-talks-to-the-amplifier)
-16. [HTTP API](#16-http-api)
+12. [Amp settings (SET and CAT)](#12-amp-settings-set-and-cat)
+13. [Security](#security)
+14. [Troubleshooting](#14-troubleshooting)
+15. [Building from source](#building-from-source)
+16. [How it talks to the amplifier](#16-how-it-talks-to-the-amplifier)
+17. [HTTP API](#17-http-api)
 
 ---
 
@@ -160,7 +161,7 @@ Dashboard" scheduled task and firewall rule for a copy in this folder.
 | **AUTO / DARK / LIGHT** | theme ([section 8](#8-themes-and-compact-view)) |
 | **COMPACT / FULL SIZE** | layout ([section 8](#8-themes-and-compact-view)) |
 | **SOUND ON / OFF** | audio alerts ([section 6](#6-alerts-and-sounds)) |
-| **MENU** | a drop-down with three tabs: **KEYS** (tuner and menu keys), **AUDIO** (alert settings and tests) and **TEMP** (temperature units). Keys pressed in it leave it open; click outside it or press Esc to close it |
+| **MENU** | a drop-down with four tabs: **KEYS** (tuner and menu keys, and AMP SETTINGS…), **AUDIO** (alert settings and tests), **TEMP** (temperature units) and **INFO** ([amp information](#amp-information-menu--info)). Keys pressed in it leave it open; click outside it or press Esc to close it |
 | Mode chip | **OPERATE** (red), **STANDBY** (green, blinks after an unexpected drop to STANDBY), **ARMED** / **TUNING** (amber, blinking) |
 | **RX / TX** | red **TX** while the amp is transmitting |
 
@@ -244,13 +245,15 @@ MENU):
 **L −**, **L +**, **C −**, **C +** (manual tuner adjustment), **DISPLAY**, **◀**, **▶**,
 **BACKLIGHT ON** and **BACKLIGHT OFF**.
 
-**There is no SET or CAT key.** The dashboard can't show the amp's menu screens, and while a menu
-is open the amp ignores OPERATE and the other keys, so those two keys are left out (the server
-refuses them too, if an older app sends them). Set up the amp's options (SET) and its transceiver
-link (CAT) on the amp itself and use SPE-Dash to view and operate it. To change them remotely,
-use SPE's Term software (KTerm) for now; it can share the port with the server (see
-[Sharing the port with KTerm](#sharing-the-port-with-kterm)). Menu support may be added if there
-is enough demand.
+**AMP SETTINGS…** opens the settings page: see [section 12](#12-amp-settings-set-and-cat).
+
+**There is no SET or CAT key.** The dashboard doesn't show the amp's menu screens, and while a
+menu is open the amp ignores OPERATE and the other keys, so those two keys are left out (the server
+refuses them too, if an older app sends them). To read or change the SET and CAT settings, use
+**AMP SETTINGS…**, which drives the menus for you and checks every step on the amp's screen
+([section 12](#12-amp-settings-set-and-cat)). SPE's Term software (KTerm) can still be used
+alongside; it can share the port with the server (see
+[Sharing the port with KTerm](#sharing-the-port-with-kterm)).
 
 **If the amp is left in a menu**, it ignores OPERATE until the menu is closed. When you press
 OPERATE and the amp stays in STANDBY for 2.5 seconds, the server checks the amp's screen. If a
@@ -414,10 +417,12 @@ in [local mode](#local-mode-no-server), on the computer wired to the amp.
 
 - Same layout, themes, compact view, keys and sounds as the web page. Sounds work without a
   click.
-- The **MENU** button in the header opens three tabs: **KEYS** (the tuner keys, DISPLAY and backlight; the menu
-  stays open while you press, so L and C can be stepped repeatedly), **AUDIO** (SWR threshold
-  and sound tests) and **SERVER** (SERVER or LOCAL PORT; the server address, typed and confirmed
-  with CONNECT or Enter; and the [temperature unit](#temperature-units): AUTO, °C or °F).
+- The **MENU** button in the header opens four tabs: **KEYS** (the tuner keys, DISPLAY,
+  backlight and [AMP SETTINGS…](#12-amp-settings-set-and-cat); the menu stays open while you
+  press, so L and C can be stepped repeatedly), **AUDIO** (SWR threshold and sound tests),
+  **SERVER** (SERVER or LOCAL PORT; the server address, typed and confirmed with CONNECT or
+  Enter; and the [temperature unit](#temperature-units): AUTO, °C or °F) and **INFO**
+  ([amp information](#amp-information-menu--info)).
 - Window size, position and settings are saved by the app (Windows `%APPDATA%\spe-dash\data`,
   Mac `~/Library/Application Support/spe-dash`).
 - **Closing with the program that started it**: if the app was started by a program that shows a
@@ -596,6 +601,150 @@ it exits, set `"disableRcuOnConnect": true` (not while KTerm is open: its displa
 Power-on through a splitter depends on it passing the control lines through; only the direct USB
 port has been tested.
 
+## 12. Amp settings (SET and CAT)
+
+The dashboard can read every setting in the amp's SET and CAT menus, let you change them, and
+write back only what you changed. It can also save all of them to a backup file and restore one.
+This works on the web page and in the native app, both through a server and in
+[local mode](#local-mode-no-server).
+
+Open it from **MENU → KEYS → AMP SETTINGS…**. The web page opens it in a new tab
+(`settings.html`), and the app in a window of its own.
+
+![MENU → KEYS with AMP SETTINGS…](images/web-keys-open.png)
+
+**The amp must be in STANDBY**, not transmitting, and switched on. The dashboard refuses to start
+otherwise, and nothing is sent to the amp.
+
+### How it reads the settings
+
+The amp has no command that reports its settings. The only way to get them is through its
+menus, the same way you would on the front panel. So the dashboard **presses the amp's keys for
+you** (SET, ◀, ▶, DISPLAY, CAT, INPUT, TUNE) and reads the amp's screen after every key. It
+uses the same LCD image KTerm shows. It recognises each page by its title and help line, steps
+through every setting on it, and closes the menu again. While this runs you'll see the amp's
+display flip through its menus.
+
+What it knows about each firmware comes from the firmware itself. The menu pages, which
+settings each page has, the values each one can take, and how each page is saved were taken
+from SPE's firmware by emulating it. These firmware versions are known:
+
+| Model | Firmware |
+| --- | --- |
+| 1.3K-FA | 09_11_21_B_V3, 15_04_26_A_V3, 08_06_26_A_V3, 31_07_18_C_15s |
+| 1.5K-FA | 24_01_24_A_V3, 13_05_21_A, 08_06_26_A_V3 |
+| 1.5K-FA Taurus | 08_06_26_A_T |
+| 2K-FA | 13_08_20_A, 13_08_20_D, 08_06_26_A |
+
+The first time you use it, the dashboard reads the firmware version from the amp's SYSTEM INFO
+screen (CAT key, twice) and remembers it until the amp or port changes. An amp with firmware that
+isn't in the list is refused, and nothing is changed. **It has been tested on a real 1.3K-FA**
+(firmware 09_11_21_B_V3). The other models and versions have only been tested against the
+emulated firmware. The original **1K-FA isn't supported**.
+
+![Reading the amp's settings](images/web-settings-reading.png)
+
+### Reading
+
+Opening the window reads the **CAT settings and the active bank** right away. That takes about
+20 s on a 1.3K-FA. Nothing is saved on the amp during a read.
+
+![The settings page after a read](images/web-settings-read.png)
+
+- Settings are grouped by the amp's own pages: SETUP OPTIONS (main menu), OTHER SETTINGS,
+  antennas, TEMPERATURE AND FANS and so on. Click a page's title to fold it.
+- **Banks**: the amp only shows the pages of the bank that's in use. To read the other bank it has
+  to switch to it and back, and the amp saves its bank choice each time (you'll see **STORING**
+  twice). So the other bank is only read when you ask: open its tab and press **READ BANK B**,
+  or press **SAVE BACKUP**. Its settings don't change.
+
+  ![Bank B not read yet](images/web-settings-bank-b.png)
+- If the bank changes, on the amp or through the dashboard, the window reads the new bank by
+  itself. Switching back to a bank it has already read doesn't read it again. If you changed that
+  bank's settings on the front panel in the meantime, press **READ SETTINGS**.
+- On the **2K-FA** the two groups are INPUT 1 and INPUT 2 instead of banks. Reading INPUT 2 needs
+  COMBINER switched off for a moment. Tick "Allow COMBINER to be switched off briefly" to let the
+  dashboard do that and put it back afterwards.
+
+### Changing settings
+
+Pick new values in the lists. Each change shows what the amp had before (**was …**). Press
+**APPLY** to write them, or **DISCARD CHANGES** to forget them.
+
+![A change waiting to be applied](images/web-settings-edit.png)
+
+- Only the settings you changed are written, with as few key presses as it can manage. Changes on
+  one page are written together.
+- Before saving a page, the dashboard checks on the amp's screen that every value on it is what
+  you asked for. If one isn't, it leaves the page without saving and reports it. Some settings
+  depend on others (OTHER SETTINGS can hide antenna pages, for example). Those changes are put in
+  order, and the dashboard refuses combinations the amp wouldn't accept.
+- A page that the current settings hide shows "hidden by the CONFIG setting" and can't be read or
+  changed until the setting that hides it is changed.
+
+### CAT settings
+
+Each input's transceiver link is shown in one row: the interface (radio make), the model, the baud
+rate, and the CI-V address or CAT option where the radio has one.
+
+![Changing a CAT setting](images/web-settings-cat.png)
+
+**A wrong CAT setting cuts that input off from its radio**, so CAT changes have a separate
+**APPLY CAT** button. It only works after you tick the confirmation. Only an input you changed is
+written. **UNDO CAT CHANGES** puts the lists back to what the amp has.
+
+### Backups
+
+- **SAVE BACKUP** saves CAT and both banks (or both 2K-FA inputs) to a file. If only one bank has
+  been read, it reads the other one first, so the amp shows STORING twice. The web page saves the
+  file to your browser's downloads. The app keeps it in its settings folder under `amp-backups`
+  and lists it next to RESTORE.
+- **RESTORE A BACKUP** writes a backup back to the amp, page by page, then reads everything again
+  and compares. A full restore takes about 2 minutes. It needs the confirmation tick, and only
+  works for the same model and firmware the backup came from.
+
+### Limits
+
+- **It takes time.** A read of CAT and one bank takes about 20 s, both banks about 40 s, and a
+  change at least 20 s. Each key waits until the amp's screen settles.
+- **Don't touch the amp's keys while it runs.** The dashboard's own keys are locked until the
+  job finishes. A job can't run in OPERATE or while transmitting.
+- **Closing the page or window doesn't stop a job.** The server finishes it. Open the settings
+  again and it shows the job finishing, then reads the amp. In local mode the app runs the job
+  itself, so the first attempt to quit while a job runs is held back with a warning.
+- **If a write stops partway** (power cut, cable pulled), the amp may have some of the changes
+  but not all. The dashboard says so in red and blocks APPLY until you press READ SETTINGS to see
+  what the amp really has. A read that stops changes nothing.
+- **Not covered:** the ATU's stored L/C values for each band and antenna (they can't be read or
+  written through the menus), the backlight and contrast, the DISPLAY SETTINGS page, the alarm log
+  and counters, calibration, and the serial number.
+- The amp's own rules still apply. For example, OFF saves any setting the amp is in the middle of
+  changing, so switching the amp off is not a way to undo a change.
+
+### Amp information (MENU → INFO)
+
+The **INFO** tab in MENU lists what the dashboard knows about the amp. That's the model,
+firmware version, series and IP address (from SYSTEM INFO), the power levels and number of
+antennas, the temperature limits, the current input, bank, band and antenna, the serial port and
+speed, the protocol, the link counters, and the server and app versions. The firmware is filled in
+after the first settings read. **READ FIRMWARE** reads it on demand (amp in STANDBY).
+
+| Web page | Native app |
+| --- | --- |
+| ![MENU → INFO on the web page](images/web-info.png) | ![MENU → INFO in the app](images/native-info.png) |
+
+### In the native app
+
+The app's AMP SETTINGS window works the same way. Backups are listed in it, and RESTORE uses the
+one you pick.
+
+| Settings window | Bank not read yet |
+| --- | --- |
+| ![AMP SETTINGS in the app](images/native-amp-settings.png) | ![Bank B not read, in the app](images/native-bank-not-read.png) |
+
+The screenshots on this page were taken with the menu emulator (`tools/menu-lab`) standing in
+for the amp, so the values in them are examples.
+
 ## Security
 
 The server has **no login and no encryption**. Anyone who can reach its port can switch the
@@ -605,7 +754,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 - For remote access from outside, use a VPN into your home network.
 - To allow only the server computer itself, set `"httpHost": "127.0.0.1"`.
 
-## 13. Troubleshooting
+## 14. Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
@@ -667,7 +816,7 @@ the server first): `probe` (raw dump), `latency` (reply timing), `watch` (change
 `toggletest` (OPERATE reliability), `powertest` (control-line power-on) and `rcuwatch` (TUNE LED
 and screen text).
 
-## 15. How it talks to the amplifier
+## 16. How it talks to the amplifier
 
 Based on the SPE Expert Application Programmer's Guide (Rev. 1.1):
 
@@ -690,7 +839,7 @@ HTTP and WebSocket, `config.rs` settings), `client/src/` (the native app), `publ
 page), `lib/protocol.js` and `server.js` (the Node.js server), `installers/` (installer
 scripts and service files).
 
-## 16. HTTP API
+## 17. HTTP API
 
 | Request | Result |
 | --- | --- |
@@ -699,5 +848,7 @@ scripts and service files).
 | `POST /api/port` with `{"path":"COM3"}` | switch to that port (and save it) |
 | `POST /api/temp-unit` with `{"unit":"auto"}` | temperature unit setting: `auto`, `C` or `F` (saved). The status message carries `tempUnit` (`"C"`, `"F"`, or `null` before a reading) and `tempUnitSetting` |
 | (status message) `alarmEvent` | the latest amp alarm or trip, or `null`: `{at, kind, code, text, warnings, screen}` (see [amp-protocol.md](amp-protocol.md#warnings-alarms-and-trips)) |
+| (status message) `ampInfo`, `baud`, `protocol` | firmware, model, series and IP address from SYSTEM INFO (`null` until read), the serial speed and the protocol in use |
+| `POST /api/settings` with `{"action": …}` | amp settings jobs ([section 12](#12-amp-settings-set-and-cat)): `identify` (firmware; `refresh: true` reads it again), `readAll` (`only`: `"active"` or a bank/input, `cat: false` skips CAT, `choices: true` adds the lists of values), `apply` (`scope`, `changes`: `[[page, setting, value], …]`), `applyCat` (`cat`), `restoreAll` (`backup`). Refused (`kind: "refused"`) while offline, in OPERATE, transmitting, or on a 1K-FA. Progress goes out on `/ws` as `settingsProgress` |
 | `POST /api/cmd/<name>` | press a key: `operate tune input band_down band_up antenna power l_minus l_plus c_minus c_plus display cat left right set backlight_on backlight_off switch_off power_on` |
 | WebSocket `/ws` | pushes `{"type":"status", …}` on every change; send `{"cmd":"<name>"}` to press a key |
