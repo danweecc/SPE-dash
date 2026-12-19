@@ -50,7 +50,9 @@ pub struct Config {
     pub lcd_tick_ms: u64,
     /// Also watch the TUNE LED all the time in STANDBY (catches a front-panel TUNE before the
     /// carrier). Costs one 371-byte LCD frame per lcdTickMs while in STANDBY.
-    pub watch_tune_led_in_standby: bool,
+    /// On by default. Replaces watchTuneLedInStandby, which older installs saved as false and is
+    /// no longer read.
+    pub follow_tune_led_in_standby: bool,
     /// Temperature unit the amp is set to show: "auto" (guess from the first reading after the
     /// amp comes online: below 58 is °C, 58 or more °F), "C" or "F". STATUS has no unit field.
     /// Also changeable from the dashboards (saved here).
@@ -81,7 +83,7 @@ impl Default for Config {
             offline_after_ms: 4000,
             disable_rcu_on_connect: false,
             lcd_tick_ms: 300,
-            watch_tune_led_in_standby: false,
+            follow_tune_led_in_standby: true,
             temp_unit: "auto".into(),
             log_file: "logs/server.log".into(),
             public_dir: String::new(),

@@ -247,17 +247,24 @@
     audioCues(live, st);
     alarmCue(m.alarmEvent);
 
+    // Any banner goes away with a click anywhere on it; the amp's current alarm or warning stays
+    // hidden until its text changes.
     const b = $('banner'), ev = keptAlarm(m.alarmEvent);
-    b.title = '';
-    if (live && st.alarmText) { b.className = 'banner alarm'; b.textContent = 'ALARM: ' + st.alarmText; }
+    const liveAlarm = live && st.alarmText ? 'ALARM: ' + st.alarmText : '';
+    const liveWarn = live && st.warningText ? 'WARNING: ' + st.warningText : '';
+    if (bannerHidden && bannerHidden !== liveAlarm && bannerHidden !== liveWarn) bannerHidden = '';
+    b.title = 'Click to dismiss';
+    bannerKind = 'live';
+    if (liveAlarm && liveAlarm !== bannerHidden) { b.className = 'banner alarm'; b.textContent = liveAlarm; }
     else if (ev) {
       // Kept until dismissed: the amp may have shown it for a moment only.
-      b.className = 'banner kept ' + (ev.kind === 'alarm' ? 'alarm-kept' : 'warn');
-      b.textContent = alarmLine(ev) + '  ✕';
+      bannerKind = 'kept';
+      b.className = 'banner ' + (ev.kind === 'alarm' ? 'alarm-kept' : 'warn');
+      b.textContent = alarmLine(ev) + '  ×';
       b.title = alarmDetails(ev) + '\n\nClick to dismiss';
     }
-    else if (tuneResult) { b.className = 'banner ' + (tuneResult.ok ? 'ok' : 'warn'); b.textContent = tuneResult.text; }
-    else if (live && st.warningText) { b.className = 'banner warn'; b.textContent = 'WARNING: ' + st.warningText; }
+    else if (tuneResult) { bannerKind = 'tune'; b.className = 'banner ' + (tuneResult.ok ? 'ok' : 'warn'); b.textContent = tuneResult.text; }
+    else if (liveWarn && liveWarn !== bannerHidden) { b.className = 'banner warn'; b.textContent = liveWarn; }
     else b.className = 'banner hidden';
   }
 
@@ -268,7 +275,7 @@
   const keptAlarm = (ev) => (ev && ev.at > alarmSeen ? ev : null);
   const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   function alarmLine(ev) {
-    // The screen message (e.g. CAT ERROR) is the headline of a trip; the whole screen is in the tooltip.
+    // The screen message (e.g. CAT ERROR) is the headline of a trip; the whole screen is in the server log.
     const msg = ev.message || '';
     let t = ev.kind === 'alarm' ? `ALARM at ${clock(ev.at)}: ${ev.text}` : `LEFT OPERATE at ${clock(ev.at)}: ${msg || 'no alarm reported'}`;
     if (ev.warnings && ev.warnings.length) t += ` · ${ev.warnings.join(', ')}`;
@@ -276,9 +283,10 @@
     return t;
   }
   function alarmDetails(ev) {
-    return [`${ev.text} (${new Date(ev.at).toLocaleString()})`,
-      `Warnings: ${ev.warnings && ev.warnings.length ? ev.warnings.join(', ') : 'none'}`,
-      `Amp screen: ${ev.screen && ev.screen.length ? ev.screen.join('\n  ') : 'not read'}`].join('\n');
+    // Short lines only: the whole screen read-out is in the server log.
+    return [`${ev.kind === 'alarm' ? `Alarm: ${ev.text}` : 'Left OPERATE'} at ${new Date(ev.at).toLocaleString()}`,
+      `Amp message: ${ev.message || 'none'}`,
+      `Warnings: ${ev.warnings && ev.warnings.length ? ev.warnings.join(', ') : 'none'}`].join('\n');
   }
   function alarmCue(ev) {
     const at = ev ? ev.at : 0;
@@ -288,12 +296,19 @@
       if (ev && ev.kind === 'alarm') { SpeSound.alarm(); alarmToneAt = performance.now(); }
     }
   }
+  // A click anywhere on the banner dismisses whatever it shows.
+  let bannerKind = '', bannerHidden = '';
   $('banner').addEventListener('click', () => {
     const ev = last && keptAlarm(last.alarmEvent);
-    if (!ev || $('banner').classList.contains('alarm')) return;
-    alarmSeen = ev.at;
-    localStorage.setItem('spe.alarmSeen', String(ev.at));
-    render(last);
+    if (bannerKind === 'kept' && ev) {
+      alarmSeen = ev.at;
+      localStorage.setItem('spe.alarmSeen', String(ev.at));
+    } else if (bannerKind === 'tune') {
+      tuneResult = null;
+    } else if (bannerKind === 'live') {
+      bannerHidden = $('banner').textContent;
+    } // 'flash': just show what's under it
+    if (last) render(last); else $('banner').className = 'banner hidden';
   });
 
   // ---- audio cues (non-blocking: tones are scheduled on the audio thread) ----
@@ -383,7 +398,7 @@
       tuneEvent(tune.txSeen ? tuneResultEv(st.tx)
         : performance.now() - tune.cancelAt < 2000 ? note('TUNE CANCELLED')
         // The amp drops the armed state ~3 s after arming without a carrier.
-        : ev('TUNE TIMED OUT: NO SIGNAL RECEIVED', false));
+        : ev('TUNE TIMED OUT: NO CARRIER DETECTED', false));
     }
   }
   function tuneTick() {
@@ -561,6 +576,8 @@
     const b = $('banner');
     b.className = 'banner warn';
     b.textContent = msg;
+    b.title = 'Click to dismiss';
+    bannerKind = 'flash';
     setTimeout(() => last && render(last), 5000);
   }
 

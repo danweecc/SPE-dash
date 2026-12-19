@@ -412,7 +412,7 @@ Default timings (all in the settings file):
 | `afterCmdMs` | 60 ms | STATUS poll after an ACKed key, to read back its effect |
 | `offlineAfterMs` | 4000 ms | no STATUS for this long = amp offline |
 | `lcdTickMs` | 300 ms | RCU_ON interval while watching the LCD |
-| `watchTuneLedInStandby` | false | also watch the LCD all the time in STANDBY |
+| `followTuneLedInStandby` | true | also watch the LCD all the time in STANDBY |
 
 Other fixed timings: the clients get a status message at least every 5 s even with no change;
 a lost port is reopened after 3 s; after a port switch, after 300 ms.
@@ -439,7 +439,12 @@ clients can keep showing an alarm that was only in STATUS for a moment.
 **Trip capture.** STATUS going from OPERATE to STANDBY counts as a trip unless a client sent
 OPERATE or OFF in the last 5 s, or TUNE in the last 20 s, or the TUNE LED is on, or the amp came
 online less than 30 s ago (a CAT ERROR is common at power-on while the radio link settles; that
-drop is only logged). On a trip the
+drop is only logged).
+
+A trip with no alarm is held back from the clients until it is confirmed: at the end of the
+capture the amp must still be answering (a STATUS in the last 500 ms). If it goes offline
+instead, it was switched off (from Term, KTerm or its front panel, which also passes through
+STANDBY), and the previous event is put back. On a trip the
 server, for 3 s:
 
 - polls STATUS at `pollMs.tx` instead of `pollMs.standby`;
@@ -501,7 +506,12 @@ in LCD frames by sending RCU_ON every `lcdTickMs`, but only while a tune is poss
 - 4 s after a TUNE key;
 - 5 s more each time a frame shows the LED on (armed or tuning);
 - 3 s after each STATUS that shows TX in STANDBY;
-- always in STANDBY if `watchTuneLedInStandby` is set.
+- always in STANDBY while `followTuneLedInStandby` is set (the default), so a TUNE from the front
+  panel or KTerm is seen as soon as it arms.
+
+Each tune is logged from LED on to LED off: who armed it (a dashboard TUNE in the last 5 s, or
+the front panel / another program), when the carrier came, and the end: no carrier (timed out or
+cancelled), no power (warning `W`), or the last SWR at the ATU and antenna.
 
 The LED goes off when the tune ends, while the carrier may still be on. On the 1K-FA the TUNE
 flag in STATUS is used instead.

@@ -177,6 +177,10 @@ struct Amp {
     warn_logged: Vec<(String, Instant)>,
     /// `at` of the event the last trip capture went to.
     trip_event_at: u64,
+    /// The tune in progress (TUNE LED on), for its log lines.
+    tune_run: Option<TuneRun>,
+    /// When a client last sent TUNE: tells a dashboard tune from a front-panel or KTerm one.
+    tune_cmd_at: Option<Instant>,
     /// When the amp last came online (see STARTUP_GRACE).
     online_at: Option<Instant>,
 }
@@ -250,6 +254,17 @@ fn screen_message(text: &str) -> String {
         .join(" / ")
 }
 
+/// A tune in progress, from TUNE LED on to off.
+struct TuneRun {
+    since: Instant,
+    /// The amp transmitted (a carrier arrived), with power, with warning W (tuning with no power).
+    tx: bool,
+    rf: bool,
+    no_power: bool,
+    /// Latest SWR at the ATU and the antenna while transmitting.
+    swr: (f64, f64),
+}
+
 type Opener = fn(&str, u32) -> serialport::Result<Box<dyn serialport::SerialPort>>;
 
 fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::SerialPort>> {
@@ -307,6 +322,8 @@ impl Amp {
             mode_cmd_until: None,
             warn_logged: Vec::new(),
             trip_event_at: 0,
+            tune_run: None,
+            tune_cmd_at: None,
             online_at: None,
             cfg,
         }
@@ -646,6 +663,7 @@ impl Amp {
             self.operate_watch = standby.then(|| OperateWatch::Waiting(Instant::now() + self.operate_wait));
         }
         if name == "tune" {
+            self.tune_cmd_at = Some(Instant::now());
             self.watch_lcd(4000);
         }
         // OFF is refused while something holds power on (warning R), e.g. KTerm or a remote controller.
@@ -770,6 +788,9 @@ impl Amp {
 
     fn set_offline(&mut self) {
         if self.online {
+            if self.trip_until.is_some() {
+                self.switched_off();
+            }
             self.online = false;
             log!("amplifier not responding");
             self.broadcast_status();
@@ -781,7 +802,7 @@ impl Amp {
     // the ATU is armed (waiting for a carrier) or tuning, and goes off when the tune ends — while
     // the carrier is still on. The amp sends one LCD frame per RCU_ON request, so they're
     // requested only while a tune is possible: after a TUNE key, while the LED is on, and while
-    // the amp transmits in STANDBY (or always in STANDBY with watchTuneLedInStandby).
+    // the amp transmits in STANDBY (or always in STANDBY with followTuneLedInStandby).
 
     fn watch_lcd(&mut self, ms: u64) {
         if self.one_k {
@@ -799,6 +820,9 @@ impl Amp {
         let now = Instant::now();
         if !self.port_open || !self.online || self.lcd_until.is_none_or(|u| now > u) {
             if self.tune_led.take().is_some() {
+                if self.tune_run.take().is_some() {
+                    log!("tune: no longer followed (the amp went offline or left STANDBY)");
+                }
                 self.broadcast_status();
             }
             return;
@@ -809,6 +833,47 @@ impl Amp {
             self.write(&protocol::packet(protocol::RCU_ON));
         }
         self.lcd_at = Some(now + Duration::from_millis(if busy { 50 } else { self.cfg.lcd_tick_ms }));
+    }
+
+    /// The TUNE LED went on or off: log the tune and how it ended (the clients work out the same
+    /// result from tuneLed and STATUS for their banners).
+    fn tune_changed(&mut self, on: bool) {
+        if on {
+            let ours = self.tune_cmd_at.is_some_and(|t| t.elapsed() < Duration::from_secs(5));
+            log!("tune armed ({}): waiting for a carrier", if ours { "TUNE from a dashboard" } else { "front panel or another program" });
+            self.tune_run = Some(TuneRun { since: Instant::now(), tx: false, rf: false, no_power: false, swr: (0.0, 0.0) });
+            if let Some(st) = self.status.clone() {
+                self.tune_track(&st);
+            }
+        } else if let Some(r) = self.tune_run.take() {
+            let secs = r.since.elapsed().as_secs_f32();
+            if !r.tx {
+                log!("tune ended after {secs:.1} s with no carrier (timed out or cancelled)");
+            } else if !r.rf || r.no_power {
+                log!("tune failed after {secs:.1} s: no power from the radio");
+            } else {
+                log!("tune ended after {secs:.1} s: SWR ATU {:.2}, ANT {:.2}", r.swr.0, r.swr.1);
+            }
+        }
+    }
+
+    /// While a tune runs: note the carrier and the latest SWR.
+    fn tune_track(&mut self, st: &Status) {
+        let Some(r) = self.tune_run.as_mut() else { return };
+        if !st.tx {
+            return;
+        }
+        if !r.tx {
+            r.tx = true;
+            log!("tune: carrier on, tuning");
+        }
+        if st.warning == "W" {
+            r.no_power = true;
+        }
+        if st.power > 0.0 {
+            r.rf = true;
+            r.swr = (st.swr_atu, st.swr_ant);
+        }
     }
 
     // ---------- incoming ----------
@@ -854,9 +919,7 @@ impl Amp {
                 let watching = self.lcd_until.is_some_and(|u| Instant::now() < u);
                 if watching && self.tune_led != Some(tune_led) {
                     self.tune_led = Some(tune_led);
-                    let txrx = if self.status.as_ref().is_some_and(|s| s.tx) { "TX" } else { "RX" };
-                    let short: String = text.chars().take(80).collect();
-                    log!("TUNE LED {} ({txrx}): {short}", if tune_led { "on" } else { "off" });
+                    self.tune_changed(tune_led);
                     self.broadcast_status();
                 }
             }
@@ -894,12 +957,14 @@ impl Amp {
             }
         }
         self.watch_alarms(&st);
+        self.tune_track(&st);
         if let Some(t) = st.tune {
             if t && self.trip_until.is_some() {
                 self.not_a_trip();
             }
             if self.tune_led != Some(t) {
                 self.tune_led = Some(t);
+                self.tune_changed(t);
                 log!("TUNE {}", if t { "on" } else { "off" });
             }
         }
@@ -932,7 +997,7 @@ impl Amp {
             self.online_at = Some(Instant::now());
             log!("amplifier online: {} ({}){}", st.profile.name, st.model, if st.profile.known { "" } else { ", unknown model: meter scales guessed" });
         }
-        if !self.one_k && !st.operate && (st.tx || self.cfg.watch_tune_led_in_standby) {
+        if !self.one_k && !st.operate && (st.tx || self.cfg.follow_tune_led_in_standby) {
             // transmitting in STANDBY: a tune may be running
             let ms = if st.tx { 3000 } else { self.cfg.poll_ms.standby * 2 + 500 };
             self.watch_lcd(ms);
@@ -969,8 +1034,14 @@ impl Amp {
             self.lcd_tick();
         }
         self.check_operate(now);
-        if self.trip_until.is_some_and(|t| now >= t || !self.online) {
-            self.trip_done();
+        // A trip is confirmed only while the amp still answers: one switched off (from Term,
+        // KTerm or its front panel) also leaves OPERATE, then goes silent.
+        if self.trip_until.is_some_and(|t| now >= t) {
+            if !self.online {
+                self.switched_off();
+            } else if self.last_seen_at.is_some_and(|t| t.elapsed() < Duration::from_millis(500)) {
+                self.trip_done();
+            }
         }
         // Offline watchdog, independent of polling.
         if now >= self.next_watchdog {
@@ -1010,7 +1081,7 @@ impl Amp {
             "tempUnitSetting": self.cfg_temp_unit(),
             "stats": self.stats,
             "tuneLed": self.tune_led,
-            "alarmEvent": self.alarm_event,
+            "alarmEvent": self.shown_alarm_event(),
             "server": self.host.about,
             // Firmware, series and IP address from SYSTEM INFO, once a settings job has read it.
             "ampInfo": self.menu_firmware.as_ref().filter(|(m, _)| self.status.as_ref().is_some_and(|s| s.model == *m)).map(|(_, f)| f.json()),
@@ -1132,8 +1203,32 @@ impl Amp {
         self.trip_until = None;
         if let Some(prev) = self.trip_prev.take() {
             self.alarm_event = prev;
+            self.trip_event_at = self.alarm_event.as_ref().map_or(0, |e| e.at);
             log!("(it was a tune, not a trip)");
             self.broadcast_status();
+        }
+    }
+
+    /// The event the clients see: a trip with no alarm is held back until it is confirmed (see
+    /// timers), so switching the amp off doesn't flash a banner.
+    fn shown_alarm_event(&self) -> Option<&AlarmEvent> {
+        match &self.trip_prev {
+            Some(prev) if self.trip_until.is_some() && self.alarm_event.as_ref().is_some_and(|e| e.kind == "trip") => prev.as_ref(),
+            _ => self.alarm_event.as_ref(),
+        }
+    }
+
+    /// The amp stopped answering during a trip capture: it was switched off, not tripped.
+    fn switched_off(&mut self) {
+        self.trip_until = None;
+        if let Some(prev) = self.trip_prev.take() {
+            if self.alarm_event.as_ref().is_some_and(|e| e.kind == "trip") {
+                self.alarm_event = prev;
+                // An alarm put back here isn't the cause of a later trip.
+                self.trip_event_at = self.alarm_event.as_ref().map_or(0, |e| e.at);
+                log!("(the amp stopped answering: switched off, not a trip)");
+                self.broadcast_status();
+            }
         }
     }
 
@@ -1469,6 +1564,26 @@ mod tests {
     }
 
     #[test]
+    fn follows_a_front_panel_tune_in_standby() {
+        let mut amp = test_amp("tune");
+        amp.on_status(st13("S", "N", "N"));
+        assert!(amp.lcd_until.is_some(), "the TUNE LED is watched in STANDBY by default");
+        let led = |amp: &mut Amp, on: bool| amp.on_frame(Frame::Lcd { tune_led: on, menu: false, text: "Standby".into(), raw: Vec::new() });
+        led(&mut amp, false);
+        assert_eq!(amp.tune_led, Some(false));
+        led(&mut amp, true);
+        assert!(amp.tune_run.as_ref().is_some_and(|r| !r.tx));
+        let mut st = st13("S", "N", "N");
+        st.tx = true;
+        st.power = 40.0;
+        st.swr_atu = 1.2;
+        amp.on_status(st);
+        assert!(amp.tune_run.as_ref().is_some_and(|r| r.tx && r.rf && r.swr.0 == 1.2));
+        led(&mut amp, false);
+        assert!(amp.tune_run.is_none());
+    }
+
+    #[test]
     fn finds_the_screen_message() {
         let cat = "CAT ERROR / Standby / BAND / ANT / BNK / CAT / OUT / SWR / TEMP 1 / 20m / KENWD / LOW / --.-- / C L";
         assert_eq!(screen_message(cat), "CAT ERROR");
@@ -1525,6 +1640,21 @@ mod tests {
         amp.on_status(st13("S", "N", "N"));
         assert!(amp.trip_until.is_none());
         assert_eq!(amp.alarm_event.as_ref().unwrap().at, e.at);
+
+        // Switched off (Term, front panel): STANDBY, then silence. Held back, then dropped.
+        amp.mode_cmd_until = None;
+        amp.on_status(st13("O", "N", "N"));
+        amp.on_status(st13("S", "N", "N"));
+        assert_eq!(amp.alarm_event.as_ref().unwrap().kind, "trip");
+        assert_eq!(amp.snapshot()["alarmEvent"]["at"], e.at);
+        amp.last_seen_at = Some(Instant::now() - Duration::from_secs(1));
+        amp.timers(Instant::now() + TRIP_CAPTURE);
+        assert!(amp.trip_until.is_some(), "waits for the amp to answer or go offline");
+        amp.set_offline();
+        assert!(amp.trip_until.is_none());
+        assert_eq!(amp.alarm_event.as_ref().unwrap().at, e.at);
+        amp.on_status(st13("S", "N", "N"));
+        amp.online_at = Some(Instant::now() - STARTUP_GRACE);
 
         // A tune started on the front panel (TUNE LED on) puts the previous event back.
         amp.mode_cmd_until = None;
