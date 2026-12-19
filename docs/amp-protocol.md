@@ -26,6 +26,7 @@ newer models, and *EXPERT 1K-FA Communication Protocol Specifications* Rev 1.0 f
 ## Contents
 
 - [Expert 1.3K-FA firmware findings](#expert-13k-fa-firmware-findings)
+- [CAT and SET restore order](#cat-and-set-restore-order) · [Model differences](#differences-by-model-and-firmware) · [Study data](eeprom-study/README.md)
 - [Link settings](#link-settings)
 - [Framing](#framing)
 - [Commands we send (1.3K / 1.5K / 2K-FA)](#commands-we-send-13k--15k--2k-fa)
@@ -38,8 +39,9 @@ newer models, and *EXPERT 1K-FA Communication Protocol Specifications* Rev 1.0 f
 
 ## Expert 1.3K-FA firmware findings
 
-The table summarizes the normal UART application in one firmware image. The remaining
-sections describe what the SPE-dash client currently sends and consumes. Disassembly
+The table summarizes the normal UART application in one firmware image. The
+[restore study](#cat-and-set-restore-order) covers multiple profiles. The wire
+protocol sections describe what the SPE-dash client currently sends and consumes. Disassembly
 and emulation establish the packet formats. Two [recorded LCD frames](expert-13k/examples/)
 also verify the display checksum and layout. Menu writes still need hardware confirmation.
 
@@ -58,6 +60,77 @@ See [user settings](expert-13k/README.md#user-settings) and the
 [temperature example](expert-13k/README.md#worked-example). A key echo only confirms
 receipt. Saving can commit several pending values together. The dashboards currently
 block SET and CAT.
+
+## CAT and SET restore order
+
+**Set up both banks before saving TUN ANT or RX ANT in either bank.** On the
+expandable models, switching back to four ports hides assignments to ANT5 and
+ANT6. Re-enabling six ports brought them back in 42/42 trials with no intervening
+save. Saving TUN ANT or RX ANT in the *opposite* bank erased them in all 84
+trials. Both pages rewrite both assignment tables, even on an unchanged SAVE.
+
+These are [offline firmware observations and test results](eeprom-study/README.md)
+from 11 Menu Lab profiles. They describe how menu actions interact. SPE-dash
+does not implement this restore procedure. The EEPROM addresses in the study
+are internal to the emulator and cannot be used as serial commands.
+
+### Differences by model and firmware
+
+| Tested profile | Assignment layout | Restore implications |
+| --- | --- | --- |
+| 1.3K-FA, July 2018 | Banks A/B, two slots per band, four ports | Skip CONFIG. RX-only uses Yes/No. This was the only profile where the test cursor reached 4 m. |
+| 1.5K-FA, May 2021 | Banks A/B, two slots, four or six ports | RX-only uses Yes/No. Enabling a six-port mode reset the tested choice to No. |
+| 1.3K-FA V3, 1.5K-FA V3 and 1.5K-FA Taurus | Banks A/B, two slots, four or six ports | RX choices include RTX, RX Also and RX Only. Enabling a six-port mode reset the tested RX Also choice to RTX. |
+| 2K-FA, 2020 and 2026 | Separate INPUT 1/2 grids, three slots per band, six ports | TUN and RX policies are shared. RX-only Yes survived all nine mode round trips. COMBINER blocked access to INPUT 2 on all three profiles. |
+| Original 1K-FA | Different protocol, behavioral simulation only | Interpret the eleven SETUP bytes by STATUS context and revision. [Context 03 reports both CAT inputs](../tools/menu-lab/SPE-1K-behavior.md#what-one-status-can-tell-you). No firmware-backed EEPROM results are available. |
+
+Where CONFIG is present, treat REMOTE ANT SWITCH, SO2R MATRIX and COMBINER
+as a single choice, including all off. Each of the 102 tested replacements
+cleared the previous selection. On expandable profiles **any** of the three
+enabled ANT5/6 and prevented entry to RX ANT even though its label remained.
+Never toggle a mode just to inspect a hidden page.
+
+### Recommended sequence
+
+1. **Capture the starting state.** Confirm standby and receive. Suspend competing
+   automation and key retries. Record firmware, input, bank, band, active antenna,
+   both CAT reports and all accessible SET pages. Keep slot order, blanks and
+   suffixes. Mark inaccessible values unknown. Reject incompatible targets before
+   sending edits.
+2. **Preserve access to INPUT 2.** On 2K-FA, defer a target COMBINER ON until the
+   second input has been restored and verified. If it is already on, access may
+   require a configuration change. Stop if that change is outside the restore
+   plan. Read the input number in each page title before proceeding.
+3. **Restore CONFIG across both banks.** Check port availability and RX access
+   again after each change. Complete this phase in A and B before either bank's
+   policy saves. On 2K-FA apply the shared mode subject to step 2.
+4. **Restore CAT per input and global preferences.** Follow the actual interface,
+   model, cable, CI-V and baud prompts. On six profiles the CI-V address committed
+   before the baud choice. [Firmware generation matters](../tools/menu-lab/SPE-EEPROM.md#icom-and-the-21_09_22-change).
+   Verify both inputs and recheck related preferences after grouped saves.
+5. **Restore TUN ANT, then accessible RX ANT.** Set tunability and PORT first.
+   Changing tunability to Yes and back erased local bypass in 50/50 probes.
+   RX Only can change the active slot. Re-read both grids after policy saves.
+6. **Restore ANTENNA grids.** Check the bank or input, then the help line's
+   band and slot. Free conflicting ports within the editor, rebuild each ordered
+   row, then apply eligible bypass flags. Verify the whole grid before saving once.
+   Reopen both grids and compare untouched bands too.
+7. **Finish selection and verify.** Restore observable active-slot preferences
+   while accessible. Verify INPUT 2 before final 2K COMBINER ON. Restore compatible
+   input, bank and band selections. Re-read affected pages and retry only reachable
+   differences in dependency order. Stop on unexpected focus, external input,
+   repeated state or lack of progress. Report hidden values separately from matches.
+
+A key echo confirms receipt only. Require a fresh LCD frame after each key.
+For example, after ANT selected slot 2 on 160 m, one right arrow reached **80 m
+slot 1** on two-slot profiles and **160 m slot 3** on the 2K. See the
+[editor examples](eeprom-study/README.md#how-to-interpret-the-antenna-editor).
+
+**Read-only inspection has stricter requirements.** OFF saves pending changes.
+DISPLAY can leave edits in RAM. Where SAVE is the only exit, restoring the
+original value first can still issue writes. Skip such paths during a zero-write
+inspection. See [page-specific DISPLAY results](../tools/menu-lab/SPE-menu-reference.md#what-one-display-event-does)
+and [EEPROM comparisons](../tools/menu-lab/SPE-EEPROM.md).
 
 ## Link settings
 
@@ -421,13 +494,16 @@ on this version. The application still uses the heuristic above.
 
 The model ID picks the meter scales and power levels sent to the clients with each status:
 
-| ID | Model | L / M / H (W) | Antennas | Current scale |
+| ID | Model | L / M / H (W) | Dashboard antenna count | Current scale |
 | --- | --- | --- | --- | --- |
 | `10K` | 1K-FA (our own ID) | HALF 600 / FULL 1000 | 4 | 50 A |
 | `13K` | 1.3K-FA | 500 / 900 / 1300 | 4 | 50 A |
 | `15K` | 1.5K-FA | 500 / 1000 / 1500 | 4 | 60 A |
 | `15T` | 1.5K-FA Taurus | 500 / 1000 / 1500 | 4 | 60 A |
 | `20K` | 2K-FA | 500 / 1000 / 2000 | 6 | 80 A |
+
+The dashboard count is a profile default. For the available assignment ports,
+check the [firmware and active CONFIG mode](#differences-by-model-and-firmware).
 
 ## Gaps and open questions
 
@@ -444,7 +520,7 @@ The model ID picks the meter scales and power levels sent to the clients with ea
 - **Unknown letters:** warning and alarm letters not in our tables are shown as
   `WARNING x` / `ALARM x`.
 - **1K-FA:** flag bits `40` and `20`, the SETUP bytes, the sub-band and the frequency aren't
-  decoded. A NAK (`15`) or unknown-command (`FF`) reply isn't handled specially; the key just
+  decoded by the dashboard. [Menu Lab decodes context-specific SETUP fields](../tools/menu-lab/SPE-1K-behavior.md). A NAK (`15`) or unknown-command (`FF`) reply isn't handled specially; the key just
   times out.
 - **Old firmware:** SPE guarantees STATUS from firmware 15_05_15. A 2K-FA on 2013 firmware
   answered neither protocol (field report, unresolved). Differences from KTerm that could
