@@ -317,6 +317,8 @@ Trace: home state 0 at 12038 uses the jump table at 1D350. CAT leads to 10300 an
 
 You can implement explicit targets in SPE-dash using screen feedback. For example, “set Celsius” is a read, compare, conditional key, verify and save operation. Key codes below are hex. A key uses 55 55 55 01 kk kk. Request the screen with 55 55 55 01 80 80. Only run in confirmed standby and receive, with the intended input shown. Suspend conflicting clients, automatic OPERATE recovery and ordinary key retries. An echo only confirms receipt. Require a fresh screen after each key. Never automatically repeat a toggle if the next screen is delayed.
 
+For a multi-page restore, follow the [cross-model restore order](../amp-protocol.md#cat-and-set-restore-order). Saving TUN ANT or RX ANT can rewrite both assignment tables. See the [EEPROM dependency study](../eeprom-study/README.md) for the tested firmware and exceptions.
+
 ### Navigation and persistence
 
 1. From confirmed normal standby, use SET (11). Require SETUP OPTIONS vs. INPUT 1 or 2. In the emulated build CONFIG begins selected. Right (10) advances, left (0F) goes back, both wrap. SET acts on the highlighted item. The bottom help line reflects that item.

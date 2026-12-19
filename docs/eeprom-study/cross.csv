@@ -1,0 +1,247 @@
+﻿build,side,option,intervening,target,restricted,final,recovered,diff,model,file
+0,0,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,0,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,0,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,0,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,0,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,0,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,0,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,0,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,0,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,1,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,1,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,1,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,1,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,1,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,1,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,1,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,1,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+0,1,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,09_11_21_B_V3.pk2
+1,0,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,0,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,0,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,0,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,0,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,0,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,0,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,0,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,0,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,1,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,1,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,1,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,1,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,1,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,1,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,1,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,1,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+1,1,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,15_04_26_A_V3.pk2
+2,0,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,0,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,0,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,0,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,0,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,0,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,0,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,0,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,0,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,1,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,1,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,1,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,1,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,1,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,1,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,1,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,1,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+2,1,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,24_01_24_A_V3.pk3
+3,0,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,0,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,0,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,0,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,0,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,0,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,0,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,0,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,0,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,0,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,0,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,0,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,0,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,0,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,0,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,1,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,1,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,1,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,1,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,1,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,1,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,1,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,1,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,1,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,1,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,1,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,1,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,1,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,1,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+3,1,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,13_05_21_A.pk3
+4,1,REMOTE ANT SWITCH,none,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,REMOTE ANT SWITCH,tun,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,REMOTE ANT SWITCH,rx,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,REMOTE ANT SWITCH,slot:0:,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,SO2R MATRIX,none,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,SO2R MATRIX,tun,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,SO2R MATRIX,rx,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,SO2R MATRIX,slot:0:,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,COMBINER,none,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,COMBINER,tun,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,COMBINER,rx,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+4,1,COMBINER,slot:0:,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_D.pk1
+5,1,REMOTE ANT SWITCH,none,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,REMOTE ANT SWITCH,tun,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,REMOTE ANT SWITCH,rx,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,REMOTE ANT SWITCH,slot:0:,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,SO2R MATRIX,none,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,SO2R MATRIX,tun,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,SO2R MATRIX,rx,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,SO2R MATRIX,slot:0:,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,COMBINER,none,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,COMBINER,tun,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,COMBINER,rx,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+5,1,COMBINER,slot:0:,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,08_06_26_A.pk1
+6,0,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+7,0,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,0,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,0,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,0,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,0,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,0,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,0,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,0,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,0,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,1,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,1,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,1,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,1,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,1,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,1,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,1,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,1,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+7,1,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.3K-FA,08_06_26_A_V3.pk2
+8,0,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,0,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,0,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,0,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,0,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,0,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,0,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,0,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08100"": [101, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,0,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,1,REMOTE ANT SWITCH,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,1,REMOTE ANT SWITCH,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,REMOTE ANT SWITCH,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,REMOTE ANT SWITCH,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,1,REMOTE ANT SWITCH,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,1,SO2R MATRIX,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,1,SO2R MATRIX,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,SO2R MATRIX,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,SO2R MATRIX,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,1,SO2R MATRIX,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,1,COMBINER,slot:0:,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,1,COMBINER,tun,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,COMBINER,rx,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,False,"{""08117"": [0, 8], ""08118"": [101, 0], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,COMBINER,config,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+8,1,COMBINER,raw:s<s,160 m: 5t 6t  30 m: N  N   12 m: N  N,160 m: N  N   30 m: N  N   12 m: N  N,160 m: 5t 6t  30 m: N  N   12 m: N  N,True,{},1.5K-FA,08_06_26_A_V3.pk3
+10,1,REMOTE ANT SWITCH,none,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,REMOTE ANT SWITCH,tun,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,REMOTE ANT SWITCH,rx,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,REMOTE ANT SWITCH,slot:0:,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,SO2R MATRIX,none,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,SO2R MATRIX,tun,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,SO2R MATRIX,rx,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,SO2R MATRIX,slot:0:,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,COMBINER,none,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,COMBINER,tun,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,COMBINER,rx,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1
+10,1,COMBINER,slot:0:,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 2t3t4t 12 m: 3t4t5t,True,{},2K-FA,13_08_20_A.pk1

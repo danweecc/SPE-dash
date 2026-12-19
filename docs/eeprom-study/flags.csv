@@ -1,0 +1,348 @@
+﻿build,side,action,start160,final160,lastRow,diff,model,file
+0,0,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [33, 41]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 35]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [1, 0], ""08100"": [41, 33]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 33]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [33, 161]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 49]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [2, 0], ""08100"": [161, 33]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 33]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,ANT 1,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,ANT 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [16, 0]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.3K-FA,09_11_21_B_V3.pk2
+0,0,ANT 3,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,rx:2:2 SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2r  30 m: 1t 2r  12 m: 1t 2r, 40 m: 1t 2r  15 m: 1t 2r   4 m: N  N,"{""080E2"": [63, 61], ""08101"": [16, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08102"": [33, 35]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 3t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08100"": [33, 49]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,after ANT tun,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,after ANT rx,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,09_11_21_B_V3.pk2
+0,0,after ANT slot:0:,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.3K-FA,09_11_21_B_V3.pk2
+0,0,after ANT raw:x,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.3K-FA,09_11_21_B_V3.pk2
+0,1,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [33, 41]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 35]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [1, 0], ""08118"": [41, 33]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 33]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [33, 161]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 49]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [2, 0], ""08118"": [161, 33]}",1.3K-FA,09_11_21_B_V3.pk2
+0,1,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 33]}",1.3K-FA,09_11_21_B_V3.pk2
+1,0,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [33, 41]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 35]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [1, 0], ""08100"": [41, 33]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 33]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [33, 161]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 49]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [2, 0], ""08100"": [161, 33]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 33]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,ANT 1,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,ANT 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [16, 0]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.3K-FA,15_04_26_A_V3.pk2
+1,0,ANT 3,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,rx:2:2 SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2r  30 m: 1t 2r  12 m: 1t 2r, 40 m: 1t 2r  15 m: 1t 2r   4 m: N  N,"{""080E2"": [63, 61], ""08101"": [16, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08102"": [33, 35]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 3t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08100"": [33, 49]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,after ANT tun,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,after ANT rx,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,15_04_26_A_V3.pk2
+1,0,after ANT slot:0:,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.3K-FA,15_04_26_A_V3.pk2
+1,0,after ANT raw:x,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.3K-FA,15_04_26_A_V3.pk2
+1,1,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [33, 41]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 35]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [1, 0], ""08118"": [41, 33]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 33]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [33, 161]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 49]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [2, 0], ""08118"": [161, 33]}",1.3K-FA,15_04_26_A_V3.pk2
+1,1,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 33]}",1.3K-FA,15_04_26_A_V3.pk2
+2,0,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [33, 41]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 35]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [1, 0], ""08100"": [41, 33]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 33]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [33, 161]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 49]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [2, 0], ""08100"": [161, 33]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 33]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,ANT 1,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,ANT 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [16, 0]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA,24_01_24_A_V3.pk3
+2,0,ANT 3,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,rx:2:2 SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2r  30 m: 1t 2r  12 m: 1t 2r, 40 m: 1t 2r  15 m: 1t 2r   4 m: N  N,"{""080E2"": [63, 61], ""08101"": [16, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08102"": [33, 35]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 3t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08100"": [33, 49]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,after ANT tun,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,after ANT rx,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,24_01_24_A_V3.pk3
+2,0,after ANT slot:0:,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA,24_01_24_A_V3.pk3
+2,0,after ANT raw:x,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA,24_01_24_A_V3.pk3
+2,1,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [33, 41]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 35]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [1, 0], ""08118"": [41, 33]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 33]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [33, 161]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 49]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [2, 0], ""08118"": [161, 33]}",1.5K-FA,24_01_24_A_V3.pk3
+2,1,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 33]}",1.5K-FA,24_01_24_A_V3.pk3
+3,0,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [33, 41]}",1.5K-FA,13_05_21_A.pk3
+3,0,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 35]}",1.5K-FA,13_05_21_A.pk3
+3,0,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [1, 0], ""08100"": [41, 33]}",1.5K-FA,13_05_21_A.pk3
+3,0,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 33]}",1.5K-FA,13_05_21_A.pk3
+3,0,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [33, 161]}",1.5K-FA,13_05_21_A.pk3
+3,0,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 49]}",1.5K-FA,13_05_21_A.pk3
+3,0,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [2, 0], ""08100"": [161, 33]}",1.5K-FA,13_05_21_A.pk3
+3,0,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 33]}",1.5K-FA,13_05_21_A.pk3
+3,0,ANT 1,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,13_05_21_A.pk3
+3,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,13_05_21_A.pk3
+3,0,ANT 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [16, 0]}",1.5K-FA,13_05_21_A.pk3
+3,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA,13_05_21_A.pk3
+3,0,ANT 3,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,13_05_21_A.pk3
+3,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,13_05_21_A.pk3
+3,0,rx:2:1 SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2r  30 m: 1t 2r  12 m: 1t 2r, 40 m: 1t 2r  15 m: 1t 2r   4 m: N  N,"{""080E2"": [63, 253], ""08101"": [16, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08102"": [33, 35]}",1.5K-FA,13_05_21_A.pk3
+3,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 3t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08100"": [33, 49]}",1.5K-FA,13_05_21_A.pk3
+3,0,after ANT tun,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,0,after ANT rx,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,13_05_21_A.pk3
+3,0,after ANT slot:0:,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA,13_05_21_A.pk3
+3,0,after ANT raw:x,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA,13_05_21_A.pk3
+3,1,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [33, 41]}",1.5K-FA,13_05_21_A.pk3
+3,1,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 35]}",1.5K-FA,13_05_21_A.pk3
+3,1,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [1, 0], ""08118"": [41, 33]}",1.5K-FA,13_05_21_A.pk3
+3,1,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 33]}",1.5K-FA,13_05_21_A.pk3
+3,1,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [33, 161]}",1.5K-FA,13_05_21_A.pk3
+3,1,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 49]}",1.5K-FA,13_05_21_A.pk3
+3,1,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [2, 0], ""08118"": [161, 33]}",1.5K-FA,13_05_21_A.pk3
+3,1,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 33]}",1.5K-FA,13_05_21_A.pk3
+4,0,bypass 1,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08100"": [33, 41]}",2K-FA,13_08_20_D.pk1
+4,0,move 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 4t2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08100"": [41, 36]}",2K-FA,13_08_20_D.pk1
+4,0,retune 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [1, 0], ""08100"": [41, 33]}",2K-FA,13_08_20_D.pk1
+4,0,retune round trip 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08100"": [41, 33]}",2K-FA,13_08_20_D.pk1
+4,0,bypass 2,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08100"": [33, 161]}",2K-FA,13_08_20_D.pk1
+4,0,move 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t4t3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08100"": [161, 65]}",2K-FA,13_08_20_D.pk1
+4,0,retune 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [2, 0], ""08100"": [161, 33]}",2K-FA,13_08_20_D.pk1
+4,0,retune round trip 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08100"": [161, 33]}",2K-FA,13_08_20_D.pk1
+4,0,bypass 3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08101"": [3, 11]}",2K-FA,13_08_20_D.pk1
+4,0,move 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t4t 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08101"": [11, 4]}",2K-FA,13_08_20_D.pk1
+4,0,retune 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [4, 0], ""08101"": [11, 3]}",2K-FA,13_08_20_D.pk1
+4,0,retune round trip 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08101"": [11, 3]}",2K-FA,13_08_20_D.pk1
+4,0,ANT 1,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [3, 19]}",2K-FA,13_08_20_D.pk1
+4,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [3, 19]}",2K-FA,13_08_20_D.pk1
+4,0,ANT 2,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [19, 35]}",2K-FA,13_08_20_D.pk1
+4,0,cursor SET 3rd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [3, 35]}",2K-FA,13_08_20_D.pk1
+4,0,ANT 3,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [35, 3]}",2K-FA,13_08_20_D.pk1
+4,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,13_08_20_D.pk1
+4,0,rx:2:1 SET 1st ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2r3t 30 m: 1t2r3t 12 m: 1t2r3t, 40 m: 1t2r3t 15 m: 1t2r3t        SAVE,"{""080DA"": [63, 253], ""08101"": [19, 3]}",2K-FA,13_08_20_D.pk1
+4,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t4t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [19, 20]}",2K-FA,13_08_20_D.pk1
+4,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t4t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08100"": [33, 65]}",2K-FA,13_08_20_D.pk1
+4,0,after ANT tun,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,13_08_20_D.pk1
+4,0,after ANT rx,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,13_08_20_D.pk1
+4,0,after ANT slot:0:,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,13_08_20_D.pk1
+4,0,after ANT raw:x,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,13_08_20_D.pk1
+4,1,bypass 1,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08116"": [33, 41]}",2K-FA,13_08_20_D.pk1
+4,1,move 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 4t2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08116"": [41, 36]}",2K-FA,13_08_20_D.pk1
+4,1,retune 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [1, 0], ""08116"": [41, 33]}",2K-FA,13_08_20_D.pk1
+4,1,retune round trip 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08116"": [41, 33]}",2K-FA,13_08_20_D.pk1
+4,1,bypass 2,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08116"": [33, 161]}",2K-FA,13_08_20_D.pk1
+4,1,move 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t4t3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08116"": [161, 65]}",2K-FA,13_08_20_D.pk1
+4,1,retune 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [2, 0], ""08116"": [161, 33]}",2K-FA,13_08_20_D.pk1
+4,1,retune round trip 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08116"": [161, 33]}",2K-FA,13_08_20_D.pk1
+4,1,bypass 3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08117"": [3, 11]}",2K-FA,13_08_20_D.pk1
+4,1,move 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t4t 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08117"": [11, 4]}",2K-FA,13_08_20_D.pk1
+4,1,retune 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [4, 0], ""08117"": [11, 3]}",2K-FA,13_08_20_D.pk1
+4,1,retune round trip 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08117"": [11, 3]}",2K-FA,13_08_20_D.pk1
+5,0,bypass 1,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08100"": [33, 41]}",2K-FA,08_06_26_A.pk1
+5,0,move 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 4t2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08100"": [41, 36]}",2K-FA,08_06_26_A.pk1
+5,0,retune 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [1, 0], ""08100"": [41, 33]}",2K-FA,08_06_26_A.pk1
+5,0,retune round trip 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08100"": [41, 33]}",2K-FA,08_06_26_A.pk1
+5,0,bypass 2,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08100"": [33, 161]}",2K-FA,08_06_26_A.pk1
+5,0,move 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t4t3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08100"": [161, 65]}",2K-FA,08_06_26_A.pk1
+5,0,retune 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [2, 0], ""08100"": [161, 33]}",2K-FA,08_06_26_A.pk1
+5,0,retune round trip 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08100"": [161, 33]}",2K-FA,08_06_26_A.pk1
+5,0,bypass 3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08101"": [3, 11]}",2K-FA,08_06_26_A.pk1
+5,0,move 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t4t 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08101"": [11, 4]}",2K-FA,08_06_26_A.pk1
+5,0,retune 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [4, 0], ""08101"": [11, 3]}",2K-FA,08_06_26_A.pk1
+5,0,retune round trip 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08101"": [11, 3]}",2K-FA,08_06_26_A.pk1
+5,0,ANT 1,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [3, 19]}",2K-FA,08_06_26_A.pk1
+5,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [3, 19]}",2K-FA,08_06_26_A.pk1
+5,0,ANT 2,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [19, 35]}",2K-FA,08_06_26_A.pk1
+5,0,cursor SET 3rd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [3, 35]}",2K-FA,08_06_26_A.pk1
+5,0,ANT 3,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [35, 3]}",2K-FA,08_06_26_A.pk1
+5,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,08_06_26_A.pk1
+5,0,rx:2:1 SET 1st ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2r3t 30 m: 1t2r3t 12 m: 1t2r3t, 40 m: 1t2r3t 15 m: 1t2r3t        SAVE,"{""080DA"": [63, 253], ""08101"": [19, 3]}",2K-FA,08_06_26_A.pk1
+5,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t4t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [19, 20]}",2K-FA,08_06_26_A.pk1
+5,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t4t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08100"": [33, 65]}",2K-FA,08_06_26_A.pk1
+5,0,after ANT tun,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,08_06_26_A.pk1
+5,0,after ANT rx,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,08_06_26_A.pk1
+5,0,after ANT slot:0:,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,08_06_26_A.pk1
+5,0,after ANT raw:x,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,08_06_26_A.pk1
+5,1,bypass 1,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08116"": [33, 41]}",2K-FA,08_06_26_A.pk1
+5,1,move 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 4t2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08116"": [41, 36]}",2K-FA,08_06_26_A.pk1
+5,1,retune 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [1, 0], ""08116"": [41, 33]}",2K-FA,08_06_26_A.pk1
+5,1,retune round trip 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08116"": [41, 33]}",2K-FA,08_06_26_A.pk1
+5,1,bypass 2,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08116"": [33, 161]}",2K-FA,08_06_26_A.pk1
+5,1,move 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t4t3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08116"": [161, 65]}",2K-FA,08_06_26_A.pk1
+5,1,retune 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [2, 0], ""08116"": [161, 33]}",2K-FA,08_06_26_A.pk1
+5,1,retune round trip 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08116"": [161, 33]}",2K-FA,08_06_26_A.pk1
+5,1,bypass 3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08117"": [3, 11]}",2K-FA,08_06_26_A.pk1
+5,1,move 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t4t 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08117"": [11, 4]}",2K-FA,08_06_26_A.pk1
+5,1,retune 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [4, 0], ""08117"": [11, 3]}",2K-FA,08_06_26_A.pk1
+5,1,retune round trip 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08117"": [11, 3]}",2K-FA,08_06_26_A.pk1
+6,0,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [33, 41]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 35]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [1, 0], ""08100"": [41, 33]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 33]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [33, 161]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 49]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [2, 0], ""08100"": [161, 33]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 33]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,ANT 1,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,ANT 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [16, 0]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,ANT 3,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,rx:2:2 SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2r  30 m: 1t 2r  12 m: 1t 2r, 40 m: 1t 2r  15 m: 1t 2r   4 m: N  N,"{""080E2"": [63, 61], ""08101"": [16, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08102"": [33, 35]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 3t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08100"": [33, 49]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,after ANT tun,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,after ANT rx,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,after ANT slot:0:,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,0,after ANT raw:x,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [33, 41]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 35]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [1, 0], ""08118"": [41, 33]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 33]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [33, 161]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 49]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [2, 0], ""08118"": [161, 33]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+6,1,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 33]}",1.5K-FA Taurus,08_06_26_A_T.pk4
+7,0,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [33, 41]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 35]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [1, 0], ""08100"": [41, 33]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 33]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [33, 161]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 49]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [2, 0], ""08100"": [161, 33]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 33]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,ANT 1,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,ANT 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [16, 0]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.3K-FA,08_06_26_A_V3.pk2
+7,0,ANT 3,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,rx:2:2 SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2r  30 m: 1t 2r  12 m: 1t 2r, 40 m: 1t 2r  15 m: 1t 2r   4 m: N  N,"{""080E2"": [63, 61], ""08101"": [16, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08102"": [33, 35]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 3t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08100"": [33, 49]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,after ANT tun,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,after ANT rx,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,08_06_26_A_V3.pk2
+7,0,after ANT slot:0:,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.3K-FA,08_06_26_A_V3.pk2
+7,0,after ANT raw:x,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.3K-FA,08_06_26_A_V3.pk2
+7,1,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [33, 41]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 35]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [1, 0], ""08118"": [41, 33]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 33]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [33, 161]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 49]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [2, 0], ""08118"": [161, 33]}",1.3K-FA,08_06_26_A_V3.pk2
+7,1,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 33]}",1.3K-FA,08_06_26_A_V3.pk2
+8,0,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [33, 41]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 35]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [1, 0], ""08100"": [41, 33]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08100"": [41, 33]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [33, 161]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 49]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00002"": [2, 0], ""08100"": [161, 33]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08100"": [161, 33]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,ANT 1,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,ANT 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [16, 0]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA,08_06_26_A_V3.pk3
+8,0,ANT 3,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08101"": [0, 16]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,rx:2:2 SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2r  30 m: 1t 2r  12 m: 1t 2r, 40 m: 1t 2r  15 m: 1t 2r   4 m: N  N,"{""080E2"": [63, 61], ""08101"": [16, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08102"": [33, 35]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 3t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08100"": [33, 49]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,after ANT tun,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,after ANT rx,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.5K-FA,08_06_26_A_V3.pk3
+8,0,after ANT slot:0:,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA,08_06_26_A_V3.pk3
+8,0,after ANT raw:x,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,{},1.5K-FA,08_06_26_A_V3.pk3
+8,1,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [33, 41]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 35]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [1, 0], ""08118"": [41, 33]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: NO NO,"{""08118"": [41, 33]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [33, 161]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 49]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: N  N,"{""00046"": [2, 0], ""08118"": [161, 33]}",1.5K-FA,08_06_26_A_V3.pk3
+8,1,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: NO NO,"{""08118"": [161, 33]}",1.5K-FA,08_06_26_A_V3.pk3
+9,0,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: 1b 2t,"{""08100"": [33, 41]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: 1b 2t,"{""08100"": [41, 35]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""00002"": [1, 0], ""08100"": [41, 33]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: 1b 2t,"{""08100"": [41, 33]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: 1t 2b,"{""08100"": [33, 161]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: 1t 2b,"{""08100"": [161, 49]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""00002"": [2, 0], ""08100"": [161, 33]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: 1t 2b,"{""08100"": [161, 33]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,ANT 1,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""08101"": [0, 16]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""08101"": [0, 16]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,ANT 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""08101"": [16, 0]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,{},1.3K-FA,31_07_18_C_15s.pk2
+9,0,ANT 3,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""08101"": [0, 16]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""08101"": [0, 16]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,rx:2:1 SET 1st ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2r  30 m: 1t 2r  12 m: 1t 2r, 40 m: 1t 2r  15 m: 1t 2r   4 m: 1t 2r,"{""080E2"": [63, 253], ""08101"": [16, 0], ""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""08102"": [33, 35]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 3t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""08100"": [33, 49]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,after ANT tun,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,after ANT rx,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""08117"": [0, 8], ""0812F"": [0, 8]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,after ANT slot:0:,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,{},1.3K-FA,31_07_18_C_15s.pk2
+9,0,after ANT raw:x,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,{},1.3K-FA,31_07_18_C_15s.pk2
+9,0,4m SET,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 3t 2t,"{""08116"": [169, 171]}",1.3K-FA,31_07_18_C_15s.pk2
+9,0,4m TUNE,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,{},1.3K-FA,31_07_18_C_15s.pk2
+9,1,bypass 1,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: 1b 2t,"{""08118"": [33, 41]}",1.3K-FA,31_07_18_C_15s.pk2
+9,1,move 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 3t 2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: 1b 2t,"{""08118"": [41, 35]}",1.3K-FA,31_07_18_C_15s.pk2
+9,1,retune 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""00046"": [1, 0], ""08118"": [41, 33]}",1.3K-FA,31_07_18_C_15s.pk2
+9,1,retune round trip 1,160 m: 1b 2t  30 m: 1  2t  12 m: 1  2t,160 m: 1  2t  30 m: 1  2t  12 m: 1  2t, 40 m: 1  2t  15 m: 1  2t   4 m: 1b 2t,"{""08118"": [41, 33]}",1.3K-FA,31_07_18_C_15s.pk2
+9,1,bypass 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: 1t 2b,"{""08118"": [33, 161]}",1.3K-FA,31_07_18_C_15s.pk2
+9,1,move 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 3t  30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: 1t 2b,"{""08118"": [161, 49]}",1.3K-FA,31_07_18_C_15s.pk2
+9,1,retune 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,"{""00046"": [2, 0], ""08118"": [161, 33]}",1.3K-FA,31_07_18_C_15s.pk2
+9,1,retune round trip 2,160 m: 1t 2b  30 m: 1t 2   12 m: 1t 2,160 m: 1t 2   30 m: 1t 2   12 m: 1t 2, 40 m: 1t 2   15 m: 1t 2    4 m: 1t 2b,"{""08118"": [161, 33]}",1.3K-FA,31_07_18_C_15s.pk2
+9,1,4m SET,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 3t 2t,"{""0812E"": [169, 171]}",1.3K-FA,31_07_18_C_15s.pk2
+9,1,4m TUNE,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t,160 m: 1t 2t  30 m: 1t 2t  12 m: 1t 2t, 40 m: 1t 2t  15 m: 1t 2t   4 m: 1t 2t,{},1.3K-FA,31_07_18_C_15s.pk2
+10,0,bypass 1,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08100"": [33, 41]}",2K-FA,13_08_20_A.pk1
+10,0,move 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 4t2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08100"": [41, 36]}",2K-FA,13_08_20_A.pk1
+10,0,retune 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [1, 0], ""08100"": [41, 33]}",2K-FA,13_08_20_A.pk1
+10,0,retune round trip 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08100"": [41, 33]}",2K-FA,13_08_20_A.pk1
+10,0,bypass 2,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08100"": [33, 161]}",2K-FA,13_08_20_A.pk1
+10,0,move 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t4t3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08100"": [161, 65]}",2K-FA,13_08_20_A.pk1
+10,0,retune 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [2, 0], ""08100"": [161, 33]}",2K-FA,13_08_20_A.pk1
+10,0,retune round trip 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08100"": [161, 33]}",2K-FA,13_08_20_A.pk1
+10,0,bypass 3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08101"": [3, 11]}",2K-FA,13_08_20_A.pk1
+10,0,move 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t4t 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08101"": [11, 4]}",2K-FA,13_08_20_A.pk1
+10,0,retune 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [4, 0], ""08101"": [11, 3]}",2K-FA,13_08_20_A.pk1
+10,0,retune round trip 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08101"": [11, 3]}",2K-FA,13_08_20_A.pk1
+10,0,ANT 1,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [3, 19]}",2K-FA,13_08_20_A.pk1
+10,0,cursor SET 2nd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [3, 19]}",2K-FA,13_08_20_A.pk1
+10,0,ANT 2,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [19, 35]}",2K-FA,13_08_20_A.pk1
+10,0,cursor SET 3rd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [3, 35]}",2K-FA,13_08_20_A.pk1
+10,0,ANT 3,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [35, 3]}",2K-FA,13_08_20_A.pk1
+10,0,cursor SET 1st ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,13_08_20_A.pk1
+10,0,rx:2:1 SET 1st ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2r3t 30 m: 1t2r3t 12 m: 1t2r3t, 40 m: 1t2r3t 15 m: 1t2r3t        SAVE,"{""080DA"": [63, 253], ""08101"": [19, 3]}",2K-FA,13_08_20_A.pk1
+10,0,slot:1:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t4t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08101"": [19, 20]}",2K-FA,13_08_20_A.pk1
+10,0,slot:0:s SET 2nd ANTENNA ON 160m BAND,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t4t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""08100"": [33, 65]}",2K-FA,13_08_20_A.pk1
+10,0,after ANT tun,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,13_08_20_A.pk1
+10,0,after ANT rx,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,13_08_20_A.pk1
+10,0,after ANT slot:0:,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,13_08_20_A.pk1
+10,0,after ANT raw:x,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,{},2K-FA,13_08_20_A.pk1
+10,1,bypass 1,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08116"": [33, 41]}",2K-FA,13_08_20_A.pk1
+10,1,move 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 4t2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08116"": [41, 36]}",2K-FA,13_08_20_A.pk1
+10,1,retune 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [1, 0], ""08116"": [41, 33]}",2K-FA,13_08_20_A.pk1
+10,1,retune round trip 1,160 m: 1b2t3t 30 m: 1 2t3t 12 m: 1 2t3t,160 m: 1 2t3t 30 m: 1 2t3t 12 m: 1 2t3t, 40 m: 1 2t3t 15 m: 1 2t3t        SAVE,"{""08116"": [41, 33]}",2K-FA,13_08_20_A.pk1
+10,1,bypass 2,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08116"": [33, 161]}",2K-FA,13_08_20_A.pk1
+10,1,move 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t4t3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08116"": [161, 65]}",2K-FA,13_08_20_A.pk1
+10,1,retune 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [2, 0], ""08116"": [161, 33]}",2K-FA,13_08_20_A.pk1
+10,1,retune round trip 2,160 m: 1t2b3t 30 m: 1t2 3t 12 m: 1t2 3t,160 m: 1t2 3t 30 m: 1t2 3t 12 m: 1t2 3t, 40 m: 1t2 3t 15 m: 1t2 3t        SAVE,"{""08116"": [161, 33]}",2K-FA,13_08_20_A.pk1
+10,1,bypass 3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08117"": [3, 11]}",2K-FA,13_08_20_A.pk1
+10,1,move 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t4t 30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08117"": [11, 4]}",2K-FA,13_08_20_A.pk1
+10,1,retune 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3t 30 m: 1t2t3t 12 m: 1t2t3t, 40 m: 1t2t3t 15 m: 1t2t3t        SAVE,"{""00002"": [4, 0], ""08117"": [11, 3]}",2K-FA,13_08_20_A.pk1
+10,1,retune round trip 3,160 m: 1t2t3b 30 m: 1t2t3  12 m: 1t2t3,160 m: 1t2t3  30 m: 1t2t3  12 m: 1t2t3, 40 m: 1t2t3  15 m: 1t2t3         SAVE,"{""08117"": [11, 3]}",2K-FA,13_08_20_A.pk1
