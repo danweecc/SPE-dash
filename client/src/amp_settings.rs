@@ -476,7 +476,7 @@ impl AmpSettings {
                     Some(m) => {
                         self.save_after = true;
                         self.read_scope(net, &ctx, &m);
-                        self.note = Some((format!("Reading {} for the backup first (the amp shows STORING twice).", self.scope_name(&m)), true));
+                        self.note = Some((format!("Reading {} for the backup first.", self.scope_name(&m)), true));
                     }
                     None => self.save_backup(),
                 }
@@ -485,11 +485,6 @@ impl AmpSettings {
                 ui.label(RichText::new(format!("{}  firmware {}", b.model, b.firmware)).weak());
             }
         });
-        ui.label(
-            RichText::new("Opening reads CAT and the active bank (about 20 s); nothing is saved on the amp; keys are pressed on the amp while it runs.")
-                .small()
-                .weak(),
-        );
         if self.backup.as_ref().is_some_and(|b| b.model == "2K-FA") {
             ui.checkbox(&mut self.allow_unlock, "Allow COMBINER to be switched off briefly to reach INPUT 2");
         }
