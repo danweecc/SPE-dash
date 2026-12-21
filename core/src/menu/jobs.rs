@@ -81,22 +81,16 @@ impl<D: Device> Device for Watch<D> {
     }
 }
 
-/// Refusal while the amp shows CAT ERROR: nothing has been pressed yet.
-pub const CAT_ERROR_FIRST: &str = "Clear the CAT error first: the amp shows CAT ERROR (its link to the radio is not working). \
-     Nothing was sent to the amp. The settings are read once the error clears.";
+/// Refusal while the amp shows CAT ERROR, or a read it cut short (nothing on the amp changed).
+pub const CAT_ERROR_FIRST: &str = "CAT error preventing settings reading. Clear CAT error first.";
 
-/// A job that stopped after CAT ERROR showed up part way through.
+/// A job that stopped after CAT ERROR showed up part way through (why it stopped goes to the log).
 fn cat_error_during(action: &str, why: &str) -> String {
+    crate::log!("settings: CAT ERROR during the job ({why})");
     if matches!(action, "identify" | "read" | "readAll") {
-        format!(
-            "CAT ERROR appeared on the amp during the read and sent it back to its home screen ({why}). \
-             Nothing on the amp was changed. The settings are read again once the error clears."
-        )
+        CAT_ERROR_FIRST.into()
     } else {
-        format!(
-            "CAT ERROR appeared on the amp during the change and sent it back to its home screen ({why}). \
-             Clear the CAT error, then read the settings to see what the amp has now."
-        )
+        "CAT error interrupted the change. Clear CAT error, then READ SETTINGS.".into()
     }
 }
 

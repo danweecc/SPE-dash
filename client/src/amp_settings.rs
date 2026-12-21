@@ -407,7 +407,7 @@ impl AmpSettings {
             if busy.is_none() && self.cat_clear_at.is_some_and(|t| t.elapsed() >= std::time::Duration::from_secs(3)) {
                 let req = self.cat_wait.take().unwrap();
                 self.start(net, ctx, req);
-                self.note = Some(("The CAT error has cleared: reading the settings.".into(), true));
+                self.note = Some(("CAT error cleared: reading settings.".into(), true));
                 return self.show(ctx, net);
             }
         }

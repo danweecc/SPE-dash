@@ -452,7 +452,7 @@
     if (!catWait || busy || catClearAt === null || Date.now() - catClearAt < 3000) return;
     const opts = catWait;
     catWait = null;
-    note('The CAT error has cleared: reading the settings.', true);
+    note('CAT error cleared: reading settings.', true);
     readAll(opts);
   }, 500);
 

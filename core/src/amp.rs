@@ -2208,7 +2208,7 @@ mod lab_tests {
         let keys = LAB.lock().unwrap().as_ref().unwrap().keys;
         let r = ask(json!({ "action": "readAll" }));
         assert_eq!(r["kind"], "caterror", "{r}");
-        assert!(r["error"].as_str().unwrap().starts_with("Clear the CAT error first"), "{r}");
+        assert_eq!(r["error"], crate::menu::jobs::CAT_ERROR_FIRST, "{r}");
         assert_eq!(LAB.lock().unwrap().as_ref().unwrap().keys, keys, "no key while CAT ERROR shows");
         wait_for(true);
         lab(&|l| l.cat_err = false);
@@ -2217,7 +2217,7 @@ mod lab_tests {
         lab(&|l| l.kick_at = Some(l.keys + 12));
         let r = ask(json!({ "action": "readAll" }));
         assert_eq!(r["kind"], "caterror", "{r}");
-        assert!(r["error"].as_str().unwrap().starts_with("CAT ERROR appeared on the amp during the read"), "{r}");
+        assert_eq!(r["error"], crate::menu::jobs::CAT_ERROR_FIRST, "{r}");
         wait_for(true);
         lab(&|l| l.cat_err = false);
         wait_for(false);
