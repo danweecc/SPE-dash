@@ -23,7 +23,8 @@ impl Default for PollMs {
 #[serde(rename_all = "camelCase", default)]
 pub struct Config {
     /// COM3 on Windows (COM1 when sharing through VSPE), /dev/tty.usbserial-… on macOS,
-    /// /dev/ttyUSB0 on Linux. Also changeable from the dashboard's port menu (saved here).
+    /// /dev/ttyUSB0 on Linux; FTDI:<serial number> for an amp in USB ID mode (Windows, FTDI
+    /// D2XX). Also changeable from the dashboard's port menu (saved here).
     pub serial_port: String,
     pub baud_rate: u32,
     /// Which protocol the amp speaks: "fa" (1.3K-FA, 1.5K-FA, 2K-FA at baudRate), "1k" (the
@@ -120,7 +121,8 @@ fn keep_older_installs_on_fa(cfg: &mut Config, text: &str) {
 }
 
 /// The amp's port on a first run: the only USB serial port, if there is exactly one
-/// (on a Mac the call-out device, /dev/cu.*, which doesn't wait for a carrier).
+/// (on a Mac the call-out device, /dev/cu.*, which doesn't wait for a carrier); with no USB
+/// serial port, the only FTDI D2XX chip (an amp in USB ID mode, Windows).
 fn only_usb_port() -> Option<String> {
     let usb: Vec<String> = serialport::available_ports()
         .ok()?
@@ -129,6 +131,10 @@ fn only_usb_port() -> Option<String> {
         .map(|p| p.port_name)
         .filter(|n| !n.starts_with("/dev/tty.")) // macOS lists each port twice
         .collect();
+    if usb.is_empty() {
+        let chips: Vec<String> = crate::d2xx::devices().into_iter().filter(|d| !d.serial.is_empty()).map(|d| d.serial).collect();
+        return (chips.len() == 1).then(|| crate::d2xx::port_name(&chips[0]));
+    }
     (usb.len() == 1).then(|| usb[0].clone())
 }
 

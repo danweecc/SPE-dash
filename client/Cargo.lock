@@ -3208,6 +3208,7 @@ name = "spe-core"
 version = "0.5.4"
 dependencies = [
  "indexmap",
+ "libloading",
  "serde",
  "serde_json",
  "serialport",

@@ -29,9 +29,11 @@
     };
   }
 
-  function setConn(ok, text, title = '') {
+  // An FTDI D2XX (USB ID) port shows as its bare serial number.
+  const portShown = (p) => String(p || '').replace(/^FTDI:/i, '');
+  function setConn(ok, text, title = '', cls = '') {
     const c = $('conn');
-    c.className = 'pill ' + (ok ? 'ok' : 'off');
+    c.className = 'pill ' + (cls || (ok ? 'ok' : 'off'));
     c.textContent = text;
     c.title = title;
   }
@@ -94,8 +96,8 @@
       ['Power levels', lv],
       ['Antennas', p && p.antennas],
       ['Temperature', p ? `warning ${p.tempWarn}${u}, hot ${p.tempHot}${u}` : null],
-      ['Now', st ? `input ${st.input} · bank ${st.bank} · ${st.band} · ant ${st.txAntenna}` : null],
-      ['Serial port', m.serialPort ? `${m.serialPort}${m.baud ? ` @ ${m.baud} baud` : ''}` : null],
+      ['Now', st && m.online ? `input ${st.input} · bank ${st.bank} · ${st.band} · ant ${st.txAntenna}` : null],
+      ['Serial port', m.serialPort ? `${portShown(m.serialPort)}${m.baud ? ` @ ${m.baud} baud` : ''}` : null],
       ['Protocol', m.protocol],
       ['Link', `${x.frames || 0} status replies · ${x.badFrames || 0} bad · ${x.missed || 0} missed`],
       ['Server', m.server ? `spe-server ${m.server.version} (built ${m.server.built})` : 'Node.js server'],
@@ -139,8 +141,17 @@
     const live = m.online && st;
     powerCue(m);
     linkTrack(m.stats);
-    setConn(live, !m.portOpen ? (m.portError ? `${m.serialPort}: ${m.portError.replace(/^Opening \S+: /, '')}` : `${m.serialPort} CLOSED`)
-      : live ? 'ONLINE' : 'NO RESPONSE', m.portOpen ? linkText(m) : '');
+    // NO RESPONSE: the amp's port or USB chip can't be found or opened (why: on the tooltip).
+    // AMP OFF: the port is fine but the amp doesn't answer, almost always because it's switched
+    // off (its USB chip runs from the cable); not shown as an error.
+    if (!m.portOpen) {
+      setConn(false, 'NO RESPONSE', (m.portError ? `${portShown(m.serialPort)}: ${m.portError.replace(/^Opening \S+: /, '')}` : `${portShown(m.serialPort)} is closed`)
+        + (m.portHint ? `\n${m.portHint}` : ''));
+    } else if (live) {
+      setConn(true, 'ONLINE', linkText(m));
+    } else {
+      setConn(false, 'AMP OFF', `No reply from the amp: it's probably switched off. POWER ON turns it on.\n${linkText(m)}`, 'idle');
+    }
     const sel = $('portSel');
     if (document.activeElement !== sel && sel.value !== m.serialPort) {
       if (![...sel.options].some((o) => o.value === m.serialPort)) loadPorts();
@@ -155,7 +166,7 @@
     if (m.tempUnitSetting && document.activeElement !== tu) tu.value = m.tempUnitSetting;
     $('tempUnitNote').textContent = m.tempUnitSetting === 'auto' ? (m.tempUnit ? `(guessed °${m.tempUnit})` : '(no reading yet)') : '';
     $('u-temp').textContent = m.tempUnit ? `°${m.tempUnit}` : '°';
-    $('foot').textContent = `${m.serialPort} · updates pushed on change · ` +
+    $('foot').textContent = `${portShown(m.serialPort)} · updates pushed on change · ` +
       `last change ${lastChange} · ` +
       (m.server ? `server ${m.server.version}` : 'Node.js server');
     renderInfo(m);
@@ -169,6 +180,10 @@
     $('settingsWhy').textContent = why ? `AMP SETTINGS: ${why}` : '';
     $('foot').title = m.server ? `spe-server ${m.server.version}, built ${m.server.built}` : 'Old Node.js server (server.js)';
 
+    // No units next to a dash: there is no reading.
+    document.querySelectorAll('.mval .unit').forEach((u) => { u.hidden = !live; });
+    // The mode and TX/RX chips only while the amp answers: hidden when it's off.
+    $('opmode').hidden = $('txrx').hidden = !live;
     if (!st) return;
     // Full scale follows the selected power level: the model's watts at LOW / MID / MAX.
     const prof = profileOf(st), lw = prof.levelWatts;
@@ -243,6 +258,17 @@
     }
     $('i-level').textContent = st.levelText;
     $('i-bank').textContent = st.bank === 'x' ? '—' : st.bank;
+    // The amp is off (or silent): the last readings are stale, so show nothing at all. The last STATUS
+    // still sets the model and the meter scales.
+    if (!live) {
+      for (const id of ['v-power', 'v-swrAnt', 'v-swrAtu', 'v-voltage', 'v-current', 'v-temp',
+        'i-band', 'i-input', 'i-ant', 'i-atu', 'i-level', 'i-bank']) $(id).textContent = '\u00a0'; // keeps the line height
+      for (const id of ['b-power', 'b-swrAnt', 'b-swrAtu', 'b-voltage', 'b-current', 'b-temp']) setBar(id, 0);
+      cls($('b-temp'), { hi: false, bad: false });
+      for (const k of ['swrAnt', 'swrAtu']) cls($('b-' + k), { hi: false, bad: false });
+      peak = 0; updatePeak();
+    }
+
 
     audioCues(live, st);
     alarmCue(m.alarmEvent);
@@ -602,10 +628,19 @@
     try {
       const r = await (await fetch('/api/ports', { cache: 'no-store' })).json();
       sel.innerHTML = '';
+      // The configured port, when it isn't on the computer now, is shown but can't be picked.
       for (const p of r.ports) {
         const o = document.createElement('option');
         o.value = p.path;
         o.textContent = p.label && p.label !== p.path ? p.label : p.path;
+        if (p.present === false) o.disabled = true;
+        sel.appendChild(o);
+      }
+      if (!r.ports.some((p) => p.present !== false)) {
+        const o = document.createElement('option');
+        o.value = '';
+        o.textContent = 'No serial ports or FTDI devices found';
+        o.disabled = true;
         sel.appendChild(o);
       }
       sel.value = r.current;

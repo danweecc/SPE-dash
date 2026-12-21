@@ -13,3 +13,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Menu settings: keeps page and stop order as the amp shows them (snapshots are JSON).
 indexmap = { version = "2", features = ["serde"] }
+
+# FTDI D2XX (amps in USB ID mode): FTDI's ftd2xx.dll, loaded at run time.
+[target.'cfg(windows)'.dependencies]
+libloading = "0.8"

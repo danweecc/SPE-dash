@@ -11,7 +11,8 @@ USAGE: spe-server [OPTIONS]
                     written with the defaults if it doesn't exist)
   --port <n>        HTTP/WebSocket port (config: httpPort, default 8080)
   --host <addr>     listen address (config: httpHost, default \"::\" = all)
-  --serial <name>   amp serial port, e.g. COM3, /dev/ttyUSB0 (config: serialPort)
+  --serial <name>   amp serial port, e.g. COM3, /dev/ttyUSB0, or FTDI:<serial number>
+                    for an amp in USB ID mode (Windows, D2XX) (config: serialPort)
   --list-ports      list serial ports and exit
   --save            write the settings file (defaults + file + the options above) and exit
   --version         print the version and exit

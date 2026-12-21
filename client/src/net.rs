@@ -205,8 +205,9 @@ impl Net {
         };
         std::thread::spawn(move || {
             let ports: Vec<(String, String)> = match target {
+                // The configured port is left out when it isn't there now (the header shows it).
                 Target::Local => match spe_core::ports::list(current.as_deref()) {
-                    Ok(l) => l.into_iter().map(|p| (p.path, p.label)).collect(),
+                    Ok(l) => l.into_iter().filter(|p| p.present).map(|p| (p.path, p.label)).collect(),
                     Err(_) => return,
                 },
                 Target::Server(base) => {
@@ -216,6 +217,7 @@ impl Net {
                         .as_array()
                         .map(|a| {
                             a.iter()
+                                .filter(|p| p["present"].as_bool() != Some(false))
                                 .filter_map(|p| {
                                     let path = p["path"].as_str()?.to_string();
                                     let label = p["label"].as_str().filter(|l| !l.is_empty()).unwrap_or(&path).to_string();

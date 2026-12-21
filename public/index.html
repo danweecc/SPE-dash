@@ -128,8 +128,8 @@ setInterval(() => speTheme.apply(), 5000);
         </div>
       </div>
     </div>
-    <span id="opmode" class="mode">—</span>
-    <span id="txrx" class="mode">RX</span>
+    <span id="opmode" class="mode" hidden></span>
+    <span id="txrx" class="mode" hidden></span>
   </div>
 </header>
 
@@ -139,41 +139,41 @@ setInterval(() => speTheme.apply(), 5000);
 <main>
   <section class="meters">
     <div class="meter big">
-      <div class="mlabel">OUTPUT <span class="mval"><b id="v-power">0</b> W <small id="v-peak"></small></span></div>
+      <div class="mlabel">OUTPUT <span class="mval"><b id="v-power">&nbsp;</b><span class="unit"> W</span> <small id="v-peak"></small></span></div>
       <div class="bar"><div id="b-power" class="fill pwr"></div><div id="pk-power" class="peak"></div></div>
       <div class="scale" id="s-power"></div>
     </div>
     <div class="meter">
-      <div class="mlabel">SWR ANT <span class="mval"><b id="v-swrAnt">—</b></span></div>
+      <div class="mlabel">SWR ANT <span class="mval"><b id="v-swrAnt">&nbsp;</b></span></div>
       <div class="bar"><div id="b-swrAnt" class="fill swr"></div></div>
     </div>
     <div class="meter">
-      <div class="mlabel">SWR ATU <span class="mval"><b id="v-swrAtu">—</b></span></div>
+      <div class="mlabel">SWR ATU <span class="mval"><b id="v-swrAtu">&nbsp;</b></span></div>
       <div class="bar"><div id="b-swrAtu" class="fill swr"></div></div>
     </div>
     <div class="trio">
       <div class="meter">
-        <div class="mlabel">V PA <span class="mval"><b id="v-voltage">0.0</b> V</span></div>
+        <div class="mlabel">V PA <span class="mval"><b id="v-voltage">&nbsp;</b><span class="unit"> V</span></span></div>
         <div class="bar"><div id="b-voltage" class="fill v"></div></div>
       </div>
       <div class="meter">
-        <div class="mlabel">I PA <span class="mval"><b id="v-current">0.0</b> A</span></div>
+        <div class="mlabel">I PA <span class="mval"><b id="v-current">&nbsp;</b><span class="unit"> A</span></span></div>
         <div class="bar"><div id="b-current" class="fill a"></div></div>
       </div>
       <div class="meter">
-        <div class="mlabel">TEMP <span class="mval"><b id="v-temp">0</b><span id="u-temp">°</span></span></div>
+        <div class="mlabel">TEMP <span class="mval"><b id="v-temp">&nbsp;</b><span id="u-temp" class="unit">°</span></span></div>
         <div class="bar"><div id="b-temp" class="fill t"></div></div>
       </div>
     </div>
   </section>
 
   <section class="info">
-    <div class="tile"><label>BAND</label><b id="i-band">—</b></div>
-    <div class="tile"><label>INPUT</label><b id="i-input">—</b></div>
-    <div class="tile"><label>ANTENNA</label><b id="i-ant">—</b></div>
-    <div class="tile"><label>ATU</label><b id="i-atu">—</b></div>
-    <div class="tile"><label>POWER<span class="long"> LVL</span></label><b id="i-level">—</b></div>
-    <div class="tile"><label>BANK</label><b id="i-bank">—</b></div>
+    <div class="tile"><label>BAND</label><b id="i-band">&nbsp;</b></div>
+    <div class="tile"><label>INPUT</label><b id="i-input">&nbsp;</b></div>
+    <div class="tile"><label>ANTENNA</label><b id="i-ant">&nbsp;</b></div>
+    <div class="tile"><label>ATU</label><b id="i-atu">&nbsp;</b></div>
+    <div class="tile"><label>POWER<span class="long"> LVL</span></label><b id="i-level">&nbsp;</b></div>
+    <div class="tile"><label>BANK</label><b id="i-bank">&nbsp;</b></div>
   </section>
 
   <section class="controls">

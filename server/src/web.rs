@@ -2,7 +2,7 @@
 //! clients use. Same routes and messages as the old Node server.
 
 use spe_core::amp::{self, Ctl, Host, Out};
-use spe_core::ports::port_list;
+use spe_core::ports;
 use spe_core::config::{self, Config};
 use crate::log;
 use axum::body::Bytes;
@@ -167,16 +167,17 @@ async fn ports(State(app): State<App>) -> Response {
     let current: Option<String> = serde_json::from_str::<Value>(&app.out.latest.lock().unwrap())
         .ok()
         .and_then(|v| v["serialPort"].as_str().map(String::from));
-    let res = tokio::task::spawn_blocking(serialport::available_ports).await;
+    let cur = current.clone();
+    let res = tokio::task::spawn_blocking(move || ports::list(cur.as_deref())).await;
     match res {
         Ok(Ok(list)) => {
-            let ports: Vec<Value> = port_list(list, current.as_deref())
+            let ports: Vec<Value> = list
                 .into_iter()
-                .map(|p| json!({ "path": p.path, "label": p.label }))
+                .map(|p| json!({ "path": p.path, "label": p.label, "present": p.present }))
                 .collect();
             json_resp(StatusCode::OK, &json!({ "current": current, "ports": ports }))
         }
-        Ok(Err(e)) => json_resp(StatusCode::INTERNAL_SERVER_ERROR, &json!({ "error": e.to_string() })),
+        Ok(Err(e)) => json_resp(StatusCode::INTERNAL_SERVER_ERROR, &json!({ "error": e })),
         Err(e) => json_resp(StatusCode::INTERNAL_SERVER_ERROR, &json!({ "error": e.to_string() })),
     }
 }

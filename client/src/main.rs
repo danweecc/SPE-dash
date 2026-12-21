@@ -4,7 +4,7 @@
 //!
 //! Arguments: --server=http://host:port (default: the last one used, else localhost:8080),
 //!            --local[=PORT] (local mode: open the amp's serial port here, no server; PORT is
-//!            remembered, e.g. --local=COM3 or --local=/dev/ttyUSB0),
+//!            remembered, e.g. --local=COM3, --local=/dev/ttyUSB0 or --local=FTDI:A6008XYZ),
 //!            --no-follow (don't close together with the program that started it),
 //!            --theme=auto|dark|light, --full, --compact, --small, --scale=80 (app size in %, 50 to 200)
 //!            (set and remember those),
@@ -494,7 +494,8 @@ impl App {
     #[allow(clippy::too_many_arguments)]
     fn key_tiles(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, st: &Value, has_st: bool, port_open: bool, live: bool, tune: TuneView, model: &str) {
         let s = |k: &str| if has_st { vstr(&st[k]) } else { String::new() };
-        let dash = |x: String| if x.is_empty() { "—".to_string() } else { x };
+        // Amp off: no reading, so nothing at all (a dash only for a field the amp left empty).
+        let dash = |x: String| if !has_st { String::new() } else if x.is_empty() { "—".to_string() } else { x };
         let operate = st["operate"] == true;
         let en = |c: &str| port_open && live && !c.is_empty();
         let mut ant = s("txAntenna");
@@ -550,7 +551,7 @@ impl App {
                 self.net.send("tune");
             }
             r.on_hover_text(tune_tip);
-            tile(&mut c[5], p, d, "BANK", &if bank == "x" { "—".into() } else { dash(bank) }, p.text, p.panel2, false);
+            tile(&mut c[5], p, d, "BANK", &if bank == "x" && has_st { "—".into() } else { dash(bank) }, p.text, p.panel2, false);
         });
     }
 
@@ -688,7 +689,7 @@ impl App {
             ("Temperature", pr["tempWarn"].as_u64().map(|w| format!("warning {w}{u}, hot {}{u}", pr["tempHot"]))),
             (
                 "Now",
-                st.is_object().then(|| format!("input {} · bank {} · {} · ant {}", st["input"], vstr(&st["bank"]), vstr(&st["band"]), st["txAntenna"])),
+                (st.is_object() && m["online"] == true).then(|| format!("input {} · bank {} · {} · ant {}", st["input"], vstr(&st["bank"]), vstr(&st["band"]), st["txAntenna"])),
             ),
             (
                 "Serial port",
@@ -1092,10 +1093,14 @@ impl eframe::App for App {
             ctx.request_repaint_after(Duration::from_millis(500));
         }
         let st = &msg["status"];
-        let has_st = ws_up && st.is_object();
+        // Readings (power, SWR, V, I, temperature, band, input…) only while the amp answers: the
+        // last STATUS is kept for the model and scales, but its values are stale once it's off.
+        let has_st = ws_up && msg["online"] == true && st.is_object();
         let port_open = ws_up && msg["portOpen"] == true;
         let live = ws_up && msg["online"] == true && st.is_object();
         let serial = vstr(&msg["serialPort"]);
+        // An FTDI D2XX (USB ID) port shows as its bare serial number.
+        let serial_shown = spe_core::d2xx::display(&serial).to_string();
         let port_hint = vstr(&msg["portHint"]);
         let local = self.prefs.local;
         let (temp_setting, temp_unit) = (vstr(&msg["tempUnitSetting"]), vstr(&msg["tempUnit"]));
@@ -1159,33 +1164,51 @@ impl eframe::App for App {
                     let conn = if !ws_up {
                         if local { "STARTING".to_string() } else if ever_up { "NO SERVER".to_string() } else { "CONNECTING".to_string() }
                     } else if !port_open {
-                        let err = vstr(&msg["portError"]);
-                        if err.is_empty() {
-                            format!("{serial} CLOSED")
-                        } else {
-                            let e = err.strip_prefix("Opening ").and_then(|e| e.split_once(": ").map(|x| x.1)).unwrap_or(&err);
-                            format!("{serial}: {e}")
-                        }
+                        // The amp's port or USB chip can't be found or opened.
+                        "NO RESPONSE".to_string()
                     } else if live {
                         "ONLINE".to_string()
                     } else {
-                        "NO RESPONSE".to_string()
+                        // The port is fine, the amp just doesn't answer: almost always switched
+                        // off (its USB chip runs from the cable). Not shown as an error.
+                        "AMP OFF".to_string()
                     };
-                    let ok = live;
-                    let r = pill(ui, &conn, if ok { p.green_ink } else { p.red_ink }, if ok { p.ok_bg } else { p.bad_bg }, d.small);
-                    if let (true, Some(link)) = (port_open, &link) {
-                        r.on_hover_text(link);
-                    } else if !port_hint.is_empty() {
-                        // Why the port won't open (in use, permissions), when the link can tell.
-                        r.on_hover_text(&port_hint);
+                    let (fg, bg) = if live {
+                        (p.green_ink, p.ok_bg)
+                    } else if ws_up && port_open {
+                        (p.text, p.panel2)
+                    } else {
+                        (p.red_ink, p.bad_bg)
+                    };
+                    let r = pill(ui, &conn, fg, bg, d.small);
+                    if ws_up && !port_open {
+                        // Why: the port's error, and what to do about it when the link can tell.
+                        let err = vstr(&msg["portError"]);
+                        let e = err.strip_prefix("Opening ").and_then(|e| e.split_once(": ").map(|x| x.1)).unwrap_or(&err);
+                        let mut tip = if e.is_empty() { format!("{serial_shown} is closed") } else { format!("{serial_shown}: {e}") };
+                        if !port_hint.is_empty() {
+                            tip += &format!("\n{port_hint}");
+                        }
+                        r.on_hover_text(tip);
+                    } else if ws_up && port_open {
+                        let off = "No reply from the amp: it's probably switched off. POWER ON turns it on.";
+                        match (&link, live) {
+                            (Some(l), true) => { r.on_hover_text(l); }
+                            (Some(l), false) => { r.on_hover_text(format!("{off}\n{l}")); }
+                            (None, false) => { r.on_hover_text(off); }
+                            (None, true) => {}
+                        }
                     }
 
                     // serial port selector (list refreshed whenever it is opened)
                                         let mut pick = None;
                     let cb = egui::ComboBox::from_id_salt("port")
-                        .selected_text(RichText::new(&serial).size(d.small + 1.0))
+                        .selected_text(RichText::new(&serial_shown).size(d.small + 1.0))
                         .width(if compact { 70.0 } else { 110.0 })
                         .show_ui(ui, |ui| {
+                            if ports.is_empty() {
+                                ui.add_enabled(false, egui::Label::new("No serial ports or FTDI devices found"));
+                            }
                             for (path, label) in &ports {
                                 if ui.selectable_label(*path == serial, label).clicked() && *path != serial {
                                     pick = Some(path.clone());
@@ -1274,12 +1297,10 @@ impl eframe::App for App {
                         self.menu_open = open;
                         ctx.request_repaint();
                     }
+                    // The mode and TX/RX chips only while the amp answers: hidden when it's off.
+                    if live {
                     let operate = st["operate"] == true;
-                    let (t, fg, bg) = if !has_st {
-                        ("—", p.dim, p.panel2)
-                    } else if !live {
-                        (if operate { "OPERATE" } else { "STANDBY" }, p.dim, p.panel2)
-                    } else if tune != TuneView::Idle {
+                    let (t, fg, bg) = if tune != TuneView::Idle {
                         // Third state: a TUNE from this window, armed or searching (blinks amber).
                         let ms = chrono::Local::now().timestamp_subsec_millis();
                         ctx.request_repaint_after(Duration::from_millis((500 - ms % 500) as u64 + 5));
@@ -1301,8 +1322,9 @@ impl eframe::App for App {
                         }
                     }
                     let tx = live && st["tx"] == true;
-                    chip(ui, if st["tx"] == true { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
+                    chip(ui, if tx { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
                         if tx { p.red } else { p.panel2 }, d.font, if compact { 0.0 } else { 50.0 }, hb, false);
+                    }
                 });
                 if compact {
                     // COMPACT and SMALL have no key panel: the amp's power is this toggle (OFF asks first).
@@ -1389,7 +1411,7 @@ impl eframe::App for App {
                     Target::Local => "local mode".to_string(),
                     Target::Server(s) => s.split("://").nth(1).unwrap_or_default().to_string(),
                 };
-                let mut s = if serial.is_empty() { host } else { format!("{serial} · {host}") };
+                let mut s = if serial.is_empty() { host } else { format!("{serial_shown} · {host}") };
                 if let Some(t) = last_change {
                     s += &format!(" · last change {}", t.format("%H:%M:%S"));
                 }
@@ -1431,10 +1453,10 @@ impl eframe::App for App {
                         let h = d.tile + 4.0;
                         let pk = if self.peak > 0.0 { format!("OUTPUT  pk {}", self.peak.round()) } else { "OUTPUT".into() };
                         let r = power_bar(ui, &p, h + 2.0, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
-                        bar_text(ui, &p, d, r, pct(power, 0.0, max_w), &pk, &format!("{} W", power.round()));
+                        bar_text(ui, &p, d, r, pct(power, 0.0, max_w), &pk, &if has_st { format!("{} W", power.round()) } else { String::new() });
                         // Row 2: the SWRs, each a bar with its name and value written on it (ATU left, as on the amp).
                         let (sa, su) = (num("swrAnt"), num("swrAtu"));
-                        let sw = |v: f32| if v > 0.0 { format!("{v:.2}") } else { "—".into() };
+                        let sw = |v: f32| if v > 0.0 { format!("{v:.2}") } else if has_st { "—".into() } else { String::new() };
                         let swr_c = |v: f32| if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
                         let swr_f = |v: f32| if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 };
                         ui.columns(2, |c| {
@@ -1448,9 +1470,9 @@ impl eframe::App for App {
                         let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
                         let (v, i) = (num("voltage"), num("current"));
                         ui.columns(3, |c| {
-                            text_bar(&mut c[0], &p, d, h, pct(v, 0.0, volt_scale), p.blue, "V", &format!("{v:.1} V"));
-                            text_bar(&mut c[1], &p, d, h, pct(i, 0.0, amp_scale), p.violet, "I", &format!("{i:.1} A"));
-                            text_bar(&mut c[2], &p, d, h, pct(temp, 0.0, temp_scale), tc, "TEMP", &format!("{}°{temp_unit}", temp.round()));
+                            text_bar(&mut c[0], &p, d, h, pct(v, 0.0, volt_scale), p.blue, "V", &if has_st { format!("{v:.1} V") } else { String::new() });
+                            text_bar(&mut c[1], &p, d, h, pct(i, 0.0, amp_scale), p.violet, "I", &if has_st { format!("{i:.1} A") } else { String::new() });
+                            text_bar(&mut c[2], &p, d, h, pct(temp, 0.0, temp_scale), tc, "TEMP", &if has_st { format!("{}°{temp_unit}", temp.round()) } else { String::new() });
                         });
                     });
                     } else {
@@ -1458,13 +1480,13 @@ impl eframe::App for App {
                     // meters
                     section(ui, &p, d, |ui| {
                         let pk = if self.peak > 0.0 { format!("pk {}", self.peak.round()) } else { String::new() };
-                        meter_label(ui, &p, d, "OUTPUT", &format!("{}", power.round()), "W", true, &pk);
+                        meter_label(ui, &p, d, "OUTPUT", &if has_st { format!("{}", power.round()) } else { String::new() }, if has_st { "W" } else { "" }, true, &pk);
                         power_bar(ui, &p, d.big_bar, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
                         scale(ui, &p, d, max_w);
                         // COMPACT: the two SWR bars side by side, on one line.
                         let swr = |ui: &mut egui::Ui, name: &str, k: &str| {
                             let v = num(k);
-                            meter_label(ui, &p, d, name, &if v > 0.0 { format!("{v:.2}") } else { "—".into() }, "", false, "");
+                            meter_label(ui, &p, d, name, &if v > 0.0 { format!("{v:.2}") } else if has_st { "—".into() } else { String::new() }, "", false, "");
                             let c = if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
                             bar(ui, &p, d.bar, if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 }, c);
                         };
@@ -1480,11 +1502,11 @@ impl eframe::App for App {
                         let temp = num("tempUpper").max(num("tempLower")).max(num("tempCombiner"));
                         ui.columns(3, |c| {
                             let (v, i) = (num("voltage"), num("current"));
-                            meter_label(&mut c[0], &p, d, "V PA", &format!("{v:.1}"), "V", false, "");
+                            meter_label(&mut c[0], &p, d, "V PA", &if has_st { format!("{v:.1}") } else { String::new() }, if has_st { "V" } else { "" }, false, "");
                             bar(&mut c[0], &p, d.bar, pct(v, 0.0, volt_scale), p.blue);
-                            meter_label(&mut c[1], &p, d, "I PA", &format!("{i:.1}"), "A", false, "");
+                            meter_label(&mut c[1], &p, d, "I PA", &if has_st { format!("{i:.1}") } else { String::new() }, if has_st { "A" } else { "" }, false, "");
                             bar(&mut c[1], &p, d.bar, pct(i, 0.0, amp_scale), p.violet);
-                            meter_label(&mut c[2], &p, d, "TEMP", &format!("{}°{temp_unit}", temp.round()), "", false, "");
+                            meter_label(&mut c[2], &p, d, "TEMP", &if has_st { format!("{}°{temp_unit}", temp.round()) } else { String::new() }, "", false, "");
                             let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
                             bar(&mut c[2], &p, d.bar, pct(temp, 0.0, temp_scale), tc);
                         });
@@ -1496,7 +1518,8 @@ impl eframe::App for App {
                     } else {
                     section(ui, &p, d, |ui| {
                         let s = |k: &str| if has_st { vstr(&st[k]) } else { String::new() };
-                        let dash = |x: String| if x.is_empty() { "—".to_string() } else { x };
+                        // Amp off: no reading, so nothing at all (a dash only for a field the amp left empty).
+        let dash = |x: String| if !has_st { String::new() } else if x.is_empty() { "—".to_string() } else { x };
                         let mut ant = s("txAntenna");
                         let rx = s("rxAntenna");
                         if !rx.is_empty() && rx != "0r" {
@@ -1517,7 +1540,7 @@ impl eframe::App for App {
                             ("ANTENNA", dash(ant)),
                             ("ATU", dash(atu)),
                             (if compact { "POWER" } else { "POWER LVL" }, dash(s("levelText"))),
-                            ("BANK", if bank == "x" { "—".into() } else { dash(bank) }),
+                            ("BANK", if bank == "x" && has_st { "—".into() } else { dash(bank) }),
                         ];
                         let per_row = if compact { 6 } else { 3 };
                         for row in tiles.chunks(per_row) {
