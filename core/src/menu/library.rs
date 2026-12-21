@@ -68,12 +68,15 @@ impl Library {
         let want = bare_firmware(firmware);
         Self::all().into_iter().find(|l| l.model == model && l.firmware == want)
     }
-    /// The library for the SYSTEM INFO screen's rows ("EXPERT 1.5K-FA", "08_06_26_A_T", ...).
+    /// The library for the SYSTEM INFO screen's rows ("EXPERT 1.5K-FA", "08_06_26_A_T", ...;
+    /// the 2K-FA: "EXPERT 2K-FA Rel.08_06_26_A").
     /// The firmware must match a whole word exactly: a prefix match took 08_06_26_A_T (Taurus) and
     /// 08_06_26_A_V3 for the 2K-FA's 08_06_26_A. When two models share a version name, the model
     /// row decides.
     pub fn for_system_info(rows: &[String]) -> Option<Library> {
-        let words: Vec<&str> = rows.iter().flat_map(|r| r.split_whitespace()).map(bare_firmware).collect();
+        // Version names are letters, digits and '_'; anything else separates them. The 2K-FA
+        // shows its version on the model row: "EXPERT 2K-FA Rel.08_06_26_A".
+        let words: Vec<&str> = rows.iter().flat_map(|r| r.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))).collect();
         let model_row = rows.iter().map(|r| r.trim()).find(|r| r.starts_with("EXPERT")).unwrap_or("");
         let shown_model = model_row.trim_start_matches("EXPERT").trim();
         let mut hits: Vec<Library> = Self::all().into_iter().filter(|l| words.contains(&l.firmware.as_str())).collect();
@@ -119,6 +122,9 @@ mod tests {
         let got = Library::for_system_info(&info("1.5K-FA", "08_06_26_A_T")).unwrap();
         assert_eq!(got.model, "1.5K-FA Taurus");
         assert_eq!(Library::for_system_info(&info("2K-FA", "08_06_26_A")).unwrap().model, "2K-FA");
+        // As Menu Lab shows the 2K-FA's SYSTEM INFO.
+        let two_k: Vec<String> = ["SYSTEM INFO", "EXPERT 2K-FA Rel.08_06_26_A", "CE/FCC COMPLIANT"].map(String::from).to_vec();
+        assert_eq!(Library::for_system_info(&two_k).unwrap().build, 5);
     }
 
     #[test]
