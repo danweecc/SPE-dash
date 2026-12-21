@@ -1098,6 +1098,8 @@ impl eframe::App for App {
         let port_open = ws_up && msg["portOpen"] == true;
         let live = ws_up && msg["online"] == true && st.is_object();
         let serial = vstr(&msg["serialPort"]);
+        // An FTDI D2XX (USB ID) port shows as its bare serial number.
+        let serial_shown = spe_core::d2xx::display(&serial).to_string();
         let port_hint = vstr(&msg["portHint"]);
         let local = self.prefs.local;
         let (temp_setting, temp_unit) = (vstr(&msg["tempUnitSetting"]), vstr(&msg["tempUnit"]));
@@ -1182,7 +1184,7 @@ impl eframe::App for App {
                         // Why: the port's error, and what to do about it when the link can tell.
                         let err = vstr(&msg["portError"]);
                         let e = err.strip_prefix("Opening ").and_then(|e| e.split_once(": ").map(|x| x.1)).unwrap_or(&err);
-                        let mut tip = if e.is_empty() { format!("{serial} is closed") } else { format!("{serial}: {e}") };
+                        let mut tip = if e.is_empty() { format!("{serial_shown} is closed") } else { format!("{serial_shown}: {e}") };
                         if !port_hint.is_empty() {
                             tip += &format!("\n{port_hint}");
                         }
@@ -1200,7 +1202,7 @@ impl eframe::App for App {
                     // serial port selector (list refreshed whenever it is opened)
                                         let mut pick = None;
                     let cb = egui::ComboBox::from_id_salt("port")
-                        .selected_text(RichText::new(&serial).size(d.small + 1.0))
+                        .selected_text(RichText::new(&serial_shown).size(d.small + 1.0))
                         .width(if compact { 70.0 } else { 110.0 })
                         .show_ui(ui, |ui| {
                             if ports.is_empty() {
@@ -1407,7 +1409,7 @@ impl eframe::App for App {
                     Target::Local => "local mode".to_string(),
                     Target::Server(s) => s.split("://").nth(1).unwrap_or_default().to_string(),
                 };
-                let mut s = if serial.is_empty() { host } else { format!("{serial} · {host}") };
+                let mut s = if serial.is_empty() { host } else { format!("{serial_shown} · {host}") };
                 if let Some(t) = last_change {
                     s += &format!(" · last change {}", t.format("%H:%M:%S"));
                 }

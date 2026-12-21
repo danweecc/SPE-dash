@@ -44,7 +44,7 @@ pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>
         .filter(|d| !com_serials.iter().any(|c| d2xx::same_chip(c, &d.serial)))
         .map(|d| {
             let what = if d.description.is_empty() { "FTDI".to_string() } else { d.description.clone() };
-            PortInfo { path: d2xx::port_name(&d.serial), label: format!("{what} (USB ID {}, D2XX)", d.serial), present: true }
+            PortInfo { path: d2xx::port_name(&d.serial), label: format!("{} ({what}, USB ID)", d.serial), present: true }
         })
         .collect();
     usb_id.sort_by(|a, b| a.path.cmp(&b.path));
@@ -52,13 +52,14 @@ pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>
     if let Some(c) = current {
         if !list.iter().chain(&usb_id).any(|p| p.path.eq_ignore_ascii_case(c)) {
             // D2XX hides the serial number of an open chip, so ours (when open) isn't listed.
+            let shown = d2xx::display(c);
             let label = if d2xx::serial_of(c).is_some() && d2xx.iter().any(|d| d.open && d.serial.is_empty()) {
-                format!("{c} (D2XX, in use)")
+                format!("{shown} (USB ID, in use)")
             } else {
-                format!("{c} (not present)")
+                format!("{shown} (not present)")
             };
             // Our own open D2XX chip is there, just not listed by D2XX.
-            let present = label.ends_with("in use)");
+            let present = label.ends_with("(USB ID, in use)");
             current_entry = Some(PortInfo { path: c.into(), label, present });
         }
     }
@@ -116,7 +117,7 @@ mod tests {
         );
         // B111 has a COM port (COM10): listed once, as the COM port.
         assert_eq!(paths(&l), ["COM2", "COM10", "FTDI:A6008XYZ"]);
-        assert_eq!(l[2].label, "SPE EXPERT (USB ID A6008XYZ, D2XX)");
+        assert_eq!(l[2].label, "A6008XYZ (SPE EXPERT, USB ID)");
     }
 
     #[test]
@@ -124,13 +125,13 @@ mod tests {
         // Open in this program: D2XX lists it without a serial number.
         let l = port_list(vec![usb("COM2", "C222A")], vec![dev("", "", true)], Some("FTDI:A6008XYZ"));
         assert_eq!(paths(&l), ["COM2", "FTDI:A6008XYZ"]);
-        assert_eq!(l[1].label, "FTDI:A6008XYZ (D2XX, in use)");
+        assert_eq!(l[1].label, "A6008XYZ (USB ID, in use)");
         assert!(l[1].present);
         let l = port_list(vec![], vec![], Some("FTDI:A6008XYZ"));
-        assert_eq!(l[0].label, "FTDI:A6008XYZ (not present)");
+        assert_eq!(l[0].label, "A6008XYZ (not present)");
         assert!(!l[0].present);
         let l = port_list(vec![], vec![dev("A6008XYZ", "", false)], Some("FTDI:A6008XYZ"));
-        assert_eq!(l, [PortInfo { path: "FTDI:A6008XYZ".into(), label: "FTDI (USB ID A6008XYZ, D2XX)".into(), present: true }]);
+        assert_eq!(l, [PortInfo { path: "FTDI:A6008XYZ".into(), label: "A6008XYZ (FTDI, USB ID)".into(), present: true }]);
         let l = port_list(vec![usb("COM2", "x")], vec![], Some("COM7"));
         assert_eq!(paths(&l), ["COM2", "COM7"]);
         assert_eq!((l[0].present, l[1].present), (true, false));

@@ -25,6 +25,12 @@ pub fn serial_of(path: &str) -> Option<&str> {
     (!s.is_empty() && s.len() <= 16 && s.bytes().all(|b| b.is_ascii_alphanumeric())).then_some(s)
 }
 
+/// A port name as the dashboards show it: an FTDI D2XX port by its bare serial number
+/// ("FTDI:A6008XYZ" -> "A6008XYZ"), any other port as it is.
+pub fn display(path: &str) -> &str {
+    serial_of(path).unwrap_or(path)
+}
+
 pub fn port_name(serial: &str) -> String {
     format!("{PREFIX}{serial}")
 }
@@ -409,6 +415,8 @@ mod tests {
         assert_eq!(serial_of("COM3"), None);
         assert_eq!(serial_of("FT"), None);
         assert_eq!(port_name("A6008XYZ"), "FTDI:A6008XYZ");
+        assert_eq!(display("FTDI:A6008XYZ"), "A6008XYZ");
+        assert_eq!(display("COM3"), "COM3");
     }
 
     #[test]

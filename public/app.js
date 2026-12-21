@@ -29,6 +29,8 @@
     };
   }
 
+  // An FTDI D2XX (USB ID) port shows as its bare serial number.
+  const portShown = (p) => String(p || '').replace(/^FTDI:/i, '');
   function setConn(ok, text, title = '', cls = '') {
     const c = $('conn');
     c.className = 'pill ' + (cls || (ok ? 'ok' : 'off'));
@@ -95,7 +97,7 @@
       ['Antennas', p && p.antennas],
       ['Temperature', p ? `warning ${p.tempWarn}${u}, hot ${p.tempHot}${u}` : null],
       ['Now', st && m.online ? `input ${st.input} · bank ${st.bank} · ${st.band} · ant ${st.txAntenna}` : null],
-      ['Serial port', m.serialPort ? `${m.serialPort}${m.baud ? ` @ ${m.baud} baud` : ''}` : null],
+      ['Serial port', m.serialPort ? `${portShown(m.serialPort)}${m.baud ? ` @ ${m.baud} baud` : ''}` : null],
       ['Protocol', m.protocol],
       ['Link', `${x.frames || 0} status replies · ${x.badFrames || 0} bad · ${x.missed || 0} missed`],
       ['Server', m.server ? `spe-server ${m.server.version} (built ${m.server.built})` : 'Node.js server'],
@@ -143,7 +145,7 @@
     // AMP OFF: the port is fine but the amp doesn't answer, almost always because it's switched
     // off (its USB chip runs from the cable); not shown as an error.
     if (!m.portOpen) {
-      setConn(false, 'NO RESPONSE', (m.portError ? `${m.serialPort}: ${m.portError.replace(/^Opening \S+: /, '')}` : `${m.serialPort} is closed`)
+      setConn(false, 'NO RESPONSE', (m.portError ? `${portShown(m.serialPort)}: ${m.portError.replace(/^Opening \S+: /, '')}` : `${portShown(m.serialPort)} is closed`)
         + (m.portHint ? `\n${m.portHint}` : ''));
     } else if (live) {
       setConn(true, 'ONLINE', linkText(m));
@@ -164,7 +166,7 @@
     if (m.tempUnitSetting && document.activeElement !== tu) tu.value = m.tempUnitSetting;
     $('tempUnitNote').textContent = m.tempUnitSetting === 'auto' ? (m.tempUnit ? `(guessed °${m.tempUnit})` : '(no reading yet)') : '';
     $('u-temp').textContent = m.tempUnit ? `°${m.tempUnit}` : '°';
-    $('foot').textContent = `${m.serialPort} · updates pushed on change · ` +
+    $('foot').textContent = `${portShown(m.serialPort)} · updates pushed on change · ` +
       `last change ${lastChange} · ` +
       (m.server ? `server ${m.server.version}` : 'Node.js server');
     renderInfo(m);
