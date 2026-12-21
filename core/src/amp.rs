@@ -1971,8 +1971,11 @@ mod lab_tests {
         let _ = std::fs::create_dir_all(&dir);
         let _ = std::fs::remove_file(dir.join("ee.json"));
         let tools = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../tools/menu-settings");
+        // MENU_LAB_AMP_BUILD picks another Menu Lab build (default 0, the 1.3K-FA 09_11_21_B_V3).
+        let build: usize = std::env::var("MENU_LAB_AMP_BUILD").ok().and_then(|b| b.parse().ok()).unwrap_or(0);
+        let want = crate::menu::Library::by_build(build).expect("Menu Lab build");
         let mut child = Command::new("python3")
-            .args(["lab_bridge.py", "0"])
+            .args(["lab_bridge.py", &build.to_string()])
             .arg(dir.join("ee.json"))
             .current_dir(tools)
             .stdin(Stdio::piped())
@@ -2003,7 +2006,8 @@ mod lab_tests {
             std::thread::sleep(Duration::from_millis(20));
         }
         let id = ask(json!({ "action": "identify" }));
-        assert_eq!((id["ok"].as_bool(), id["firmware"].as_str()), (Some(true), Some("09_11_21_B_V3")), "{id}");
+        assert_eq!((id["ok"].as_bool(), id["firmware"].as_str()), (Some(true), Some(want.firmware.as_str())), "{id}");
+        assert_eq!(id["build"], build, "{id}");
         let backup = ask(json!({ "action": "readAll" }));
         assert_eq!(backup["ok"], true, "{backup}");
         let mut progress = 0;

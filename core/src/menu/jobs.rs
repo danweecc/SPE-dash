@@ -38,8 +38,7 @@ pub fn identify<D: Device>(dev: &mut D) -> Result<(Library, Vec<String>)> {
         if !info.iter().any(|r| r.contains("EXPERT")) {
             return Err(MenuError::Abort(format!("expected SYSTEM INFO, got {}", title(&f))));
         }
-        let text = info.join("\n");
-        match Library::all().into_iter().find(|l| text.contains(&l.firmware)) {
+        match Library::for_system_info(&info) {
             Some(lib) => Ok((lib, info)),
             None => Err(MenuError::Conflict(format!(
                 "this firmware is not in the settings library yet (SYSTEM INFO: {})",
@@ -71,6 +70,8 @@ fn changes_from(v: &Value) -> std::result::Result<Changes, String> {
 #[derive(Clone, Debug, Default)]
 pub struct Ident {
     pub firmware: String,
+    /// The library's model (two models can share a firmware name).
+    pub model: String,
     /// The SYSTEM INFO screen's text rows (model, firmware, series, IP address).
     pub info: Vec<String>,
 }
@@ -95,12 +96,12 @@ pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<Ident>, pro
     if action == "identify" && req["refresh"].as_bool().unwrap_or(false) {
         *firmware = None;
     }
-    let lib = match firmware.as_ref().and_then(|f| Library::for_firmware(&f.firmware)) {
+    let lib = match firmware.as_ref().and_then(|f| Library::find(&f.model, &f.firmware)) {
         Some(lib) => lib,
         None => {
             match identify(&mut dev) {
                 Ok((lib, info)) => {
-                    *firmware = Some(Ident { firmware: lib.firmware.clone(), info: info.into_iter().take(6).collect() });
+                    *firmware = Some(Ident { firmware: lib.firmware.clone(), model: lib.model.clone(), info: info.into_iter().take(6).collect() });
                     lib
                 }
                 Err(e) => return err(e),

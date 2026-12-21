@@ -432,3 +432,46 @@ fn cat_matches_python_engine() {
         h.join().unwrap();
     }
 }
+
+/// The real detection path (jobs::run: SYSTEM INFO -> library), then a full read with that
+/// library. The other tests pick the library by build number, so they skip this step; a prefix
+/// match here once sent the Taurus and both 08_06_26_A_V3 builds to the 2K-FA library.
+fn identify_build(build: usize) {
+    use spe_core::menu::jobs;
+    let dir = std::env::temp_dir().join(format!("menu-ident-{}-{build}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("ee.json");
+    let _ = std::fs::remove_file(&path);
+    let want = Library::by_build(build).unwrap();
+    let mut ident = None;
+    let mut lab = Lab::open(build, &path);
+    let v = jobs::run(&mut lab, &serde_json::json!({"action": "identify"}), &mut ident, |_, _, _| {});
+    assert_eq!(v["ok"], true, "build {build} identify: {v}");
+    assert_eq!(v["build"], build, "build {build} ({} {}) identified as {}", want.model, want.firmware, v["model"]);
+    let v = jobs::run(&mut lab, &serde_json::json!({"action": "readAll"}), &mut ident, |_, _, _| {});
+    assert_eq!(v["ok"], true, "build {build} readAll: {v}");
+    assert_eq!(v["model"], want.model.as_str());
+    assert_eq!(v["firmware"], want.firmware.as_str());
+    let scopes = v["scopes"].as_object().unwrap();
+    assert_eq!(scopes.len(), 2, "build {build}: scopes {:?}", scopes.keys().collect::<Vec<_>>());
+    for (sc, pages) in scopes {
+        for p in want.pages.keys() {
+            assert!(pages.get(p).is_some(), "build {build} scope {sc}: page {p} missing");
+        }
+    }
+    eprintln!("build {build}: identified {} {}, read {} pages x2", want.model, want.firmware, want.pages.len());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn identify_picks_the_right_library() {
+    let Some(list) = builds() else {
+        eprintln!("SPE_LAB not set: skipping Menu Lab tests");
+        return;
+    };
+    let handles: Vec<_> = list.into_iter().map(|b| std::thread::spawn(move || identify_build(b))).collect();
+    let failed: Vec<String> = handles.into_iter().filter_map(|h| h.join().err()).map(|e| {
+        e.downcast_ref::<String>().cloned().or(e.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default()
+    }).collect();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}

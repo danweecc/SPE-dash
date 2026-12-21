@@ -252,7 +252,7 @@ impl AmpSettings {
         match action {
             "readAll" => match serde_json::from_value::<Backup>(v.clone()) {
                 Ok(mut b) => {
-                    self.lib = Library::for_firmware(&b.firmware);
+                    self.lib = Library::find(&b.model, &b.firmware);
                     let with_cat = req.as_ref().is_none_or(|r| r["cat"] != false);
                     // A read of some scopes only: keep the other scope (and CAT) from the earlier read.
                     if let Some(old) = self.backup.take().filter(|o| o.model == b.model && o.firmware == b.firmware) {
