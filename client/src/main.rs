@@ -1451,7 +1451,7 @@ impl eframe::App for App {
                         let h = d.tile + 4.0;
                         let pk = if self.peak > 0.0 { format!("OUTPUT  pk {}", self.peak.round()) } else { "OUTPUT".into() };
                         let r = power_bar(ui, &p, h + 2.0, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
-                        bar_text(ui, &p, d, r, pct(power, 0.0, max_w), &pk, &format!("{} W", power.round()));
+                        bar_text(ui, &p, d, r, pct(power, 0.0, max_w), &pk, &if has_st { format!("{} W", power.round()) } else { "—".into() });
                         // Row 2: the SWRs, each a bar with its name and value written on it (ATU left, as on the amp).
                         let (sa, su) = (num("swrAnt"), num("swrAtu"));
                         let sw = |v: f32| if v > 0.0 { format!("{v:.2}") } else { "—".into() };
@@ -1468,9 +1468,9 @@ impl eframe::App for App {
                         let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
                         let (v, i) = (num("voltage"), num("current"));
                         ui.columns(3, |c| {
-                            text_bar(&mut c[0], &p, d, h, pct(v, 0.0, volt_scale), p.blue, "V", &format!("{v:.1} V"));
-                            text_bar(&mut c[1], &p, d, h, pct(i, 0.0, amp_scale), p.violet, "I", &format!("{i:.1} A"));
-                            text_bar(&mut c[2], &p, d, h, pct(temp, 0.0, temp_scale), tc, "TEMP", &format!("{}°{temp_unit}", temp.round()));
+                            text_bar(&mut c[0], &p, d, h, pct(v, 0.0, volt_scale), p.blue, "V", &if has_st { format!("{v:.1} V") } else { "—".into() });
+                            text_bar(&mut c[1], &p, d, h, pct(i, 0.0, amp_scale), p.violet, "I", &if has_st { format!("{i:.1} A") } else { "—".into() });
+                            text_bar(&mut c[2], &p, d, h, pct(temp, 0.0, temp_scale), tc, "TEMP", &if has_st { format!("{}°{temp_unit}", temp.round()) } else { "—".into() });
                         });
                     });
                     } else {
@@ -1478,7 +1478,7 @@ impl eframe::App for App {
                     // meters
                     section(ui, &p, d, |ui| {
                         let pk = if self.peak > 0.0 { format!("pk {}", self.peak.round()) } else { String::new() };
-                        meter_label(ui, &p, d, "OUTPUT", &format!("{}", power.round()), "W", true, &pk);
+                        meter_label(ui, &p, d, "OUTPUT", &if has_st { format!("{}", power.round()) } else { "—".into() }, if has_st { "W" } else { "" }, true, &pk);
                         power_bar(ui, &p, d.big_bar, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
                         scale(ui, &p, d, max_w);
                         // COMPACT: the two SWR bars side by side, on one line.
@@ -1500,11 +1500,11 @@ impl eframe::App for App {
                         let temp = num("tempUpper").max(num("tempLower")).max(num("tempCombiner"));
                         ui.columns(3, |c| {
                             let (v, i) = (num("voltage"), num("current"));
-                            meter_label(&mut c[0], &p, d, "V PA", &format!("{v:.1}"), "V", false, "");
+                            meter_label(&mut c[0], &p, d, "V PA", &if has_st { format!("{v:.1}") } else { "—".into() }, if has_st { "V" } else { "" }, false, "");
                             bar(&mut c[0], &p, d.bar, pct(v, 0.0, volt_scale), p.blue);
-                            meter_label(&mut c[1], &p, d, "I PA", &format!("{i:.1}"), "A", false, "");
+                            meter_label(&mut c[1], &p, d, "I PA", &if has_st { format!("{i:.1}") } else { "—".into() }, if has_st { "A" } else { "" }, false, "");
                             bar(&mut c[1], &p, d.bar, pct(i, 0.0, amp_scale), p.violet);
-                            meter_label(&mut c[2], &p, d, "TEMP", &format!("{}°{temp_unit}", temp.round()), "", false, "");
+                            meter_label(&mut c[2], &p, d, "TEMP", &if has_st { format!("{}°{temp_unit}", temp.round()) } else { "—".into() }, "", false, "");
                             let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
                             bar(&mut c[2], &p, d.bar, pct(temp, 0.0, temp_scale), tc);
                         });

@@ -180,6 +180,8 @@
     $('settingsWhy').textContent = why ? `AMP SETTINGS: ${why}` : '';
     $('foot').title = m.server ? `spe-server ${m.server.version}, built ${m.server.built}` : 'Old Node.js server (server.js)';
 
+    // No units next to a dash: there is no reading.
+    document.querySelectorAll('.mval .unit').forEach((u) => { u.hidden = !live; });
     if (!st) return;
     // Full scale follows the selected power level: the model's watts at LOW / MID / MAX.
     const prof = profileOf(st), lw = prof.levelWatts;

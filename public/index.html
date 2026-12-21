@@ -139,7 +139,7 @@ setInterval(() => speTheme.apply(), 5000);
 <main>
   <section class="meters">
     <div class="meter big">
-      <div class="mlabel">OUTPUT <span class="mval"><b id="v-power">0</b> W <small id="v-peak"></small></span></div>
+      <div class="mlabel">OUTPUT <span class="mval"><b id="v-power">—</b><span class="unit"> W</span> <small id="v-peak"></small></span></div>
       <div class="bar"><div id="b-power" class="fill pwr"></div><div id="pk-power" class="peak"></div></div>
       <div class="scale" id="s-power"></div>
     </div>
@@ -153,15 +153,15 @@ setInterval(() => speTheme.apply(), 5000);
     </div>
     <div class="trio">
       <div class="meter">
-        <div class="mlabel">V PA <span class="mval"><b id="v-voltage">0.0</b> V</span></div>
+        <div class="mlabel">V PA <span class="mval"><b id="v-voltage">—</b><span class="unit"> V</span></span></div>
         <div class="bar"><div id="b-voltage" class="fill v"></div></div>
       </div>
       <div class="meter">
-        <div class="mlabel">I PA <span class="mval"><b id="v-current">0.0</b> A</span></div>
+        <div class="mlabel">I PA <span class="mval"><b id="v-current">—</b><span class="unit"> A</span></span></div>
         <div class="bar"><div id="b-current" class="fill a"></div></div>
       </div>
       <div class="meter">
-        <div class="mlabel">TEMP <span class="mval"><b id="v-temp">0</b><span id="u-temp">°</span></span></div>
+        <div class="mlabel">TEMP <span class="mval"><b id="v-temp">—</b><span id="u-temp" class="unit">°</span></span></div>
         <div class="bar"><div id="b-temp" class="fill t"></div></div>
       </div>
     </div>
