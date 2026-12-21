@@ -4,6 +4,7 @@
 
 pub mod amp;
 pub mod config;
+pub mod d2xx;
 pub mod logging;
 pub mod menu;
 pub mod ports;

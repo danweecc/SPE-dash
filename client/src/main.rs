@@ -4,7 +4,7 @@
 //!
 //! Arguments: --server=http://host:port (default: the last one used, else localhost:8080),
 //!            --local[=PORT] (local mode: open the amp's serial port here, no server; PORT is
-//!            remembered, e.g. --local=COM3 or --local=/dev/ttyUSB0),
+//!            remembered, e.g. --local=COM3, --local=/dev/ttyUSB0 or --local=FTDI:A6008XYZ),
 //!            --no-follow (don't close together with the program that started it),
 //!            --theme=auto|dark|light, --full, --compact, --small, --scale=80 (app size in %, 50 to 200)
 //!            (set and remember those),

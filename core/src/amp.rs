@@ -268,6 +268,9 @@ struct TuneRun {
 type Opener = fn(&str, u32) -> serialport::Result<Box<dyn serialport::SerialPort>>;
 
 fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::SerialPort>> {
+    if crate::d2xx::serial_of(path).is_some() {
+        return crate::d2xx::open(path, baud);
+    }
     serialport::new(path, baud).timeout(Duration::from_millis(10)).open()
 }
 
@@ -485,6 +488,7 @@ impl Amp {
                 || (path.starts_with("/dev/")
                     && path.len() > 5
                     && path[5..].bytes().all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b)))
+                || crate::d2xx::serial_of(path).is_some()
         };
         if !valid {
             return Err("invalid port name".into());
@@ -1759,6 +1763,9 @@ mod tests {
 fn open_hint(path: &str, err: &str, service: bool) -> String {
     let e = err.to_lowercase();
     // Windows says "Access is denied" when another program has the port open.
+    if crate::d2xx::serial_of(path).is_some() {
+        return d2xx_hint(&e, service);
+    }
     if e.contains("busy") || e.contains("exclusive lock") || e.contains("access is denied") {
         return if service {
             "Another program has the port open".into()
@@ -1772,6 +1779,23 @@ fn open_hint(path: &str, err: &str, service: bool) -> String {
         return perm_hint(path, service);
     }
     String::new()
+}
+
+/// Advice when an FTDI D2XX (USB ID) connection won't open.
+fn d2xx_hint(e: &str, service: bool) -> String {
+    if e.contains("busy") {
+        if service {
+            "The amp's FTDI chip is open in another program (SPE's Term, or the SPE Dash app in local mode)".into()
+        } else {
+            "The amp's FTDI chip is open in another program (the SPE Dashboard server, SPE's Term or another app): \
+             close it, or connect through the server instead"
+                .into()
+        }
+    } else if e.contains("not found") && !e.contains("dll") {
+        "Check the amp's USB cable, and that the serial number is the amp's FTDI chip".into()
+    } else {
+        String::new()
+    }
 }
 
 /// After "Permission denied" on Linux: who owns the port and which groups this program runs with,

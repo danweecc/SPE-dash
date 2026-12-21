@@ -85,6 +85,26 @@ on the command line, so anything between the server and the amp has to run at th
 `baudRate` in `config.json` (default 115200) changes the speed used for the 1.3K/1.5K/2K-FA. Leave
 it at 115200 unless your amp or splitter needs something else. The 1K-FA always uses 9600.
 
+### USB ID mode (FTDI D2XX, Windows)
+
+The amp's USB port is an FTDI chip. In **USB ID** mode Windows makes no COM port for it. Programs
+open the chip directly through FTDI's D2XX driver, by its serial number (the USB ID). SPE's
+`Term_…_USB` programs work this way.
+
+The server and the app (in local mode) support this on Windows. The amp shows up in the port
+menu as `FTDI:<serial number>`, labelled *USB ID …, D2XX*, after the COM ports. Pick it like
+any other port. On the command line or in `config.json`, use the same name, for example
+`--serial FTDI:A6008XYZ` or `"serialPort": "FTDI:A6008XYZ"`.
+
+- It needs FTDI's Windows driver, which provides `ftd2xx.dll`. Windows normally installs it when
+  the amp is first plugged in. Without it, no `FTDI:` entries appear.
+- A D2XX connection holds the chip, so only one program can use the amp at a time. A splitter
+  such as VSPE can't share it (VSPE needs a COM port). To share the amp, turn USB ID mode off so
+  the COM port comes back.
+- A chip that also has a COM port is listed once, as the COM port.
+- On a Mac, Linux or a Raspberry Pi, the system's own FTDI driver should still make a serial port
+  (`/dev/cu.usbserial-…`, `/dev/ttyUSB0`) in USB ID mode. Use that port as usual.
+
 ## 2. Installing
 
 ### The server
@@ -830,6 +850,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | No sound in the browser | click anywhere on the page once, allow autoplay for the address, or use a launcher or the native app ([section 6](#browsers-that-block-sound)) |
 | Port 8080 already in use | another program (or a second copy of the server) uses it; stop it, or set `httpPort` |
 | App in local mode: pill shows "Access is denied" or "Device or resource busy" | another program (the server, KTerm, VSPE) has the port. Close it, or share the port through a splitter. See [Sharing the port](#sharing-the-port) |
+| `FTDI:…` port: "device busy" | another program (SPE's Term, the server or the app in local mode) has the amp open through D2XX. Only one program can use it in USB ID mode. See [USB ID mode](#usb-id-mode-ftdi-d2xx-windows) |
 | App in local mode on Linux: "Permission denied" | add your user to the port's group (hover over the pill for the command, usually `sudo usermod -aG dialout $USER`), then log out and back in |
 | Need more detail | the server log: `logs/server.log` next to the program, `C:\ProgramData\SPE Dashboard\logs\` (Windows install), or `journalctl -u spe-server` (Linux). In local mode, the app's `local.log` ([section 9](#settings-and-log)) |
 
