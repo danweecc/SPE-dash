@@ -47,12 +47,15 @@ pub enum MenuError {
     NotOffered(String),
     /// A page cannot be opened right now (switched off by another setting).
     Unavailable(String),
+    /// The amp showed CAT ERROR (before the job, or part way through it, which drops the amp to
+    /// its home screen). Try again once the error has cleared.
+    CatError(String),
 }
 
 impl MenuError {
     pub fn msg(&self) -> &str {
         match self {
-            MenuError::Abort(m) | MenuError::Conflict(m) | MenuError::NotOffered(m) | MenuError::Unavailable(m) => m,
+            MenuError::Abort(m) | MenuError::Conflict(m) | MenuError::NotOffered(m) | MenuError::Unavailable(m) | MenuError::CatError(m) => m,
         }
     }
     pub fn is_conflict(&self) -> bool {
@@ -67,6 +70,7 @@ impl std::fmt::Display for MenuError {
             MenuError::Conflict(_) => "conflict",
             MenuError::NotOffered(_) => "not offered",
             MenuError::Unavailable(_) => "unavailable",
+            MenuError::CatError(_) => "CAT error",
         };
         write!(f, "{kind}: {}", self.msg())
     }

@@ -87,6 +87,13 @@ pub fn title(f: &[u8]) -> String {
     if t1.is_empty() { "?".into() } else { t1.to_string() }
 }
 
+/// The amp shows CAT ERROR (its radio CAT link failed). The firmware puts this message on the home
+/// screen, and when the error newly appears it first drops the amp out of any menu to the home
+/// screen (1.3K firmware 09_11_21_B_V3), so a menu job cannot carry on through it.
+pub fn cat_error(f: &[u8]) -> bool {
+    rows(f).iter().any(|r| r.contains("CAT ERROR"))
+}
+
 /// Whitespace collapsed to single spaces, as Python's ' '.join(s.split()).
 pub fn squash(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")

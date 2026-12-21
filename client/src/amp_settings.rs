@@ -51,6 +51,10 @@ pub struct AmpSettings {
     /// The bank (or 2K input) the amp reported last time we followed a change, so a failed
     /// follow-up read is not retried in a loop.
     followed: Option<String>,
+    /// CAT ERROR on the amp stopped this read: send it again once the error has cleared.
+    cat_wait: Option<Value>,
+    /// Since when the amp has reported no CAT error (None: it still shows one).
+    cat_clear_at: Option<std::time::Instant>,
 }
 
 fn backups_dir() -> Option<PathBuf> {
@@ -233,6 +237,15 @@ impl AmpSettings {
             self.save_after = false;
             let err = v["error"].as_str().unwrap_or("failed").to_string();
             let refused = v["kind"] == "conflict" || v["kind"] == "refused"; // stopped before any key was pressed
+            if v["kind"] == "caterror" {
+                self.cat_clear_at = None;
+                if matches!(action, "readAll" | "read" | "identify") {
+                    // The message says it all; the read is sent again once the error clears.
+                    self.cat_wait = req;
+                    self.note = Some((err, false));
+                    return;
+                }
+            }
             self.note = Some(match (action, refused) {
                 (_, true) => (format!("Refused, nothing was sent to the amp: {err}"), false),
                 ("readAll" | "read" | "identify", _) => (format!("The read did not finish ({err}). Nothing on the amp was changed."), false),
@@ -248,6 +261,7 @@ impl AmpSettings {
         }
         if action == "readAll" {
             self.stale = None;
+            self.cat_wait = None;
         }
         match action {
             "readAll" => match serde_json::from_value::<Backup>(v.clone()) {
@@ -381,6 +395,22 @@ impl AmpSettings {
             self.start(net, ctx, json!({ "action": "readAll", "only": "active", "allowUnlock": unlock }));
             return self.show(ctx, net);
         }
+        // CAT ERROR stopped a read: read again once the amp has shown its normal screen for 3 s.
+        let cat_error = net.shared.lock().unwrap().msg.as_ref().is_some_and(|m| m["catError"] == true);
+        if cat_error {
+            self.cat_clear_at = None;
+        } else if self.cat_clear_at.is_none() {
+            self.cat_clear_at = Some(std::time::Instant::now());
+        }
+        if self.cat_wait.is_some() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(500));
+            if busy.is_none() && self.cat_clear_at.is_some_and(|t| t.elapsed() >= std::time::Duration::from_secs(3)) {
+                let req = self.cat_wait.take().unwrap();
+                self.start(net, ctx, req);
+                self.note = Some(("CAT error cleared: reading settings.".into(), true));
+                return self.show(ctx, net);
+            }
+        }
         // The bank (2K: input) changed, from this window or on the amp: read the newly active one.
         // That saves nothing on the amp, since the switch already happened.
         if busy.is_none() && self.stale.is_none() {
@@ -446,7 +476,7 @@ impl AmpSettings {
                     Some(m) => {
                         self.save_after = true;
                         self.read_scope(net, &ctx, &m);
-                        self.note = Some((format!("Reading {} for the backup first (the amp shows STORING twice).", self.scope_name(&m)), true));
+                        self.note = Some((format!("Reading {} for the backup first.", self.scope_name(&m)), true));
                     }
                     None => self.save_backup(),
                 }
@@ -455,11 +485,6 @@ impl AmpSettings {
                 ui.label(RichText::new(format!("{}  firmware {}", b.model, b.firmware)).weak());
             }
         });
-        ui.label(
-            RichText::new("Opening reads CAT and the active bank (about 20 s); nothing is saved on the amp; keys are pressed on the amp while it runs.")
-                .small()
-                .weak(),
-        );
         if self.backup.as_ref().is_some_and(|b| b.model == "2K-FA") {
             ui.checkbox(&mut self.allow_unlock, "Allow COMBINER to be switched off briefly to reach INPUT 2");
         }

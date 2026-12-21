@@ -751,6 +751,12 @@ emulated firmware. The original **1K-FA isn't supported**.
 
 ![Reading the amp's settings](images/web-settings-reading.png)
 
+**CAT ERROR.** When CAT ERROR newly appears, the amp drops out of any menu to its home screen. So
+while it shows, or if it appears during a read, the window says **CAT error preventing settings
+reading. Clear CAT error first.** Nothing on the amp is changed. Once the amp has shown its normal
+screen for 3 s, the window reads the settings by itself. If it appears while settings are being
+*changed*, press **READ SETTINGS** afterwards to see what the amp has.
+
 ### Reading
 
 Opening the window reads the **CAT settings and the active bank** right away. That takes about

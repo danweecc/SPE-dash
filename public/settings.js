@@ -17,6 +17,10 @@
   let restoreFile = null;
   let catProfile = null; // the firmware's CAT choices
   let catEdit = null;    // edited CAT inputs (null: as read)
+  // The amp showed CAT ERROR, which stops a read: read again (these options) once it has cleared.
+  let catWait = null;
+  let catClearAt = null; // when the server last reported the CAT error gone (null: still there)
+  let lastFail = null;
   const MODE_RADIOS = ['KENWOOD', 'YAESU', 'TEN-TEC', 'ELECRAFT'];
   const modelChoices = (radio) => (radio === 'NONE' || radio === 'BAND DATA' ? [] : (catProfile.models[radio] || ['ALL']));
   const civChoices = () => ['DISABLED', ...Array.from({ length: catProfile.civ_max + 1 }, (_, n) => n.toString(16).toUpperCase().padStart(2, '0') + 'h')];
@@ -47,7 +51,11 @@
     const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
     ws.onmessage = (e) => {
       const m = JSON.parse(e.data);
-      if (m.type === 'status') { follow(m.status); return; }
+      if (m.type === 'status') {
+        if (m.catError) catClearAt = null; else if (catClearAt === null) catClearAt = Date.now();
+        follow(m.status);
+        return;
+      }
       if (m.type !== 'settingsProgress') return;
       const p = $('prog');
       if (m.finished) { p.hidden = !busy; p.removeAttribute('value'); return; }
@@ -79,10 +87,13 @@
     }
     busy = null;
     $('prog').hidden = true;
+    lastFail = v.ok ? null : v;
     if (!v.ok) {
       SpeSound.warn();
       const err = v.error || 'failed';
-      if (v.kind === 'conflict' || v.kind === 'refused') note(`Refused, nothing was sent to the amp: ${err}`, false);
+      if (v.kind === 'caterror') catClearAt = null;
+      if (v.kind === 'caterror' && ['readAll', 'read', 'identify'].includes(req.action)) note(err, false);
+      else if (v.kind === 'conflict' || v.kind === 'refused') note(`Refused, nothing was sent to the amp: ${err}`, false);
       else if (['readAll', 'read', 'identify'].includes(req.action)) note(`The read did not finish (${err}). Nothing on the amp was changed.`, false);
       else {
         note(err, false);
@@ -306,7 +317,11 @@
   async function readAll(opts = { only: 'active' }) {
     const withCat = opts.cat !== false;
     const v = await ask({ action: 'readAll', allowUnlock: $('unlock').checked, choices: true, ...opts });
-    if (!v) return false;
+    if (!v) {
+      if (lastFail && lastFail.kind === 'caterror') catWait = opts;
+      return false;
+    }
+    catWait = null;
     choices = v.choices || {};
     catProfile = v.catProfile || null;
     delete v.choices; delete v.catProfile; delete v.ok; delete v.build;
@@ -431,6 +446,15 @@
     note('Backup restored and checked on the amp.', true);
     render();
   });
+
+  // CAT ERROR stopped a read: read again once the amp has shown its normal screen for 3 s.
+  setInterval(() => {
+    if (!catWait || busy || catClearAt === null || Date.now() - catClearAt < 3000) return;
+    const opts = catWait;
+    catWait = null;
+    note('CAT error cleared: reading settings.', true);
+    readAll(opts);
+  }, 500);
 
   connect();
   render();
