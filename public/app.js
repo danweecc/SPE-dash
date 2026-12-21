@@ -256,17 +256,17 @@
     }
     $('i-level').textContent = st.levelText;
     $('i-bank').textContent = st.bank === 'x' ? '—' : st.bank;
-    // The amp is off (or silent): the last readings are stale, so show none. The last STATUS
+    // The amp is off (or silent): the last readings are stale, so show nothing at all. The last STATUS
     // still sets the model and the meter scales.
     if (!live) {
       for (const id of ['v-power', 'v-swrAnt', 'v-swrAtu', 'v-voltage', 'v-current', 'v-temp',
-        'i-band', 'i-input', 'i-ant', 'i-atu', 'i-level', 'i-bank']) $(id).textContent = '—';
+        'i-band', 'i-input', 'i-ant', 'i-atu', 'i-level', 'i-bank']) $(id).textContent = '\u00a0'; // keeps the line height
       for (const id of ['b-power', 'b-swrAnt', 'b-swrAtu', 'b-voltage', 'b-current', 'b-temp']) setBar(id, 0);
       cls($('b-temp'), { hi: false, bad: false });
       for (const k of ['swrAnt', 'swrAtu']) cls($('b-' + k), { hi: false, bad: false });
       peak = 0; updatePeak();
-      op.textContent = '—';
-      tx.textContent = '—';
+      op.textContent = '\u00a0';
+      tx.textContent = '\u00a0';
     }
 
     audioCues(live, st);

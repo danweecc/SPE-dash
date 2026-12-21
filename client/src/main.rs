@@ -494,7 +494,8 @@ impl App {
     #[allow(clippy::too_many_arguments)]
     fn key_tiles(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, st: &Value, has_st: bool, port_open: bool, live: bool, tune: TuneView, model: &str) {
         let s = |k: &str| if has_st { vstr(&st[k]) } else { String::new() };
-        let dash = |x: String| if x.is_empty() { "—".to_string() } else { x };
+        // Amp off: no reading, so nothing at all (a dash only for a field the amp left empty).
+        let dash = |x: String| if !has_st { String::new() } else if x.is_empty() { "—".to_string() } else { x };
         let operate = st["operate"] == true;
         let en = |c: &str| port_open && live && !c.is_empty();
         let mut ant = s("txAntenna");
@@ -550,7 +551,7 @@ impl App {
                 self.net.send("tune");
             }
             r.on_hover_text(tune_tip);
-            tile(&mut c[5], p, d, "BANK", &if bank == "x" { "—".into() } else { dash(bank) }, p.text, p.panel2, false);
+            tile(&mut c[5], p, d, "BANK", &if bank == "x" && has_st { "—".into() } else { dash(bank) }, p.text, p.panel2, false);
         });
     }
 
@@ -1298,7 +1299,7 @@ impl eframe::App for App {
                     }
                     let operate = st["operate"] == true;
                     let (t, fg, bg) = if !has_st {
-                        ("—", p.dim, p.panel2)
+                        ("", p.dim, p.panel2)
                     } else if tune != TuneView::Idle {
                         // Third state: a TUNE from this window, armed or searching (blinks amber).
                         let ms = chrono::Local::now().timestamp_subsec_millis();
@@ -1321,7 +1322,7 @@ impl eframe::App for App {
                         }
                     }
                     let tx = live && st["tx"] == true;
-                    chip(ui, if !live { "—" } else if tx { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
+                    chip(ui, if !live { "" } else if tx { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
                         if tx { p.red } else { p.panel2 }, d.font, if compact { 0.0 } else { 50.0 }, hb, false);
                 });
                 if compact {
@@ -1451,10 +1452,10 @@ impl eframe::App for App {
                         let h = d.tile + 4.0;
                         let pk = if self.peak > 0.0 { format!("OUTPUT  pk {}", self.peak.round()) } else { "OUTPUT".into() };
                         let r = power_bar(ui, &p, h + 2.0, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
-                        bar_text(ui, &p, d, r, pct(power, 0.0, max_w), &pk, &if has_st { format!("{} W", power.round()) } else { "—".into() });
+                        bar_text(ui, &p, d, r, pct(power, 0.0, max_w), &pk, &if has_st { format!("{} W", power.round()) } else { String::new() });
                         // Row 2: the SWRs, each a bar with its name and value written on it (ATU left, as on the amp).
                         let (sa, su) = (num("swrAnt"), num("swrAtu"));
-                        let sw = |v: f32| if v > 0.0 { format!("{v:.2}") } else { "—".into() };
+                        let sw = |v: f32| if v > 0.0 { format!("{v:.2}") } else if has_st { "—".into() } else { String::new() };
                         let swr_c = |v: f32| if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
                         let swr_f = |v: f32| if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 };
                         ui.columns(2, |c| {
@@ -1468,9 +1469,9 @@ impl eframe::App for App {
                         let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
                         let (v, i) = (num("voltage"), num("current"));
                         ui.columns(3, |c| {
-                            text_bar(&mut c[0], &p, d, h, pct(v, 0.0, volt_scale), p.blue, "V", &if has_st { format!("{v:.1} V") } else { "—".into() });
-                            text_bar(&mut c[1], &p, d, h, pct(i, 0.0, amp_scale), p.violet, "I", &if has_st { format!("{i:.1} A") } else { "—".into() });
-                            text_bar(&mut c[2], &p, d, h, pct(temp, 0.0, temp_scale), tc, "TEMP", &if has_st { format!("{}°{temp_unit}", temp.round()) } else { "—".into() });
+                            text_bar(&mut c[0], &p, d, h, pct(v, 0.0, volt_scale), p.blue, "V", &if has_st { format!("{v:.1} V") } else { String::new() });
+                            text_bar(&mut c[1], &p, d, h, pct(i, 0.0, amp_scale), p.violet, "I", &if has_st { format!("{i:.1} A") } else { String::new() });
+                            text_bar(&mut c[2], &p, d, h, pct(temp, 0.0, temp_scale), tc, "TEMP", &if has_st { format!("{}°{temp_unit}", temp.round()) } else { String::new() });
                         });
                     });
                     } else {
@@ -1478,13 +1479,13 @@ impl eframe::App for App {
                     // meters
                     section(ui, &p, d, |ui| {
                         let pk = if self.peak > 0.0 { format!("pk {}", self.peak.round()) } else { String::new() };
-                        meter_label(ui, &p, d, "OUTPUT", &if has_st { format!("{}", power.round()) } else { "—".into() }, if has_st { "W" } else { "" }, true, &pk);
+                        meter_label(ui, &p, d, "OUTPUT", &if has_st { format!("{}", power.round()) } else { String::new() }, if has_st { "W" } else { "" }, true, &pk);
                         power_bar(ui, &p, d.big_bar, pct(power, 0.0, max_w), pct(self.peak, 0.0, max_w));
                         scale(ui, &p, d, max_w);
                         // COMPACT: the two SWR bars side by side, on one line.
                         let swr = |ui: &mut egui::Ui, name: &str, k: &str| {
                             let v = num(k);
-                            meter_label(ui, &p, d, name, &if v > 0.0 { format!("{v:.2}") } else { "—".into() }, "", false, "");
+                            meter_label(ui, &p, d, name, &if v > 0.0 { format!("{v:.2}") } else if has_st { "—".into() } else { String::new() }, "", false, "");
                             let c = if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
                             bar(ui, &p, d.bar, if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 }, c);
                         };
@@ -1500,11 +1501,11 @@ impl eframe::App for App {
                         let temp = num("tempUpper").max(num("tempLower")).max(num("tempCombiner"));
                         ui.columns(3, |c| {
                             let (v, i) = (num("voltage"), num("current"));
-                            meter_label(&mut c[0], &p, d, "V PA", &if has_st { format!("{v:.1}") } else { "—".into() }, if has_st { "V" } else { "" }, false, "");
+                            meter_label(&mut c[0], &p, d, "V PA", &if has_st { format!("{v:.1}") } else { String::new() }, if has_st { "V" } else { "" }, false, "");
                             bar(&mut c[0], &p, d.bar, pct(v, 0.0, volt_scale), p.blue);
-                            meter_label(&mut c[1], &p, d, "I PA", &if has_st { format!("{i:.1}") } else { "—".into() }, if has_st { "A" } else { "" }, false, "");
+                            meter_label(&mut c[1], &p, d, "I PA", &if has_st { format!("{i:.1}") } else { String::new() }, if has_st { "A" } else { "" }, false, "");
                             bar(&mut c[1], &p, d.bar, pct(i, 0.0, amp_scale), p.violet);
-                            meter_label(&mut c[2], &p, d, "TEMP", &if has_st { format!("{}°{temp_unit}", temp.round()) } else { "—".into() }, "", false, "");
+                            meter_label(&mut c[2], &p, d, "TEMP", &if has_st { format!("{}°{temp_unit}", temp.round()) } else { String::new() }, "", false, "");
                             let tc = if temp >= temp_hot { p.red } else if temp >= temp_warn { p.amber } else { p.green };
                             bar(&mut c[2], &p, d.bar, pct(temp, 0.0, temp_scale), tc);
                         });
@@ -1516,7 +1517,8 @@ impl eframe::App for App {
                     } else {
                     section(ui, &p, d, |ui| {
                         let s = |k: &str| if has_st { vstr(&st[k]) } else { String::new() };
-                        let dash = |x: String| if x.is_empty() { "—".to_string() } else { x };
+                        // Amp off: no reading, so nothing at all (a dash only for a field the amp left empty).
+        let dash = |x: String| if !has_st { String::new() } else if x.is_empty() { "—".to_string() } else { x };
                         let mut ant = s("txAntenna");
                         let rx = s("rxAntenna");
                         if !rx.is_empty() && rx != "0r" {
@@ -1537,7 +1539,7 @@ impl eframe::App for App {
                             ("ANTENNA", dash(ant)),
                             ("ATU", dash(atu)),
                             (if compact { "POWER" } else { "POWER LVL" }, dash(s("levelText"))),
-                            ("BANK", if bank == "x" { "—".into() } else { dash(bank) }),
+                            ("BANK", if bank == "x" && has_st { "—".into() } else { dash(bank) }),
                         ];
                         let per_row = if compact { 6 } else { 3 };
                         for row in tiles.chunks(per_row) {
