@@ -462,6 +462,30 @@ end the server logs one `amp trip:` line with the alarm, warnings and screen tex
 Not yet known: how long the amp keeps the alarm letter in STATUS after a trip. The capture is
 there to find out (compare the log's `amp ALARM` lines with the screen text).
 
+### CAT ERROR
+
+The amp shows **CAT ERROR** when its CAT link to the radio fails. In the 1.3K-FA firmware
+(09_11_21_B_V3) it is bit 3 of an error-flags word. On the moment that flag is set, the firmware
+first drops the amp to STANDBY on its **home screen, closing any menu or report page**, and then
+writes `CAT ERROR` on row 2, clearing rows 1-3. The flag clears about 4 s after CAT data resumes,
+and the screen is redrawn. While the flag stays set the keys keep working (checked in the
+emulator), but a CAT link that comes and goes throws the amp out of its menus each time the error
+comes back.
+
+The server sets `catError` in every status message while the home screen shows CAT ERROR, until a
+home screen without it is seen. It reads the screen for 3 s after each sighting, so the clients learn
+when it clears. Settings jobs refuse to start while CAT ERROR shows (`kind: "caterror"`, nothing
+pressed). A job that sees CAT ERROR part way through stops with the same kind, and the app and the
+web page read again by themselves once `catError` has been false for 3 s.
+
+**Reading the screen after a key.** The amp ACKs a key when it arrives and acts on it later.
+Right after power-on (21 Dec 2026, SER10) the CAT key showed on the LCD only after two steady frames
+of the old screen. So after a key, the settings device keeps reading for up to 1 s when the screen
+hasn't changed. On the home screen only leaving it counts, because its live values change by
+themselves. The key is never sent again. Before a job, and after a screen request times out, it throws
+away anything still arriving (an LCD frame asked for by the TUNE LED watch could otherwise be taken
+as the reply to the job's own request).
+
 ### OPERATE / STANDBY
 
 There is one toggle key, `0D` (`1C` on the 1K-FA). The state is read back from STATUS field 2

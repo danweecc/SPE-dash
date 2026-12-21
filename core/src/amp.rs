@@ -138,6 +138,10 @@ struct Amp {
     tune_led: Option<bool>,
     lcd_until: Option<Instant>,
     lcd_at: Option<Instant>,
+    /// The home screen shows CAT ERROR (from LCD frames or a settings job), until a home screen
+    /// without it is seen. Settings jobs refuse to start meanwhile; the clients retry after it.
+    cat_error: bool,
+    cat_error_logged: Option<Instant>,
     next_watchdog: Instant,
     /// Last status message sent: one is resent every REFRESH even without a change, so the
     /// clients' link counters (stats) stay current while the amp sits idle.
@@ -235,8 +239,16 @@ const SCREEN_CHARS: usize = 160;
 /// After the amp comes online it may leave OPERATE while its CAT link to the radio settles
 /// ("CAT ERROR" at power-on): logged, not treated as a trip, for this long.
 const STARTUP_GRACE: Duration = Duration::from_secs(30);
+/// While the amp shows CAT ERROR, its screen is read for this long after each sighting, so the
+/// clients learn when it clears (even with followTuneLedInStandby off).
+const CAT_ERROR_WATCH_MS: u64 = 3000;
 /// The same warning isn't logged again within this time (an SWR warning can flicker each poll).
 const WARN_LOG_QUIET: Duration = Duration::from_secs(10);
+
+/// LCD text (`lcd_text`) of the normal screen: it has the mode line ("Standby" / "Operate").
+fn is_home_text(text: &str) -> bool {
+    text.split(" / ").map(str::trim).any(|r| r.eq_ignore_ascii_case("standby") || r.eq_ignore_ascii_case("operate"))
+}
 
 /// The message on the amp's normal screen, from LCD text (`lcd_text`): the runs above the mode
 /// line ("Standby" / "Operate"), less the usual title ("EXPERT 1.3K-FA / Solid State / Fully
@@ -305,6 +317,8 @@ impl Amp {
             tune_led: None,
             lcd_until: None,
             lcd_at: None,
+            cat_error: false,
+            cat_error_logged: None,
             next_watchdog: Instant::now(),
             last_broadcast: Instant::now(),
             write_fail_run: None,
@@ -790,7 +804,21 @@ impl Amp {
             "error": "OPERATE refused: the amp stayed in STANDBY (check its front panel)" }));
     }
 
+    fn set_cat_error(&mut self, on: bool) {
+        if self.cat_error == on {
+            return;
+        }
+        self.cat_error = on;
+        // A CAT link that comes and goes would log every few seconds: once per WARN_LOG_QUIET.
+        if self.cat_error_logged.is_none_or(|t| t.elapsed() > WARN_LOG_QUIET) {
+            self.cat_error_logged = Some(Instant::now());
+            log!("{}", if on { "the amp shows CAT ERROR (settings jobs wait until it clears)" } else { "CAT ERROR cleared" });
+        }
+        self.broadcast_status();
+    }
+
     fn set_offline(&mut self) {
+        self.cat_error = false;
         if self.online {
             if self.trip_until.is_some() {
                 self.switched_off();
@@ -917,6 +945,12 @@ impl Amp {
                 *self.stats.lcd_frames.get_or_insert(0) += 1;
                 self.lcd_menu = Some(menu);
                 self.trip_screen(tune_led, &text);
+                if screen_message(&text).contains("CAT ERROR") {
+                    self.set_cat_error(true);
+                    self.watch_lcd(CAT_ERROR_WATCH_MS);
+                } else if is_home_text(&text) {
+                    self.set_cat_error(false);
+                }
                 if tune_led {
                     self.watch_lcd(5000); // keep watching while armed or tuning
                 }
@@ -1085,6 +1119,8 @@ impl Amp {
             "tempUnitSetting": self.cfg_temp_unit(),
             "stats": self.stats,
             "tuneLed": self.tune_led,
+            // The amp shows CAT ERROR: settings jobs wait until it clears.
+            "catError": self.cat_error,
             "alarmEvent": self.shown_alarm_event(),
             "server": self.host.about,
             // Firmware, series and IP address from SYSTEM INFO, once a settings job has read it.
@@ -1291,8 +1327,22 @@ impl Amp {
         };
         let mut fw = self.menu_firmware.take().filter(|(m, _)| *m == model).map(|(_, f)| f);
         let started = Instant::now();
-        let mut v = crate::menu::jobs::run(AmpDev { amp: self, frame: Vec::new(), keys: 0 }, &req, &mut fw, progress);
+        let mut dev = AmpDev { amp: self, frame: Vec::new(), keys: 0 };
+        dev.drain();
+        let mut v = crate::menu::jobs::run(&mut dev, &req, &mut fw, progress);
+        let last = std::mem::take(&mut dev.frame);
+        drop(dev);
         self.menu_firmware = fw.map(|f| (model, f));
+        if v["ok"] != true && !last.is_empty() {
+            // What the amp showed when the job stopped, for the log.
+            let rows: Vec<String> = crate::menu::screen::rows(&last).iter().map(|r| r.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|r| !r.is_empty()).collect();
+            log!("settings: the amp showed: {}", rows.join(" / "));
+        }
+        if v["kind"] == "caterror" {
+            // Watch the screen until the error clears, so the clients can read again by themselves.
+            self.set_cat_error(true);
+            self.watch_lcd(CAT_ERROR_WATCH_MS);
+        }
         log!(
             "settings: {} in {:.1} s{}",
             if v["ok"] == true { "done" } else { "stopped" },
@@ -1310,6 +1360,20 @@ impl Amp {
         self.schedule_poll(Some(0));
         self.broadcast_status();
         v
+    }
+}
+
+/// How long a key may take to show on the LCD before "the screen did not change" is believed.
+const KEY_REDRAW_MS: u64 = 1000;
+
+/// The key showed on the LCD. On the home screen the live values (power, SWR, temperature) change
+/// by themselves, so only leaving it counts; elsewhere any change (page, highlight, value) does.
+fn screen_changed(before: &[u8], after: &[u8]) -> bool {
+    use crate::menu::screen::title;
+    if title(before) == "HOME" {
+        title(after) != "HOME"
+    } else {
+        before != after
     }
 }
 
@@ -1354,9 +1418,37 @@ impl AmpDev<'_> {
         Ok(None)
     }
 
+    /// Throw away what the amp is still sending: until nothing has come for 60 ms (at most 600 ms).
+    /// Before a job, an LCD frame asked for by the TUNE LED watch can still be on its way. Taken as
+    /// the reply to the job's own request, it put every screen one step behind ("CAT showed HOME,
+    /// not the CAT report"; "expected SYSTEM INFO, got CAT SETTING REPORT").
+    fn drain(&mut self) {
+        let start = Instant::now();
+        let mut last = start;
+        let mut buf = [0u8; 1024];
+        while last.elapsed() < Duration::from_millis(60) && start.elapsed() < Duration::from_millis(600) {
+            let Some(port) = self.amp.port.as_mut() else { return };
+            match port.read(&mut buf) {
+                Ok(n) if n > 0 => {
+                    self.amp.stats.rx_bytes += n as u64;
+                    last = Instant::now();
+                }
+                Ok(_) => std::thread::sleep(Duration::from_millis(5)),
+                Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {}
+                Err(_) => return,
+            }
+        }
+        self.amp.parser = Parser::default();
+    }
+
     fn poll(&mut self) -> crate::menu::Result<Vec<u8>> {
         let t = self.amp.cfg.response_timeout_ms.max(300);
-        for _ in 0..4 {
+        for i in 0..4 {
+            if i > 0 {
+                // The last request timed out: its frame may still come, and would then be taken
+                // as the answer to this one (every screen one step behind).
+                self.drain();
+            }
             if !self.amp.write(&protocol::packet(protocol::RCU_ON)) {
                 return Err(crate::menu::MenuError::Abort("serial write failed".into()));
             }
@@ -1388,6 +1480,7 @@ impl crate::menu::Device for AmpDev<'_> {
         if !crate::menu::keys::ALLOWED.contains(&key) {
             return Err(crate::menu::MenuError::Abort(format!("key {key:#04x} refused")));
         }
+        let before = std::mem::take(&mut self.frame);
         if !self.amp.write(&protocol::packet(key)) {
             return Err(crate::menu::MenuError::Abort("serial write failed".into()));
         }
@@ -1397,7 +1490,17 @@ impl crate::menu::Device for AmpDev<'_> {
         if ack.is_none() {
             *self.amp.stats.no_ack.get_or_insert(0) += 1;
         }
-        self.settle()
+        let mut f = self.settle()?;
+        // The amp ACKs a key when it arrives and acts on it later; right after power-on the screen
+        // was seen to change only after two steady frames of the old one. So when nothing seems to
+        // have changed, look again for a while before taking that as the answer. The key is never
+        // sent again: a late first press would then act twice.
+        let until = Instant::now() + Duration::from_millis(KEY_REDRAW_MS);
+        while !before.is_empty() && !screen_changed(&before, &f) && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(50));
+            f = self.settle()?;
+        }
+        Ok(f)
     }
 
     fn screen(&mut self) -> crate::menu::Result<Vec<u8>> {
@@ -1853,6 +1956,17 @@ mod lab_tests {
         rx: BufReader<ChildStdout>,
         out: VecDeque<u8>,
         inbuf: Vec<u8>,
+        /// Fault injection, as seen on the real amp:
+        /// the screen from before the next key arrives after its ACK (a reply still on its way);
+        stale_next: bool,
+        /// the next key shows on the LCD only after this many more frames (slow redraw);
+        slow_next: u32,
+        lag: (u32, Vec<u8>),
+        /// the home screen shows CAT ERROR;
+        cat_err: bool,
+        /// CAT ERROR appears after this many keys: the amp drops to its home screen.
+        kick_at: Option<u32>,
+        keys: u32,
     }
     static LAB: Mutex<Option<Lab>> = Mutex::new(None);
 
@@ -1880,15 +1994,41 @@ mod lab_tests {
             match code {
                 protocol::STATUS => self.out.extend(Self::status()),
                 protocol::RCU_ON => {
-                    let mut f = self.call("s");
+                    let mut f = if self.lag.0 > 0 {
+                        self.lag.0 -= 1;
+                        self.lag.1.clone()
+                    } else {
+                        self.call("s")
+                    };
                     if crate::menu::screen::rows(&f).concat().contains("STORING DATA") {
                         f = self.call("a"); // the lab has no timers: finish the save now
+                    }
+                    if self.cat_err && crate::menu::screen::title(&f) == "HOME" {
+                        // As the firmware draws it: rows 1-3 cleared, the message on row 2.
+                        for r in 1..4 {
+                            let text = if r == 2 { " CAT ERROR" } else { "" };
+                            for c in 0..40 {
+                                f[9 + r * 40 + c] = text.as_bytes().get(c).map_or(0, |b| b - 32);
+                            }
+                        }
                     }
                     self.out.extend(f);
                 }
                 k => {
+                    let old = self.call("s");
                     self.call(&format!("p {k:02x}"));
+                    self.keys += 1;
+                    if self.kick_at == Some(self.keys) {
+                        self.call("p 0c"); // back to the home screen (DISPLAY leaves the pages read)
+                        self.cat_err = true;
+                    }
                     self.out.extend([0xaa, 0xaa, 0xaa, 0x01, k, k]);
+                    if std::mem::take(&mut self.stale_next) {
+                        self.out.extend(old.clone());
+                    }
+                    if self.slow_next > 0 {
+                        self.lag = (std::mem::take(&mut self.slow_next), old);
+                    }
                 }
             }
         }
@@ -1980,7 +2120,19 @@ mod lab_tests {
             .spawn()
             .unwrap();
         let (tx, rx) = (child.stdin.take().unwrap(), BufReader::new(child.stdout.take().unwrap()));
-        *LAB.lock().unwrap() = Some(Lab { _child: child, tx, rx, out: VecDeque::new(), inbuf: Vec::new() });
+        *LAB.lock().unwrap() = Some(Lab {
+            _child: child,
+            tx,
+            rx,
+            out: VecDeque::new(),
+            inbuf: Vec::new(),
+            stale_next: false,
+            slow_next: 0,
+            lag: (0, Vec::new()),
+            cat_err: false,
+            kick_at: None,
+            keys: 0,
+        });
 
         let mut cfg = Config::default();
         cfg.serial_port = "LAB".into();
@@ -2029,6 +2181,48 @@ mod lab_tests {
         let again = ask(json!({ "action": "readAll" }));
         assert_eq!(again["scopes"], backup["scopes"]);
         assert_eq!(again["cat"], backup["cat"]);
+
+        let lab = |f: &dyn Fn(&mut Lab)| f(LAB.lock().unwrap().as_mut().unwrap());
+        let cat_error = || serde_json::from_str::<Value>(&out.latest.lock().unwrap()).map(|v| v["catError"] == true).unwrap_or(false);
+        let wait_for = |want: bool| {
+            let t = Instant::now();
+            while cat_error() != want {
+                assert!(t.elapsed() < Duration::from_secs(5), "catError never became {want}");
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        };
+        // A screen from before the key that arrives after its ACK, and a slow redraw: the 21 Dec
+        // failures ("CAT showed HOME, not the CAT report"). The read must still be right.
+        lab(&|l| l.stale_next = true);
+        let r = ask(json!({ "action": "identify", "refresh": true }));
+        assert_eq!(r["ok"], true, "stale frame: {r}");
+        lab(&|l| l.slow_next = 3);
+        let r = ask(json!({ "action": "identify", "refresh": true }));
+        assert_eq!(r["ok"], true, "slow redraw: {r}");
+        lab(&|l| l.slow_next = 2);
+        let r = ask(json!({ "action": "readAll" }));
+        assert_eq!((r["ok"].as_bool(), &r["scopes"]), (Some(true), &backup["scopes"]), "slow redraw: {r}");
+
+        // CAT ERROR on the home screen: refused before any key, and seen in status.
+        lab(&|l| l.cat_err = true);
+        let keys = LAB.lock().unwrap().as_ref().unwrap().keys;
+        let r = ask(json!({ "action": "readAll" }));
+        assert_eq!(r["kind"], "caterror", "{r}");
+        assert!(r["error"].as_str().unwrap().starts_with("Clear the CAT error first"), "{r}");
+        assert_eq!(LAB.lock().unwrap().as_ref().unwrap().keys, keys, "no key while CAT ERROR shows");
+        wait_for(true);
+        lab(&|l| l.cat_err = false);
+        wait_for(false);
+        // CAT ERROR part way through a read: it stops and says why; once cleared the read is right.
+        lab(&|l| l.kick_at = Some(l.keys + 12));
+        let r = ask(json!({ "action": "readAll" }));
+        assert_eq!(r["kind"], "caterror", "{r}");
+        assert!(r["error"].as_str().unwrap().starts_with("CAT ERROR appeared on the amp during the read"), "{r}");
+        wait_for(true);
+        lab(&|l| l.cat_err = false);
+        wait_for(false);
+        let r = ask(json!({ "action": "readAll" }));
+        assert_eq!((r["ok"].as_bool(), &r["scopes"], &r["cat"]), (Some(true), &backup["scopes"], &backup["cat"]), "{r}");
         let _ = h;
     }
 }

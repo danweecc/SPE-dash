@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use super::engine::{Backup, Engine};
 use super::keys::CAT;
 use super::library::Library;
-use super::screen::{rows, title};
+use super::screen::{cat_error, rows, title};
 use super::{Changes, Device, MenuError, Result};
 
 /// Find the firmware on SYSTEM INFO (home -> CAT -> CAT) and its library.
@@ -48,6 +48,56 @@ pub fn identify<D: Device>(dev: &mut D) -> Result<(Library, Vec<String>)> {
         }
     })();
     r
+}
+
+/// Passes keys and frames through, and notes whether any frame showed CAT ERROR, so a job that
+/// stops can say why (the error drops the amp out of its menus to the home screen).
+struct Watch<D: Device> {
+    dev: D,
+    cat: bool,
+}
+
+impl<D: Device> Watch<D> {
+    fn saw(&mut self, f: Result<Vec<u8>>) -> Result<Vec<u8>> {
+        if let Ok(f) = &f {
+            self.cat |= cat_error(f);
+        }
+        f
+    }
+}
+
+impl<D: Device> Device for Watch<D> {
+    fn press(&mut self, key: u8) -> Result<Vec<u8>> {
+        let f = self.dev.press(key);
+        self.saw(f)
+    }
+    fn screen(&mut self) -> Result<Vec<u8>> {
+        let f = self.dev.screen();
+        self.saw(f)
+    }
+    fn after_store(&mut self) -> Result<Vec<u8>> {
+        let f = self.dev.after_store();
+        self.saw(f)
+    }
+}
+
+/// Refusal while the amp shows CAT ERROR: nothing has been pressed yet.
+pub const CAT_ERROR_FIRST: &str = "Clear the CAT error first: the amp shows CAT ERROR (its link to the radio is not working). \
+     Nothing was sent to the amp. The settings are read once the error clears.";
+
+/// A job that stopped after CAT ERROR showed up part way through.
+fn cat_error_during(action: &str, why: &str) -> String {
+    if matches!(action, "identify" | "read" | "readAll") {
+        format!(
+            "CAT ERROR appeared on the amp during the read and sent it back to its home screen ({why}). \
+             Nothing on the amp was changed. The settings are read again once the error clears."
+        )
+    } else {
+        format!(
+            "CAT ERROR appeared on the amp during the change and sent it back to its home screen ({why}). \
+             Clear the CAT error, then read the settings to see what the amp has now."
+        )
+    }
 }
 
 fn err(e: MenuError) -> Value {
@@ -89,8 +139,15 @@ impl Ident {
 
 /// Run one request. `firmware` caches the identified firmware between requests (cleared by
 /// identify with refresh, or when the amp changes).
-pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<Ident>, progress: impl FnMut(&str, usize, usize) + Send + 'static) -> Value {
+pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progress: impl FnMut(&str, usize, usize) + Send + 'static) -> Value {
     let action = req["action"].as_str().unwrap_or("");
+    // CAT ERROR on screen: don't start. When it newly appears it throws the amp out of any menu.
+    let mut dev = Watch { dev, cat: false };
+    match dev.screen() {
+        Ok(f) if cat_error(&f) => return err(MenuError::CatError(CAT_ERROR_FIRST.into())),
+        Err(e) => return err(e),
+        Ok(_) => {}
+    }
     let allow_unlock = req["allowUnlock"].as_bool().unwrap_or(false);
     if action == "identify" && req["refresh"].as_bool().unwrap_or(false) {
         *firmware = None;
@@ -103,6 +160,7 @@ pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<Ident>, pro
                     *firmware = Some(Ident { firmware: lib.firmware.clone(), info: info.into_iter().take(6).collect() });
                     lib
                 }
+                Err(e) if dev.cat => return err(MenuError::CatError(cat_error_during(action, e.msg()))),
                 Err(e) => return err(e),
             }
         }
@@ -155,6 +213,7 @@ pub fn run<D: Device>(mut dev: D, req: &Value, firmware: &mut Option<Ident>, pro
             }
             v
         }
+        Err(x) if e.dev.cat => err(MenuError::CatError(cat_error_during(action, x.msg()))),
         Err(x) => err(x),
     }
 }

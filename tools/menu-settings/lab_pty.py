@@ -4,12 +4,16 @@ Prints the port path, then answers STATUS (a 1.3K in STANDBY), RCU_ON (the lab's
 LAB_KEY_MS and LAB_FRAME_MS delay the key echo and the screen reply, to time a run as on a real amp.
 With LAB_COUNT set, prints a running count of keys and screen reads.
 LAB_CUT_AFTER_KEYS=n simulates a power cut after n menu keys: no replies at all for LAB_CUT_SECS
-(default forever), then the amp comes back at its home screen, as after switching on again."""
+(default forever), then the amp comes back at its home screen, as after switching on again.
+LAB_SLOW_FRAMES=n: after each key the next n screen reads still show the screen from before it (the
+real amp acts on a key after its ACK, slowly right after power-on).
+LAB_CAT_ERROR_FILE=path: while that file exists the amp has a CAT error. When it appears the amp
+drops out of any menu to its home screen (as the firmware does), and the home screen shows CAT ERROR."""
 import os
 import re, pty, sys, time, tty
 
 from lab import LabDevice
-from screen import rows
+from screen import rows, title
 
 
 def status(operate=False, bank='A'):
@@ -33,6 +37,10 @@ def main():
     cut_after = int(os.environ.get('LAB_CUT_AFTER_KEYS', 0))
     cut_secs = float(os.environ.get('LAB_CUT_SECS', 1e9))
     cut_at = None
+    slow = int(os.environ.get('LAB_SLOW_FRAMES', 0))
+    lag = (0, None)
+    cat_file = os.environ.get('LAB_CAT_ERROR_FILE')
+    cat_was = False
     while True:
         buf += os.read(master, 256)
         if cut_at is not None:
@@ -55,13 +63,23 @@ def main():
                 break
             code = buf[i + 4]
             buf = buf[i + 5 + n:]
+            cat = bool(cat_file) and os.path.exists(cat_file)
+            if cat and not cat_was and title(dev.screen()) != 'HOME':
+                print('CAT ERROR: back to the home screen', flush=True)
+                dev.press(0x0C)
+                lag = (0, None)
+            cat_was = cat
             if code == 0x90:
                 out = status(operate, bank)
             elif code == 0x0D and n == 1:
                 operate = not operate
                 out = bytes([0xaa, 0xaa, 0xaa, 0x01, code, code])
             elif code == 0x80:
-                f = dev.screen()
+                if lag[0] > 0:
+                    lag = (lag[0] - 1, lag[1])
+                    f = lag[1]
+                else:
+                    f = dev.screen()
                 if 'STORING DATA' in ''.join(rows(f)):
                     # The lab has no timers: show STORING DATA for two reads (as a real amp shows
                     # it for a while), then finish the save.
@@ -71,6 +89,12 @@ def main():
                         storing = 0
                 else:
                     storing = 0
+                if cat and title(f) == 'HOME':
+                    f = bytearray(f)
+                    for r in (1, 2, 3):  # as the firmware draws it: rows 1-3 cleared, the message on row 2
+                        text = ' CAT ERROR' if r == 2 else ''
+                        for c in range(40):
+                            f[9 + r * 40 + c] = ord(text[c]) - 32 if c < len(text) else 0
                 out = bytes(f)
                 frames += 1
                 time.sleep(frame_s)
@@ -79,7 +103,10 @@ def main():
                     print(f'power cut after {keys} keys', flush=True)
                     cut_at = time.time()
                     continue
+                before = dev.screen()
                 dev.press(code)
+                if slow:
+                    lag = (slow, before)
                 # The lab's home screen has no status rows: take the bank from the bank page.
                 found = re.findall(r'\[\*\] BNK ([AB])', ' '.join(rows(dev.screen())))
                 if len(found) == 1:
