@@ -3205,7 +3205,7 @@ dependencies = [
 
 [[package]]
 name = "spe-core"
-version = "0.5.4"
+version = "0.5.5"
 dependencies = [
  "indexmap",
  "libloading",
@@ -3217,7 +3217,7 @@ dependencies = [
 
 [[package]]
 name = "spe-dash"
-version = "0.5.4"
+version = "0.5.5"
 dependencies = [
  "chrono",
  "eframe",

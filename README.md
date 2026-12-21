@@ -36,6 +36,14 @@ spe-server detects and supports it too, also tested against a simulator only.
 > other keys.
 
 > [!NOTE]
+> **USB ID mode (new in 0.5.5, Windows).** If your amp's USB chip runs in *USB ID* mode (the way
+> SPE's `Term_…_USB` programs use it), Windows makes no COM port for it. The server and the app's
+> local mode now find it anyway: it appears in the port menu by its serial number, for example
+> *A6008XYZ (SPE EXPERT, USB ID)*. USB ID mode is switched on by unticking **Load VCP** for the
+> amp's *USB Serial Converter* in Device Manager. Only one program can use the amp this way, so a
+> splitter such as VSPE can't share it. See [USB ID mode](docs/MANUAL.md#usb-id-mode-ftdi-d2xx-windows).
+
+> [!NOTE]
 > **Temperature in °C or °F.** The amp can show °C or °F (its SET menu), but its status doesn't
 > say which. The server guesses from the first reading after the amp comes on: **below 58 is °C,
 > 58 or more is °F**. If it guesses wrong, pick °C or °F under *MENU → TEMP* on the page
@@ -113,7 +121,11 @@ The footer says **local mode** when the app is talking to the port itself.
 - Light, dark or follow-the-system theme, and a compact layout for a small corner window.
   The app adds a **SMALL** view (about half of COMPACT's height, for a strip at the screen edge)
   and an app size setting (MENU → SIZE, 50% to 200%).
-- Serial port picked from a menu in the page; the choice is saved on the server.
+- Serial port picked from a menu in the page; the choice is saved on the server. On Windows an
+  amp in **USB ID mode** (no COM port) is listed by its serial number and opened through FTDI's
+  driver.
+- Clear link status: **ONLINE**, **AMP OFF** (port fine, amp switched off; the readings are left
+  empty) or **NO RESPONSE** (port missing or held by another program; hover for the reason).
 - Installers for Windows, macOS, Linux PCs and Raspberry Pi. The server is one ~2 MB program
   with the web page built in, and nothing else to install.
 
@@ -147,6 +159,7 @@ Download the installers from the [Releases](../../releases) page. There are two 
 2. Open `http://<that computer's IP>:8080` in a browser, or install the **app** and enter the
    same address under **MENU → SERVER**.
 3. If the dashboard shows the wrong port, pick the amp's port from the menu next to *ONLINE*.
+   An amp in USB ID mode is listed by its serial number, after the COM ports.
 
 **App only, local mode** (one dashboard, on the computer wired to the amp):
 

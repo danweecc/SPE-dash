@@ -97,6 +97,26 @@ menu after the COM ports, by its serial number and labelled *USB ID*, for exampl
 `config.json`, write it as `FTDI:` plus the serial number, for example `--serial FTDI:A6008XYZ`
 or `"serialPort": "FTDI:A6008XYZ"`.
 
+**Is my amp in USB ID mode?** Open Device Manager. If the amp shows up under *Ports (COM & LPT)*
+as *USB Serial Port (COMx)*, it isn't: use that COM port. If there is no COM port for it, but
+*Universal Serial Bus controllers* lists a *USB Serial Converter* that comes and goes with the
+amp's USB cable, it is.
+
+**Turning USB ID mode on or off.** USB ID mode is a Windows driver setting, not an amp setting:
+
+1. Open **Device Manager** (right-click the Start button).
+2. Open **Universal Serial Bus controllers** and double-click the amp's **USB Serial Converter**
+   (if there are several, it is the one that disappears when you unplug the amp's USB cable).
+3. On the **Advanced** tab, untick **Load VCP** to turn USB ID mode on (no COM port), or tick it
+   to turn it off (the COM port comes back). Click **OK**.
+4. Unplug the amp's USB cable and plug it back in, so the change takes effect.
+5. In the dashboard's port menu, pick the amp: by its serial number in USB ID mode, or its COM
+   port otherwise.
+
+| Web page (amp switched off) | App: the port menu |
+| --- | --- |
+| ![Amp in USB ID mode, switched off: the port menu shows its serial number](images/web-offline.png) | ![The app's port menu with the amp listed by its USB ID](images/native-usb-id-menu.png) |
+
 - It needs FTDI's Windows driver, which provides `ftd2xx.dll`. Windows normally installs it when
   the amp is first plugged in. Without it, no `FTDI:` entries appear.
 - A D2XX connection holds the chip, so only one program can use the amp at a time. A splitter
@@ -425,7 +445,7 @@ The pill next to the model name shows the link to the amp:
 
 | Amp off | Port held by another program |
 | --- | --- |
-| ![Amp not responding](images/web-offline.png) | ![Port error](images/web-port-error.png) |
+| ![AMP OFF: the readings are left empty](images/web-offline.png) | ![NO RESPONSE: the port can't be opened](images/web-port-error.png) |
 
 ## 8. Themes and compact view
 
