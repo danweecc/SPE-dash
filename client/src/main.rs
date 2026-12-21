@@ -13,6 +13,8 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod amp_settings;
+#[cfg(target_os = "macos")]
+mod macwin;
 mod onscreen;
 mod net;
 mod parent;
@@ -166,6 +168,10 @@ struct Dims {
     radius: u8,
 }
 
+/// Smallest window size (points). It must be lower than the SMALL view (139 high): macOS applies
+/// it only while the user drags an edge, so a higher one makes the window jump taller then.
+const MIN_SIZE: Vec2 = Vec2::new(300.0, 100.0);
+
 const FULL: Dims = Dims {
     font: 15.0, small: 11.0, label: 12.0, val: 18.0, big: 30.0, tile: 20.0,
     main_h: 58.0, btn_h: 44.0, hdr_btn_h: 28.0, bar: 14.0, big_bar: 26.0, gap: 12.0, pad: 12.0, radius: 9,
@@ -247,6 +253,14 @@ struct App {
     info_note: String,
     /// The window was checked to be fully on screen (done once, when it opens).
     fitted: bool,
+    /// Mac: the window's drawing layer was set to keep its picture in place during a resize.
+    #[cfg(target_os = "macos")]
+    layer_pinned: bool,
+    /// Window size (points) seen last frame, and the size the app last asked for.
+    last_size: Vec2,
+    asked_size: Option<Vec2>,
+    /// When the user last changed the window's size by dragging an edge.
+    user_resized: Option<Instant>,
     /// MENU drop-down was open last frame (the MENU button is lit while it is).
     menu_open: bool,
     /// App size the window's size was last matched to (see `rescale`); None until it is applied.
@@ -317,6 +331,11 @@ impl App {
             close_held: None,
             info_note: String::new(),
             fitted: false,
+            #[cfg(target_os = "macos")]
+            layer_pinned: false,
+            last_size: Vec2::ZERO,
+            asked_size: None,
+            user_resized: None,
             menu_open: false,
             scale_seen: None,
             width_pts: 0.0,
@@ -654,7 +673,7 @@ impl App {
         }
         self.scale_seen = Some(z);
         // The smallest window size is in points too: send it again in the new size.
-        ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(Vec2::new(300.0, 200.0)));
+        ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(MIN_SIZE));
         // Same width in points as before the change, so a new width on screen.
         Some(self.width_pts)
     }
@@ -1029,6 +1048,10 @@ impl eframe::App for App {
         // A saved position can be off screen after a monitor was unplugged: move it back.
         if !self.fitted {
             self.fitted = onscreen::fit(ctx);
+        }
+        #[cfg(target_os = "macos")]
+        if !self.layer_pinned {
+            self.layer_pinned = macwin::pin_layer(_frame);
         }
         let new_w = self.rescale(ctx);
         self.amp_settings.win = self.prefs.settings_win;
@@ -1656,8 +1679,30 @@ impl eframe::App for App {
             (i.screen_rect(), v.maximized.unwrap_or(false) || v.fullscreen.unwrap_or(false), v.monitor_size)
         });
         let want = monitor.map_or(want, |m| want.min(m.y - 60.0));
-        if !maxed && body_h > 0.0 && (new_w.is_some() || (cur.height() - want).abs() > 1.0) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(Vec2::new(new_w.unwrap_or(cur.width()), want)));
+        // While the user drags an edge, leave the height alone: setting it then fights the drag,
+        // and on the Mac the window shows stretched or squashed pictures until it settles. The
+        // height is fitted once the size has stopped changing for a moment.
+        let size = cur.size();
+        if (size - self.last_size).length() > 0.5 {
+            let ours = self.asked_size.is_some_and(|a| (a - size).length() < 1.5);
+            if !ours && self.last_size != Vec2::ZERO && new_w.is_none() {
+                self.user_resized = Some(Instant::now());
+            }
+            self.last_size = size;
+        }
+        // Mac: holding the mouse still mid-drag is still a drag.
+        #[cfg(target_os = "macos")]
+        if macwin::live_resize(_frame) {
+            self.user_resized = Some(Instant::now());
+        }
+        let dragging = self.user_resized.is_some_and(|t| t.elapsed() < Duration::from_millis(400));
+        if dragging {
+            ctx.request_repaint_after(Duration::from_millis(100));
+        }
+        if !maxed && body_h > 0.0 && (new_w.is_some() || (!dragging && (cur.height() - want).abs() > 1.0)) {
+            let to = Vec2::new(new_w.unwrap_or(cur.width()), want);
+            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(to));
+            self.asked_size = Some(to);
         }
 
         if self.confirm_off {
@@ -1753,7 +1798,7 @@ fn main() -> eframe::Result {
         .with_title("SPE Expert Dashboard")
         .with_app_id("spe-dash")
         .with_inner_size([440.0, 560.0])
-        .with_min_inner_size([300.0, 200.0]);
+        .with_min_inner_size(MIN_SIZE);
     if let Some(i) = icon {
         vp = vp.with_icon(Arc::new(i));
     }
