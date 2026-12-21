@@ -94,7 +94,7 @@
       ['Power levels', lv],
       ['Antennas', p && p.antennas],
       ['Temperature', p ? `warning ${p.tempWarn}${u}, hot ${p.tempHot}${u}` : null],
-      ['Now', st ? `input ${st.input} · bank ${st.bank} · ${st.band} · ant ${st.txAntenna}` : null],
+      ['Now', st && m.online ? `input ${st.input} · bank ${st.bank} · ${st.band} · ant ${st.txAntenna}` : null],
       ['Serial port', m.serialPort ? `${m.serialPort}${m.baud ? ` @ ${m.baud} baud` : ''}` : null],
       ['Protocol', m.protocol],
       ['Link', `${x.frames || 0} status replies · ${x.badFrames || 0} bad · ${x.missed || 0} missed`],
@@ -252,6 +252,18 @@
     }
     $('i-level').textContent = st.levelText;
     $('i-bank').textContent = st.bank === 'x' ? '—' : st.bank;
+    // The amp is off (or silent): the last readings are stale, so show none. The last STATUS
+    // still sets the model and the meter scales.
+    if (!live) {
+      for (const id of ['v-power', 'v-swrAnt', 'v-swrAtu', 'v-voltage', 'v-current', 'v-temp',
+        'i-band', 'i-input', 'i-ant', 'i-atu', 'i-level', 'i-bank']) $(id).textContent = '—';
+      for (const id of ['b-power', 'b-swrAnt', 'b-swrAtu', 'b-voltage', 'b-current', 'b-temp']) setBar(id, 0);
+      cls($('b-temp'), { hi: false, bad: false });
+      for (const k of ['swrAnt', 'swrAtu']) cls($('b-' + k), { hi: false, bad: false });
+      peak = 0; updatePeak();
+      op.textContent = '—';
+      tx.textContent = '—';
+    }
 
     audioCues(live, st);
     alarmCue(m.alarmEvent);

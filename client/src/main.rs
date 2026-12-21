@@ -688,7 +688,7 @@ impl App {
             ("Temperature", pr["tempWarn"].as_u64().map(|w| format!("warning {w}{u}, hot {}{u}", pr["tempHot"]))),
             (
                 "Now",
-                st.is_object().then(|| format!("input {} · bank {} · {} · ant {}", st["input"], vstr(&st["bank"]), vstr(&st["band"]), st["txAntenna"])),
+                (st.is_object() && m["online"] == true).then(|| format!("input {} · bank {} · {} · ant {}", st["input"], vstr(&st["bank"]), vstr(&st["band"]), st["txAntenna"])),
             ),
             (
                 "Serial port",
@@ -1092,7 +1092,9 @@ impl eframe::App for App {
             ctx.request_repaint_after(Duration::from_millis(500));
         }
         let st = &msg["status"];
-        let has_st = ws_up && st.is_object();
+        // Readings (power, SWR, V, I, temperature, band, input…) only while the amp answers: the
+        // last STATUS is kept for the model and scales, but its values are stale once it's off.
+        let has_st = ws_up && msg["online"] == true && st.is_object();
         let port_open = ws_up && msg["portOpen"] == true;
         let live = ws_up && msg["online"] == true && st.is_object();
         let serial = vstr(&msg["serialPort"]);
@@ -1295,8 +1297,6 @@ impl eframe::App for App {
                     let operate = st["operate"] == true;
                     let (t, fg, bg) = if !has_st {
                         ("—", p.dim, p.panel2)
-                    } else if !live {
-                        (if operate { "OPERATE" } else { "STANDBY" }, p.dim, p.panel2)
                     } else if tune != TuneView::Idle {
                         // Third state: a TUNE from this window, armed or searching (blinks amber).
                         let ms = chrono::Local::now().timestamp_subsec_millis();
@@ -1319,7 +1319,7 @@ impl eframe::App for App {
                         }
                     }
                     let tx = live && st["tx"] == true;
-                    chip(ui, if st["tx"] == true { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
+                    chip(ui, if !live { "—" } else if tx { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
                         if tx { p.red } else { p.panel2 }, d.font, if compact { 0.0 } else { 50.0 }, hb, false);
                 });
                 if compact {
