@@ -16,6 +16,9 @@ ureq = { version = "2", default-features = false, features = ["json"] }
 rodio = { version = "0.19", default-features = false }
 image = { version = "0.25", default-features = false, features = ["png"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# The graphics backends (DirectX 12, Vulkan, OpenGL ES, Metal). eframe 0.33 with default features
+# off no longer turns any on, and the app then stops at start-up ("No wgpu backend feature").
+wgpu = "27"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [
