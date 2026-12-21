@@ -38,7 +38,10 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .pill.off { background: var(--bad-bg); color: var(--red-ink); }
 .pill.idle { background: var(--panel2); color: var(--text); }
 #portSel { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
-  border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+  border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .04em;
+  /* Closed, it shows the start of the label (the short port name): long descriptions mustn't
+     widen the header and wrap it onto another line. */
+  max-width: 150px; text-overflow: ellipsis; }
 button.sound { padding: 6px 12px; font-size: 12px; min-width: 0; white-space: nowrap; }
 button.sound.on { background: var(--ok-bg); border-color: var(--ok-line); color: var(--green-ink); }
 button.sound.locked { background: var(--warn-bg); border-color: var(--warn-line); color: var(--amber-ink); }
