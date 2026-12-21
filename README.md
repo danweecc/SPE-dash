@@ -152,8 +152,8 @@ Download the installers from the [Releases](../../releases) page. There are two 
 
 1. Install only the **app** on the computer connected to the amplifier's USB port.
 2. Open **MENU → SERVER** and press **LOCAL PORT**.
-3. Pick the amp's port (`COM3` or similar on Windows, `/dev/cu.usbserial-…` on a Mac,
-   `/dev/ttyUSB0` on Linux) from the menu at the top. The header turns **ONLINE**.
+3. Pick the amp's port (`COM3` or similar on Windows, `usbserial-…` on a Mac, `ttyUSB0` on
+   Linux) from the menu at the top. The header turns **ONLINE**.
 
 Or start it with the port on the command line, for example `SPE-Dash.exe --local=COM3`. The app
 remembers the mode and the port. Only one program can open a serial port, so either close the

@@ -1203,7 +1203,9 @@ impl eframe::App for App {
                     // serial port selector (list refreshed whenever it is opened)
                                         let mut pick = None;
                     let cb = egui::ComboBox::from_id_salt("port")
-                        .selected_text(RichText::new(&serial_shown).size(d.small + 1.0))
+                        // Short ("COM3", "ttyUSB0", the USB ID serial) so the header doesn't wrap;
+                        // the open list has the descriptions.
+                        .selected_text(RichText::new(spe_core::ports::short_name(&serial)).size(d.small + 1.0))
                         .width(if compact { 70.0 } else { 110.0 })
                         .show_ui(ui, |ui| {
                             if ports.is_empty() {

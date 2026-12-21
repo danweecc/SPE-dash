@@ -11,6 +11,17 @@ pub struct PortInfo {
     pub present: bool,
 }
 
+/// A port's name as the dashboards show it, kept short for the header: "COM3",
+/// "ttyUSB0" (Linux, no "/dev/"), "usbserial-A6008XYZ" (macOS call-out device, no "/dev/cu."),
+/// and an FTDI D2XX (USB ID) port by its serial number.
+pub fn short_name(path: &str) -> &str {
+    if let Some(s) = d2xx::serial_of(path) {
+        return s;
+    }
+    let p = path.strip_prefix("/dev/").unwrap_or(path);
+    p.strip_prefix("cu.").filter(|r| !r.is_empty()).unwrap_or(p)
+}
+
 /// Port list sorted like the Node server's (COM2 before COM10), then the FTDI D2XX chips that
 /// have no COM port (amps in USB ID mode), with the configured port added when it isn't present.
 pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>, current: Option<&str>) -> Vec<PortInfo> {
@@ -21,17 +32,28 @@ pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>
             _ => None,
         })
         .collect();
+    // macOS lists each port twice: /dev/tty.X (waits for a carrier) and /dev/cu.X (doesn't, and
+    // is the one to use). Only the cu. one is offered.
+    let names: Vec<String> = ports.iter().map(|p| p.port_name.clone()).collect();
     let mut list: Vec<PortInfo> = ports
         .into_iter()
+        .filter(|p| !p.port_name.strip_prefix("/dev/tty.").is_some_and(|x| names.contains(&format!("/dev/cu.{x}"))))
         .map(|p| {
-            let label = match &p.port_type {
-                serialport::SerialPortType::UsbPort(u) => match (&u.product, &u.manufacturer) {
-                    (Some(prod), _) if prod.contains(&p.port_name) => prod.clone(),
-                    (Some(prod), _) => format!("{prod} ({})", p.port_name),
-                    (None, Some(m)) => format!("{} · {m}", p.port_name),
-                    (None, None) => p.port_name.clone(),
-                },
-                _ => p.port_name.clone(),
+            // The short name first (it's what the closed menu shows), then what the USB device
+            // calls itself, without a repeat of the port name ("USB Serial Port (COM3)").
+            let name = short_name(&p.port_name).to_string();
+            let what = match &p.port_type {
+                serialport::SerialPortType::UsbPort(u) => u
+                    .product
+                    .as_deref()
+                    .map(|prod| prod.replace(&format!(" ({})", p.port_name), "").replace(&p.port_name, "").trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .or_else(|| u.manufacturer.clone()),
+                _ => None,
+            };
+            let label = match what {
+                Some(w) => format!("{name} ({w})"),
+                None => name,
             };
             PortInfo { path: p.port_name, label, present: true }
         })
@@ -52,7 +74,7 @@ pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>
     if let Some(c) = current {
         if !list.iter().chain(&usb_id).any(|p| p.path.eq_ignore_ascii_case(c)) {
             // D2XX hides the serial number of an open chip, so ours (when open) isn't listed.
-            let shown = d2xx::display(c);
+            let shown = short_name(c);
             let label = if d2xx::serial_of(c).is_some() && d2xx.iter().any(|d| d.open && d.serial.is_empty()) {
                 format!("{shown} (USB ID, in use)")
             } else {
@@ -118,6 +140,59 @@ mod tests {
         // B111 has a COM port (COM10): listed once, as the COM port.
         assert_eq!(paths(&l), ["COM2", "COM10", "FTDI:A6008XYZ"]);
         assert_eq!(l[2].label, "A6008XYZ (SPE EXPERT, USB ID)");
+    }
+
+    fn plain(name: &str) -> SerialPortInfo {
+        SerialPortInfo { port_name: name.into(), port_type: SerialPortType::Unknown }
+    }
+
+    fn usb_named(name: &str, product: Option<&str>, maker: Option<&str>) -> SerialPortInfo {
+        SerialPortInfo {
+            port_name: name.into(),
+            port_type: SerialPortType::UsbPort(UsbPortInfo {
+                vid: 0x0403,
+                pid: 0x6001,
+                serial_number: None,
+                manufacturer: maker.map(Into::into),
+                product: product.map(Into::into),
+            }),
+        }
+    }
+
+    #[test]
+    fn short_names_and_labels() {
+        assert_eq!(short_name("COM3"), "COM3");
+        assert_eq!(short_name("/dev/ttyUSB0"), "ttyUSB0");
+        assert_eq!(short_name("/dev/ttyACM0"), "ttyACM0");
+        assert_eq!(short_name("/dev/cu.usbserial-A6008XYZ"), "usbserial-A6008XYZ");
+        assert_eq!(short_name("FTDI:A6008XYZ"), "A6008XYZ");
+        let l = port_list(
+            vec![
+                usb_named("COM3", Some("USB Serial Port (COM3)"), Some("FTDI")),
+                usb_named("/dev/ttyUSB0", Some("FT232R USB UART"), Some("FTDI")),
+                usb_named("/dev/ttyACM0", None, Some("Arduino")),
+                plain("/dev/ttyAMA0"),
+            ],
+            vec![],
+            None,
+        );
+        let labels: Vec<&str> = l.iter().map(|p| p.label.as_str()).collect();
+        assert_eq!(labels, ["ttyACM0 (Arduino)", "ttyAMA0", "ttyUSB0 (FT232R USB UART)", "COM3 (USB Serial Port)"]);
+    }
+
+    #[test]
+    fn mac_lists_the_call_out_device_once() {
+        let l = port_list(
+            vec![
+                usb_named("/dev/tty.usbserial-A6008XYZ", Some("FT232R USB UART"), None),
+                usb_named("/dev/cu.usbserial-A6008XYZ", Some("FT232R USB UART"), None),
+                plain("/dev/tty.Bluetooth-Incoming-Port"),
+            ],
+            vec![],
+            Some("/dev/tty.usbserial-A6008XYZ"),
+        );
+        // A configured tty. port that is hidden is still shown as what's set, but as present.
+        assert_eq!(paths(&l), ["/dev/cu.usbserial-A6008XYZ", "/dev/tty.Bluetooth-Incoming-Port", "/dev/tty.usbserial-A6008XYZ"]);
     }
 
     #[test]

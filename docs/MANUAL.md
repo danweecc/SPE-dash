@@ -528,8 +528,9 @@ similar). The footer shows the port and **local mode**.*
    ![MENU, SERVER tab, LOCAL PORT selected](images/native-local-menu.png)
 
 4. Click outside the menu to close it, then pick the amp's port from the port menu at the top,
-   next to the status pill. The list refreshes each time you open it. On a Mac, pick the
-   `/dev/cu.…` entry.
+   next to the status pill. The list refreshes each time you open it. Ports are shown by short
+   name: `COM3`, `ttyUSB0` for `/dev/ttyUSB0`, `usbserial-…` for a Mac's `/dev/cu.usbserial-…`
+   (the menu lists only the `cu.` device, not its `tty.` twin), followed by the device's own name.
 5. Within a few seconds the pill turns **ONLINE**. The first time, the app works out the amp's
    model and speed on its own (115200 baud first, then 9600 for an original 1K-FA after about
    12 s without an answer) and remembers it.
@@ -574,7 +575,8 @@ server doesn't need this: its service already has those groups.
 #### Mac and Windows
 
 - **Mac**: no setup is needed. USB serial adapters (FTDI, Silicon Labs) work with the drivers
-  built into macOS. Pick the `/dev/cu.…` port, not `/dev/tty.…`.
+  built into macOS. The port menu lists the `/dev/cu.…` device (shown as `usbserial-…`), not its
+  `/dev/tty.…` twin.
 - **Windows**: pick the amp's COM port. Device Manager → *Ports (COM & LPT)* lists it. The
   speed set there doesn't matter: the app sets it.
 
