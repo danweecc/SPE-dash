@@ -3224,6 +3224,8 @@ dependencies = [
  "image",
  "indexmap",
  "libc",
+ "objc2 0.6.5",
+ "raw-window-handle",
  "rodio",
  "serde",
  "serde_json",

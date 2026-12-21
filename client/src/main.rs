@@ -13,6 +13,8 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod amp_settings;
+#[cfg(target_os = "macos")]
+mod macwin;
 mod onscreen;
 mod net;
 mod parent;
@@ -247,6 +249,14 @@ struct App {
     info_note: String,
     /// The window was checked to be fully on screen (done once, when it opens).
     fitted: bool,
+    /// Mac: the window's drawing layer was set to keep its picture in place during a resize.
+    #[cfg(target_os = "macos")]
+    layer_pinned: bool,
+    /// Window size (points) seen last frame, and the size the app last asked for.
+    last_size: Vec2,
+    asked_size: Option<Vec2>,
+    /// When the user last changed the window's size by dragging an edge.
+    user_resized: Option<Instant>,
     /// MENU drop-down was open last frame (the MENU button is lit while it is).
     menu_open: bool,
     /// App size the window's size was last matched to (see `rescale`); None until it is applied.
@@ -317,6 +327,11 @@ impl App {
             close_held: None,
             info_note: String::new(),
             fitted: false,
+            #[cfg(target_os = "macos")]
+            layer_pinned: false,
+            last_size: Vec2::ZERO,
+            asked_size: None,
+            user_resized: None,
             menu_open: false,
             scale_seen: None,
             width_pts: 0.0,
@@ -1030,6 +1045,10 @@ impl eframe::App for App {
         if !self.fitted {
             self.fitted = onscreen::fit(ctx);
         }
+        #[cfg(target_os = "macos")]
+        if !self.layer_pinned {
+            self.layer_pinned = macwin::pin_layer(_frame);
+        }
         let new_w = self.rescale(ctx);
         self.amp_settings.win = self.prefs.settings_win;
         self.amp_settings.show(ctx, &self.net);
@@ -1656,8 +1675,25 @@ impl eframe::App for App {
             (i.screen_rect(), v.maximized.unwrap_or(false) || v.fullscreen.unwrap_or(false), v.monitor_size)
         });
         let want = monitor.map_or(want, |m| want.min(m.y - 60.0));
-        if !maxed && body_h > 0.0 && (new_w.is_some() || (cur.height() - want).abs() > 1.0) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(Vec2::new(new_w.unwrap_or(cur.width()), want)));
+        // While the user drags an edge, leave the height alone: setting it then fights the drag,
+        // and on the Mac the window shows stretched or squashed pictures until it settles. The
+        // height is fitted once the size has stopped changing for a moment.
+        let size = cur.size();
+        if (size - self.last_size).length() > 0.5 {
+            let ours = self.asked_size.is_some_and(|a| (a - size).length() < 1.5);
+            if !ours && self.last_size != Vec2::ZERO && new_w.is_none() {
+                self.user_resized = Some(Instant::now());
+            }
+            self.last_size = size;
+        }
+        let dragging = self.user_resized.is_some_and(|t| t.elapsed() < Duration::from_millis(400));
+        if dragging {
+            ctx.request_repaint_after(Duration::from_millis(100));
+        }
+        if !maxed && body_h > 0.0 && (new_w.is_some() || (!dragging && (cur.height() - want).abs() > 1.0)) {
+            let to = Vec2::new(new_w.unwrap_or(cur.width()), want);
+            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(to));
+            self.asked_size = Some(to);
         }
 
         if self.confirm_off {

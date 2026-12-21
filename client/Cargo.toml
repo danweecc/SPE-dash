@@ -26,6 +26,11 @@ windows-sys = { version = "0.59", features = [
   "Win32_UI_WindowsAndMessaging",
 ] }
 
+# Mac: set the window's Metal layer to keep its picture in place while the window is resized.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+raw-window-handle = "0.6"
+
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
