@@ -123,7 +123,7 @@ impl AmpSettings {
         let pick = |ui: &mut egui::Ui, id: String, val: &mut String, opts: &[String]| {
             // As wide as this list's longest choice, so the two inputs line up column by column.
             let font = egui::TextStyle::Body.resolve(ui.style());
-            let w = opts.iter().chain([&*val]).map(|o| ui.fonts(|f| f.layout_no_wrap(o.clone(), font.clone(), Color32::WHITE).size().x)).fold(0.0f32, f32::max)
+            let w = opts.iter().chain([&*val]).map(|o| ui.fonts_mut(|f| f.layout_no_wrap(o.clone(), font.clone(), Color32::WHITE).size().x)).fold(0.0f32, f32::max)
                 + ui.spacing().icon_width
                 + ui.spacing().button_padding.x * 2.0
                 + 4.0;
@@ -557,7 +557,7 @@ impl AmpSettings {
             .values()
             .flatten()
             .flat_map(|v| v.keys())
-            .map(|k| ui.fonts(|f| f.layout_no_wrap(k.clone(), font.clone(), Color32::WHITE).size().x))
+            .map(|k| ui.fonts_mut(|f| f.layout_no_wrap(k.clone(), font.clone(), Color32::WHITE).size().x))
             .fold(0.0f32, f32::max)
             + 12.0;
         // Lists only as wide as their longest choice on this page set (FAHRENHEIT is the longest on
@@ -571,7 +571,7 @@ impl AmpSettings {
         }
         let list_w = texts
             .into_iter()
-            .map(|o| ui.fonts(|f| f.layout_no_wrap(o, font.clone(), Color32::WHITE).size().x))
+            .map(|o| ui.fonts_mut(|f| f.layout_no_wrap(o, font.clone(), Color32::WHITE).size().x))
             .fold(0.0f32, f32::max)
             + ui.spacing().icon_width
             + ui.spacing().button_padding.x * 2.0

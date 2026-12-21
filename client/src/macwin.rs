@@ -42,3 +42,11 @@ pub fn pin_layer(frame: &eframe::Frame) -> bool {
         found
     }
 }
+
+/// True while the user is dragging an edge of the window, also when the mouse is held still.
+pub fn live_resize(frame: &eframe::Frame) -> bool {
+    let Ok(handle) = frame.window_handle() else { return false };
+    let RawWindowHandle::AppKit(h) = handle.as_raw() else { return false };
+    let view = h.ns_view.as_ptr() as *mut AnyObject;
+    unsafe { msg_send![view, inLiveResize] }
+}
