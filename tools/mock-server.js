@@ -73,7 +73,7 @@ build();
 function frame(st) {
   return {
     type: 'status', lastSeen: Date.now(), online: st.online !== false, portOpen: st.portOpen !== false,
-    portError: st.portError || '', serialPort: portPath(), server: { version: '0.5.5', built: 'demo' },
+    portError: st.portError || '', serialPort: portPath(), server: { version: '0.5.6', built: 'demo' },
     stats: { frames: 1000, missed: 2, badFrames: 0, acks: 10, lastAckMs: 30, rxBytes: 75000 },
     status: st.status, tuneLed: 'tuneLed' in st ? st.tuneLed : null,
   };
