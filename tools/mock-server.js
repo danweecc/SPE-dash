@@ -2,13 +2,15 @@
 // Serves the dashboard from public/ and plays a scripted amp state over the same WebSocket
 // and HTTP API as spe-server, so the web page and the native app (SPE Dash) both work with it.
 //
-//   node tools/mock-server.js [scenario] [--model 10K|13K|15K|15T|20K] [--port 8099]
+//   node tools/mock-server.js [scenario] [--model 10K|13K|15K|15T|20K] [--port 8099] [--usbid]
 //
 // Scenarios: standby, operate, tx, highswr, warning, alarm, offline, closed, tune
 // (tune plays ARMED -> TUNING -> TUNE DONE, restarting for each new connection).
 // Switch while running: GET /mock/<scenario>, or GET /mock/model/<id> for another amp model
 // (the 2K-FA reports bank "x" and three heatsink temperatures; the others one; 10K is the
 // 1K-FA as spe-server reports it: no bank or ATU field, HALF / FULL power).
+// --usbid connects through an amp in USB ID mode (FTDI:A6008XYZ, Windows D2XX) instead of COM3;
+// GET /mock/usbid/on|off switches it while running.
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -22,6 +24,9 @@ const PORT = portArg >= 0 ? Number(args[portArg + 1]) : 8099;
 const modelArg = args.indexOf('--model');
 let model = modelArg >= 0 ? args[modelArg + 1] : '13K';
 let scenario = args.find((a, i) => !a.startsWith('--') && !['--port', '--model'].includes(args[i - 1])) || 'standby';
+let usbId = args.includes('--usbid');
+const SERIAL = 'A6008XYZ';
+const portPath = () => (usbId ? `FTDI:${SERIAL}` : 'COM3');
 const PUBLIC = path.join(__dirname, '..', 'public');
 
 const base = {
@@ -68,7 +73,7 @@ build();
 function frame(st) {
   return {
     type: 'status', lastSeen: Date.now(), online: st.online !== false, portOpen: st.portOpen !== false,
-    portError: st.portError || '', serialPort: 'COM3', server: { version: '0.4.0', built: 'demo' },
+    portError: st.portError || '', serialPort: portPath(), server: { version: '0.5.5', built: 'demo' },
     stats: { frames: 1000, missed: 2, badFrames: 0, acks: 10, lastAckMs: 30, rxBytes: 75000 },
     status: st.status, tuneLed: 'tuneLed' in st ? st.tuneLed : null,
   };
@@ -100,13 +105,24 @@ const server = http.createServer((req, res) => {
     wss.clients.forEach(play);
     return json({ model, scenario });
   }
+  if (url.pathname.startsWith('/mock/usbid/')) {
+    usbId = url.pathname.endsWith('/on');
+    current = frame(STATES[scenario] || STATES.standby);
+    wss.clients.forEach(play);
+    return json({ usbId });
+  }
   if (url.pathname.startsWith('/mock/')) {
     scenario = url.pathname.slice(6);
     wss.clients.forEach(play);
     return json({ scenario });
   }
   if (url.pathname === '/api/status') return json(current);
-  if (url.pathname === '/api/ports') return json({ current: 'COM3', ports: [{ path: 'COM3', label: 'USB Serial Port (COM3)' }] });
+  if (url.pathname === '/api/ports') {
+    const ports = [{ path: 'COM1', label: 'COM1 (Communications Port)', present: true }];
+    if (usbId) ports.push({ path: `FTDI:${SERIAL}`, label: `${SERIAL} (SPE EXPERT, USB ID)`, present: true });
+    else ports.push({ path: 'COM3', label: 'COM3 (USB Serial Port)', present: true });
+    return json({ current: portPath(), ports });
+  }
   if (url.pathname === '/api/port') return json({ ok: true });
   if (url.pathname.startsWith('/api/prefs/') || url.pathname.startsWith('/api/window/')) return req.method === 'GET' ? json({}) : json({ ok: true });
   if (url.pathname.startsWith('/api/cmd/')) return json({ ok: true });
