@@ -6,6 +6,9 @@ use crate::d2xx;
 pub struct PortInfo {
     pub path: String,
     pub label: String,
+    /// False for the configured port when it isn't on this computer now: listed so the
+    /// dashboards can show what is set, but not offered as a choice.
+    pub present: bool,
 }
 
 /// Port list sorted like the Node server's (COM2 before COM10), then the FTDI D2XX chips that
@@ -30,7 +33,7 @@ pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>
                 },
                 _ => p.port_name.clone(),
             };
-            PortInfo { path: p.port_name, label }
+            PortInfo { path: p.port_name, label, present: true }
         })
         .collect();
     // A chip that also has a COM port is listed once, as the COM port (other programs, VSPE
@@ -41,7 +44,7 @@ pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>
         .filter(|d| !com_serials.iter().any(|c| d2xx::same_chip(c, &d.serial)))
         .map(|d| {
             let what = if d.description.is_empty() { "FTDI".to_string() } else { d.description.clone() };
-            PortInfo { path: d2xx::port_name(&d.serial), label: format!("{what} (USB ID {}, D2XX)", d.serial) }
+            PortInfo { path: d2xx::port_name(&d.serial), label: format!("{what} (USB ID {}, D2XX)", d.serial), present: true }
         })
         .collect();
     usb_id.sort_by(|a, b| a.path.cmp(&b.path));
@@ -54,7 +57,9 @@ pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>
             } else {
                 format!("{c} (not present)")
             };
-            current_entry = Some(PortInfo { path: c.into(), label });
+            // Our own open D2XX chip is there, just not listed by D2XX.
+            let present = label.ends_with("in use)");
+            current_entry = Some(PortInfo { path: c.into(), label, present });
         }
     }
     let key = |s: &str| {
@@ -120,11 +125,14 @@ mod tests {
         let l = port_list(vec![usb("COM2", "C222A")], vec![dev("", "", true)], Some("FTDI:A6008XYZ"));
         assert_eq!(paths(&l), ["COM2", "FTDI:A6008XYZ"]);
         assert_eq!(l[1].label, "FTDI:A6008XYZ (D2XX, in use)");
+        assert!(l[1].present);
         let l = port_list(vec![], vec![], Some("FTDI:A6008XYZ"));
         assert_eq!(l[0].label, "FTDI:A6008XYZ (not present)");
+        assert!(!l[0].present);
         let l = port_list(vec![], vec![dev("A6008XYZ", "", false)], Some("FTDI:A6008XYZ"));
-        assert_eq!(l, [PortInfo { path: "FTDI:A6008XYZ".into(), label: "FTDI (USB ID A6008XYZ, D2XX)".into() }]);
+        assert_eq!(l, [PortInfo { path: "FTDI:A6008XYZ".into(), label: "FTDI (USB ID A6008XYZ, D2XX)".into(), present: true }]);
         let l = port_list(vec![usb("COM2", "x")], vec![], Some("COM7"));
         assert_eq!(paths(&l), ["COM2", "COM7"]);
+        assert_eq!((l[0].present, l[1].present), (true, false));
     }
 }

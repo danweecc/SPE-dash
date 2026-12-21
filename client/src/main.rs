@@ -1186,6 +1186,9 @@ impl eframe::App for App {
                         .selected_text(RichText::new(&serial).size(d.small + 1.0))
                         .width(if compact { 70.0 } else { 110.0 })
                         .show_ui(ui, |ui| {
+                            if ports.is_empty() {
+                                ui.add_enabled(false, egui::Label::new("No serial ports or FTDI devices found"));
+                            }
                             for (path, label) in &ports {
                                 if ui.selectable_label(*path == serial, label).clicked() && *path != serial {
                                     pick = Some(path.clone());

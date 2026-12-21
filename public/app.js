@@ -602,10 +602,19 @@
     try {
       const r = await (await fetch('/api/ports', { cache: 'no-store' })).json();
       sel.innerHTML = '';
+      // The configured port, when it isn't on the computer now, is shown but can't be picked.
       for (const p of r.ports) {
         const o = document.createElement('option');
         o.value = p.path;
         o.textContent = p.label && p.label !== p.path ? p.label : p.path;
+        if (p.present === false) o.disabled = true;
+        sel.appendChild(o);
+      }
+      if (!r.ports.some((p) => p.present !== false)) {
+        const o = document.createElement('option');
+        o.value = '';
+        o.textContent = 'No serial ports or FTDI devices found';
+        o.disabled = true;
         sel.appendChild(o);
       }
       sel.value = r.current;

@@ -173,7 +173,7 @@ async fn ports(State(app): State<App>) -> Response {
         Ok(Ok(list)) => {
             let ports: Vec<Value> = list
                 .into_iter()
-                .map(|p| json!({ "path": p.path, "label": p.label }))
+                .map(|p| json!({ "path": p.path, "label": p.label, "present": p.present }))
                 .collect();
             json_resp(StatusCode::OK, &json!({ "current": current, "ports": ports }))
         }
