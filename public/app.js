@@ -29,9 +29,9 @@
     };
   }
 
-  function setConn(ok, text, title = '') {
+  function setConn(ok, text, title = '', cls = '') {
     const c = $('conn');
-    c.className = 'pill ' + (ok ? 'ok' : 'off');
+    c.className = 'pill ' + (cls || (ok ? 'ok' : 'off'));
     c.textContent = text;
     c.title = title;
   }
@@ -139,8 +139,17 @@
     const live = m.online && st;
     powerCue(m);
     linkTrack(m.stats);
-    setConn(live, !m.portOpen ? (m.portError ? `${m.serialPort}: ${m.portError.replace(/^Opening \S+: /, '')}` : `${m.serialPort} CLOSED`)
-      : live ? 'ONLINE' : 'NO RESPONSE', m.portOpen ? linkText(m) : '');
+    // NO RESPONSE: the amp's port or USB chip can't be found or opened (why: on the tooltip).
+    // AMP OFF: the port is fine but the amp doesn't answer, almost always because it's switched
+    // off (its USB chip runs from the cable); not shown as an error.
+    if (!m.portOpen) {
+      setConn(false, 'NO RESPONSE', (m.portError ? `${m.serialPort}: ${m.portError.replace(/^Opening \S+: /, '')}` : `${m.serialPort} is closed`)
+        + (m.portHint ? `\n${m.portHint}` : ''));
+    } else if (live) {
+      setConn(true, 'ONLINE', linkText(m));
+    } else {
+      setConn(false, 'AMP OFF', `No reply from the amp: it's probably switched off. POWER ON turns it on.\n${linkText(m)}`, 'idle');
+    }
     const sel = $('portSel');
     if (document.activeElement !== sel && sel.value !== m.serialPort) {
       if (![...sel.options].some((o) => o.value === m.serialPort)) loadPorts();

@@ -418,9 +418,8 @@ The pill next to the model name shows the link to the amp:
 | Pill | Meaning |
 | --- | --- |
 | **ONLINE** (green) | the amp is answering |
-| **NO RESPONSE** (red) | the port is open but the amp doesn't answer: it's off, or the cable is unplugged. **POWER ON** is enabled |
-| **COM3: Access denied** (red) | the server can't open the port; another program holds it |
-| **COM3 CLOSED** (red) | the port isn't open |
+| **AMP OFF** (grey) | the port is fine but the amp doesn't answer, almost always because it's switched off (its USB chip is powered by the cable). **POWER ON** is enabled |
+| **NO RESPONSE** (red) | the amp's port or USB chip can't be found or opened: unplugged, wrong port, or held by another program. Hover over the pill for the reason (e.g. *COM3: Access denied*) |
 | **NO SERVER** (red) | the client lost the server; it reconnects by itself |
 
 | Amp off | Port held by another program |
@@ -563,8 +562,8 @@ On Windows the same thing shows as *Access is denied*. Either:
 
 On Linux your user must be allowed to open serial ports. USB serial ports usually belong to group
 `dialout` (on Raspberry Pi OS 13 "trixie" some belong to `plugdev`). The default user on
-Raspberry Pi OS is already in both. If the pill shows *Permission denied*, hover over it: the app
-names the port's group and the command to run.
+Raspberry Pi OS is already in both. If the pill shows **NO RESPONSE**, hover over it: for
+*Permission denied* the app names the port's group and the command to run.
 
 ![Permission denied, with the fix shown on hover](images/native-local-permission.png)
 
@@ -842,16 +841,17 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | Problem | What to do |
 | --- | --- |
 | Page blank or "refused to connect" from another computer | use the server's IP address rather than its name (see [section 2](#the-clients)); check the firewall (the Windows installer adds a rule) |
-| Pill shows "COMx: Access denied" | another program holds the port (KTerm, a splitter's background service). Close it, or pick the splitter's port in the port menu |
-| Pill shows "NO RESPONSE" | the amp is off or the USB cable is unplugged; press POWER ON or check the cable. Hover over the pill for link statistics |
-| "NO RESPONSE" through a splitter, but the amp is on | the splitter's connection to the amp runs at the wrong speed: set it to 115200 baud, 8N1 (9600 for a 1K-FA). See [Serial port speed](#serial-port-speed) |
-| "NO RESPONSE", POWER ON works but nothing else | the amp's firmware is older than 15 May 2015 (15_05_15; SPE writes day_month_year, so 19_03_13 is 2013) and may not support the status command (SPE's guide supports it from 15_05_15). Update the firmware with SPE's Term software or through SPE support |
+| Pill shows "NO RESPONSE", hover says "COMx: Access denied" | another program holds the port (KTerm, a splitter's background service). Close it, or pick the splitter's port in the port menu |
+| Pill shows "AMP OFF" | the amp is switched off; press POWER ON. Hover over the pill for link statistics |
+| Pill shows "NO RESPONSE" | the port can't be found or opened. Hover over the pill for the reason: check the USB cable and the port menu |
+| "AMP OFF" through a splitter, but the amp is on | the splitter's connection to the amp runs at the wrong speed: set it to 115200 baud, 8N1 (9600 for a 1K-FA). See [Serial port speed](#serial-port-speed) |
+| "AMP OFF", POWER ON works but nothing else | the amp's firmware is older than 15 May 2015 (15_05_15; SPE writes day_month_year, so 19_03_13 is 2013) and may not support the status command (SPE's guide supports it from 15_05_15). Update the firmware with SPE's Term software or through SPE support |
 | Wrong port selected | open the port menu next to the pill and pick the amp's port |
 | No sound in the browser | click anywhere on the page once, allow autoplay for the address, or use a launcher or the native app ([section 6](#browsers-that-block-sound)) |
 | Port 8080 already in use | another program (or a second copy of the server) uses it; stop it, or set `httpPort` |
-| App in local mode: pill shows "Access is denied" or "Device or resource busy" | another program (the server, KTerm, VSPE) has the port. Close it, or share the port through a splitter. See [Sharing the port](#sharing-the-port) |
-| `FTDI:…` port: "device busy" | another program (SPE's Term, the server or the app in local mode) has the amp open through D2XX. Only one program can use it in USB ID mode. See [USB ID mode](#usb-id-mode-ftdi-d2xx-windows) |
-| App in local mode on Linux: "Permission denied" | add your user to the port's group (hover over the pill for the command, usually `sudo usermod -aG dialout $USER`), then log out and back in |
+| App in local mode: "NO RESPONSE", hover says "Access is denied" or "Device or resource busy" | another program (the server, KTerm, VSPE) has the port. Close it, or share the port through a splitter. See [Sharing the port](#sharing-the-port) |
+| `FTDI:…` port: "NO RESPONSE", hover says "device busy" | another program (SPE's Term, the server or the app in local mode) has the amp open through D2XX. Only one program can use it in USB ID mode. See [USB ID mode](#usb-id-mode-ftdi-d2xx-windows) |
+| App in local mode on Linux: "NO RESPONSE", hover says "Permission denied" | add your user to the port's group (hover over the pill for the command, usually `sudo usermod -aG dialout $USER`), then log out and back in |
 | Need more detail | the server log: `logs/server.log` next to the program, `C:\ProgramData\SPE Dashboard\logs\` (Windows install), or `journalctl -u spe-server` (Linux). In local mode, the app's `local.log` ([section 9](#settings-and-log)) |
 
 ## Building from source

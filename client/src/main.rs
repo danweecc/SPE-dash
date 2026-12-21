@@ -1159,25 +1159,40 @@ impl eframe::App for App {
                     let conn = if !ws_up {
                         if local { "STARTING".to_string() } else if ever_up { "NO SERVER".to_string() } else { "CONNECTING".to_string() }
                     } else if !port_open {
-                        let err = vstr(&msg["portError"]);
-                        if err.is_empty() {
-                            format!("{serial} CLOSED")
-                        } else {
-                            let e = err.strip_prefix("Opening ").and_then(|e| e.split_once(": ").map(|x| x.1)).unwrap_or(&err);
-                            format!("{serial}: {e}")
-                        }
+                        // The amp's port or USB chip can't be found or opened.
+                        "NO RESPONSE".to_string()
                     } else if live {
                         "ONLINE".to_string()
                     } else {
-                        "NO RESPONSE".to_string()
+                        // The port is fine, the amp just doesn't answer: almost always switched
+                        // off (its USB chip runs from the cable). Not shown as an error.
+                        "AMP OFF".to_string()
                     };
-                    let ok = live;
-                    let r = pill(ui, &conn, if ok { p.green_ink } else { p.red_ink }, if ok { p.ok_bg } else { p.bad_bg }, d.small);
-                    if let (true, Some(link)) = (port_open, &link) {
-                        r.on_hover_text(link);
-                    } else if !port_hint.is_empty() {
-                        // Why the port won't open (in use, permissions), when the link can tell.
-                        r.on_hover_text(&port_hint);
+                    let (fg, bg) = if live {
+                        (p.green_ink, p.ok_bg)
+                    } else if ws_up && port_open {
+                        (p.text, p.panel2)
+                    } else {
+                        (p.red_ink, p.bad_bg)
+                    };
+                    let r = pill(ui, &conn, fg, bg, d.small);
+                    if ws_up && !port_open {
+                        // Why: the port's error, and what to do about it when the link can tell.
+                        let err = vstr(&msg["portError"]);
+                        let e = err.strip_prefix("Opening ").and_then(|e| e.split_once(": ").map(|x| x.1)).unwrap_or(&err);
+                        let mut tip = if e.is_empty() { format!("{serial} is closed") } else { format!("{serial}: {e}") };
+                        if !port_hint.is_empty() {
+                            tip += &format!("\n{port_hint}");
+                        }
+                        r.on_hover_text(tip);
+                    } else if ws_up && port_open {
+                        let off = "No reply from the amp: it's probably switched off. POWER ON turns it on.";
+                        match (&link, live) {
+                            (Some(l), true) => { r.on_hover_text(l); }
+                            (Some(l), false) => { r.on_hover_text(format!("{off}\n{l}")); }
+                            (None, false) => { r.on_hover_text(off); }
+                            (None, true) => {}
+                        }
                     }
 
                     // serial port selector (list refreshed whenever it is opened)
