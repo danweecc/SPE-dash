@@ -137,15 +137,24 @@ from the project's Releases page:
 | --- | --- | --- | --- |
 | Windows | `spe-server-setup-<ver>.exe` (needs admin) | scheduled task "SPE Dashboard" (SYSTEM), plus a firewall rule | `C:\ProgramData\SPE Dashboard\config.json`, `logs\` |
 | macOS | `spe-server-<ver>.pkg` | launchd daemon `local.spe-server` | `/Library/Application Support/SPE Dashboard/` |
-| Linux PC | `spe-server_<ver>_amd64.deb` | systemd service `spe-server` (own user, group `dialout`) | `/var/lib/spe-server/`; also `journalctl -u spe-server` |
-| Raspberry Pi (64-bit OS) | `spe-server_<ver>_arm64.deb` | as Linux | as Linux |
+| Linux PC (Intel/AMD) | `spe-server_<ver>_linux-pc_amd64.deb` | systemd service `spe-server` (own user, group `dialout`) | `/var/lib/spe-server/`; also `journalctl -u spe-server` |
+| Raspberry Pi (64-bit OS) | `spe-server_<ver>_raspberry-pi_arm64.deb` | as Linux | as Linux |
+
+**Linux PC or Raspberry Pi?** The file name says which: `linux-pc_amd64` is for ordinary PCs and
+laptops with an Intel or AMD processor; `raspberry-pi_arm64` is for a Raspberry Pi running the
+64-bit Raspberry Pi OS (and other 64-bit ARM Linux boards). Not sure? Run
+`dpkg --print-architecture` on that computer: `amd64` means the Linux PC files, `arm64` the
+Raspberry Pi files. `armhf` means 32-bit Raspberry Pi OS, which isn't supported: install the
+64-bit Raspberry Pi OS (Pi 3, 4, 5 and Zero 2 W). The wrong file stops with *package
+architecture (…) does not match system (…)*, and nothing is installed.
 
 The server starts at boot (before anyone logs in) and restarts itself if it stops.
 
 - **First run**: with exactly one USB serial port present, the server uses it. Otherwise pick
   the port in the dashboard's port menu (it's saved). The Windows installer also asks for the
   serial port and the dashboard port.
-- **Linux**: `sudo apt install ./spe-server_<ver>_arm64.deb` (apt fetches anything missing).
+- **Linux**: `sudo apt install ./spe-server_<ver>_raspberry-pi_arm64.deb` on a Raspberry Pi, or
+  `./spe-server_<ver>_linux-pc_amd64.deb` on a PC (apt fetches anything missing).
   Remove with `sudo apt remove spe-server`; `purge` also deletes the settings. The server runs
   on any Linux.
 - **Mac**: remove the server with `sudo spe-server-uninstall`. The Mac files aren't notarized:
@@ -164,8 +173,9 @@ After editing `config.json` by hand, restart the server:
 - **Browser**: nothing to install. Open `http://<server-ip>:8080`. On the server computer
   itself, `http://localhost:8080` works.
 - **SPE Dash app**: `spe-dash-setup-<ver>.exe` (Windows, no admin needed), `SPE-Dash-<ver>.dmg`
-  (Mac), `spe-dash_<ver>_amd64.deb` / `_arm64.deb` (Linux, needs glibc 2.30 or later: Ubuntu
-  20.04+, Debian 11+, Raspberry Pi OS bullseye or bookworm). After the first start, enter the
+  (Mac), `spe-dash_<ver>_linux-pc_amd64.deb` (Linux PC) or `spe-dash_<ver>_raspberry-pi_arm64.deb`
+  (Raspberry Pi, 64-bit OS). On Linux the app needs glibc 2.30 or later: Ubuntu 20.04+,
+  Debian 11+, Raspberry Pi OS bullseye or bookworm. After the first start, enter the
   server's address under **MENU → SERVER** (see [section 9](#9-the-native-app-spe-dash)). On
   the computer wired to the amp, the app can also run with no server at all: see
   [Local mode](#local-mode-no-server).
@@ -889,7 +899,7 @@ You need Rust from [rustup.rs](https://rustup.rs) for the server and the app.
 | App, Windows | `client\build.cmd` | writes `SPE-Dash.exe` in the project folder |
 | App, Mac | `bash client/build-mac.sh` | needs Apple's command line tools (`xcode-select --install`); creates `~/Applications/SPE Dash.app` |
 | Windows installers | `installers\windows\build-windows.cmd` | needs Rust, the VS C++ tools and Inno Setup 6 |
-| Linux installers | `bash installers/linux/build-linux.sh` | on Ubuntu or WSL; run `setup-build-tools.sh` once. Makes the four .deb files |
+| Linux installers | `bash installers/linux/build-linux.sh` | on Ubuntu or WSL; run `setup-build-tools.sh` once. Makes the four .deb files, named `…_linux-pc_amd64.deb` and `…_raspberry-pi_arm64.deb` |
 | Mac installers | `bash installers/mac/build-mac-installers.sh` | makes the .pkg and the .dmg |
 
 The build scripts keep the build folders outside the project folder, and strip local paths

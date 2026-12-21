@@ -1,8 +1,11 @@
 #!/bin/bash
 # Builds the Linux packages into dist/: the server and the app, each for PCs (amd64) and
-# Raspberry Pi (arm64, 64-bit Raspberry Pi OS):
-#   spe-server_<version>_<arch>.deb  background service (systemd), settings in /var/lib/spe-server
-#   spe-dash_<version>_<arch>.deb    the native dashboard app, in the applications menu
+# Raspberry Pi (arm64, 64-bit Raspberry Pi OS). The file names say which is which, so users
+# don't mix them up (the package names inside stay spe-server / spe-dash, so upgrades work):
+#   spe-server_<version>_linux-pc_amd64.deb       background service (systemd), settings in /var/lib/spe-server
+#   spe-server_<version>_raspberry-pi_arm64.deb
+#   spe-dash_<version>_linux-pc_amd64.deb         the native dashboard app, in the applications menu
+#   spe-dash_<version>_raspberry-pi_arm64.deb
 # The server is fully static (runs on any distribution); the app needs glibc 2.31 or newer
 # (Ubuntu 20.04+, Debian 11+, Raspberry Pi OS bullseye/bookworm).
 # Needs the tools from setup-build-tools.sh. Run on Ubuntu or WSL:
@@ -27,8 +30,8 @@ CV="$(ver "$ROOT/client")"
 
 for ARCH in amd64 arm64; do
   case $ARCH in
-    amd64) RT=x86_64; LIBDIR=/usr/lib/x86_64-linux-gnu ;;
-    arm64) RT=aarch64; LIBDIR=/usr/lib/aarch64-linux-gnu ;;
+    amd64) RT=x86_64; LIBDIR=/usr/lib/x86_64-linux-gnu; FOR=linux-pc; LABEL='Linux PC, Intel/AMD 64-bit' ;;
+    arm64) RT=aarch64; LIBDIR=/usr/lib/aarch64-linux-gnu; FOR=raspberry-pi; LABEL='Raspberry Pi, 64-bit OS' ;;
   esac
 
   # ---------- server: static (musl), no system libraries ----------
@@ -44,7 +47,7 @@ Architecture: $ARCH
 Maintainer: SPE Dashboard <nobody@localhost>
 Section: hamradio
 Priority: optional
-Description: SPE Expert amplifier dashboard server
+Description: SPE Expert amplifier dashboard server ($LABEL)
  Polls the amplifier over its serial port and serves the dashboard (web page,
  WebSocket and HTTP API) on port 8080. Runs as the spe-server systemd service;
  settings in /var/lib/spe-server/config.json.
@@ -52,7 +55,7 @@ EOF
   install -m755 "$ROOT/installers/linux/server-postinst" "$P/DEBIAN/postinst"
   install -m755 "$ROOT/installers/linux/server-prerm" "$P/DEBIAN/prerm"
   install -m755 "$ROOT/installers/linux/server-postrm" "$P/DEBIAN/postrm"
-  dpkg-deb --root-owner-group -Zxz --build "$P" "$DIST/spe-server_${SV}_$ARCH.deb"
+  dpkg-deb --root-owner-group -Zxz --build "$P" "$DIST/spe-server_${SV}_${FOR}_$ARCH.deb"
 
   # ---------- app: glibc 2.31+, ALSA for sound; X11/Wayland and GPU libraries load at run time ----------
   # Linked against this machine's libasound.so, which itself needs a newer glibc: allowed,
@@ -75,10 +78,10 @@ Section: hamradio
 Priority: optional
 Depends: libc6 (>= 2.31), libasound2 | libasound2t64
 Recommends: libegl1, libvulkan1, libxkbcommon-x11-0, libwayland-client0, fonts-dejavu-core
-Description: SPE Expert amplifier dashboard (native app)
+Description: SPE Expert amplifier dashboard app ($LABEL)
  Shows the amplifier's status and keys from an SPE dashboard server
  (spe-server) on this machine or the network. Set the server under MENU > SERVER.
 EOF
-  dpkg-deb --root-owner-group -Zxz --build "$P" "$DIST/spe-dash_${CV}_$ARCH.deb"
+  dpkg-deb --root-owner-group -Zxz --build "$P" "$DIST/spe-dash_${CV}_${FOR}_$ARCH.deb"
 done
 ls -l "$DIST"/*.deb

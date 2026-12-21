@@ -149,8 +149,16 @@ Download the installers from the [Releases](../../releases) page. There are two 
 | --- | --- | --- |
 | Windows | `spe-server-setup-<ver>.exe` | `spe-dash-setup-<ver>.exe` |
 | macOS | `spe-server-<ver>.pkg` | `SPE-Dash-<ver>.dmg` |
-| Linux PC | `spe-server_<ver>_amd64.deb` | `spe-dash_<ver>_amd64.deb` |
-| Raspberry Pi (64-bit OS) | `spe-server_<ver>_arm64.deb` | `spe-dash_<ver>_arm64.deb` |
+| Linux PC (Intel/AMD) | `spe-server_<ver>_linux-pc_amd64.deb` | `spe-dash_<ver>_linux-pc_amd64.deb` |
+| Raspberry Pi (64-bit OS) | `spe-server_<ver>_raspberry-pi_arm64.deb` | `spe-dash_<ver>_raspberry-pi_arm64.deb` |
+
+**Linux PC or Raspberry Pi?** The file name says which: `linux-pc_amd64` is for ordinary PCs and
+laptops with an Intel or AMD processor; `raspberry-pi_arm64` is for a Raspberry Pi running the
+64-bit Raspberry Pi OS (and other 64-bit ARM Linux boards). Not sure? Run
+`dpkg --print-architecture` on that computer: `amd64` means the Linux PC files, `arm64` the
+Raspberry Pi files. `armhf` means 32-bit Raspberry Pi OS, which isn't supported: install the
+64-bit Raspberry Pi OS (Pi 3, 4, 5 and Zero 2 W). The wrong file stops with *package
+architecture (…) does not match system (…)*, and nothing is installed.
 
 **With the server** (any number of dashboards, on any computer, phone or tablet):
 
