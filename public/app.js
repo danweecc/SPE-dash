@@ -182,6 +182,8 @@
 
     // No units next to a dash: there is no reading.
     document.querySelectorAll('.mval .unit').forEach((u) => { u.hidden = !live; });
+    // The mode and TX/RX chips only while the amp answers: hidden when it's off.
+    $('opmode').hidden = $('txrx').hidden = !live;
     if (!st) return;
     // Full scale follows the selected power level: the model's watts at LOW / MID / MAX.
     const prof = profileOf(st), lw = prof.levelWatts;
@@ -265,9 +267,8 @@
       cls($('b-temp'), { hi: false, bad: false });
       for (const k of ['swrAnt', 'swrAtu']) cls($('b-' + k), { hi: false, bad: false });
       peak = 0; updatePeak();
-      op.textContent = '\u00a0';
-      tx.textContent = '\u00a0';
     }
+
 
     audioCues(live, st);
     alarmCue(m.alarmEvent);

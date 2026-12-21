@@ -1297,10 +1297,10 @@ impl eframe::App for App {
                         self.menu_open = open;
                         ctx.request_repaint();
                     }
+                    // The mode and TX/RX chips only while the amp answers: hidden when it's off.
+                    if live {
                     let operate = st["operate"] == true;
-                    let (t, fg, bg) = if !has_st {
-                        ("", p.dim, p.panel2)
-                    } else if tune != TuneView::Idle {
+                    let (t, fg, bg) = if tune != TuneView::Idle {
                         // Third state: a TUNE from this window, armed or searching (blinks amber).
                         let ms = chrono::Local::now().timestamp_subsec_millis();
                         ctx.request_repaint_after(Duration::from_millis((500 - ms % 500) as u64 + 5));
@@ -1322,8 +1322,9 @@ impl eframe::App for App {
                         }
                     }
                     let tx = live && st["tx"] == true;
-                    chip(ui, if !live { "" } else if tx { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
+                    chip(ui, if tx { "TX" } else { "RX" }, if tx { Color32::WHITE } else { p.dim },
                         if tx { p.red } else { p.panel2 }, d.font, if compact { 0.0 } else { 50.0 }, hb, false);
+                    }
                 });
                 if compact {
                     // COMPACT and SMALL have no key panel: the amp's power is this toggle (OFF asks first).
