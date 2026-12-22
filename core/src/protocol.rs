@@ -660,8 +660,8 @@ mod tests {
 
     #[test]
     fn reads_the_flex_drive_limit() {
-        // Row 5 as the firmware draws it (five images from 2021 to 2026 run in the emulator; the
-        // 2K-FA starts at column 24, the others at 17), put on the real STANDBY screen.
+        // Row 5 as the firmware draws it (seven images from 2018 to 2026 run in the emulator: column
+        // 24 on the 2K-FA, 17 on the others, 3 on the 2018 1.3K-FA), put on the real STANDBY screen.
         let with = |t: &str| {
             let mut f = lcd_frame(LCD_STANDBY);
             for (i, c) in t.bytes().enumerate() {
@@ -672,7 +672,7 @@ mod tests {
         assert_eq!(lcd_drive_limit(&lcd_frame(LCD_STANDBY)[4..]), None);
         assert_eq!(with("                 PC:031"), Some(31));
         assert_eq!(with("                        PC:005"), Some(5));
-        assert_eq!(with("PC:100"), Some(100));
+        assert_eq!(with("   PC:100"), Some(100));
         assert_eq!(with("[PC=031]"), Some(31));
         assert_eq!(with("[PC:100]"), Some(100));
         assert_eq!(with("[PC=  0]"), Some(0));
