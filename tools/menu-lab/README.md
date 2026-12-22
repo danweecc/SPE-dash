@@ -2,6 +2,10 @@
 
 See [VERSION](VERSION) and [CHANGELOG.md](CHANGELOG.md) for the installed version and release history. The desktop title and both CLI programs support version identification. The emulator runs separately from the SPE-dash application.
 
+## ATU memory lab
+
+Select a firmware profile and open **ATU memory…** to browse stored matches, experiment with MANUAL TUNE or simulate a differential restore. See [the ATU guide](ATU.md) for synthetic inputs, validation limits and examples. Requires a recognized local firmware image.
+
 ## Quick start
 
 From a checkout, open tools/menu-lab. From a versioned ZIP, open its extracted directory. Run these commands there.

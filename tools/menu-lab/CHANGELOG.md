@@ -2,6 +2,13 @@
 
 Menu Lab has its own version, independent of SPE-dash, the protocol revision and the amplifier firmware date. The panel title, VERSION file and command-line version identify the installed code.
 
+## 1.1.0 (2026-12-22)
+
+- Add an offline ATU browser for all 11 firmware profiles with simulated CAT frequency selection, both banks or 2K inputs, six synthetic antenna positions and 154 independent sub-bands.
+- Decode L/C masks and Lo/Hi, exercise coarse and fine MANUAL TUNE keys, and simulate TX and the SWR check through the firmware SAVE handler.
+- Export profile-specific ATU records, preview optimized differential restores and apply verified changes to virtual EEPROM. Compare before and after values and retain byte-level audits.
+- Keep the existing virtual EEPROM format. The 1K-FA behavioral models remain unchanged.
+
 ## 1.0.1 (2026-12-19)
 
 ### Virtual EEPROM fixes

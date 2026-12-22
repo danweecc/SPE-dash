@@ -230,12 +230,12 @@ and open `http://localhost:8099`. More in the manual's
 
 ## Offline menu emulator
 
-**[Download SPE Menu Lab v1.0.1 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.0.1/SPE-menu-lab-v1.0.1-tools.zip)**
-· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.0.1)
+**[Download SPE Menu Lab v1.1.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.1.0/SPE-menu-lab-v1.1.0-tools.zip)**
+· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.1.0)
 · [Source and documentation](tools/menu-lab/)
 · [Changelog](tools/menu-lab/CHANGELOG.md)
 
-SPE Menu Lab is a standalone tool for exploring the Expert **CAT** and **SET** menus.
+SPE Menu Lab is a standalone tool for exploring the Expert **CAT** and **SET** menus and **ATU memories**.
 Press virtual front-panel keys, inspect the LCD and see which actions change stored
 settings. It runs offline, without a dashboard server, serial port or amplifier.
 
@@ -301,6 +301,32 @@ creates a local file for settings you want to keep between sessions. The results
 describe the emulated firmware paths. A test with no observed writes cannot
 guarantee a read-only exit on real equipment.
 
+### Explore and restore ATU memories in Menu Lab
+
+Menu Lab v1.1.0 includes an [ATU memory browser](tools/menu-lab/ATU.md) for all
+11 firmware profiles. Select **ATU memory…** to see the EEPROM address, relay
+masks, inductance, capacitance and Lo/Hi setting for a frequency. The browser
+uses each build's sub-band boundaries. It covers 154 independent sub-bands across
+six simulated antenna positions and both banks (both inputs on the 2K-FA).
+The 1K-FA behavioral models have no ATU firmware to run.
+
+Try a round trip with a **Temporary** EEPROM.
+
+1. Select **Bank B** or **Input 2**, **ANT6** and **60 m**. Enter **5487** in
+   the simulated CAT frequency field and press Enter. Check for selector 275
+   at address `0x1D039`.
+2. Choose **Mark before**, then **Export ATU** to save all 1,848 records as JSON.
+3. Adjust L or C, enable **Virtual TX**, leave the simulated reading at zero
+   and press **TUNE / SAVE**. Choose **Compare** to see the changed bytes.
+4. Choose **Import & simulate** and open your backup. Menu Lab skips matching
+   records, uses short sequences of coarse and fine tuning keys, and verifies
+   each save by recalling it. Review the changes before applying them to the
+   virtual EEPROM. The backup must match the selected firmware profile.
+
+The lab simulates antenna assignments, frequency selection and TX. It never
+connects to a physical amplifier. A successful simulated save cannot establish
+whether real hardware will save a match without RF drive.
+
 ## Offline backup and restore
 
 The [Python prototype](tools/menu-settings/) saves the emulator's CAT and SET
@@ -309,7 +335,7 @@ It runs separately from the dashboard and has no connection to a physical amplif
 (The dashboard itself does this on a real amp since 0.5.1: see
 [Amp settings](docs/MANUAL.md#12-amp-settings-set-and-cat).)
 Use a **source checkout of SPE-dash** for this example. The standalone Menu Lab
-ZIP does not include the backup and restore code.
+ZIP includes ATU restore. The CAT and SET prototype is in the repository only.
 
 - **CAT** covers both inputs, including the radio interface, model, baud rate and,
   where supported, ICOM CI-V address, CAT mode or cable type.

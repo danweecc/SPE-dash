@@ -60,7 +60,11 @@ class Panel:
             self.tools.append((btn,name))
         self.log=tk.Text(main,height=6,width=84,wrap='word',font=('Consolas',10),state='disabled')
         self.log.grid(row=7,column=0,columnspan=6,sticky='ew')
+        self.atu=ttk.Button(main,text='ATU memory…',command=self.open_atu)
         self.reset()
+    def open_atu(self):
+        from atu_panel import Browser
+        return Browser(self)
     def write(self,s):
         self.log.config(state='normal')
         self.log.insert('end',s+'\n')
@@ -92,6 +96,7 @@ class Panel:
         for btn in self.main.grid_slaves(row=5):
             if btn.cget('text') in ('OFF (saves)','OFF (unknown)'):
                 btn.configure(text='OFF (unknown)' if self.manual else 'OFF (saves)',state='disabled' if self.manual else 'normal')
+        self.atu.grid_remove()
         if self.manual:
             self.mode.grid(row=5,column=4,sticky='ew')
             self.bank.set(False)
@@ -110,6 +115,7 @@ class Panel:
             return
         self.page.grid_remove()
         self.mode.grid_remove()
+        self.atu.grid(row=5,column=4,sticky="ew")
         if 'bank' not in builds[i]:self.bank.set(False)
         self.b.configure(state='normal' if 'bank' in builds[i] else 'disabled')
         if i not in self.images:self.images[i]=EEPROM(i,builds[i])

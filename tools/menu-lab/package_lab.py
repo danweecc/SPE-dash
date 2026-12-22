@@ -9,6 +9,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 FILES = """
 VERSION CHANGELOG.md README.md requirements.txt package_lab.py
+atu.py atu_panel.py atu-bands.csv verify_atu.py test_atu_panel.py ATU.md
 panel.py emulator.py eeprom.py builds.json graph.py spe-font.bin legacy.json
 one_grid.py one_k.py status_1k.py verify_1k.py test_selector.py
 verify_display.py verify_eeprom.py verify_events.py verify_graph.py
