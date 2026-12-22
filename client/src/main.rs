@@ -1241,7 +1241,11 @@ impl eframe::App for App {
                                 }
                             }
                             if let Some(n) = &ports_note {
-                                ui.add_enabled(false, egui::Label::new(n));
+                                // Wrapped: it is longer than the window is wide.
+                                ui.scope(|ui| {
+                                    ui.set_max_width(260.0);
+                                    ui.add(egui::Label::new(RichText::new(n).size(d.small + 0.5).color(p.text)).wrap());
+                                });
                             }
                         });
                     if cb.response.clicked() {
