@@ -1084,7 +1084,7 @@ impl eframe::App for App {
         let (compact, small) = (view != View::Full, view == View::Small);
         let d = match view { View::Full => &FULL, View::Compact => &COMPACT, View::Small => &SMALL };
 
-        let (msg, ws_up, ever_up, flash, last_change, ports, tune, tune_result, link, flash_at) = {
+        let (msg, ws_up, ever_up, flash, last_change, ports, ports_note, tune, tune_result, link, flash_at) = {
             let mut sh = self.net.shared.lock().unwrap();
             if sh.flash.as_ref().is_some_and(|(_, t)| t.elapsed() > Duration::from_secs(5)) {
                 sh.flash = None;
@@ -1099,6 +1099,7 @@ impl eframe::App for App {
                 sh.flash.as_ref().map(|f| f.0.clone()),
                 sh.last_change,
                 sh.ports.clone(),
+                sh.ports_note.clone(),
                 sh.tune,
                 sh.tune_result.as_ref().map(|(t, ok, _)| (t.clone(), *ok)),
                 sh.msg.as_ref().map(|m| sh.link.describe(m)),
@@ -1238,6 +1239,9 @@ impl eframe::App for App {
                                 if ui.selectable_label(*path == serial, label).clicked() && *path != serial {
                                     pick = Some(path.clone());
                                 }
+                            }
+                            if let Some(n) = &ports_note {
+                                ui.add_enabled(false, egui::Label::new(n));
                             }
                         });
                     if cb.response.clicked() {

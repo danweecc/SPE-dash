@@ -132,7 +132,7 @@ fn only_usb_port() -> Option<String> {
         .filter(|n| !n.starts_with("/dev/tty.")) // macOS lists each port twice
         .collect();
     if usb.is_empty() {
-        let chips: Vec<String> = crate::d2xx::devices().into_iter().filter(|d| !d.serial.is_empty()).map(|d| d.serial).collect();
+        let chips: Vec<String> = crate::d2xx::scan().devices.into_iter().filter(|d| !d.serial.is_empty()).map(|d| d.serial).collect();
         return (chips.len() == 1).then(|| crate::d2xx::port_name(&chips[0]));
     }
     (usb.len() == 1).then(|| usb[0].clone())
