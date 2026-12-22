@@ -41,7 +41,16 @@ spe-server detects and supports it too, also tested against a simulator only.
 > local mode now find it anyway: it appears in the port menu by its serial number, for example
 > *A6008XYZ (SPE EXPERT, USB ID)*. USB ID mode is switched on by unticking **Load VCP** for the
 > amp's *USB Serial Converter* in Device Manager. Only one program can use the amp this way, so a
-> splitter such as VSPE can't share it. See [USB ID mode](docs/MANUAL.md#usb-id-mode-ftdi-d2xx-windows).
+> splitter such as VSPE can't share it. Since 0.5.7 an amp that also has a COM port is listed both
+> ways, and the port menu says why when a USB ID can't be listed.
+> See [USB ID mode](docs/MANUAL.md#usb-id-mode-ftdi-d2xx-windows).
+
+> [!NOTE]
+> **FlexRadio drive limit (new in 0.5.7).** With the amp's CAT set to FLEX-RADIO and the amp in
+> OPERATE, **◀** or **▶** (*MENU → KEYS*) opens a pop-up that helps you set how much drive the amp
+> allows from the radio, for each band and power level. Checked with the amp firmware in an
+> emulator, not yet on a real amp with a FlexRadio; not available on the 1K-FA.
+> See [Controls](docs/MANUAL.md#4-controls).
 
 > [!NOTE]
 > **Temperature in °C or °F.** The amp can show °C or °F (its SET menu), but its status doesn't
