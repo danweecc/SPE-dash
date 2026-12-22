@@ -345,6 +345,20 @@ pub fn parse_status(text: &str) -> Option<Status> {
     })
 }
 
+/// The "PC:031" the amp shows for 3 s after an arrow key in OPERATE when its CAT is set to
+/// FLEX-RADIO: the radio's drive limit in %, for the band and power level in use. `p` is the LCD
+/// payload. The manuals print it as "[PC=xxx]"; the firmware writes it without brackets.
+pub fn lcd_drive_limit(p: &[u8]) -> Option<u8> {
+    let text: Vec<u8> = p.iter().map(|b| b.wrapping_add(0x20)).collect();
+    text.windows(6).find_map(|w| {
+        if &w[..2] != b"PC" || !matches!(w[2], b'=' | b':') {
+            return None;
+        }
+        let n = std::str::from_utf8(&w[3..6]).ok()?.trim().parse::<u8>().ok()?;
+        (n <= 100).then_some(n)
+    })
+}
+
 /// Readable text on an LCD screen: printable runs (byte + 0x20) of 3+ characters, " / "-joined.
 pub fn lcd_text(p: &[u8]) -> String {
     let mut runs = Vec::new();
@@ -642,6 +656,29 @@ mod tests {
         let mut out = Vec::new();
         Parser::default().push(&lcd, &mut out);
         assert!(matches!(out[0], Frame::Lcd { tune_led: false, menu: false, .. }));
+    }
+
+    #[test]
+    fn reads_the_flex_drive_limit() {
+        // Row 5 as the firmware draws it (seven images from 2018 to 2026 run in the emulator: column
+        // 24 on the 2K-FA, 17 on the others, 3 on the 2018 1.3K-FA), put on the real STANDBY screen.
+        let with = |t: &str| {
+            let mut f = lcd_frame(LCD_STANDBY);
+            for (i, c) in t.bytes().enumerate() {
+                f[9 + 5 * 40 + i] = c - 0x20;
+            }
+            lcd_drive_limit(&f[4..])
+        };
+        assert_eq!(lcd_drive_limit(&lcd_frame(LCD_STANDBY)[4..]), None);
+        assert_eq!(with("                 PC:031"), Some(31));
+        assert_eq!(with("                        PC:005"), Some(5));
+        assert_eq!(with("   PC:100"), Some(100));
+        assert_eq!(with("[PC=031]"), Some(31));
+        assert_eq!(with("[PC:100]"), Some(100));
+        assert_eq!(with("[PC=  0]"), Some(0));
+        assert_eq!(with("[PC=101]"), None);
+        assert_eq!(with("[PC=---]"), None);
+        assert_eq!(lcd_drive_limit(&[]), None);
     }
 
     /// LCD frames captured from a 1.3K-FA (2026-12-15): the SET > OTHER SETTINGS page and the

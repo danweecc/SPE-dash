@@ -13,6 +13,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod amp_settings;
+mod drive;
 #[cfg(target_os = "macos")]
 mod macwin;
 mod onscreen;
@@ -271,6 +272,10 @@ struct App {
     scale_drag: Option<f32>,
     /// Bottom of the open MENU drop-down (0 when closed): the window is kept at least this tall.
     menu_bottom: f32,
+    /// The drive limit pop-up (FlexRadio CAT), its height last frame, and MENU to be closed for it.
+    drive: drive::DriveAid,
+    drive_h: f32,
+    close_menu: bool,
     /// The amp's current alarm or warning text, hidden with a click until it changes.
     banner_hidden: Option<String>,
 }
@@ -341,7 +346,65 @@ impl App {
             width_pts: 0.0,
             scale_drag: None,
             menu_bottom: 0.0,
+            drive: Default::default(),
+            drive_h: 0.0,
+            close_menu: false,
             banner_hidden: None,
+        }
+    }
+
+    /// The drive limit pop-up (see drive.rs). It doesn't block the dashboard behind it.
+    fn drive_aid(&mut self, ctx: &egui::Context, p: &Pal, d: &Dims, r: &drive::Reading, port_open: bool) {
+        let frame = Frame::new()
+            .fill(p.panel)
+            .stroke(Stroke::new(1.5_f32, p.blue))
+            .corner_radius(CornerRadius::same(d.radius))
+            .inner_margin(Margin::same(d.pad as i8))
+            .shadow(egui::Shadow { offset: [0, 6], blur: 24, spread: 2, color: Color32::from_black_alpha(140) });
+        let width = (d.font * 24.0).min(ctx.screen_rect().width() - 4.0 * d.pad);
+        let area = egui::Area::new(egui::Id::new("drive_aid"))
+            .order(egui::Order::Foreground)
+            .anchor(Align2::CENTER_BOTTOM, Vec2::new(0.0, -d.gap))
+            .show(ctx, |ui| {
+                frame.show(ui, |ui| {
+                    ui.set_width(width);
+                    ui.spacing_mut().item_spacing = Vec2::new(d.gap * 0.6, d.gap * 0.6);
+                    let key_w = d.btn_h * 1.6;
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new("RADIO DRIVE LIMIT").size(d.label + 1.0).color(p.text).family(bold()));
+                        ui.label(RichText::new(format!("{} · {}", r.band, r.level_text)).size(d.label).color(p.dim));
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            if button(ui, "CLOSE", d.small * 5.0, d.hdr_btn_h, d.small, p.text, p.panel2, p.line, true, d.radius) {
+                                self.drive.open = false;
+                            }
+                        });
+                    });
+                    let en = port_open && r.live && r.operate && !r.tx;
+                    ui.horizontal(|ui| {
+                        if button(ui, "◀", key_w, d.btn_h, d.font, p.text, p.panel2, p.line, en, d.radius) {
+                            self.net.send("left");
+                        }
+                        let val = self.drive.value.map_or("—".into(), |v| format!("{v}%"));
+                        let w = ui.available_width() - key_w - ui.spacing().item_spacing.x;
+                        text_bar_sized(ui, p, d, Vec2::new(w, d.btn_h), self.drive.value.unwrap_or(0) as f32 / 100.0, p.blue, "LIMIT", &val);
+                        if button(ui, "▶", key_w, d.btn_h, d.font, p.text, p.panel2, p.line, en, d.radius) {
+                            self.net.send("right");
+                        }
+                    });
+                    let out = if r.tx { format!("{:.0} W", r.power) } else if self.drive.peak > 0.0 { format!("peak {:.0} W", self.drive.peak) } else { "—".into() };
+                    let watts = if r.tx { r.power } else { self.drive.peak };
+                    let color = if watts > r.level_watts { p.red } else { p.green_lo };
+                    let h = d.tile + 6.0;
+                    text_bar_sized(ui, p, d, Vec2::new(ui.available_width(), h), pct(watts, 0.0, r.level_watts), color, &format!("OUTPUT of {:.0} W", r.level_watts), &out);
+                    let (text, tone) = self.drive.hint(r);
+                    let c = match tone { drive::Tone::Plain => p.text, drive::Tone::Good => p.green_ink, drive::Tone::Warn => p.amber_ink };
+                    ui.label(RichText::new(text).size(d.label).color(c));
+                });
+            });
+        let h = area.response.rect.height();
+        if (h - self.drive_h).abs() > 0.5 {
+            self.drive_h = h;
+            ctx.request_repaint();
         }
     }
 
@@ -847,7 +910,13 @@ fn power_key(ui: &mut egui::Ui, size: Vec2, fg: Color32, bg: Color32, line: Colo
 /// white over the filled part and the normal text colour over the rest, so it reads in either theme.
 #[allow(clippy::too_many_arguments)]
 fn text_bar(ui: &mut egui::Ui, p: &Pal, d: &Dims, h: f32, frac: f32, color: Color32, name: &str, val: &str) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+    text_bar_sized(ui, p, d, Vec2::new(ui.available_width(), h), frac, color, name, val);
+}
+
+/// `text_bar` with its width given too.
+#[allow(clippy::too_many_arguments)]
+fn text_bar_sized(ui: &mut egui::Ui, p: &Pal, d: &Dims, size: Vec2, frac: f32, color: Color32, name: &str, val: &str) {
+    let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
     let r = CornerRadius::same(d.radius.saturating_sub(2));
     let painter = ui.painter();
     painter.rect_filled(rect, r, p.panel2);
@@ -1168,6 +1237,22 @@ impl eframe::App for App {
         let (amp_scale, volt_scale) = (pnum("currentScale", old_amps), pnum("voltageScale", 60.0));
         let (temp_warn, temp_hot, temp_scale) = (pnum("tempWarn", 60.0), pnum("tempHot", 75.0), pnum("tempScale", 90.0));
 
+        // The drive limit pop-up opens when the amp shows the limit, after an arrow key.
+        let reading = drive::Reading {
+            live,
+            limit: msg["driveLimit"].as_u64(),
+            band: vstr(&st["band"]),
+            level_text: vstr(&st["levelText"]),
+            level_watts: level_w,
+            operate: st["operate"] == true,
+            tx: st["tx"] == true,
+            power,
+            overdrive: st["alarm"] == "D" || st["warning"] == "P",
+        };
+        if self.drive.update(&reading) {
+            self.close_menu = self.menu_open;
+        }
+
         // ---------- header ----------
         let mut used_h = 0.0f32; // panel heights + body content, to fit the window to it
         used_h += egui::TopBottomPanel::top("hdr")
@@ -1313,6 +1398,9 @@ impl eframe::App for App {
                     egui::menu::menu_custom_button(ui, mb, |ui| {
                         open = true;
                         self.menu(ui, &p, d, port_open, live, (&temp_setting, &temp_unit));
+                        if std::mem::take(&mut self.close_menu) {
+                            ui.close_menu(); // the drive limit pop-up has its own arrow keys
+                        }
                         // Where the drop-down ends: a short window (SMALL) grows to show all of it.
                         self.menu_bottom = ui.min_rect().bottom() + 2.0 * d.pad + 8.0;
                     });
@@ -1681,7 +1769,11 @@ impl eframe::App for App {
 
         // Fit the window's height to the content (the width stays the user's). Grows when a
         // section is opened or a banner appears, shrinks back afterwards; never beyond the screen.
-        let want = (used_h + body_h + 2.0 * d.gap).max(self.menu_bottom).ceil();
+        // COMPACT and SMALL grow for the drive limit pop-up, so it sits below the readouts (which are
+        // the keys there); FULL SIZE is tall enough to have it over the key panel.
+        let under = if compact { body_h + 2.0 * d.gap } else { d.gap };
+        let aid = if self.drive.open { used_h + under + self.drive_h + d.gap } else { 0.0 };
+        let want = (used_h + body_h + 2.0 * d.gap).max(self.menu_bottom).max(aid).ceil();
         let (cur, maxed, monitor) = ctx.input(|i| {
             let v = i.viewport();
             (i.screen_rect(), v.maximized.unwrap_or(false) || v.fullscreen.unwrap_or(false), v.monitor_size)
@@ -1711,6 +1803,10 @@ impl eframe::App for App {
             let to = Vec2::new(new_w.unwrap_or(cur.width()), want);
             ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(to));
             self.asked_size = Some(to);
+        }
+
+        if self.drive.open {
+            self.drive_aid(ctx, &p, d, &reading, port_open);
         }
 
         if self.confirm_off {

@@ -138,6 +138,8 @@ struct Amp {
     tune_led: Option<bool>,
     lcd_until: Option<Instant>,
     lcd_at: Option<Instant>,
+    /// The radio's drive limit in %, while the amp shows it after an arrow key (FLEX-RADIO CAT).
+    drive_limit: Option<u8>,
     /// The home screen shows CAT ERROR (from LCD frames or a settings job), until a home screen
     /// without it is seen. Settings jobs refuse to start meanwhile; the clients retry after it.
     cat_error: bool,
@@ -242,6 +244,9 @@ const STARTUP_GRACE: Duration = Duration::from_secs(30);
 /// While the amp shows CAT ERROR, its screen is read for this long after each sighting, so the
 /// clients learn when it clears (even with followTuneLedInStandby off).
 const CAT_ERROR_WATCH_MS: u64 = 3000;
+/// After an arrow key the screen is read this long: with a FLEX-RADIO CAT the amp shows the
+/// radio's drive limit for about 3 s.
+const DRIVE_WATCH_MS: u64 = 4500;
 /// The same warning isn't logged again within this time (an SWR warning can flicker each poll).
 const WARN_LOG_QUIET: Duration = Duration::from_secs(10);
 
@@ -317,6 +322,7 @@ impl Amp {
             tune_led: None,
             lcd_until: None,
             lcd_at: None,
+            drive_limit: None,
             cat_error: false,
             cat_error_logged: None,
             next_watchdog: Instant::now(),
@@ -527,6 +533,7 @@ impl Amp {
         self.tune_led = None;
         self.lcd_until = None;
         self.lcd_at = None;
+        self.drive_limit = None;
         self.cfg.serial_port = path.to_string();
         if let Err(e) = config::save_serial_port(&self.cfg_path, path) {
             log!("could not save the settings file: {e}");
@@ -684,6 +691,9 @@ impl Amp {
             self.tune_cmd_at = Some(Instant::now());
             self.watch_lcd(4000);
         }
+        if name == "left" || name == "right" {
+            self.watch_lcd(DRIVE_WATCH_MS);
+        }
         // OFF is refused while something holds power on (warning R), e.g. KTerm or a remote controller.
         if name == "switch_off" {
             self.off_watch_until = Some(Instant::now() + Duration::from_millis(2500));
@@ -819,6 +829,7 @@ impl Amp {
 
     fn set_offline(&mut self) {
         self.cat_error = false;
+        self.drive_limit = None;
         if self.online {
             if self.trip_until.is_some() {
                 self.switched_off();
@@ -851,7 +862,8 @@ impl Amp {
         self.lcd_at = None;
         let now = Instant::now();
         if !self.port_open || !self.online || self.lcd_until.is_none_or(|u| now > u) {
-            if self.tune_led.take().is_some() {
+            let drive = self.drive_limit.take().is_some();
+            if self.tune_led.take().is_some() || drive {
                 if self.tune_run.take().is_some() {
                     log!("tune: no longer followed (the amp went offline or left STANDBY)");
                 }
@@ -941,7 +953,7 @@ impl Amp {
                     self.schedule_poll(Some(self.cfg.after_cmd_ms)); // read back the effect of the key
                 }
             }
-            Frame::Lcd { tune_led, menu, text, .. } => {
+            Frame::Lcd { tune_led, menu, text, raw } => {
                 *self.stats.lcd_frames.get_or_insert(0) += 1;
                 self.lcd_menu = Some(menu);
                 self.trip_screen(tune_led, &text);
@@ -950,6 +962,14 @@ impl Amp {
                     self.watch_lcd(CAT_ERROR_WATCH_MS);
                 } else if is_home_text(&text) {
                     self.set_cat_error(false);
+                }
+                let drive = protocol::lcd_drive_limit(raw.get(4..).unwrap_or_default());
+                if drive.is_some() {
+                    self.watch_lcd(1500); // until the amp takes it off its screen
+                }
+                if drive != self.drive_limit {
+                    self.drive_limit = drive;
+                    self.broadcast_status();
                 }
                 if tune_led {
                     self.watch_lcd(5000); // keep watching while armed or tuning
@@ -1121,6 +1141,8 @@ impl Amp {
             "tuneLed": self.tune_led,
             // The amp shows CAT ERROR: settings jobs wait until it clears.
             "catError": self.cat_error,
+            // % while the amp shows it (after an arrow key, FLEX-RADIO CAT only), else null.
+            "driveLimit": self.drive_limit,
             "alarmEvent": self.shown_alarm_event(),
             "server": self.host.about,
             // Firmware, series and IP address from SYSTEM INFO, once a settings job has read it.
@@ -1688,6 +1710,32 @@ mod tests {
         assert!(amp.tune_run.as_ref().is_some_and(|r| r.tx && r.rf && r.swr.0 == 1.2));
         led(&mut amp, false);
         assert!(amp.tune_run.is_none());
+    }
+
+    #[test]
+    fn shows_the_flex_drive_limit_after_an_arrow_key() {
+        let mut amp = test_amp("drive");
+        amp.port_open = true;
+        amp.on_status(st13("O", "N", "N"));
+        assert!(amp.lcd_until.is_none(), "the screen isn't read in OPERATE");
+        amp.run_command("right").unwrap();
+        let show = |amp: &mut Amp, t: &str| {
+            let mut raw = vec![0xaa, 0xaa, 0xaa, 0x6a];
+            raw.extend(t.bytes().map(|c| c - 0x20));
+            amp.on_frame(Frame::Lcd { tune_led: false, menu: false, text: "Operate".into(), raw });
+        };
+        assert!(amp.lcd_until.is_some());
+        show(&mut amp, "PC:031 BAND");
+        assert_eq!(amp.snapshot()["driveLimit"], 31);
+        show(&mut amp, "PC:032 BAND");
+        assert_eq!(amp.snapshot()["driveLimit"], 32);
+        show(&mut amp, "OPERATE BAND");
+        assert!(amp.snapshot()["driveLimit"].is_null());
+        // The screen is no longer read: the last value goes too.
+        show(&mut amp, "PC:032 BAND");
+        amp.lcd_until = None;
+        amp.lcd_tick();
+        assert!(amp.snapshot()["driveLimit"].is_null());
     }
 
     #[test]

@@ -6,6 +6,7 @@
 //
 // Scenarios: standby, operate, tx, highswr, warning, alarm, offline, closed, tune
 // (tune plays ARMED -> TUNING -> TUNE DONE, restarting for each new connection).
+// The arrow keys step a FlexRadio drive limit, shown for 3 s as on the amp.
 // Switch while running: GET /mock/<scenario>, or GET /mock/model/<id> for another amp model
 // (the 2K-FA reports bank "x" and three heatsink temperatures; the others one; 10K is the
 // 1K-FA as spe-server reports it: no bank or ATU field, HALF / FULL power).
@@ -79,6 +80,15 @@ function frame(st) {
   };
 }
 let current = frame(STATES[scenario] || STATES.standby);
+let drive = 30, driveTimer = null;
+function arrow(cmd) {
+  if (cmd !== 'left' && cmd !== 'right') return;
+  drive = Math.max(0, Math.min(100, drive + (cmd === 'right' ? 1 : -1)));
+  const show = (v) => { current = { ...current, driveLimit: v }; wss.clients.forEach((ws) => send(ws, current)); };
+  show(drive);
+  clearTimeout(driveTimer);
+  driveTimer = setTimeout(() => show(null), 3000);
+}
 
 const wss = new WebSocketServer({ noServer: true });
 const send = (ws, f) => ws.readyState === 1 && ws.send(JSON.stringify(f));
@@ -89,7 +99,7 @@ function play(ws) {
 wss.on('connection', (ws) => {
   play(ws);
   ws.on('message', (d) => {
-    try { const m = JSON.parse(d); send(ws, { type: 'cmd', cmd: m.cmd, ok: true }); } catch { /* ignore */ }
+    try { const m = JSON.parse(d); send(ws, { type: 'cmd', cmd: m.cmd, ok: true }); arrow(m.cmd); } catch { /* ignore */ }
   });
 });
 setInterval(() => wss.clients.forEach((ws) => send(ws, { ...current, lastSeen: Date.now() })), 3000);
@@ -125,6 +135,7 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/api/port') return json({ ok: true });
   if (url.pathname.startsWith('/api/prefs/') || url.pathname.startsWith('/api/window/')) return req.method === 'GET' ? json({}) : json({ ok: true });
+  if (url.pathname.startsWith('/api/cmd/')) arrow(url.pathname.slice(9));
   if (url.pathname.startsWith('/api/cmd/')) return json({ ok: true });
   const file = path.join(PUBLIC, url.pathname === '/' ? 'index.html' : path.normalize(url.pathname));
   if (!file.startsWith(PUBLIC) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }

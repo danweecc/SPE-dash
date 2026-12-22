@@ -300,6 +300,27 @@ MENU):
 **L −**, **L +**, **C −**, **C +** (manual tuner adjustment), **DISPLAY**, **◀**, **▶**,
 **BACKLIGHT ON** and **BACKLIGHT OFF**.
 
+**FlexRadio drive limit.** With the amp's CAT set to FLEX-RADIO and the amp in OPERATE, not
+transmitting, **◀** and **▶** change how much drive the amp allows from the radio, as a percentage
+(0-100) saved for each band and power level (L/M/H). The amp shows it as `PC:031` for about
+3 seconds.
+
+When the amp shows it, a **RADIO DRIVE LIMIT** pop-up opens to help you set it. It has its own
+◀ ▶ keys, the limit, the output power against the selected level, and a line saying what to do
+next, following SPE's manual ("ALC with Flex-Radio"):
+
+1. Start with a low limit, for example 10%. The first arrow press only shows the current one.
+2. Wait about 3 seconds for the amp's display to clear.
+3. Transmit (CW or RTTY) and check the output. The pop-up keeps the highest reading.
+4. Stop, and raise the limit in small steps if you want more.
+
+It warns if the output goes above the selected level or the amp reports too much drive. **CLOSE**
+hides it until the next arrow key. After a band or power level change it shows "—" until you press
+an arrow again, because each has its own limit. In the app's COMPACT and SMALL views the window
+grows so that the pop-up sits below the readouts. The pop-up opens for arrow keys pressed in the
+dashboard, not for those on the amp's front panel. The 1K-FA doesn't send its screen, so there the
+arrows work but the value shows only on the amp.
+
 **AMP SETTINGS…** opens the settings page: see [section 12](#12-amp-settings-set-and-cat). It's
 greyed out unless the amp is on and in STANDBY, and the line under it says why.
 
