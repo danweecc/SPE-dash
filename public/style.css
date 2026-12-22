@@ -150,6 +150,26 @@ button.danger { background: var(--danger-bg); border-color: var(--danger-line); 
 .menupop dl.info dt { color: var(--dim); }
 .menupop dl.info dd { margin: 0; overflow-wrap: anywhere; }
 .menupop .dim { color: var(--dim); font-size: 12px; }
+/* The drive limit tuning aid (FlexRadio CAT): floats over the page without blocking it. */
+.driveaid { position: fixed; z-index: 15; left: 50%; bottom: 14px; transform: translateX(-50%);
+  width: 400px; max-width: calc(100vw - 24px); display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  background: var(--panel); border: 1.5px solid var(--blue); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .6); }
+.driveaid.hidden { display: none; }
+.driveaid .top { display: flex; align-items: center; gap: 10px; }
+.driveaid .top button { margin-left: auto; padding: 6px 10px; font-size: 12px; min-width: 0; }
+.driveaid .dim { color: var(--dim); font-size: 13px; }
+.driveaid .set { display: flex; gap: 8px; align-items: stretch; }
+.driveaid .track { position: relative; flex: 1; display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 10px; background: var(--panel2); border-radius: 8px; overflow: hidden; }
+.driveaid .track > .fill { position: absolute; left: 0; top: 0; background: var(--blue); opacity: .45; }
+.driveaid .out > .fill { background: var(--green); } .driveaid .out > .fill.bad { background: var(--red); }
+.driveaid .track > span { position: relative; font-size: 12px; letter-spacing: .06em; }
+.driveaid .track > b { position: relative; font-size: 20px; font-variant-numeric: tabular-nums; }
+.driveaid .hintline { font-size: 14px; min-height: 2.6em; }
+.driveaid .hintline.good { color: var(--green-ink); } .driveaid .hintline.warn { color: var(--amber-ink); }
+.compact .driveaid { left: 6px; bottom: 6px; transform: none; width: 320px; max-width: calc(100vw - 12px); padding: 7px; gap: 5px; border-radius: 6px; }
+.compact .driveaid .track > b { font-size: 14px; } .compact .driveaid .hintline { font-size: 12px; }
+.compact .driveaid .set button { min-width: 48px; padding: 8px 4px; }
 #menuBtn.open { border-color: var(--blue); background: var(--on-bg); }
 .power { margin-top: auto; }
 

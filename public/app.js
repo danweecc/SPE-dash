@@ -131,6 +131,51 @@
     if (last) renderInfo(last);
   });
 
+  // The drive limit pop-up: a tuning aid for amps with a FlexRadio CAT. After an arrow key the
+  // amp shows the radio's drive limit (driveLimit, in %) for about 3 s; the pop-up opens then,
+  // and stays to walk through SPE's procedure: set a low limit, transmit, check the output,
+  // raise it. The app has the same one (client/src/drive.rs).
+  const aid = { open: false, showing: false, key: '', value: null, peak: 0 };
+  function driveAid(m, live, st) {
+    const pop = $('driveAid');
+    if (!live) {
+      Object.assign(aid, { open: false, showing: false, key: '', value: null, peak: 0 });
+      pop.classList.add('hidden');
+      return;
+    }
+    const limit = m.driveLimit ?? null, name = st.levelText || st.level;
+    const key = `${st.band} ${name}`;
+    // The amp keeps a limit for each band and power level: a new one isn't known yet.
+    if (key !== aid.key) Object.assign(aid, { key, value: null, peak: 0 });
+    if (limit !== null && limit !== aid.value) Object.assign(aid, { value: limit, peak: 0 });
+    if (limit !== null && !aid.showing && !aid.open) { aid.open = true; showMenu(false); }
+    aid.showing = limit !== null;
+    if (st.tx && aid.value !== null) aid.peak = Math.max(aid.peak, st.power);
+    pop.classList.toggle('hidden', !aid.open);
+    if (!aid.open) return;
+    const lw = profileOf(st).levelWatts, full = lw[st.level] || lw.H, peakW = Math.round(aid.peak);
+    pop.querySelectorAll('button[data-cmd]').forEach((b) => { b.disabled = !m.portOpen || !st.operate || st.tx; });
+    $('daBand').textContent = `${st.band} · ${name}`;
+    $('daVal').textContent = aid.value === null ? '—' : `${aid.value}%`;
+    $('daFill').style.width = `${aid.value || 0}%`;
+    const watts = st.tx ? st.power : aid.peak;
+    $('daOutOf').textContent = `OUTPUT of ${full} W`;
+    $('daOut').textContent = st.tx ? `${Math.round(st.power)} W` : peakW ? `peak ${peakW} W` : '—';
+    $('daOutFill').style.width = `${pct(watts, 0, full)}%`;
+    cls($('daOutFill'), { bad: watts > full });
+    const [text, tone] = st.alarm === 'D' || st.warning === 'P' ? ['The amp reports too much drive: stop transmitting and lower the limit.', 'warn']
+      : peakW > full ? [`${peakW} W is above the ${name} level (${full} W): lower the limit.`, 'warn']
+      : st.tx ? ['Transmitting. Stop before changing the limit.', '']
+      : !st.operate ? ['The limit can be set only in OPERATE.', 'warn']
+      : aid.showing ? ["Start low, e.g. 10%. Then wait about 3 s for the amp's display to clear.", '']
+      : aid.value === null ? ['Press ◀ or ▶ to show the limit for this band and level.', '']
+      : peakW ? [`Peak ${peakW} W of ${full} W. Raise the limit in small steps if you want more.`, 'good']
+      : ['Now transmit (CW or RTTY) and check the output.', ''];
+    $('daHint').textContent = text;
+    cls($('daHint'), { good: tone === 'good', warn: tone === 'warn' });
+  }
+  $('daClose').addEventListener('click', () => { aid.open = false; $('driveAid').classList.add('hidden'); });
+
   function render(m) {
     last = m;
     // The server also resends every few seconds (fresh counters): "last change" is when
@@ -178,10 +223,7 @@
     $('settingsLink').tabIndex = why ? -1 : 0;
     $('settingsWhy').hidden = !why;
     $('settingsWhy').textContent = why ? `AMP SETTINGS: ${why}` : '';
-    // The radio's drive limit, while the amp shows it after an arrow key (FlexRadio CAT only).
-    const drive = live && m.driveLimit != null;
-    $('driveLimit').hidden = !drive;
-    $('driveLimit').textContent = drive ? `RADIO DRIVE LIMIT ${m.driveLimit}%` : '';
+    driveAid(m, live, st);
     $('foot').title = m.server ? `spe-server ${m.server.version}, built ${m.server.built}` : 'Old Node.js server (server.js)';
 
     // No units next to a dash: there is no reading.

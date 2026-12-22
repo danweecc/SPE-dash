@@ -76,7 +76,6 @@ setInterval(() => speTheme.apply(), 5000);
             <button data-cmd="left" title="With a FlexRadio CAT, in OPERATE: the radio's drive limit for this band and power level">◀</button>
             <button data-cmd="right" title="With a FlexRadio CAT, in OPERATE: the radio's drive limit for this band and power level">▶</button>
           </div>
-          <div id="driveLimit" class="why" hidden></div>
           <div class="row">
             <button data-cmd="backlight_on">BACKLIGHT ON</button>
             <button data-cmd="backlight_off">BACKLIGHT OFF</button>
@@ -195,6 +194,17 @@ setInterval(() => speTheme.apply(), 5000);
     </div>
   </section>
 </main>
+
+<div id="driveAid" class="driveaid hidden" role="dialog" aria-label="Radio drive limit">
+  <div class="top"><b>RADIO DRIVE LIMIT</b><span id="daBand" class="dim"></span><button id="daClose" type="button">CLOSE</button></div>
+  <div class="set">
+    <button data-cmd="left" aria-label="Lower or show the limit">◀</button>
+    <div class="track"><div id="daFill" class="fill"></div><span>LIMIT</span><b id="daVal">—</b></div>
+    <button data-cmd="right" aria-label="Raise or show the limit">▶</button>
+  </div>
+  <div class="track out"><div id="daOutFill" class="fill"></div><span id="daOutOf">OUTPUT</span><b id="daOut">—</b></div>
+  <div id="daHint" class="hintline"></div>
+</div>
 
 <footer><span id="foot"></span></footer>
 <script src="sound.js"></script>
