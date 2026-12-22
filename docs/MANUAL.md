@@ -312,7 +312,8 @@ next, following SPE's manual ("ALC with Flex-Radio"):
 
 It warns if the output goes above the selected level or the amp reports too much drive. **CLOSE**
 hides it until the next arrow key. After a band or power level change it shows "—" until you press
-an arrow again, because each has its own limit. The pop-up opens for arrow keys pressed in the
+an arrow again, because each has its own limit. In the app's COMPACT and SMALL views the window
+grows so that the pop-up sits below the readouts. The pop-up opens for arrow keys pressed in the
 dashboard, not for those on the amp's front panel. The 1K-FA doesn't send its screen, so there the
 arrows work but the value shows only on the amp.
 

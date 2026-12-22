@@ -1761,7 +1761,10 @@ impl eframe::App for App {
 
         // Fit the window's height to the content (the width stays the user's). Grows when a
         // section is opened or a banner appears, shrinks back afterwards; never beyond the screen.
-        let aid = if self.drive.open { used_h + self.drive_h + 2.0 * d.gap } else { 0.0 };
+        // COMPACT and SMALL grow for the drive limit pop-up, so it sits below the readouts (which are
+        // the keys there); FULL SIZE is tall enough to have it over the key panel.
+        let under = if compact { body_h + 2.0 * d.gap } else { d.gap };
+        let aid = if self.drive.open { used_h + under + self.drive_h + d.gap } else { 0.0 };
         let want = (used_h + body_h + 2.0 * d.gap).max(self.menu_bottom).max(aid).ceil();
         let (cur, maxed, monitor) = ctx.input(|i| {
             let v = i.viewport();
