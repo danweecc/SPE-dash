@@ -321,6 +321,8 @@ grows so that the pop-up sits below the readouts. The pop-up opens for arrow key
 dashboard, not for those on the amp's front panel. The 1K-FA doesn't send its screen, so there the
 arrows work but the value shows only on the amp.
 
+![The drive limit pop-up in the app's SMALL view](images/native-small-drive-limit.png)
+
 **AMP SETTINGS…** opens the settings page: see [section 12](#12-amp-settings-set-and-cat). It's
 greyed out unless the amp is on and in STANDBY, and the line under it says why.
 
