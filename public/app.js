@@ -178,6 +178,10 @@
     $('settingsLink').tabIndex = why ? -1 : 0;
     $('settingsWhy').hidden = !why;
     $('settingsWhy').textContent = why ? `AMP SETTINGS: ${why}` : '';
+    // The radio's drive limit, while the amp shows it after an arrow key (FlexRadio CAT only).
+    const drive = live && m.driveLimit != null;
+    $('driveLimit').hidden = !drive;
+    $('driveLimit').textContent = drive ? `RADIO DRIVE LIMIT ${m.driveLimit}%` : '';
     $('foot').title = m.server ? `spe-server ${m.server.version}, built ${m.server.built}` : 'Old Node.js server (server.js)';
 
     // No units next to a dash: there is no reading.

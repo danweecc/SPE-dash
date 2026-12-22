@@ -522,6 +522,14 @@ Plain keys (`02`/`03`, `01`, `04`, `0B`) that step the amp's own setting; nothin
 directly. The new value is read back from STATUS fields 6 (band), 5 (input), 7 (TX antenna and
 ATU) and 9 (level).
 
+### FlexRadio drive limit (arrow keys)
+
+With CAT set to FLEX-RADIO, LEFT / RIGHT (`0F` / `10`) in OPERATE change the radio's drive limit in
+% for the band and power level in use, and the amp shows `[PC=xxx]` above the BAND label for about
+3 s (SPE user manual, "ALC with Flex-Radio"). STATUS doesn't have it. After either key the server
+reads the LCD for 4.5 s, and 1.5 s more each time the value shows, and sends it as `driveLimit`
+(null when not on the screen). Taken from the manual; not yet seen on a real amp.
+
 ### TUNE and the TUNE LED
 
 TUNE is key `09`. On the newer models STATUS has no tune flag, so the server watches the TUNE LED

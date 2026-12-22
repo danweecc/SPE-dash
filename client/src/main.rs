@@ -377,6 +377,11 @@ impl App {
                     }
                 });
             }
+            // The radio's drive limit, while the amp shows it after an arrow key (FlexRadio CAT).
+            let drive = self.net.shared.lock().unwrap().msg.as_ref().and_then(|m| m["driveLimit"].as_u64());
+            if let Some(v) = drive.filter(|_| live) {
+                ui.label(RichText::new(format!("RADIO DRIVE LIMIT {v}%")).size(fs).color(p.text));
+            }
             ui.horizontal(|ui| {
                 for (label, cmd) in [("BACKLIGHT ON", "backlight_on"), ("BACKLIGHT OFF", "backlight_off")] {
                     if button(ui, label, bw * 2.5 + g * 1.5, bh, fs, p.text, p.panel2, p.line, en(cmd), d.radius) {
