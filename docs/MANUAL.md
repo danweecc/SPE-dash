@@ -298,14 +298,14 @@ MENU):
 
 **FlexRadio drive limit.** With the amp's CAT set to FLEX-RADIO and the amp in OPERATE, not
 transmitting, **◀** and **▶** change how much drive the amp allows from the radio, as a percentage
-(0-100) saved for each band and power level (L/M/H). The amp shows it as `[PC=031]` for about
+(0-100) saved for each band and power level (L/M/H). The amp shows it as `PC:031` for about
 3 seconds.
 
 When the amp shows it, a **RADIO DRIVE LIMIT** pop-up opens to help you set it. It has its own
 ◀ ▶ keys, the limit, the output power against the selected level, and a line saying what to do
 next, following SPE's manual ("ALC with Flex-Radio"):
 
-1. Start with a low limit, for example 10%.
+1. Start with a low limit, for example 10%. The first arrow press only shows the current one.
 2. Wait about 3 seconds for the amp's display to clear.
 3. Transmit (CW or RTTY) and check the output. The pop-up keeps the highest reading.
 4. Stop, and raise the limit in small steps if you want more.

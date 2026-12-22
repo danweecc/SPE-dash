@@ -1725,14 +1725,14 @@ mod tests {
             amp.on_frame(Frame::Lcd { tune_led: false, menu: false, text: "Operate".into(), raw });
         };
         assert!(amp.lcd_until.is_some());
-        show(&mut amp, "OPERATE [PC=031] BAND");
+        show(&mut amp, "PC:031 BAND");
         assert_eq!(amp.snapshot()["driveLimit"], 31);
-        show(&mut amp, "OPERATE [PC=032] BAND");
+        show(&mut amp, "PC:032 BAND");
         assert_eq!(amp.snapshot()["driveLimit"], 32);
         show(&mut amp, "OPERATE BAND");
         assert!(amp.snapshot()["driveLimit"].is_null());
         // The screen is no longer read: the last value goes too.
-        show(&mut amp, "OPERATE [PC=032] BAND");
+        show(&mut amp, "PC:032 BAND");
         amp.lcd_until = None;
         amp.lcd_tick();
         assert!(amp.snapshot()["driveLimit"].is_null());

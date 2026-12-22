@@ -345,16 +345,16 @@ pub fn parse_status(text: &str) -> Option<Status> {
     })
 }
 
-/// The "[PC=031]" the amp shows for about 3 s after an arrow key when its CAT is set to
+/// The "PC:031" the amp shows for 3 s after an arrow key in OPERATE when its CAT is set to
 /// FLEX-RADIO: the radio's drive limit in %, for the band and power level in use. `p` is the LCD
-/// payload. The manual writes it both as "PC=" and "PC:".
+/// payload. The manuals print it as "[PC=xxx]"; the firmware writes it without brackets.
 pub fn lcd_drive_limit(p: &[u8]) -> Option<u8> {
     let text: Vec<u8> = p.iter().map(|b| b.wrapping_add(0x20)).collect();
-    text.windows(7).find_map(|w| {
-        if &w[..3] != b"[PC" || !matches!(w[3], b'=' | b':') {
+    text.windows(6).find_map(|w| {
+        if &w[..2] != b"PC" || !matches!(w[2], b'=' | b':') {
             return None;
         }
-        let n = std::str::from_utf8(&w[4..7]).ok()?.trim().parse::<u8>().ok()?;
+        let n = std::str::from_utf8(&w[3..6]).ok()?.trim().parse::<u8>().ok()?;
         (n <= 100).then_some(n)
     })
 }
@@ -660,7 +660,8 @@ mod tests {
 
     #[test]
     fn reads_the_flex_drive_limit() {
-        // No capture with a FLEX-RADIO CAT exists: the text is put on the real STANDBY screen.
+        // Row 5 as the firmware draws it (five images from 2021 to 2026 run in the emulator; the
+        // 2K-FA starts at column 24, the others at 17), put on the real STANDBY screen.
         let with = |t: &str| {
             let mut f = lcd_frame(LCD_STANDBY);
             for (i, c) in t.bytes().enumerate() {
@@ -669,6 +670,9 @@ mod tests {
             lcd_drive_limit(&f[4..])
         };
         assert_eq!(lcd_drive_limit(&lcd_frame(LCD_STANDBY)[4..]), None);
+        assert_eq!(with("                 PC:031"), Some(31));
+        assert_eq!(with("                        PC:005"), Some(5));
+        assert_eq!(with("PC:100"), Some(100));
         assert_eq!(with("[PC=031]"), Some(31));
         assert_eq!(with("[PC:100]"), Some(100));
         assert_eq!(with("[PC=  0]"), Some(0));
