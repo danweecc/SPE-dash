@@ -1,6 +1,7 @@
 //! The serial port list, labelled and sorted for the dashboards' port menus.
 
-use crate::d2xx;
+use crate::{d2xx, log};
+use std::sync::Mutex;
 
 #[derive(Debug, PartialEq)]
 pub struct PortInfo {
@@ -22,16 +23,68 @@ pub fn short_name(path: &str) -> &str {
     p.strip_prefix("cu.").filter(|r| !r.is_empty()).unwrap_or(p)
 }
 
-/// Port list sorted like the Node server's (COM2 before COM10), then the FTDI D2XX chips that
-/// have no COM port (amps in USB ID mode), with the configured port added when it isn't present.
-pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>, current: Option<&str>) -> Vec<PortInfo> {
-    let com_serials: Vec<String> = ports
-        .iter()
-        .filter_map(|p| match &p.port_type {
-            serialport::SerialPortType::UsbPort(u) => u.serial_number.clone(),
+/// The port menu's contents.
+#[derive(Debug, Default, PartialEq)]
+pub struct PortList {
+    pub ports: Vec<PortInfo>,
+    /// Why a USB ID the user expects may be missing, shown under the ports.
+    pub note: Option<String>,
+}
+
+/// The FTDI serial number behind a COM port, when Windows names it: FTDI's driver adds the port
+/// letter ("A6008XYZA"). Not for the chips with several ports, where the letter is part of the
+/// serial number D2XX uses.
+fn chip_of_com_port(p: &serialport::SerialPortInfo) -> Option<String> {
+    let serialport::SerialPortType::UsbPort(u) = &p.port_type else { return None };
+    if u.vid != 0x0403 || matches!(u.pid, 0x6010 | 0x6011 | 0x6040..=0x6049) {
+        return None;
+    }
+    let s = u.serial_number.as_deref()?.strip_suffix('A')?;
+    d2xx::serial_of(&d2xx::port_name(s)).map(String::from)
+}
+
+/// Port list sorted like the Node server's (COM2 before COM10), then every FTDI D2XX chip by its
+/// serial number (USB ID), with the configured port added when it isn't present.
+pub fn port_list(ports: Vec<serialport::SerialPortInfo>, scan: d2xx::Scan, current: Option<&str>) -> PortList {
+    let d2xx = scan.devices;
+    // A chip that also has a COM port is offered both ways, as SPE's Term lists it by USB ID too.
+    let com_of = |serial: &str| {
+        ports.iter().find_map(|p| match &p.port_type {
+            serialport::SerialPortType::UsbPort(u) if d2xx::same_chip(u.serial_number.as_deref()?, serial) => Some(p.port_name.clone()),
             _ => None,
         })
+    };
+    let usb_id_entry = |serial: &str, what: &str| {
+        let what = if what.is_empty() { "FTDI" } else { what };
+        let also = com_of(serial).map(|c| format!(", same as {c}")).unwrap_or_default();
+        PortInfo { path: d2xx::port_name(serial), label: format!("{serial} ({what}, USB ID{also})"), present: true }
+    };
+    let mut usb_id: Vec<PortInfo> = d2xx
+        .iter()
+        .filter(|d| d2xx::serial_of(&d2xx::port_name(&d.serial)).is_some())
+        .map(|d| usb_id_entry(&d.serial, &d.description))
         .collect();
+    // D2XX hides the serial number of a chip that is open, also when it's open as its COM port
+    // (by us, too: the first run picks the COM port). Windows still tells which chip that is.
+    let mut hidden = d2xx.iter().filter(|d| d.open && d.serial.is_empty()).count();
+    let ours_hidden = hidden > 0
+        && current.is_some_and(|c| d2xx::serial_of(c).is_some() && !usb_id.iter().any(|p| p.path.eq_ignore_ascii_case(c)));
+    let com_chips: Vec<String> = ports.iter().filter_map(chip_of_com_port).map(|s| d2xx::port_name(&s)).collect();
+    // The configured USB ID is one of the hidden ones; a COM port of the same chip is that one.
+    if ours_hidden && !com_chips.iter().any(|p| current.is_some_and(|c| p.eq_ignore_ascii_case(c))) {
+        hidden -= 1;
+    }
+    for path in com_chips {
+        if hidden > 0 && !usb_id.iter().any(|p| p.path.eq_ignore_ascii_case(&path)) {
+            usb_id.push(usb_id_entry(short_name(&path), ""));
+            hidden -= 1;
+        }
+    }
+    let note = match scan.error {
+        Some(e) => Some(format!("No USB IDs: {e}")),
+        None if hidden > 0 => Some("An FTDI device is open in another program (SPE's Term?): close it to see its USB ID".into()),
+        None => None,
+    };
     // macOS lists each port twice: /dev/tty.X (waits for a carrier) and /dev/cu.X (doesn't, and
     // is the one to use). Only the cu. one is offered.
     let names: Vec<String> = ports.iter().map(|p| p.port_name.clone()).collect();
@@ -58,24 +111,13 @@ pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>
             PortInfo { path: p.port_name, label, present: true }
         })
         .collect();
-    // A chip that also has a COM port is listed once, as the COM port (other programs, VSPE
-    // included, can share it; a D2XX connection holds the chip).
-    let mut usb_id: Vec<PortInfo> = d2xx
-        .iter()
-        .filter(|d| !d.serial.is_empty() && d2xx::serial_of(&d2xx::port_name(&d.serial)).is_some())
-        .filter(|d| !com_serials.iter().any(|c| d2xx::same_chip(c, &d.serial)))
-        .map(|d| {
-            let what = if d.description.is_empty() { "FTDI".to_string() } else { d.description.clone() };
-            PortInfo { path: d2xx::port_name(&d.serial), label: format!("{} ({what}, USB ID)", d.serial), present: true }
-        })
-        .collect();
     usb_id.sort_by(|a, b| a.path.cmp(&b.path));
     let mut current_entry = None;
     if let Some(c) = current {
         if !list.iter().chain(&usb_id).any(|p| p.path.eq_ignore_ascii_case(c)) {
             // D2XX hides the serial number of an open chip, so ours (when open) isn't listed.
             let shown = short_name(c);
-            let label = if d2xx::serial_of(c).is_some() && d2xx.iter().any(|d| d.open && d.serial.is_empty()) {
+            let label = if ours_hidden {
                 format!("{shown} (USB ID, in use)")
             } else {
                 format!("{shown} (not present)")
@@ -95,13 +137,38 @@ pub fn port_list(ports: Vec<serialport::SerialPortInfo>, d2xx: Vec<d2xx::Device>
     list.sort_by(|a, b| key(&a.path).cmp(&key(&b.path)));
     list.extend(usb_id);
     list.extend(current_d2xx);
-    list
+    PortList { ports: list, note }
 }
 
 /// The ports on this computer (serial ports, then FTDI D2XX chips on Windows), with `current`
-/// added when it isn't present.
-pub fn list(current: Option<&str>) -> Result<Vec<PortInfo>, String> {
-    serialport::available_ports().map(|p| port_list(p, d2xx::devices(), current)).map_err(|e| e.to_string())
+/// added when it isn't present. What D2XX found goes to the log whenever it changes.
+pub fn list(current: Option<&str>) -> Result<PortList, String> {
+    static LOGGED: Mutex<Option<d2xx::Scan>> = Mutex::new(None);
+    let ports = serialport::available_ports().map_err(|e| e.to_string())?;
+    let scan = d2xx::scan();
+    if cfg!(windows) {
+        let mut last = LOGGED.lock().unwrap();
+        if last.as_ref() != Some(&scan) {
+            log!("USB ID (FTDI D2XX): {}", describe(&scan));
+            *last = Some(scan.clone());
+        }
+    }
+    Ok(port_list(ports, scan, current))
+}
+
+/// The scan in words, for the log.
+fn describe(scan: &d2xx::Scan) -> String {
+    if let Some(e) = &scan.error {
+        return e.clone();
+    }
+    if scan.devices.is_empty() {
+        return "no devices".into();
+    }
+    let dev = |d: &d2xx::Device| {
+        let serial = if d.serial.is_empty() { "serial number hidden" } else { &d.serial };
+        format!("{serial} ({}{})", if d.description.is_empty() { "no description" } else { &d.description }, if d.open { ", open" } else { "" })
+    };
+    scan.devices.iter().map(dev).collect::<Vec<_>>().join("; ")
 }
 
 #[cfg(test)]
@@ -126,6 +193,10 @@ mod tests {
         d2xx::Device { serial: serial.into(), description: desc.into(), open }
     }
 
+    fn scan(devices: Vec<d2xx::Device>) -> d2xx::Scan {
+        d2xx::Scan { devices, error: None }
+    }
+
     fn paths(l: &[PortInfo]) -> Vec<&str> {
         l.iter().map(|p| p.path.as_str()).collect()
     }
@@ -134,12 +205,40 @@ mod tests {
     fn usb_id_chips_follow_the_com_ports() {
         let l = port_list(
             vec![usb("COM10", "B111A"), usb("COM2", "C222A")],
-            vec![dev("B111", "FT232R USB UART", false), dev("A6008XYZ", "SPE EXPERT", false)],
+            scan(vec![dev("B111", "FT232R USB UART", false), dev("A6008XYZ", "SPE EXPERT", false)]),
             None,
         );
-        // B111 has a COM port (COM10): listed once, as the COM port.
-        assert_eq!(paths(&l), ["COM2", "COM10", "FTDI:A6008XYZ"]);
-        assert_eq!(l[2].label, "A6008XYZ (SPE EXPERT, USB ID)");
+        // B111 has a COM port too (COM10): offered both ways.
+        assert_eq!(paths(&l.ports), ["COM2", "COM10", "FTDI:A6008XYZ", "FTDI:B111"]);
+        assert_eq!(l.ports[2].label, "A6008XYZ (SPE EXPERT, USB ID)");
+        assert_eq!(l.ports[3].label, "B111 (FT232R USB UART, USB ID, same as COM10)");
+        assert_eq!(l.note, None);
+    }
+
+    #[test]
+    fn chip_open_as_its_com_port_keeps_its_usb_id() {
+        // D2XX hides the serial number while we have the COM port open.
+        let l = port_list(vec![usb("COM3", "A6008XYZA")], scan(vec![dev("", "", true)]), Some("COM3"));
+        assert_eq!(paths(&l.ports), ["COM3", "FTDI:A6008XYZ"]);
+        assert_eq!(l.ports[1].label, "A6008XYZ (FTDI, USB ID, same as COM3)");
+        assert_eq!(l.note, None);
+        // Without D2XX (Mac, Linux, no driver) nothing is made up.
+        let l = port_list(vec![usb("COM3", "A6008XYZA")], scan(vec![]), Some("COM3"));
+        assert_eq!(paths(&l.ports), ["COM3"]);
+        // The configured USB ID, open through D2XX, while its COM port exists: once.
+        let l = port_list(vec![usb("COM3", "A6008XYZA")], scan(vec![dev("", "", true)]), Some("FTDI:A6008XYZ"));
+        assert_eq!(paths(&l.ports), ["COM3", "FTDI:A6008XYZ"]);
+        assert_eq!(l.note, None);
+    }
+
+    #[test]
+    fn note_says_why_a_usb_id_is_missing() {
+        let l = port_list(vec![usb("COM2", "C222A")], scan(vec![dev("C222", "", false), dev("", "", true)]), Some("COM2"));
+        assert_eq!(paths(&l.ports), ["COM2", "FTDI:C222"]);
+        assert!(l.note.unwrap().contains("open in another program"));
+        let l = port_list(vec![], d2xx::Scan { devices: vec![], error: Some("no driver".into()) }, None);
+        assert_eq!(l.note.as_deref(), Some("No USB IDs: no driver"));
+        assert!(l.ports.is_empty());
     }
 
     fn plain(name: &str) -> SerialPortInfo {
@@ -173,10 +272,10 @@ mod tests {
                 usb_named("/dev/ttyACM0", None, Some("Arduino")),
                 plain("/dev/ttyAMA0"),
             ],
-            vec![],
+            scan(vec![]),
             None,
         );
-        let labels: Vec<&str> = l.iter().map(|p| p.label.as_str()).collect();
+        let labels: Vec<&str> = l.ports.iter().map(|p| p.label.as_str()).collect();
         assert_eq!(labels, ["ttyACM0 (Arduino)", "ttyAMA0", "ttyUSB0 (FT232R USB UART)", "COM3 (USB Serial Port)"]);
     }
 
@@ -188,27 +287,27 @@ mod tests {
                 usb_named("/dev/cu.usbserial-A6008XYZ", Some("FT232R USB UART"), None),
                 plain("/dev/tty.Bluetooth-Incoming-Port"),
             ],
-            vec![],
+            scan(vec![]),
             Some("/dev/tty.usbserial-A6008XYZ"),
         );
         // A configured tty. port that is hidden is still shown as what's set, but as present.
-        assert_eq!(paths(&l), ["/dev/cu.usbserial-A6008XYZ", "/dev/tty.Bluetooth-Incoming-Port", "/dev/tty.usbserial-A6008XYZ"]);
+        assert_eq!(paths(&l.ports), ["/dev/cu.usbserial-A6008XYZ", "/dev/tty.Bluetooth-Incoming-Port", "/dev/tty.usbserial-A6008XYZ"]);
     }
 
     #[test]
     fn current_d2xx_port() {
         // Open in this program: D2XX lists it without a serial number.
-        let l = port_list(vec![usb("COM2", "C222A")], vec![dev("", "", true)], Some("FTDI:A6008XYZ"));
-        assert_eq!(paths(&l), ["COM2", "FTDI:A6008XYZ"]);
-        assert_eq!(l[1].label, "A6008XYZ (USB ID, in use)");
-        assert!(l[1].present);
-        let l = port_list(vec![], vec![], Some("FTDI:A6008XYZ"));
-        assert_eq!(l[0].label, "A6008XYZ (not present)");
-        assert!(!l[0].present);
-        let l = port_list(vec![], vec![dev("A6008XYZ", "", false)], Some("FTDI:A6008XYZ"));
-        assert_eq!(l, [PortInfo { path: "FTDI:A6008XYZ".into(), label: "A6008XYZ (FTDI, USB ID)".into(), present: true }]);
-        let l = port_list(vec![usb("COM2", "x")], vec![], Some("COM7"));
-        assert_eq!(paths(&l), ["COM2", "COM7"]);
-        assert_eq!((l[0].present, l[1].present), (true, false));
+        let l = port_list(vec![usb("COM2", "C222A")], scan(vec![dev("", "", true)]), Some("FTDI:A6008XYZ"));
+        assert_eq!(paths(&l.ports), ["COM2", "FTDI:A6008XYZ"]);
+        assert_eq!(l.ports[1].label, "A6008XYZ (USB ID, in use)");
+        assert!(l.ports[1].present);
+        let l = port_list(vec![], scan(vec![]), Some("FTDI:A6008XYZ"));
+        assert_eq!(l.ports[0].label, "A6008XYZ (not present)");
+        assert!(!l.ports[0].present);
+        let l = port_list(vec![], scan(vec![dev("A6008XYZ", "", false)]), Some("FTDI:A6008XYZ"));
+        assert_eq!(l.ports, [PortInfo { path: "FTDI:A6008XYZ".into(), label: "A6008XYZ (FTDI, USB ID)".into(), present: true }]);
+        let l = port_list(vec![usb("COM2", "x")], scan(vec![]), Some("COM7"));
+        assert_eq!(paths(&l.ports), ["COM2", "COM7"]);
+        assert_eq!((l.ports[0].present, l.ports[1].present), (true, false));
     }
 }

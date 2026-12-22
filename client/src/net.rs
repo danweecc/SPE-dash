@@ -43,6 +43,8 @@ pub struct Shared {
     pub last_change: Option<chrono::DateTime<chrono::Local>>,
     /// (path, label)
     pub ports: Vec<(String, String)>,
+    /// Why a USB ID may be missing from the ports, shown under them.
+    pub ports_note: Option<String>,
     pub ports_at: Option<Instant>,
     /// Where a TUNE pressed in this window is.
     pub tune: TuneView,
@@ -204,16 +206,16 @@ impl Net {
             sh.msg.as_ref().and_then(|m| m["serialPort"].as_str().map(String::from))
         };
         std::thread::spawn(move || {
-            let ports: Vec<(String, String)> = match target {
+            let (ports, note): (Vec<(String, String)>, Option<String>) = match target {
                 // The configured port is left out when it isn't there now (the header shows it).
                 Target::Local => match spe_core::ports::list(current.as_deref()) {
-                    Ok(l) => l.into_iter().filter(|p| p.present).map(|p| (p.path, p.label)).collect(),
+                    Ok(l) => (l.ports.into_iter().filter(|p| p.present).map(|p| (p.path, p.label)).collect(), l.note),
                     Err(_) => return,
                 },
                 Target::Server(base) => {
                     let r = ureq::get(&format!("{base}/api/ports")).timeout(Duration::from_secs(3)).call();
                     let Ok(v) = r.and_then(|r| r.into_json::<Value>().map_err(Into::into)) else { return };
-                    v["ports"]
+                    let ports = v["ports"]
                         .as_array()
                         .map(|a| {
                             a.iter()
@@ -225,10 +227,13 @@ impl Net {
                                 })
                                 .collect()
                         })
-                        .unwrap_or_default()
+                        .unwrap_or_default();
+                    (ports, v["note"].as_str().map(String::from))
                 }
             };
-            shared.lock().unwrap().ports = ports;
+            let mut sh = shared.lock().unwrap();
+            sh.ports = ports;
+            sh.ports_note = note;
             ctx.request_repaint();
         });
     }
@@ -444,6 +449,7 @@ fn conn_loop(l: Conn) {
                 // Another server, or local mode: nothing from the old one carries over.
                 sh.msg = None;
                 sh.ports.clear();
+                sh.ports_note = None;
                 sh.ever_up = false;
             }
         }

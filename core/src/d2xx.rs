@@ -1,7 +1,7 @@
 //! FTDI D2XX ("USB ID") connection: the amp's FTDI chip opened directly by its serial number,
 //! for amps set to USB ID mode, where Windows makes no COM port. Windows only: FTDI's driver
 //! installs ftd2xx.dll with the chip's driver, and we load it at run time (nothing to link or ship;
-//! without it there are simply no D2XX devices). On macOS and Linux the system's own FTDI driver
+//! without it there are no D2XX devices, and [`scan`] says why). On macOS and Linux the system's own FTDI driver
 //! makes a serial port (/dev/cu.usbserial-…, /dev/ttyUSB0) whatever the chip's driver setting.
 //!
 //! A D2XX device's port name is "FTDI:" + the chip's serial number, e.g. "FTDI:A6008XYZ". It
@@ -18,11 +18,19 @@ pub struct Device {
     pub open: bool,
 }
 
+/// What a look for D2XX chips found.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Scan {
+    pub devices: Vec<Device>,
+    /// Why there are none, when the driver couldn't be asked.
+    pub error: Option<String>,
+}
+
 /// The serial number in a D2XX port name ("FTDI:A6008XYZ" -> "A6008XYZ"), if it is one.
 pub fn serial_of(path: &str) -> Option<&str> {
     let s = path.get(..PREFIX.len()).filter(|p| p.eq_ignore_ascii_case(PREFIX)).map(|_| &path[PREFIX.len()..])?;
-    // FTDI serial numbers: up to 16 printable characters, in practice letters and digits.
-    (!s.is_empty() && s.len() <= 16 && s.bytes().all(|b| b.is_ascii_alphanumeric())).then_some(s)
+    // FTDI serial numbers: up to 16 printable characters, nearly always letters and digits.
+    (!s.is_empty() && s.len() <= 16 && s.bytes().all(|b| b.is_ascii_graphic())).then_some(s)
 }
 
 /// A port name as the dashboards show it: an FTDI D2XX port by its bare serial number
@@ -45,11 +53,11 @@ pub fn same_chip(com_serial: &str, d2xx_serial: &str) -> bool {
 }
 
 #[cfg(windows)]
-pub use win::{devices, open};
+pub use win::{open, scan};
 
 #[cfg(not(windows))]
-pub fn devices() -> Vec<Device> {
-    Vec::new()
+pub fn scan() -> Scan {
+    Scan::default()
 }
 
 #[cfg(not(windows))]
@@ -62,10 +70,11 @@ pub fn open(path: &str, _baud: u32) -> serialport::Result<Box<dyn serialport::Se
 
 #[cfg(windows)]
 mod win {
-    use super::Device;
+    use super::{Device, Scan};
     use serialport::{ClearBuffer, DataBits, Error, ErrorKind, FlowControl, Parity, SerialPort, StopBits};
     use std::ffi::c_void;
     use std::io;
+    use std::path::PathBuf;
     use std::sync::OnceLock;
     use std::time::Duration;
 
@@ -109,18 +118,57 @@ mod win {
         set_break_off: unsafe extern "system" fn(Handle) -> Status,
     }
 
-    /// ftd2xx.dll, loaded once. Only from System32 (where FTDI's driver puts it), never from the
-    /// program's folder or the current directory.
+    /// ftd2xx.dll, kept once loaded. A failure isn't kept: Windows may install the driver while
+    /// we run, when the amp is first plugged in.
     fn api() -> Result<&'static Api, String> {
-        static API: OnceLock<Result<Api, String>> = OnceLock::new();
-        API.get_or_init(|| unsafe { load() }).as_ref().map_err(Clone::clone)
+        static API: OnceLock<Api> = OnceLock::new();
+        if let Some(a) = API.get() {
+            return Ok(a);
+        }
+        let a = unsafe { load() }?;
+        Ok(API.get_or_init(|| a))
     }
 
+    /// The DLL's copies inside the installed FTDI driver packages, newest first. Some makers'
+    /// packages put only a 32-bit ftd2xx.dll in System32 (SPE's Term is happy, we can't load it)
+    /// or none at all, while the package itself holds the 64-bit one as ftd2xx64.dll.
+    fn driver_store() -> Vec<PathBuf> {
+        let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+        let repo = PathBuf::from(root).join("System32\\DriverStore\\FileRepository");
+        let mut packages: Vec<_> = std::fs::read_dir(repo)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|d| d.file_name().to_string_lossy().to_ascii_lowercase().starts_with("ftdibus.inf_"))
+            .map(|d| (d.metadata().and_then(|m| m.modified()).ok(), d.path()))
+            .collect();
+        packages.sort_by(|a, b| b.cmp(a));
+        packages
+            .into_iter()
+            .flat_map(|(_, p)| ["amd64\\ftd2xx64.dll", "amd64\\ftd2xx.dll", "ftd2xx64.dll", "ftd2xx.dll"].map(|f| p.join(f)))
+            .filter(|f| f.is_file())
+            .collect()
+    }
+
+    /// Only from Windows' own System32 folder (the driver store is in it too), never from the
+    /// program's folder or the current directory.
     unsafe fn load() -> Result<Api, String> {
         use libloading::os::windows::{Library, LOAD_LIBRARY_SEARCH_SYSTEM32};
-        let lib: libloading::Library = Library::load_with_flags("ftd2xx.dll", LOAD_LIBRARY_SEARCH_SYSTEM32)
-            .map_err(|e| format!("FTDI D2XX driver (ftd2xx.dll) not found: install FTDI's USB driver ({e})"))?
-            .into();
+        let first = match Library::load_with_flags("ftd2xx.dll", LOAD_LIBRARY_SEARCH_SYSTEM32) {
+            Ok(l) => return symbols(l.into()),
+            Err(e) => e,
+        };
+        for f in driver_store() {
+            if let Ok(l) = Library::load_with_flags(&f, LOAD_LIBRARY_SEARCH_SYSTEM32) {
+                return symbols(l.into());
+            }
+        }
+        // The system's own words are in the source: "not found", or "not a valid Win32 application".
+        let why = std::error::Error::source(&first).map_or_else(|| first.to_string(), |s| s.to_string());
+        Err(format!("FTDI's 64-bit driver file ftd2xx.dll can't be loaded: install FTDI's USB driver ({why})"))
+    }
+
+    unsafe fn symbols(lib: libloading::Library) -> Result<Api, String> {
         macro_rules! sym {
             ($name:literal) => {
                 *lib.get(concat!($name, "\0").as_bytes()).map_err(|e| format!("ftd2xx.dll has no {}: {e}", $name))?
@@ -181,14 +229,18 @@ mod win {
         String::from_utf8_lossy(&b[..end]).trim().to_string()
     }
 
-    /// The FTDI chips the D2XX driver sees, or none without ftd2xx.dll.
-    pub fn devices() -> Vec<Device> {
-        let Ok(api) = api() else { return Vec::new() };
+    /// The FTDI chips the D2XX driver sees.
+    pub fn scan() -> Scan {
+        let failed = |e: String| Scan { devices: Vec::new(), error: Some(e) };
+        let api = match api() {
+            Ok(a) => a,
+            Err(e) => return failed(e),
+        };
         let mut n = 0u32;
-        if unsafe { (api.create_device_info_list)(&mut n) } != OK {
-            return Vec::new();
+        if let Err(e) = check(unsafe { (api.create_device_info_list)(&mut n) }, "listing FTDI chips") {
+            return failed(e.description);
         }
-        (0..n.min(64))
+        let devices = (0..n.min(64))
             .filter_map(|i| {
                 let (mut flags, mut ty, mut id, mut loc) = (0u32, 0u32, 0u32, 0u32);
                 let (mut serial, mut desc) = ([0u8; 16], [0u8; 64]);
@@ -204,7 +256,8 @@ mod win {
                     open: flags & FLAGS_OPENED != 0,
                 })
             })
-            .collect()
+            .collect();
+        Scan { devices, error: None }
     }
 
     /// Opens "FTDI:<serial>" at `baud`, 8N1, no flow control, 10 ms read timeout (like the serial
@@ -409,6 +462,7 @@ mod tests {
     fn port_names() {
         assert_eq!(serial_of("FTDI:A6008XYZ"), Some("A6008XYZ"));
         assert_eq!(serial_of("ftdi:A6008XYZ"), Some("A6008XYZ"));
+        assert_eq!(serial_of("FTDI:SPE-1_3K"), Some("SPE-1_3K"));
         assert_eq!(serial_of("FTDI:"), None);
         assert_eq!(serial_of("FTDI:A6 08"), None);
         assert_eq!(serial_of("FTDI:12345678901234567"), None);

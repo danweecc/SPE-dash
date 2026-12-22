@@ -55,10 +55,15 @@ fn open_log(path: &Path) {
 
 fn list_ports() {
     match spe_core::ports::list(None) {
-        Ok(ports) if ports.is_empty() => println!("no serial ports or FTDI devices found"),
-        Ok(ports) => {
-            for p in ports {
+        Ok(l) => {
+            if l.ports.is_empty() {
+                println!("no serial ports or FTDI devices found");
+            }
+            for p in l.ports {
                 println!("{:<24} {}", p.path, p.label);
+            }
+            if let Some(n) = l.note {
+                println!("{n}");
             }
         }
         Err(e) => println!("cannot list serial ports: {e}"),

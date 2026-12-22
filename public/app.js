@@ -628,6 +628,13 @@
     try {
       const r = await (await fetch('/api/ports', { cache: 'no-store' })).json();
       sel.innerHTML = '';
+      const line = (text) => {
+        const o = document.createElement('option');
+        o.value = '';
+        o.textContent = text;
+        o.disabled = true;
+        sel.appendChild(o);
+      };
       // The configured port, when it isn't on the computer now, is shown but can't be picked.
       for (const p of r.ports) {
         const o = document.createElement('option');
@@ -636,13 +643,8 @@
         if (p.present === false) o.disabled = true;
         sel.appendChild(o);
       }
-      if (!r.ports.some((p) => p.present !== false)) {
-        const o = document.createElement('option');
-        o.value = '';
-        o.textContent = 'No serial ports or FTDI devices found';
-        o.disabled = true;
-        sel.appendChild(o);
-      }
+      if (!r.ports.some((p) => p.present !== false)) line('No serial ports or FTDI devices found');
+      if (r.note) line(r.note); // why a USB ID may be missing
       sel.value = r.current;
     } catch { /* server unreachable; keep old list */ }
   }

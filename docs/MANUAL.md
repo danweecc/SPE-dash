@@ -118,11 +118,15 @@ amp's USB cable, it is.
 | ![Amp in USB ID mode, switched off: the port menu shows its serial number](images/web-offline.png) | ![The app's port menu with the amp listed by its USB ID](images/native-usb-id-menu.png) |
 
 - It needs FTDI's Windows driver, which provides `ftd2xx.dll`. Windows normally installs it when
-  the amp is first plugged in. Without it, no `FTDI:` entries appear.
+  the amp is first plugged in. Without it, no USB IDs appear.
 - A D2XX connection holds the chip, so only one program can use the amp at a time. A splitter
   such as VSPE can't share it (VSPE needs a COM port). To share the amp, turn USB ID mode off so
   the COM port comes back.
-- A chip that also has a COM port is listed once, as the COM port.
+- A chip that also has a COM port is listed both ways: as the COM port, and by its USB ID
+  labelled *same as COMx*. Either works, but not both at once.
+- If a USB ID can't be listed, the last line of the port menu says why: FTDI's driver file can't
+  be loaded, or another program (such as SPE's Term) has the amp open. What the driver found is
+  also in the log (`USB ID (FTDI D2XX): …`), and `spe-server --list-ports` shows it.
 - On a Mac, Linux or a Raspberry Pi, the system's own FTDI driver should still make a serial port
   (`/dev/cu.usbserial-…`, `/dev/ttyUSB0`) in USB ID mode. Use that port as usual.
 
