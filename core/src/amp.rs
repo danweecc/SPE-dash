@@ -157,10 +157,12 @@ struct Amp {
     /// Talking the original 1K-FA's protocol (9600 baud, binary STATUS) instead of the newer one.
     one_k: bool,
     /// The protocol an amp last answered on (`one_k`), from ampProtocol; None ("auto") until one
-    /// has. While no amp answers, the other one is tried too (see timed_out).
+    /// has. While no amp answers, the other one is tried too, in the gaps (see timed_out).
     known: Option<bool>,
-    /// Status requests in a row without a STATUS while offline, for that search.
-    silent: u32,
+    /// The last unanswered request on the home protocol was followed by a try on the other.
+    tried_other: bool,
+    /// Until when an amp switched on by POWER ON is expected to answer.
+    power_on_until: Option<Instant>,
     /// Each protocol's first auto try is logged; later rounds (amp off) are not.
     auto_logged: [bool; 2],
     /// The amp's temperature unit ('C'/'F') guessed from the first reading since it came online.
@@ -296,12 +298,10 @@ fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::
     serialport::new(path, baud).timeout(Duration::from_millis(10)).open()
 }
 
-/// Unanswered status requests while offline before trying the other protocol. At the offline
-/// poll rate (2 s) that's about 12 s.
-const AUTO_SWITCH_AFTER: u32 = 6;
-/// The same on the protocol the last amp did not use: a short look (about 4 s), because the amp
-/// is usually just off, and should be seen soon after it's switched on.
-const OTHER_SWITCH_AFTER: u32 = 2;
+/// After POWER ON: how long to poll at POWER_ON_POLL_MS, on the amp's own protocol only. It
+/// answers about 1-5 s after the start of the pulse.
+const POWER_ON_WAIT: Duration = Duration::from_secs(10);
+const POWER_ON_POLL_MS: u64 = 250;
 
 const REFRESH: Duration = Duration::from_secs(5);
 
@@ -338,7 +338,8 @@ impl Amp {
             write_fail_run: None,
             one_k: cfg_proto(&cfg) == Some(true),
             known: cfg_proto(&cfg),
-            silent: 0,
+            tried_other: false,
+            power_on_until: None,
             auto_logged: [false; 2],
             temp_guess: None,
             opener: open_serial,
@@ -362,6 +363,12 @@ impl Amp {
 
     fn baud_of(&self, one_k: bool) -> u32 {
         if one_k { proto1k::BAUD } else { self.cfg.baud_rate }
+    }
+
+    /// The protocol to listen on: the last amp's, or the newer models' until one has answered.
+    /// `one_k` differs from it only for the short tries on the other one.
+    fn home(&self) -> bool {
+        self.known.unwrap_or(false)
     }
 
     fn baud(&self) -> u32 {
@@ -589,7 +596,9 @@ impl Amp {
     fn interval(&self) -> u64 {
         let p = &self.cfg.poll_ms;
         match &self.status {
-            _ if !self.online => p.offline,
+            _ if !self.online && self.power_on_until.is_some_and(|t| Instant::now() < t) => POWER_ON_POLL_MS.min(p.offline),
+            // Twice per interval: every second request also tries the other protocol.
+            _ if !self.online => (p.offline / 2).max(1),
             _ if self.trip_until.is_some() => p.tx,
             Some(s) if s.tx => p.tx,
             Some(s) if s.operate => p.operate,
@@ -611,7 +620,9 @@ impl Amp {
         if self.last_seen_at.is_some_and(|t| t.elapsed() > Duration::from_millis(self.cfg.offline_after_ms)) {
             self.set_offline();
         }
-        let (kind, code, name) = match self.queue.pop_front() {
+        // Keys are for the home protocol: they wait for a try on the other one to end.
+        let key = if self.one_k == self.home() { self.queue.pop_front() } else { None };
+        let (kind, code, name) = match key {
             Some((code, name)) => (Kind::Cmd, code, name),
             None => (Kind::Status, if self.one_k { proto1k::POLL } else { protocol::STATUS }, "status".to_string()),
         };
@@ -647,12 +658,19 @@ impl Amp {
         // Not while it's offline (off): the next poll comes soon enough, and a missed reply
         // then says nothing about the link.
         if !self.online {
-            self.silent += 1;
-            let limit = if self.known.is_some_and(|k| k != self.one_k) { OTHER_SWITCH_AFTER } else { AUTO_SWITCH_AFTER };
-            // Not during a power-on: its control lines and the amp's start-up come first.
-            if self.silent >= limit && self.power_steps.is_empty() {
+            // Every second request without an answer is followed at once by one on the other
+            // protocol, then back: the home protocol is never kept waiting, and a different
+            // amp is found about as fast. Not during a power-on: changing the speed could
+            // disturb its control lines, and the amp's own protocol should catch the start.
+            if self.one_k != self.home() {
                 self.switch_protocol();
-                return;
+                return self.schedule_poll(if self.queue.is_empty() { None } else { Some(0) });
+            }
+            let starting = self.known.is_some() && self.power_on_until.is_some_and(|t| Instant::now() < t);
+            self.tried_other = !self.tried_other && !starting && self.power_steps.is_empty();
+            if self.tried_other {
+                self.switch_protocol();
+                return self.schedule_poll(Some(20));
             }
             return self.schedule_poll(None);
         }
@@ -675,9 +693,9 @@ impl Amp {
                 name.to_uppercase()
             ));
         }
-        let code = if self.one_k { proto1k::key_code(name) } else { protocol::key_code(name) };
+        let code = if self.home() { proto1k::key_code(name) } else { protocol::key_code(name) };
         let Some(code) = code else {
-            return Err(if self.one_k && protocol::key_code(name).is_some() {
+            return Err(if self.home() && protocol::key_code(name).is_some() {
                 format!("{name} is not available on the 1K-FA")
             } else {
                 format!("unknown command {name}")
@@ -731,11 +749,14 @@ impl Amp {
             return Ok(());
         }
         log!("cmd power_on (DTR/RTS pulse)");
-        // The amp is about to answer: listen on its own protocol, for a full round.
-        if self.known.is_some_and(|k| k != self.one_k) {
+        // The amp is about to answer: poll fast, on its own protocol.
+        if self.one_k != self.home() {
             self.switch_protocol();
         }
-        self.silent = 0;
+        self.power_on_until = Some(Instant::now() + POWER_ON_WAIT);
+        if self.pending.is_none() {
+            self.schedule_poll(None);
+        }
         let t = Instant::now();
         self.power_steps.extend([
             (t, true, false),
@@ -748,7 +769,7 @@ impl Amp {
 
     /// Queue a key the clients may not send themselves (DISPLAY, OPERATE for the failsafe).
     fn queue_key(&mut self, name: &str) {
-        let code = if self.one_k { proto1k::key_code(name) } else { protocol::key_code(name) };
+        let code = if self.home() { proto1k::key_code(name) } else { protocol::key_code(name) };
         if let Some(code) = code {
             self.queue.push_back((code, name.to_string()));
             if self.pending.is_none() {
@@ -942,15 +963,14 @@ impl Amp {
 
     // ---------- incoming ----------
 
-    /// Nothing answered: try the other protocol, at its baud rate. The speed is changed on the open
+    /// Go to the other protocol, at its baud rate. The speed is changed on the open
     /// port: opening it again could pulse DTR, which switches a 1K-FA on.
     fn switch_protocol(&mut self) {
         self.one_k = !self.one_k;
-        self.silent = 0;
         let i = self.one_k as usize;
         if self.known.is_none() && !self.auto_logged[i] {
             self.auto_logged[i] = true;
-            log!("no answer: trying the {} at {} baud", self.proto_name(), self.baud());
+            log!("no answer: also trying the {} at {} baud", self.proto_name(), self.baud());
         }
         self.parser.clear();
         self.pending = None;
@@ -965,7 +985,6 @@ impl Amp {
             return;
         }
         let _ = p.clear(serialport::ClearBuffer::Input); // noise received at the old speed
-        self.schedule_poll(Some(50));
     }
 
     fn on_frame(&mut self, f: Frame) {
@@ -1021,9 +1040,6 @@ impl Amp {
     }
 
     fn on_status(&mut self, st: Status) {
-        // Only a STATUS ends the search: a newer amp behind a splitter (which may ignore the speed
-        // we ask for) could ACK the 1K-FA's status request without ever sending one.
-        self.silent = 0;
         self.stats.frames += 1;
         self.last_seen = epoch_ms();
         self.last_seen_at = Some(Instant::now());
@@ -1152,7 +1168,7 @@ impl Amp {
     fn snapshot(&self) -> Value {
         let unit = self.temp_unit();
         // While the amp is off, its own protocol, not the one being tried at the moment.
-        let shown = if self.online { self.one_k } else { self.known.unwrap_or(self.one_k) };
+        let shown = if self.online { self.one_k } else { self.home() };
         json!({
             "type": "status",
             "online": self.online,
@@ -1917,18 +1933,25 @@ mod tests {
         };
         let sim = |f: &dyn Fn(&mut Sim)| f(SIM.lock().unwrap().as_mut().unwrap());
         let saved = || std::fs::read_to_string(&cfg_path).unwrap();
-        // Off: the other protocol gets a look, the clients keep seeing the remembered one.
+        // Off: the other protocol gets short tries; the clients keep seeing the remembered one,
+        // and a key waits for its own protocol.
         until(&mut amp, &mut buf, &|a| a.one_k);
         assert_eq!((amp.snapshot()["baud"].as_u64(), amp.known), (Some(115200), Some(false)));
-        // POWER ON goes back to the remembered protocol and stays there during the pulse.
+        amp.run_command("operate").unwrap();
+        assert_eq!(amp.queue.front().map(|q| q.0), protocol::key_code("operate"));
+        until(&mut amp, &mut buf, &|a| a.queue.is_empty());
+        assert!(!amp.one_k);
+        // POWER ON goes back to the remembered protocol and stays there while the amp starts.
+        until(&mut amp, &mut buf, &|a| a.one_k);
         amp.run_command("power_on").unwrap();
         assert!(!amp.one_k && !amp.power_steps.is_empty());
         let t = Instant::now();
-        while t.elapsed() < Duration::from_millis(400) {
+        while t.elapsed() < Duration::from_millis(300) {
             amp.tick(&mut buf);
             assert!(!amp.one_k);
         }
         amp.power_steps.clear();
+        amp.power_on_until = None;
         // The amp on the port is a 1K-FA now.
         sim(&|s| s.off = false);
         until(&mut amp, &mut buf, &|a| a.online);

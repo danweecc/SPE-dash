@@ -140,14 +140,14 @@ and [EEPROM comparisons](../tools/menu-lab/SPE-EEPROM.md).
 | 1.3K-FA, 1.5K-FA, 1.5K-FA Taurus, 2K-FA | 115200 (`baudRate`, default) | 8N1, no flow control | `ampProtocol: "fa"` |
 | 1K-FA (original 1 kW) | 9600 (fixed in code) | 8N1, no flow control | `ampProtocol: "1k"` |
 
-- `ampProtocol: "auto"` (the default for a new install): until an amp answers, the server
-  alternates between the two protocols after 6 unanswered requests in a row (about 12 s each at
-  the offline poll rate). The first valid STATUS decides, and the result is saved to the settings
-  file. A settings file written before `ampProtocol` existed is treated as `"fa"`.
-- `"fa"` and `"1k"` are where the search starts, not a lock: while the amp is silent, 6 requests go
-  out on the saved protocol, then 2 (about 4 s) on the other. A STATUS on the other one switches
-  and saves it. Only a STATUS counts, because a newer amp ACKs `81`, the 1K-FA's status request.
-  There is no switching during the power-on pulse, and `power_on` returns to the saved protocol.
+- `ampProtocol` is where the search for an amp starts, not a lock: `"fa"`, `"1k"`, or `"auto"` (not
+  known yet, treated as `"fa"` until an amp answers). A settings file without the key counts as `"fa"`.
+- While the amp is silent, a status request goes out on the saved protocol every half
+  `pollMs.offline` (1 s). After every second one times out (150 ms), one goes out on the other
+  protocol, then the speed changes back. So the saved protocol never waits for the other. A STATUS on the
+  other one switches and saves it. Only a STATUS counts, because a newer amp ACKs `81`, the 1K-FA's
+  status request.
+- For 10 s after `power_on` it polls every 250 ms, on the saved protocol only.
 - The speed is changed on the open port. Reopening it could pulse DTR, which turns a 1K-FA on.
 - The port is opened with a 10 ms read timeout. Right after opening, **DTR and RTS are both
   lowered**, because a held line makes the amp refuse SWITCH OFF (warning `R`).

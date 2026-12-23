@@ -211,9 +211,8 @@ dashboard, so anything between the server and the amp must run at this speed:
   connection to the amp's real port to the speed above, and the virtual port too if it asks.
 - **1K-FA:** its RS-232 link to the PC always runs at 9600. The baud rate in the amp's own CAT menu
   is for the radio's CAT connection and doesn't change it.
-- The server works out the model on its own: it tries 115200 first, then 9600 after about 12 s
-  without an answer, and remembers the result. If a different amp is connected later, it notices
-  and switches by itself. See
+- The server works out the model on its own, trying both speeds until an amp answers. If a
+  different amp is connected later, it notices and switches by itself. See
   [Serial port speed](docs/MANUAL.md#serial-port-speed) in the manual for details.
 
 The **[user manual](docs/MANUAL.md)** explains every part of the screen, the controls, the tune
