@@ -11,7 +11,7 @@
     return { name, levelWatts: { L, M, H }, currentScale: { '15K': 60, '15T': 60, '20K': 80 }[st.model] || 50, voltageScale: 60, tempWarn: 60, tempHot: 75, tempScale: 90 };
   }
   let maxW = 1500;
-  let ws, retry = 0, last = null;
+  let ws, retry = 0, last = null, lastStatus = null;
   let peak = 0, peakAt = 0;
   const PEAK_HOLD_MS = 1500, PEAK_DECAY_W_PER_S = 800;
 
@@ -31,11 +31,14 @@
 
   // An FTDI D2XX (USB ID) port shows as its bare serial number.
   const portShown = (p) => String(p || '').replace(/^FTDI:/i, '');
+  // As the port list names it: no "/dev/" (Linux) or "/dev/cu." (Mac) either.
+  const portShort = (p) => portShown(p).replace(/^\/dev\/(cu\.(?=.))?/, '');
   function setConn(ok, text, title = '', cls = '') {
     const c = $('conn');
     c.className = 'pill ' + (cls || (ok ? 'ok' : 'off'));
     c.textContent = text;
     c.title = title;
+    c.classList.toggle('click', !!(last && last.portReleased) && text === 'NOT CONNECTED');
   }
 
   // Link quality between the server and the amp: the share of requests the amp didn't answer,
@@ -182,14 +185,22 @@
     // anything but the counters changed.
     const key = JSON.stringify({ ...m, stats: 0, lastSeen: 0 });
     if (key !== lastKey) { lastKey = key; lastChange = new Date().toLocaleTimeString(); }
-    const st = m.status;
-    const live = m.online && st;
+    // A closed port has no status: the last one still sets the model and scales (readings blank).
+    const st = m.status || lastStatus;
+    lastStatus = st;
+    const live = m.online && m.status;
     powerCue(m);
     linkTrack(m.stats);
     // NO RESPONSE: the amp's port or USB chip can't be found or opened (why: on the tooltip).
     // AMP OFF: the port is fine but the amp doesn't answer, almost always because it's switched
     // off (its USB chip runs from the cable); not shown as an error.
-    if (!m.portOpen) {
+    // NOT CONNECTED: picked in the port list, so other programs can use the port.
+    if (m.portReleased) {
+      setConn(false, 'NOT CONNECTED', `${portShort(m.serialPort)} is free for other programs to use.\nClick to connect to ${portShort(m.serialPort)} again.`, 'warn');
+    } else if (m.connecting) {
+      // Opening the port, or waiting for the first answer on it (or after POWER ON).
+      setConn(false, 'CONNECTING', 'Waiting for the amp to answer.', 'busy');
+    } else if (!m.portOpen) {
       setConn(false, 'NO RESPONSE', (m.portError ? `${portShown(m.serialPort)}: ${m.portError.replace(/^Opening \S+: /, '')}` : `${portShown(m.serialPort)} is closed`)
         + (m.portHint ? `\n${m.portHint}` : ''));
     } else if (live) {
@@ -198,10 +209,11 @@
       setConn(false, 'AMP OFF', `No reply from the amp: it's probably switched off. POWER ON turns it on.\n${linkText(m)}`, 'idle');
     }
     const sel = $('portSel');
-    if (document.activeElement !== sel && sel.value !== m.serialPort) {
-      if (![...sel.options].some((o) => o.value === m.serialPort)) loadPorts();
-      else sel.value = m.serialPort;
-    }
+    const listed = `${m.serialPort} ${m.portReleased}`; // what the list was last built for
+    if (sel.dataset.listed !== listed) {
+      sel.dataset.listed = listed;
+      loadPorts();
+    } else if (document.activeElement !== sel) sel.value = m.portReleased ? NONE : m.serialPort;
     document.querySelectorAll('button[data-cmd]').forEach((b) => {
       // POWER ON is only useful while the amp is off; every other key needs it on.
       b.disabled = !m.portOpen || (b.dataset.cmd === 'power_on' ? live : !live);
@@ -669,16 +681,19 @@
   });
 
   // ---- serial port selector ----
+  // The list's "Not connected" entry. A server without portReleased in its status can't do this.
+  const NONE = '@none';
   async function loadPorts() {
     const sel = $('portSel');
     try {
       const r = await (await fetch('/api/ports', { cache: 'no-store' })).json();
+      const released = last && last.portReleased; // undefined: not supported
       sel.innerHTML = '';
-      const line = (text) => {
+      const line = (text, value = '', disabled = true) => {
         const o = document.createElement('option');
-        o.value = '';
+        o.value = value;
         o.textContent = text;
-        o.disabled = true;
+        o.disabled = disabled;
         sel.appendChild(o);
       };
       // The configured port, when it isn't on the computer now, is shown but can't be picked.
@@ -691,17 +706,32 @@
       }
       if (!r.ports.some((p) => p.present !== false)) line('No serial ports or FTDI devices found');
       if (r.note) line(r.note); // why a USB ID may be missing
-      sel.value = r.current;
+      if (released !== undefined) line('Not connected', NONE, false);
+      sel.value = released ? NONE : r.current;
     } catch { /* server unreachable; keep old list */ }
   }
   $('portSel').addEventListener('focus', loadPorts); // refresh list when opened (USB plug/unplug)
   $('portSel').addEventListener('change', async (e) => {
     const path = e.target.value;
+    if (path === NONE) {
+      await releasePort(true);
+      // The next status redraws the list; if it failed, put it back.
+      e.target.blur();
+      return loadPorts();
+    }
     const r = await (await fetch('/api/port', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ path }) })).json();
     if (!r.ok) flash(r.error);
     e.target.blur();
   });
+  // Close the port and leave it closed, so another program can use it, or connect again.
+  async function releasePort(on) {
+    try {
+      const r = await (await fetch(`/api/port/${on ? 'release' : 'connect'}`, { method: 'POST' })).json();
+      if (!r.ok) flash(r.error);
+    } catch { flash(`Port not ${on ? 'released' : 'connected'}: server not answering`); }
+  }
+  $('conn').addEventListener('click', () => { if (last && last.portReleased) releasePort(false); });
 
   $('tempUnit').addEventListener('change', async (e) => {
     try {

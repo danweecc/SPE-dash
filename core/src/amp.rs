@@ -21,7 +21,10 @@ use tokio::sync::{broadcast, oneshot};
 /// Requests from the web side; each gets a JSON reply ({ok:true} or {ok:false,error}).
 pub enum Ctl {
     Cmd(String, oneshot::Sender<Value>),
+    /// Use this port (saved); also connects a released one.
     SwitchPort(String, oneshot::Sender<Value>),
+    /// true: close the port and leave it closed, for another program to use; false: connect again.
+    ReleasePort(bool, oneshot::Sender<Value>),
     /// Temperature unit setting: "auto", "C" or "F".
     TempUnit(String, oneshot::Sender<Value>),
     /// A settings job for the menu engine (see crate::menu::jobs). Runs to completion; status
@@ -125,6 +128,10 @@ struct Amp {
     /// What to do about port_error, when we can tell (permissions, port in use).
     port_hint: String,
     reopen_at: Option<Instant>,
+    /// When the port was opened, until an amp answers on it (see connecting).
+    opened_at: Option<Instant>,
+    /// "connecting" as last sent to the clients.
+    connecting_sent: bool,
     online: bool,
     status: Option<Status>,
     last_seen: u64,
@@ -303,6 +310,10 @@ fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::
 const POWER_ON_WAIT: Duration = Duration::from_secs(10);
 const POWER_ON_POLL_MS: u64 = 250;
 
+/// How long after opening the port the clients show CONNECTING while no amp answers; then they
+/// show it as switched off (the search goes on either way).
+const CONNECT_WAIT: Duration = Duration::from_secs(5);
+
 const REFRESH: Duration = Duration::from_secs(5);
 
 impl Amp {
@@ -316,6 +327,8 @@ impl Amp {
             port_error: String::new(),
             port_hint: String::new(),
             reopen_at: None,
+            opened_at: None,
+            connecting_sent: false,
             online: false,
             status: None,
             last_seen: 0,
@@ -380,6 +393,9 @@ impl Amp {
     }
 
     fn run(mut self, rx: Receiver<Ctl>) {
+        if self.cfg.port_released {
+            log!("{} is released (portReleased in the settings): not opening it until a dashboard connects it again", self.cfg.serial_port);
+        }
         self.broadcast_status();
         let mut buf = [0u8; 1024];
         loop {
@@ -398,6 +414,10 @@ impl Amp {
                     Ctl::SwitchPort(path, r) => {
                         let v = reply(self.switch_port(&path));
                         let _ = r.send(v);
+                    }
+                    Ctl::ReleasePort(on, r) => {
+                        self.release_port(on);
+                        let _ = r.send(reply(Ok(())));
                     }
                     Ctl::TempUnit(unit, r) => {
                         let v = reply(self.set_temp_unit(&unit));
@@ -418,7 +438,7 @@ impl Amp {
     fn tick(&mut self, buf: &mut [u8]) {
         let now = Instant::now();
         if self.port.is_none() {
-            if self.reopen_at.is_none_or(|t| now >= t) {
+            if !self.cfg.port_released && self.reopen_at.is_none_or(|t| now >= t) {
                 self.open_port();
             } else {
                 std::thread::sleep(Duration::from_millis(20));
@@ -470,6 +490,7 @@ impl Amp {
                 let _ = p.write_request_to_send(false);
                 self.port = Some(p);
                 self.port_open = true;
+                self.opened_at = Some(Instant::now());
                 self.port_error.clear();
                 self.port_hint.clear();
                 log!("opened {path} @ {} ({}{})", self.baud(), self.proto_name(), if self.known.is_none() { ", detecting" } else { "" });
@@ -532,10 +553,71 @@ impl Amp {
         if !valid {
             return Err("invalid port name".into());
         }
-        if path == self.cfg.serial_port && self.port_open {
-            return Ok(());
+        if path == self.cfg.serial_port {
+            if self.port_open {
+                return Ok(());
+            }
+            if self.cfg.port_released {
+                self.release_port(false);
+                return Ok(());
+            }
         }
         log!("switching serial port {} -> {path}", self.cfg.serial_port);
+        self.close_port();
+        self.cfg.serial_port = path.to_string();
+        if let Err(e) = config::save_serial_port(&self.cfg_path, path) {
+            log!("could not save the settings file: {e}");
+        }
+        self.set_released(false);
+        self.broadcast_status();
+        // give the OS a moment to release the old handle
+        self.reopen_at = Some(Instant::now() + Duration::from_millis(300));
+        Ok(())
+    }
+
+    /// Release the port so another program can use it (`on`), or connect to it again.
+    fn release_port(&mut self, on: bool) {
+        if on == self.cfg.port_released {
+            return;
+        }
+        let path = &self.cfg.serial_port;
+        if on {
+            log!("releasing {path}: it stays closed until a dashboard connects it again");
+            self.close_port();
+        } else {
+            log!("connecting {path} again");
+        }
+        self.set_released(on);
+        self.reopen_at = None;
+        self.broadcast_status();
+    }
+
+    /// Remembered in the settings file, so a restart doesn't take the port back.
+    fn set_released(&mut self, on: bool) {
+        if on == self.cfg.port_released {
+            return;
+        }
+        self.cfg.port_released = on;
+        if let Err(e) = config::save_port_released(&self.cfg_path, on) {
+            log!("could not save the settings file: {e}");
+        }
+    }
+
+    /// Close the port on request and forget everything about the amp on it.
+    fn close_port(&mut self) {
+        if !self.power_steps.is_empty() {
+            // Mid power-on pulse: don't leave a line up.
+            self.power_steps.clear();
+            if let Some(p) = self.port.as_mut() {
+                let _ = p.write_data_terminal_ready(false);
+                let _ = p.write_request_to_send(false);
+            }
+        }
+        self.power_on_until = None;
+        self.operate_watch = None;
+        self.off_watch_until = None;
+        // The amp may come back with other firmware (an update by the other program).
+        self.menu_firmware = None;
         self.port = None; // closes it
         self.write_fail_run = None;
         self.pending = None;
@@ -553,14 +635,24 @@ impl Amp {
         self.lcd_until = None;
         self.lcd_at = None;
         self.drive_limit = None;
-        self.cfg.serial_port = path.to_string();
-        if let Err(e) = config::save_serial_port(&self.cfg_path, path) {
-            log!("could not save the settings file: {e}");
+        self.cat_error = false;
+    }
+
+    /// Trying to reach the amp: the port is about to be opened, was opened a moment ago or POWER
+    /// ON was just sent, and nothing has answered yet.
+    fn connecting(&self) -> bool {
+        if self.cfg.port_released || self.online {
+            return false;
         }
-        self.broadcast_status();
-        // give the OS a moment to release the old handle
-        self.reopen_at = Some(Instant::now() + Duration::from_millis(300));
-        Ok(())
+        if !self.port_open {
+            return self.port_error.is_empty();
+        }
+        self.opened_at.is_some_and(|t| t.elapsed() < CONNECT_WAIT) || self.power_on_until.is_some_and(|t| Instant::now() < t)
+    }
+
+    /// Why the port isn't open, for a refused key.
+    fn not_open(&self) -> String {
+        if self.cfg.port_released { "not connected: pick the amp's port first" } else { "serial port not open" }.into()
     }
 
     /// tempUnit from the settings: "auto", "C" or "F".
@@ -702,7 +794,7 @@ impl Amp {
             });
         };
         if !self.port_open {
-            return Err("serial port not open".into());
+            return Err(self.not_open());
         }
         log!("cmd {name}");
         self.queue.push_back((code, name.to_string()));
@@ -740,7 +832,7 @@ impl Amp {
     /// uses), then release both so nothing holds the amp on. The amp answers ~1-3 s later.
     fn power_on(&mut self) -> Result<(), String> {
         if !self.port_open {
-            return Err("serial port not open".into());
+            return Err(self.not_open());
         }
         if self.online {
             return Err("amplifier is already on".into());
@@ -1102,6 +1194,7 @@ impl Amp {
         }
         if !self.online {
             self.online = true;
+            self.opened_at = None;
             self.online_at = Some(Instant::now());
             log!("amplifier online: {} ({}){}", st.profile.name, st.model, if st.profile.known { "" } else { ", unknown model: meter scales guessed" });
         }
@@ -1151,6 +1244,9 @@ impl Amp {
                 self.trip_done();
             }
         }
+        if self.connecting() != self.connecting_sent {
+            self.broadcast_status();
+        }
         // Offline watchdog, independent of polling.
         if now >= self.next_watchdog {
             self.next_watchdog = now + Duration::from_secs(1);
@@ -1173,7 +1269,12 @@ impl Amp {
             "type": "status",
             "online": self.online,
             "portOpen": self.port_open,
-            "portError": self.port_error,
+            // Clients that don't know portReleased show the error text.
+            "portError": if self.cfg.port_released { "not connected (left free for other programs)" } else { self.port_error.as_str() },
+            // Closed on request (see release_port), not because of an error.
+            "portReleased": self.cfg.port_released,
+            // Trying to reach the amp (see connecting); false once it answers or seems to be off.
+            "connecting": self.connecting(),
             "portHint": self.port_hint,
             "serialPort": self.cfg.serial_port,
             "baud": self.baud_of(shown),
@@ -1360,6 +1461,7 @@ impl Amp {
 
     fn broadcast_status(&mut self) {
         self.last_broadcast = Instant::now();
+        self.connecting_sent = self.connecting();
         let s = self.snapshot().to_string();
         *self.out.latest.lock().unwrap() = s.clone();
         let _ = self.out.feed.send(s);
@@ -1904,6 +2006,80 @@ mod tests {
             detect_and_run_keys(code);
         }
         follows_a_swapped_amp();
+        releases_and_takes_back_the_port();
+    }
+
+    fn releases_and_takes_back_the_port() {
+        *SIM.lock().unwrap() = Some(Sim { newer: true, ..Default::default() });
+        let dir = std::env::temp_dir().join(format!("spe-amp-release-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let cfg_path = dir.join("config.json");
+        std::fs::write(&cfg_path, r#"{ "serialPort": "SIM", "ampProtocol": "fa" }"#).unwrap();
+        let start = || {
+            let (mut cfg, _) = config::load(&cfg_path).unwrap();
+            cfg.follow_tune_led_in_standby = false;
+            let (feed, _) = broadcast::channel(64);
+            let out = Arc::new(Out { latest: Mutex::new(String::new()), feed });
+            let mut amp = Amp::new(cfg, cfg_path.clone(), out, Host { about: json!({}), service: true });
+            amp.opener = open_sim;
+            amp
+        };
+        let mut buf = [0u8; 256];
+        let mut online = |amp: &mut Amp| {
+            let t = Instant::now();
+            while !amp.online {
+                assert!(t.elapsed() < Duration::from_secs(5), "timed out");
+                amp.tick(&mut buf);
+            }
+        };
+        let connecting = |amp: &Amp| amp.snapshot()["connecting"].as_bool().unwrap();
+        let opens = || SIM.lock().unwrap().as_ref().unwrap().opens;
+        let mut buf2 = [0u8; 256];
+        let mut amp = start();
+        assert!(connecting(&amp));
+        SIM.lock().unwrap().as_mut().unwrap().off = true;
+        amp.tick(&mut buf2);
+        assert!(amp.port_open && connecting(&amp) && amp.connecting_sent);
+        // No answer for a while: it seems to be off, and the clients are told.
+        amp.opened_at = Instant::now().checked_sub(CONNECT_WAIT);
+        amp.tick(&mut buf2);
+        assert!(!connecting(&amp) && !amp.connecting_sent);
+        SIM.lock().unwrap().as_mut().unwrap().off = false;
+        online(&mut amp);
+        assert!(!connecting(&amp));
+        // Released: closed at once, nothing left of the amp, keys refused, not opened again.
+        amp.run_command("display").unwrap();
+        amp.release_port(true);
+        let s = amp.snapshot();
+        assert!(!connecting(&amp) && amp.port.is_none() && amp.queue.is_empty() && amp.pending.is_none());
+        assert_eq!((&s["portOpen"], &s["portReleased"], &s["online"], &s["status"]), (&json!(false), &json!(true), &json!(false), &Value::Null));
+        assert!(amp.run_command("tune").unwrap_err().contains("not connected"));
+        assert!(amp.run_command("power_on").unwrap_err().contains("not connected"));
+        amp.reopen_at = Some(Instant::now());
+        for _ in 0..10 {
+            amp.tick(&mut buf2);
+        }
+        assert_eq!(opens(), 1);
+        // Still released after a restart; the rest of the settings file is kept.
+        let mut amp = start();
+        for _ in 0..10 {
+            amp.tick(&mut buf2);
+        }
+        assert_eq!((opens(), amp.cfg.serial_port.as_str(), amp.cfg.port_released), (1, "SIM", true));
+        // Connected again, and remembered.
+        amp.release_port(false);
+        assert!(connecting(&amp));
+        online(&mut amp);
+        assert_eq!((opens(), amp.snapshot()["portReleased"].as_bool()), (2, Some(false)));
+        assert!(!config::load(&cfg_path).unwrap().0.port_released);
+        // Picking a port, the same or another, connects as well.
+        for port in ["COM7", "COM7", "COM8"] {
+            amp.release_port(true);
+            amp.switch_port(port).unwrap();
+            online(&mut amp);
+            assert!(!amp.cfg.port_released && !config::load(&cfg_path).unwrap().0.port_released);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     fn follows_a_swapped_amp() {

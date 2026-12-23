@@ -26,6 +26,9 @@ pub struct Config {
     /// /dev/ttyUSB0 on Linux; FTDI:<serial number> for an amp in USB ID mode (Windows, FTDI
     /// D2XX). Also changeable from the dashboard's port menu (saved here).
     pub serial_port: String,
+    /// The port was released from a dashboard so another program can use it: it stays closed,
+    /// also after a restart, until a dashboard connects it again.
+    pub port_released: bool,
     pub baud_rate: u32,
     /// Which protocol the amp speaks: "fa" (1.3K-FA, 1.5K-FA, 2K-FA at baudRate), "1k" (the
     /// original 1K-FA, always 9600 baud) or "auto" (not known yet). It's where the search for
@@ -72,6 +75,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             serial_port: if cfg!(windows) { "COM3" } else { "/dev/ttyUSB0" }.into(),
+            port_released: false,
             baud_rate: 115_200,
             amp_protocol: "auto".into(),
             http_host: "::".into(),
@@ -139,19 +143,24 @@ fn only_usb_port() -> Option<String> {
     (usb.len() == 1).then(|| usb[0].clone())
 }
 
-/// Saves one string setting into the settings file, keeping everything else as it is on disk.
-fn save_key(path: &Path, key: &str, val: &str) -> Result<(), String> {
+/// Saves one setting into the settings file, keeping everything else as it is on disk.
+fn save_key(path: &Path, key: &str, val: impl Into<Value>) -> Result<(), String> {
     let mut v: Value = std::fs::read_to_string(path)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_else(|| serde_json::json!({}));
-    v[key] = Value::String(val.into());
+    v[key] = val.into();
     write_json(path, &v)
 }
 
 /// Saves the serial port into the settings file.
 pub fn save_serial_port(path: &Path, port: &str) -> Result<(), String> {
     save_key(path, "serialPort", port)
+}
+
+/// Saves whether the serial port is released.
+pub fn save_port_released(path: &Path, released: bool) -> Result<(), String> {
+    save_key(path, "portReleased", released)
 }
 
 /// Saves the detected amp protocol ("fa" or "1k").

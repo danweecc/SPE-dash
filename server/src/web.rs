@@ -86,6 +86,8 @@ pub async fn serve(cfg: Config, cfg_path: PathBuf, dir: PathBuf) -> Result<(), S
         .route("/api/status", get(status))
         .route("/api/ports", get(ports))
         .route("/api/port", post(switch_port))
+        .route("/api/port/release", post(|s: State<App>| release_port(s, true)))
+        .route("/api/port/connect", post(|s: State<App>| release_port(s, false)))
         .route("/api/temp-unit", post(temp_unit))
         .route("/api/window/{name}", get(window_get).post(window_set))
         .route("/api/prefs/{name}", get(prefs_get).post(prefs_set))
@@ -192,6 +194,13 @@ async fn switch_port(State(app): State<App>, body: Bytes) -> Response {
         Some(p) => ask(&app, |r| Ctl::SwitchPort(p, r)).await,
         None => json!({ "ok": false, "error": "bad request" }),
     };
+    json_resp(ok_code(&v), &v)
+}
+
+/// POST /api/port/release: close the serial port and leave it closed (also after a restart), so
+/// another program can use it. POST /api/port/connect: open it again. Neither needs a body.
+async fn release_port(State(app): State<App>, on: bool) -> Response {
+    let v = ask(&app, |r| Ctl::ReleasePort(on, r)).await;
     json_resp(ok_code(&v), &v)
 }
 
