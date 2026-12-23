@@ -1192,6 +1192,8 @@ impl eframe::App for App {
         let port_open = ws_up && msg["portOpen"] == true;
         // Closed on request so another program can use it; None: a server too old for that.
         let released = msg["portReleased"].as_bool().filter(|_| ws_up);
+        // Opening the port, or waiting for the first answer on it (or after POWER ON).
+        let connecting = ws_up && msg["connecting"] == true;
         let live = ws_up && msg["online"] == true && st.is_object();
         let serial = vstr(&msg["serialPort"]);
         // An FTDI D2XX (USB ID) port shows as its bare serial number.
@@ -1277,6 +1279,8 @@ impl eframe::App for App {
                         if local { "STARTING".to_string() } else if ever_up { "NO SERVER".to_string() } else { "CONNECTING".to_string() }
                     } else if released == Some(true) {
                         "NOT CONNECTED".to_string()
+                    } else if connecting {
+                        "CONNECTING".to_string()
                     } else if !port_open {
                         // The amp's port or USB chip can't be found or opened.
                         "NO RESPONSE".to_string()
@@ -1291,6 +1295,8 @@ impl eframe::App for App {
                         (p.green_ink, p.ok_bg)
                     } else if released == Some(true) {
                         (p.amber_ink, p.warn_bg)
+                    } else if connecting {
+                        (p.text, p.on_bg)
                     } else if ws_up && port_open {
                         (p.text, p.panel2)
                     } else {
@@ -1303,6 +1309,8 @@ impl eframe::App for App {
                         if r.on_hover_text(tip).clicked() {
                             self.net.release_port(false, ctx);
                         }
+                    } else if connecting {
+                        r.on_hover_text("Waiting for the amp to answer.");
                     } else if ws_up && !port_open {
                         // Why: the port's error, and what to do about it when the link can tell.
                         let err = vstr(&msg["portError"]);

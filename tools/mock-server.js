@@ -4,7 +4,7 @@
 //
 //   node tools/mock-server.js [scenario] [--model 10K|13K|15K|15T|20K] [--port 8099] [--usbid]
 //
-// Scenarios: standby, operate, tx, highswr, warning, alarm, offline, closed, tune
+// Scenarios: standby, operate, tx, highswr, warning, alarm, connecting, offline, closed, tune
 // (tune plays ARMED -> TUNING -> TUNE DONE, restarting for each new connection).
 // The arrow keys step a FlexRadio drive limit, shown for 3 s as on the amp.
 // Switch while running: GET /mock/<scenario>, or GET /mock/model/<id> for another amp model
@@ -62,6 +62,7 @@ STATES = {
   highswr: { status: S({ operate: true, tx: true, band: '40m', bandCode: '03', power: 820, swrAnt: 2.6, swrAtu: 2.31, voltage: 47.1, current: 27.5, tempUpper: 45 }) },
   warning: { status: S({ operate: true, warning: 'T', warningText: 'AMPLIFIER TEMPERATURE', tempUpper: 63, tempLower: 58 }) },
   alarm: { status: S({ alarm: 'S', alarmText: 'SWR EXCEEDING LIMITS', swrAnt: 3.4, swrAtu: 3.1 }) },
+  connecting: { status: null, online: false, connecting: true },
   offline: { status: S({}), online: false },
   closed: { status: null, online: false, portOpen: false, portError: 'Access denied' },
 };
@@ -76,7 +77,7 @@ build();
 function frame(st) {
   if (released) st = { status: null, online: false, portOpen: false };
   return {
-    type: 'status', lastSeen: Date.now(), online: st.online !== false, portOpen: st.portOpen !== false, portReleased: released,
+    type: 'status', lastSeen: Date.now(), online: st.online !== false, portOpen: st.portOpen !== false, portReleased: released, connecting: !!st.connecting,
     portError: st.portError || '', serialPort: portPath(), server: { version: '0.5.9', built: 'demo' },
     stats: { frames: 1000, missed: 2, badFrames: 0, acks: 10, lastAckMs: 30, rxBytes: 75000 },
     status: st.status, tuneLed: 'tuneLed' in st ? st.tuneLed : null,

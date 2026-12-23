@@ -128,6 +128,10 @@ struct Amp {
     /// What to do about port_error, when we can tell (permissions, port in use).
     port_hint: String,
     reopen_at: Option<Instant>,
+    /// When the port was opened, until an amp answers on it (see connecting).
+    opened_at: Option<Instant>,
+    /// "connecting" as last sent to the clients.
+    connecting_sent: bool,
     online: bool,
     status: Option<Status>,
     last_seen: u64,
@@ -306,6 +310,10 @@ fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::
 const POWER_ON_WAIT: Duration = Duration::from_secs(10);
 const POWER_ON_POLL_MS: u64 = 250;
 
+/// How long after opening the port the clients show CONNECTING while no amp answers; then they
+/// show it as switched off (the search goes on either way).
+const CONNECT_WAIT: Duration = Duration::from_secs(5);
+
 const REFRESH: Duration = Duration::from_secs(5);
 
 impl Amp {
@@ -319,6 +327,8 @@ impl Amp {
             port_error: String::new(),
             port_hint: String::new(),
             reopen_at: None,
+            opened_at: None,
+            connecting_sent: false,
             online: false,
             status: None,
             last_seen: 0,
@@ -480,6 +490,7 @@ impl Amp {
                 let _ = p.write_request_to_send(false);
                 self.port = Some(p);
                 self.port_open = true;
+                self.opened_at = Some(Instant::now());
                 self.port_error.clear();
                 self.port_hint.clear();
                 log!("opened {path} @ {} ({}{})", self.baud(), self.proto_name(), if self.known.is_none() { ", detecting" } else { "" });
@@ -625,6 +636,18 @@ impl Amp {
         self.lcd_at = None;
         self.drive_limit = None;
         self.cat_error = false;
+    }
+
+    /// Trying to reach the amp: the port is about to be opened, was opened a moment ago or POWER
+    /// ON was just sent, and nothing has answered yet.
+    fn connecting(&self) -> bool {
+        if self.cfg.port_released || self.online {
+            return false;
+        }
+        if !self.port_open {
+            return self.port_error.is_empty();
+        }
+        self.opened_at.is_some_and(|t| t.elapsed() < CONNECT_WAIT) || self.power_on_until.is_some_and(|t| Instant::now() < t)
     }
 
     /// Why the port isn't open, for a refused key.
@@ -1171,6 +1194,7 @@ impl Amp {
         }
         if !self.online {
             self.online = true;
+            self.opened_at = None;
             self.online_at = Some(Instant::now());
             log!("amplifier online: {} ({}){}", st.profile.name, st.model, if st.profile.known { "" } else { ", unknown model: meter scales guessed" });
         }
@@ -1220,6 +1244,9 @@ impl Amp {
                 self.trip_done();
             }
         }
+        if self.connecting() != self.connecting_sent {
+            self.broadcast_status();
+        }
         // Offline watchdog, independent of polling.
         if now >= self.next_watchdog {
             self.next_watchdog = now + Duration::from_secs(1);
@@ -1246,6 +1273,8 @@ impl Amp {
             "portError": if self.cfg.port_released { "not connected (left free for other programs)" } else { self.port_error.as_str() },
             // Closed on request (see release_port), not because of an error.
             "portReleased": self.cfg.port_released,
+            // Trying to reach the amp (see connecting); false once it answers or seems to be off.
+            "connecting": self.connecting(),
             "portHint": self.port_hint,
             "serialPort": self.cfg.serial_port,
             "baud": self.baud_of(shown),
@@ -1432,6 +1461,7 @@ impl Amp {
 
     fn broadcast_status(&mut self) {
         self.last_broadcast = Instant::now();
+        self.connecting_sent = self.connecting();
         let s = self.snapshot().to_string();
         *self.out.latest.lock().unwrap() = s.clone();
         let _ = self.out.feed.send(s);
@@ -2002,15 +2032,26 @@ mod tests {
                 amp.tick(&mut buf);
             }
         };
+        let connecting = |amp: &Amp| amp.snapshot()["connecting"].as_bool().unwrap();
         let opens = || SIM.lock().unwrap().as_ref().unwrap().opens;
         let mut buf2 = [0u8; 256];
         let mut amp = start();
+        assert!(connecting(&amp));
+        SIM.lock().unwrap().as_mut().unwrap().off = true;
+        amp.tick(&mut buf2);
+        assert!(amp.port_open && connecting(&amp) && amp.connecting_sent);
+        // No answer for a while: it seems to be off, and the clients are told.
+        amp.opened_at = Instant::now().checked_sub(CONNECT_WAIT);
+        amp.tick(&mut buf2);
+        assert!(!connecting(&amp) && !amp.connecting_sent);
+        SIM.lock().unwrap().as_mut().unwrap().off = false;
         online(&mut amp);
+        assert!(!connecting(&amp));
         // Released: closed at once, nothing left of the amp, keys refused, not opened again.
         amp.run_command("display").unwrap();
         amp.release_port(true);
         let s = amp.snapshot();
-        assert!(amp.port.is_none() && amp.queue.is_empty() && amp.pending.is_none());
+        assert!(!connecting(&amp) && amp.port.is_none() && amp.queue.is_empty() && amp.pending.is_none());
         assert_eq!((&s["portOpen"], &s["portReleased"], &s["online"], &s["status"]), (&json!(false), &json!(true), &json!(false), &Value::Null));
         assert!(amp.run_command("tune").unwrap_err().contains("not connected"));
         assert!(amp.run_command("power_on").unwrap_err().contains("not connected"));
@@ -2027,6 +2068,7 @@ mod tests {
         assert_eq!((opens(), amp.cfg.serial_port.as_str(), amp.cfg.port_released), (1, "SIM", true));
         // Connected again, and remembered.
         amp.release_port(false);
+        assert!(connecting(&amp));
         online(&mut amp);
         assert_eq!((opens(), amp.snapshot()["portReleased"].as_bool()), (2, Some(false)));
         assert!(!config::load(&cfg_path).unwrap().0.port_released);

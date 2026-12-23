@@ -37,6 +37,7 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .pill.ok { background: var(--ok-bg); color: var(--green-ink); }
 .pill.off { background: var(--bad-bg); color: var(--red-ink); }
 .pill.warn { background: var(--warn-bg); color: var(--amber-ink); }
+.pill.busy { background: var(--on-bg); color: var(--text); }
 .pill.click { cursor: pointer; }
 .pill.idle { background: var(--panel2); color: var(--text); }
 #portSel { background: var(--panel2); color: var(--text); border: 1px solid var(--line);

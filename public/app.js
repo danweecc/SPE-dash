@@ -197,6 +197,9 @@
     // NOT CONNECTED: picked in the port list, so other programs can use the port.
     if (m.portReleased) {
       setConn(false, 'NOT CONNECTED', `${portShort(m.serialPort)} is free for other programs to use.\nClick to connect to ${portShort(m.serialPort)} again.`, 'warn');
+    } else if (m.connecting) {
+      // Opening the port, or waiting for the first answer on it (or after POWER ON).
+      setConn(false, 'CONNECTING', 'Waiting for the amp to answer.', 'busy');
     } else if (!m.portOpen) {
       setConn(false, 'NO RESPONSE', (m.portError ? `${portShown(m.serialPort)}: ${m.portError.replace(/^Opening \S+: /, '')}` : `${portShown(m.serialPort)} is closed`)
         + (m.portHint ? `\n${m.portHint}` : ''));

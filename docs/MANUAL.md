@@ -482,6 +482,7 @@ The pill next to the model name shows the link to the amp:
 | Pill | Meaning |
 | --- | --- |
 | **ONLINE** (green) | the amp is answering |
+| **CONNECTING** (blue) | the server is opening the port, or has opened it (or sent POWER ON) and is waiting for the amp's first answer. If none comes within 5 seconds (10 after POWER ON) it changes to AMP OFF; the server keeps trying |
 | **AMP OFF** (grey) | the port is fine but the amp doesn't answer, almost always because it's switched off (its USB chip is powered by the cable). **POWER ON** is enabled |
 | **NO RESPONSE** (red) | the amp's port or USB chip can't be found or opened: unplugged, wrong port, or held by another program. Hover over the pill for the reason (e.g. *COM3: Access denied*) |
 | **NOT CONNECTED** (amber) | *Not connected* was picked in the port menu, so other programs can use the port. Click the pill to connect again (see [section 11](#leaving-the-port-to-another-program)) |
@@ -1031,7 +1032,7 @@ scripts and service files).
 | `GET /api/status` | the latest decoded status as JSON |
 | `GET /api/ports` | the available serial ports |
 | `POST /api/port` with `{"path":"COM3"}` | switch to that port (and save it) |
-| `POST /api/port/release`, `POST /api/port/connect` | close the port and leave it closed for another program, or open it again (saved; no body needed). The status message carries `portReleased` |
+| `POST /api/port/release`, `POST /api/port/connect` | close the port and leave it closed for another program, or open it again (saved; no body needed). The status message carries `portReleased`, and `connecting` while waiting for the amp's first answer |
 | `POST /api/temp-unit` with `{"unit":"auto"}` | temperature unit setting: `auto`, `C` or `F` (saved). The status message carries `tempUnit` (`"C"`, `"F"`, or `null` before a reading) and `tempUnitSetting` |
 | (status message) `alarmEvent` | the latest amp alarm or trip, or `null`: `{at, kind, code, text, warnings, screen}` (see [amp-protocol.md](amp-protocol.md#warnings-alarms-and-trips)) |
 | (status message) `ampInfo`, `baud`, `protocol` | firmware, model, series and IP address from SYSTEM INFO (`null` until read), the serial speed and the protocol in use |
