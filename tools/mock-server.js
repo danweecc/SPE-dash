@@ -10,6 +10,7 @@
 // Switch while running: GET /mock/<scenario>, or GET /mock/model/<id> for another amp model
 // (the 2K-FA reports bank "x" and three heatsink temperatures; the others one; 10K is the
 // 1K-FA as spe-server reports it: no bank or ATU field, HALF / FULL power).
+// Releasing and connecting the port (port menu, /api/port/release and /connect) works too.
 // --usbid connects through an amp in USB ID mode (FTDI:A6008XYZ, Windows D2XX) instead of COM3;
 // GET /mock/usbid/on|off switches it while running.
 'use strict';
@@ -26,6 +27,7 @@ const modelArg = args.indexOf('--model');
 let model = modelArg >= 0 ? args[modelArg + 1] : '13K';
 let scenario = args.find((a, i) => !a.startsWith('--') && !['--port', '--model'].includes(args[i - 1])) || 'standby';
 let usbId = args.includes('--usbid');
+let released = false;
 const SERIAL = 'A6008XYZ';
 const portPath = () => (usbId ? `FTDI:${SERIAL}` : 'COM3');
 const PUBLIC = path.join(__dirname, '..', 'public');
@@ -72,8 +74,9 @@ TUNE = [
 build();
 
 function frame(st) {
+  if (released) st = { status: null, online: false, portOpen: false };
   return {
-    type: 'status', lastSeen: Date.now(), online: st.online !== false, portOpen: st.portOpen !== false,
+    type: 'status', lastSeen: Date.now(), online: st.online !== false, portOpen: st.portOpen !== false, portReleased: released,
     portError: st.portError || '', serialPort: portPath(), server: { version: '0.5.8', built: 'demo' },
     stats: { frames: 1000, missed: 2, badFrames: 0, acks: 10, lastAckMs: 30, rxBytes: 75000 },
     status: st.status, tuneLed: 'tuneLed' in st ? st.tuneLed : null,
@@ -133,7 +136,11 @@ const server = http.createServer((req, res) => {
     else ports.push({ path: 'COM3', label: 'COM3 (USB Serial Port)', present: true });
     return json({ current: portPath(), ports });
   }
-  if (url.pathname === '/api/port') return json({ ok: true });
+  if (url.pathname === '/api/port/release' || url.pathname === '/api/port/connect' || url.pathname === '/api/port') {
+    released = url.pathname === '/api/port/release';
+    wss.clients.forEach(play);
+    return json({ ok: true });
+  }
   if (url.pathname.startsWith('/api/prefs/') || url.pathname.startsWith('/api/window/')) return req.method === 'GET' ? json({}) : json({ ok: true });
   if (url.pathname.startsWith('/api/cmd/')) arrow(url.pathname.slice(9));
   if (url.pathname.startsWith('/api/cmd/')) return json({ ok: true });

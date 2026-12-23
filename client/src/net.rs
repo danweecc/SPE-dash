@@ -150,6 +150,7 @@ enum Req {
     Cmd(String),
     /// Local mode only (a server is asked over HTTP).
     Port(String),
+    ReleasePort(bool),
     TempUnit(String),
     /// Amp settings job (see spe_core::menu::jobs).
     Settings(Value),
@@ -244,6 +245,18 @@ impl Net {
                 let _ = self.req_tx.send(Req::Port(path));
             }
             Target::Server(base) => self.post(base, "port", json!({ "path": path }), "port switch failed", ctx),
+        }
+    }
+
+    /// Close the amp's port and leave it closed, so another program can use it (`on`), or connect
+    /// to it again.
+    pub fn release_port(&self, on: bool, ctx: &eframe::egui::Context) {
+        match self.target() {
+            Target::Local => {
+                let _ = self.req_tx.send(Req::ReleasePort(on));
+            }
+            Target::Server(base) if on => self.post(base, "port/release", json!({}), "port not released", ctx),
+            Target::Server(base) => self.post(base, "port/connect", json!({}), "port not connected", ctx),
         }
     }
 
@@ -510,13 +523,14 @@ pub mod local {
         eframe::storage_dir("spe-dash").map(|d| d.join("local.json"))
     }
 
-    /// Saves the serial port for local mode (--local=PORT).
+    /// Saves the serial port for local mode (--local=PORT), to be opened even if it was released.
     pub fn save_port(port: &str) -> Result<(), String> {
         let path = config_path().ok_or("no settings folder")?;
         if !path.exists() {
             config::load(&path)?; // writes the defaults first
         }
-        config::save_serial_port(&path, port)
+        config::save_serial_port(&path, port)?;
+        config::save_port_released(&path, false)
     }
 
     // ---------- log: local.log next to local.json (the previous run's kept as local.old.log) ----------
@@ -572,6 +586,7 @@ pub mod local {
                         (c.clone(), Ctl::Cmd(c, tx))
                     }
                     Req::Port(p) => ("port".to_string(), Ctl::SwitchPort(p, tx)),
+                    Req::ReleasePort(on) => ("port release".to_string(), Ctl::ReleasePort(on, tx)),
                     Req::TempUnit(u) => ("tempUnit".to_string(), Ctl::TempUnit(u, tx)),
                     Req::Settings(v) => (format!("settings:{}", v["action"].as_str().unwrap_or("")), Ctl::Settings(v, tx)),
                 };
