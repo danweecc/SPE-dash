@@ -1,12 +1,17 @@
 //! SPE Expert 1K-FA (the original 1 kW model): its own, older protocol.
-//! Reference: SPE "EXPERT 1K-FA Communication Protocol Specifications" Rev 1.0.
+//! Reference: SPE "EXPERT 1K-FA Communication Protocol Specifications" Rev 1.0 (first series)
+//! and Rev 2.0 (second series, firmware 07_07_07_M and later). Both fix the PC link at 9600
+//! baud; the baud rate in the amp's CAT menu is the radio's, not this link's.
 //!
 //! 9600 baud, 8N1. Same framing as the newer models (55 55 55 CNT DATA CHK from the host,
 //! AA AA AA CNT DATA CHK from the amp, CHK = sum(DATA) & 0xFF), but:
 //!   - keys are two bytes: KEY_ON (0x10) + a key code of its own (see `key_code`);
 //!   - with the console update (RCU) off, the amp answers a key with a STATUS packet, and
 //!     RCU_OFF (0x81) is the "catch-all" request that only returns STATUS;
-//!   - STATUS is binary: AA AA AA 1E, then 30 data bytes starting with 0x80, then CHK;
+//!   - STATUS is binary: AA AA AA 1E, then 30 data bytes, then CHK. The first data byte is 0x80
+//!     in Rev 1.0, and 0xA0 or 0xA1 (set to start in STANDBY / OPERATE) in Rev 2.0;
+//!   - Rev 2.0 also changes flag bit 7 (temperature unit instead of PA protection) and the
+//!     numbers of some display contexts; the rest of the packet is the same;
 //!   - there is no model ID, no memory bank, and power is HALF / FULL instead of L / M / H;
 //!   - in OPERATE the SWR word carries the PA gain instead: SWR comes from forward and
 //!     reverse power then.
@@ -67,6 +72,18 @@ const BANDS: [(&str, &str); 10] = [
     ("10", "6m"),
 ];
 
+/// Whether a STATUS_CODE (first data byte) is protocol Rev 2.0's.
+fn is_rev2(code: u8) -> bool {
+    matches!(code, 0xa0 | 0xa1)
+}
+
+/// Whether the amp shows an info or setup page (it ignores OPERATE then), from the first and
+/// third data bytes. Not "DATA STORED", which goes away on its own: 0x06 in Rev 1.0, 0x05 in 2.0.
+pub fn in_menu(code: u8, ctx: u8) -> bool {
+    let stored = if is_rev2(code) { 0x05 } else { 0x06 };
+    ctx != stored && matches!(ctx, 0x03 | 0x05..=0x0e | 0x1d)
+}
+
 /// Warning screens (DISPLAY_CTX 0x0F-0x1C) as the newer models' warning letters where one
 /// fits, so the dashboards' banners and SWR alert treat them alike.
 fn warning(ctx: u8) -> Option<(&'static str, &'static str)> {
@@ -92,15 +109,21 @@ fn swr_from_power(fwd: f64, rev: f64) -> f64 {
 }
 
 /// Decode the 30 data bytes of a STATUS packet (CNT excluded, checksum already checked).
-/// `d[0]` is 0x80; offsets below are the spec's byte numbers minus 4.
+/// `d[0]` is 0x80 (Rev 1.0), 0xA0 or 0xA1 (Rev 2.0); offsets below are the spec's byte numbers minus 4.
 pub fn parse_status(d: &[u8]) -> Option<Status> {
-    if d.len() != 30 || d[0] != 0x80 {
+    if d.len() != 30 || !(d[0] == 0x80 || is_rev2(d[0])) {
         return None;
     }
+    let rev2 = is_rev2(d[0]);
     let word = |i: usize| u16::from_le_bytes([d[i], d[i + 1]]) as f64;
     let flags = d[1];
     let ctx = d[2];
-    let (pa_prot, alarm_bit, full) = (flags & 0x80 != 0, flags & 0x08 != 0, flags & 0x10 != 0);
+    // Bit 7: PA protection in Rev 1.0; the temperature unit (1 = °C, 0 = °F) in Rev 2.0, which
+    // reports a protection trip only as warning screen 0x1C.
+    let bit7 = flags & 0x80 != 0;
+    let pa_prot = !rev2 && bit7;
+    let temp_unit = rev2.then_some(if bit7 { 'C' } else { 'F' });
+    let (alarm_bit, full) = (flags & 0x08 != 0, flags & 0x10 != 0);
     let (tx, operate, tune) = (flags & 0x04 != 0, flags & 0x02 != 0, flags & 0x01 != 0);
     let band_input = d[14];
     let (band_code, band) = BANDS.get((band_input >> 4) as usize).map_or(("--", "?"), |b| *b);
@@ -117,7 +140,9 @@ pub fn parse_status(d: &[u8]) -> Option<Status> {
     } else {
         swr_or_gain / 100.0
     };
-    let (warning, warning_text) = warning(ctx).unwrap_or(("N", ""));
+    // Rev 2.0 keeps these four for debugging ("must be ignored").
+    let unused = rev2 && matches!(ctx, 0x0f | 0x10 | 0x19 | 0x1a);
+    let (warning, warning_text) = warning(ctx).filter(|_| !unused).unwrap_or(("N", ""));
     let (alarm, alarm_text) = if pa_prot {
         ("A", "AMPLIFIER PROTECTION")
     } else if alarm_bit {
@@ -155,6 +180,7 @@ pub fn parse_status(d: &[u8]) -> Option<Status> {
         alarm_text: alarm_text.into(),
         raw: d.iter().map(|b| format!("{b:02x}")).collect::<Vec<_>>().join(" "),
         tune: Some(tune),
+        temp_unit,
         gain: if operate && swr_or_gain > 0.0 { Some(swr_or_gain / 10.0) } else { None },
     })
 }
@@ -185,6 +211,46 @@ pub mod tests {
         f
     }
 
+    /// The same packet as a second-series amp sends it: another STATUS_CODE (0xA0 / 0xA1).
+    pub fn rev2(mut p: Vec<u8>, code: u8) -> Vec<u8> {
+        p[4] = code;
+        p[34] = p[4..34].iter().fold(0u8, |a, &b| a.wrapping_add(b));
+        p
+    }
+
+    #[test]
+    fn rev2_status() {
+        for code in [0xa0, 0xa1] {
+            // Bit 7 is °C here, not a protection trip.
+            let p = rev2(status_packet(0x90, 0x00, 4, 1, 2, 123, 31, 805, 0, 0, 0), code);
+            let st = parse_status(&p[4..34]).unwrap();
+            assert_eq!((st.model.as_str(), st.alarm.as_str(), st.warning.as_str()), ("10K", "N", "N"));
+            assert_eq!((st.band.as_str(), st.input, st.tx_antenna, st.level_text.as_str()), ("20m", 2.0, 3.0, "FULL"));
+            assert_eq!((st.swr_ant, st.power, st.temp_upper, st.temp_unit), (1.23, 80.5, 31.0, Some('C')));
+        }
+        let st = |flags, ctx| parse_status(&rev2(status_packet(flags, ctx, 0, 0, 0, 0, 45, 0, 0, 0, 0), 0xa0)[4..34]).unwrap();
+        assert_eq!(st(0x00, 0x00).temp_unit, Some('F')); // even where the reading looks like °C
+        assert_eq!(st(0x88, 0x1c).warning_text, "ALARM AMPLIFIER");
+        assert_eq!(st(0x88, 0x1c).alarm_text, "ALARM");
+        for ctx in [0x0f, 0x10, 0x19, 0x1a] {
+            assert_eq!(st(0x80, ctx).warning, "N");
+        }
+        assert_eq!(st(0x82, 0x11).warning, "V");
+        // An unknown STATUS_CODE is still refused.
+        assert!(parse_status(&rev2(status_packet(0, 0, 0, 0, 0, 0, 30, 0, 0, 0, 0), 0xb0)[4..34]).is_none());
+    }
+
+    #[test]
+    fn menu_pages() {
+        // "DATA STORED" isn't a menu; its number and SETUP OPTIONS' differ between the revisions.
+        assert!(in_menu(0x80, 0x07) && in_menu(0x80, 0x05) && !in_menu(0x80, 0x06));
+        assert!(in_menu(0xa0, 0x07) && in_menu(0xa1, 0x06) && !in_menu(0xa0, 0x05));
+        for code in [0x80, 0xa0] {
+            assert!(in_menu(code, 0x03) && in_menu(code, 0x0e) && in_menu(code, 0x1d));
+            assert!(!in_menu(code, 0x00) && !in_menu(code, 0x01) && !in_menu(code, 0x1b));
+        }
+    }
+
     #[test]
     fn standby_status() {
         let p = status_packet(0x40, 0x00, 4, 0, 1, 123, 31, 805, 0, 0, 0);
@@ -194,7 +260,7 @@ pub mod tests {
         assert_eq!((st.band.as_str(), st.band_code.as_str(), st.input, st.tx_antenna), ("20m", "05", 1.0, 2.0));
         assert_eq!((st.swr_ant, st.power, st.temp_upper), (1.23, 80.5, 31.0));
         assert_eq!((st.level.as_str(), st.level_text.as_str()), ("L", "HALF"));
-        assert_eq!(st.gain, None);
+        assert_eq!((st.gain, st.temp_unit), (None, None));
     }
 
     #[test]

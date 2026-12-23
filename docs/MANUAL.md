@@ -83,7 +83,9 @@ on the command line, so anything between the server and the amp has to run at th
   `ampProtocol` yourself so the server never tries the other speed.
 
 `baudRate` in `config.json` (default 115200) changes the speed used for the 1.3K/1.5K/2K-FA. Leave
-it at 115200 unless your amp or splitter needs something else. The 1K-FA always uses 9600.
+it at 115200 unless your amp or splitter needs something else. The 1K-FA always uses 9600:
+SPE's protocol documents for both of its series fix the PC link at that speed. The baud rate in
+the amp's CAT menu (1200 to 9600) is for the radio's CAT connection and doesn't change it.
 
 ### USB ID mode (FTDI D2XX, Windows)
 
@@ -253,6 +255,9 @@ uses the same unit, but it doesn't say which one. So the server works it out:
   amp comes back on, in case its setting was changed.
 - **°C** or **°F**: set it yourself if Auto guesses wrong (for example an amp in °F starting up in
   a room colder than 58 °F). Your choice always wins over the guess.
+
+A second-series 1K-FA (firmware 07_07_07_M and later) reports its unit, so Auto uses that instead
+of guessing.
 
 Change it under **MENU → TEMP** on the web page, or **MENU → SERVER** in the native app.
 It is saved on the server (`tempUnit` in its settings file), so every client shows the same. With
@@ -912,6 +917,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | Pill shows "NO RESPONSE" | the port can't be found or opened. Hover over the pill for the reason: check the USB cable and the port menu |
 | "AMP OFF" through a splitter, but the amp is on | the splitter's connection to the amp runs at the wrong speed: set it to 115200 baud, 8N1 (9600 for a 1K-FA). See [Serial port speed](#serial-port-speed) |
 | "AMP OFF", POWER ON works but nothing else | the amp's firmware is older than 15 May 2015 (15_05_15; SPE writes day_month_year, so 19_03_13 is 2013) and may not support the status command (SPE's guide supports it from 15_05_15). Update the firmware with SPE's Term software or through SPE support |
+| 1K-FA: pill shows "AMP OFF" with the amp on, and *MENU → INFO* counts "bad" replies but no status replies | version 0.5.7 and earlier reject every reply from a second-series 1K-FA (firmware 07_07_07_M and later). Install a newer version; the speed (9600) is right |
 | Wrong port selected | open the port menu next to the pill and pick the amp's port |
 | No sound in the browser | click anywhere on the page once, allow autoplay for the address, or use a launcher or the native app ([section 6](#browsers-that-block-sound)) |
 | Port 8080 already in use | another program (or a second copy of the server) uses it; stop it, or set `httpPort` |

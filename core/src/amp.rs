@@ -751,9 +751,10 @@ impl Amp {
         }
         let st = self.status.as_ref();
         let in_standby = st.is_some_and(|s| !s.operate);
-        // 1K-FA display context (STATUS byte 2): 0x1F "WAIT" while switching to OPERATE (not
-        // stuck); 0x03, 0x05 and 0x07-0x0E info and setup pages; 0x1D the alarm history.
-        let ctx = st.filter(|_| self.one_k).and_then(|s| s.raw.split(' ').nth(2)).and_then(|h| u8::from_str_radix(h, 16).ok());
+        // 1K-FA STATUS code and display context (bytes 0 and 2): 0x1F is "WAIT" while switching to
+        // OPERATE (not stuck); proto1k::in_menu knows the info and setup pages.
+        let byte = |i: usize| st.filter(|_| self.one_k).and_then(|s| s.raw.split(' ').nth(i)).and_then(|h| u8::from_str_radix(h, 16).ok());
+        let (code, ctx) = (byte(0).unwrap_or(0x80), byte(2));
         if ctx == Some(0x1f) {
             match w {
                 OperateWatch::Waiting(_) => self.operate_watch = Some(OperateWatch::Waiting(now + self.operate_wait)),
@@ -771,7 +772,7 @@ impl Amp {
         match w {
             OperateWatch::Waiting(t) if now >= t && self.queue.is_empty() => {
                 if self.one_k {
-                    if ctx.is_some_and(|c| matches!(c, 0x03 | 0x05 | 0x07..=0x0e | 0x1d)) {
+                    if ctx.is_some_and(|c| proto1k::in_menu(code, c)) {
                         self.press_display(now, &format!("display page 0x{:02x}", ctx.unwrap()));
                     } else {
                         self.refuse_operate("no menu open");
@@ -1036,7 +1037,9 @@ impl Amp {
         if !self.online {
             self.temp_guess = None; // the amp may have been switched to the other unit meanwhile
         }
-        if self.temp_guess.is_none() {
+        if st.temp_unit.is_some() {
+            self.temp_guess = st.temp_unit; // a second-series 1K-FA says which: nothing to guess
+        } else if self.temp_guess.is_none() {
             self.temp_guess = protocol::guess_temp_unit(&st);
             if let Some(u) = self.temp_guess {
                 let t = st.temp_upper.max(st.temp_lower).max(st.temp_combiner);
@@ -1554,6 +1557,8 @@ mod tests {
     #[derive(Default)]
     struct Sim {
         baud: u32,
+        /// STATUS_CODE it answers with: 0x80 first series, 0xA0 / 0xA1 second.
+        code: u8,
         operate: bool,
         rx: Vec<u8>,
         tx: VecDeque<u8>,
@@ -1565,9 +1570,13 @@ mod tests {
     }
     static SIM: Mutex<Option<Sim>> = Mutex::new(None);
 
-    fn status(operate: bool, menu: bool) -> Vec<u8> {
-        let ctx = if menu { 0x07 } else if operate { 0x01 } else { 0x00 }; // SETUP OPTIONS
-        crate::proto1k::tests::status_packet(if operate { 0x12 } else { 0x10 }, ctx, 4, 0, 0, 0, 30, 0, 0, 0, 0)
+    fn status(code: u8, operate: bool, menu: bool) -> Vec<u8> {
+        let second = code != 0x80;
+        let setup = if second { 0x06 } else { 0x07 }; // SETUP OPTIONS
+        let ctx = if menu { setup } else if operate { 0x01 } else { 0x00 };
+        let flags = if operate { 0x12 } else { 0x10 } | if second { 0x80 } else { 0 }; // 0x80: °C
+        let p = crate::proto1k::tests::status_packet(flags, ctx, 4, 0, 0, 0, 30, 0, 0, 0, 0);
+        if second { crate::proto1k::tests::rev2(p, code) } else { p }
     }
 
     struct FakePort;
@@ -1612,7 +1621,7 @@ mod tests {
                     }
                     _ => continue,
                 }
-                let st = status(s.operate, s.menu);
+                let st = status(s.code, s.operate, s.menu);
                 s.tx.extend(st);
             }
             Ok(b.len())
@@ -1823,7 +1832,14 @@ mod tests {
 
     #[test]
     fn auto_detects_a_1k_fa_and_runs_its_keys() {
-        *SIM.lock().unwrap() = Some(Sim::default());
+        // Both series in one test: they share the simulated port.
+        for code in [0x80, 0xa0, 0xa1] {
+            detect_and_run_keys(code);
+        }
+    }
+
+    fn detect_and_run_keys(code: u8) {
+        *SIM.lock().unwrap() = Some(Sim { code, ..Default::default() });
         let dir = std::env::temp_dir().join(format!("spe-amp-test-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let cfg_path = dir.join("config.json");
@@ -1852,6 +1868,7 @@ mod tests {
         assert_eq!(SIM.lock().unwrap().as_ref().unwrap().baud, 9600);
         let st = amp.status.as_ref().unwrap();
         assert_eq!((st.model.as_str(), st.band.as_str(), st.operate), ("10K", "20m", false));
+        assert_eq!((st.alarm.as_str(), st.warning.as_str(), amp.stats.bad_frames), ("N", "N", 0));
         assert_eq!(amp.tune_led, Some(false));
         let saved = std::fs::read_to_string(&cfg_path).unwrap();
         assert!(saved.contains(r#""ampProtocol": "1k""#), "{saved}");

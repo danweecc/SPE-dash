@@ -8,7 +8,8 @@ Built and tested with the **SPE Expert 1.3K-FA**. The **1.5K-FA** (and 1.5K-FA T
 **2K-FA** use the same serial protocol: the dashboard recognizes the model the amp reports and sets
 its power scale, power levels and meters to match. Those models are tested against a simulator
 only, not a real amp yet. The original **1K-FA** speaks an older protocol (9600 baud, binary);
-spe-server detects and supports it too, also tested against a simulator only.
+spe-server detects and supports it too, both the first series and the second (firmware 07_07_07_M
+and later), also tested against a simulator only.
 
 > [!IMPORTANT]
 > **Serial port speed.** The server talks to the amp at a fixed speed: **115200 baud, 8N1** for
@@ -208,6 +209,8 @@ dashboard, so anything between the server and the amp must run at this speed:
   itself; the speed in Windows Device Manager doesn't matter.
 - **Splitter or virtual serial port** (VSPE, com0com, a network serial server): set its
   connection to the amp's real port to the speed above, and the virtual port too if it asks.
+- **1K-FA:** its RS-232 link to the PC always runs at 9600. The baud rate in the amp's own CAT menu
+  is for the radio's CAT connection and doesn't change it.
 - The server works out the model on its own: it tries 115200 first, then 9600 after about 12 s
   without an answer, and remembers the result. See
   [Serial port speed](docs/MANUAL.md#serial-port-speed) in the manual for details.

@@ -21,7 +21,8 @@ Sources in the code:
 | `core/src/config.rs` | Timings and other settings (`config.json` / `local.json`) |
 
 SPE's own references: *SPE Expert Application Programmer's Guide* Rev 1.1 (15.10.2015) for the
-newer models, and *EXPERT 1K-FA Communication Protocol Specifications* Rev 1.0 for the 1K-FA.
+newer models, and *EXPERT 1K-FA Communication Protocol Specifications* for the 1K-FA:
+Rev 1.0 (first series) and Rev 2.0 (second series, firmware 07_07_07_M and later).
 
 ## Contents
 
@@ -328,6 +329,8 @@ and with these differences:
   packet instead of an ACK; we accept either. Its ACK is `AA AA AA 01 06 06` (NAK `15`,
   unknown command `FF`).
 - **No LCD frames:** TUNE comes from a STATUS flag instead.
+- **Fixed speed:** both SPE documents give 9600 8N1 for the PC link. The 1200 to 9600 choice in the
+  CAT menu (display context `0C`) is the radio's CAT port.
 - **No model ID** (we report it as `10K`), no memory bank, no backlight keys, and the power
   level is HALF / FULL instead of L / M / H.
 
@@ -353,8 +356,8 @@ and with these differences:
 
 | Offset | Meaning | How we use it |
 | --- | --- | --- |
-| 0 | always `80` | frame check |
-| 1 | flags: `80` PA protection, `10` FULL, `08` alarm, `04` TX, `02` OPERATE, `01` TUNE | `alarm` (`A` / `X`), `level`, `tx`, `operate`, TUNE LED |
+| 0 | `80` first series; `A0` / `A1` second series (set to start in STANDBY / OPERATE) | frame check, protocol revision |
+| 1 | flags: `80` PA protection (second series: temperature unit, 1 = °C, 0 = °F), `10` FULL, `08` alarm, `04` TX, `02` OPERATE, `01` TUNE | `alarm` (`A` / `X`), `level`, `tx`, `operate`, TUNE LED |
 | 2 | display context (which screen is shown) | warnings (`0F`–`1C`), OPERATE failsafe (below) |
 | 3–13 | SETUP_0 … SETUP_10 | not used |
 | 14 | high nibble: band index; low nibble: input − 1 | `band`, `input` |
@@ -373,7 +376,8 @@ Band index 0–9 maps to 160, 80, 40, 30, 20, 17, 15, 12, 10, 6 m (no 60 m or 4 
 Display-context warnings, mapped to the newer models' letters so the dashboards treat them the
 same: `0F`–`14` supply voltage out of range (`V`), `15`–`16` supply current too high (`I`),
 `17` overheating (`O`), `18` input power too high (`D`), `19`–`1A` no valid band (`B`),
-`1B` reverse power too high (`S`), `1C` alarm amplifier (`M`).
+`1B` reverse power too high (`S`), `1C` alarm amplifier (`M`). On the second series `0F`, `10`, `19`
+and `1A` are debug codes and are ignored, and a protection trip shows only as `1C`.
 
 ## Power ON (control lines, no command)
 
@@ -497,7 +501,7 @@ OPERATE. When a dashboard sends OPERATE from STANDBY:
 1. Wait 2.5 s for STATUS to show OPERATE.
 2. Still STANDBY? Newer models: request LCD frames for up to 1.5 s and check the menu bit.
    1K-FA: check the display context (`03`, `05`, `07`–`0E` info and setup pages, `1D` alarm
-   history; `1F` means "WAIT" while switching, so keep waiting).
+   history; on the second series `06` is a setup page and `05` is "DATA STORED"; `1F` means "WAIT" while switching, so keep waiting).
 3. If a menu is open (or no LCD frame came back to check), press **DISPLAY** once, wait 0.8 s,
    then send OPERATE once more.
 4. If there's no menu, or OPERATE still fails after DISPLAY, tell the clients
@@ -554,7 +558,7 @@ flag in STATUS is used instead.
 ### Temperature
 
 Newer models report three temperatures (upper, lower, combiner); the 1K-FA reports one. The amp
-can show °C or °F (a SET menu option), and STATUS doesn't say which. The server guesses from the
+can show °C or °F (a SET menu option), and only a second-series 1K-FA's STATUS says which. For the others the server guesses from the
 first reading after the amp comes online: below 58 is °C, 58 or more is °F. The `tempUnit`
 setting (`auto`, `C`, `F`) overrides the guess. Meter limits (amber 60 °C, red 75 °C, full scale
 90 °C) are converted when the unit is °F.
@@ -602,4 +606,7 @@ check the [firmware and active CONFIG mode](#differences-by-model-and-firmware).
   connected (we hold it low).
 - **Power ON:** the DTR/RTS sequence is copied from KTerm and tested on a 1.3K-FA over USB.
 - **Tested hardware:** the newer protocol is tested on a 1.3K-FA, with field reports from
-  1.5K-FA Taurus and 2K-FA users. The 1K-FA protocol is tested against a simulator only.
+  1.5K-FA Taurus and 2K-FA users. The 1K-FA protocol (both series) is tested against a simulator only.
+- **1K-FA power ON, second series:** the Rev 2.0 document describes DTR as a level (on = amp on, off for
+  about 500 ms = amp off), where Rev 1.0 describes a pulse. Whether the amp stays on after our
+  pulse is unverified.
