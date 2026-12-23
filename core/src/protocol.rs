@@ -218,7 +218,7 @@ impl Profile {
 pub const FAHRENHEIT_FROM: f64 = 58.0;
 
 /// The amp's temperature unit ('C' or 'F') guessed from a reading; None while it reads 0
-/// (no reading yet). STATUS carries no unit field.
+/// (no reading yet). Only a second-series 1K-FA's STATUS says it (`Status::temp_unit`).
 pub fn guess_temp_unit(st: &Status) -> Option<char> {
     let t = st.temp_upper.max(st.temp_lower).max(st.temp_combiner);
     (t > 0.0).then_some(if t >= FAHRENHEIT_FROM { 'F' } else { 'C' })
@@ -278,6 +278,9 @@ pub struct Status {
     /// 1K-FA only: its STATUS has a TUNE flag (the newer models need the LCD frames for that).
     #[serde(skip)]
     pub tune: Option<bool>,
+    /// Second-series 1K-FA only: the unit its temperature is in ('C' or 'F').
+    #[serde(skip)]
+    pub temp_unit: Option<char>,
     /// 1K-FA only, in OPERATE: PA gain in dB (it reports this instead of SWR).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gain: Option<f64>,
@@ -341,6 +344,7 @@ pub fn parse_status(text: &str) -> Option<Status> {
         alarm_text: alarm(f[19]),
         raw: text.into(),
         tune: None,
+        temp_unit: None,
         gain: None,
     })
 }
@@ -632,6 +636,10 @@ mod tests {
         }
         assert!(matches!(&out[0], Frame::Status(s) if s.model == "10K" && s.operate && s.voltage == 48.0));
         assert_eq!(out[1], Frame::Ack(0x06));
+        // A second-series amp (protocol 2.0) is a STATUS too, not a bad frame.
+        let mut out = Vec::new();
+        p.push(&crate::proto1k::tests::rev2(crate::proto1k::tests::status_packet(0x82, 0x01, 4, 0, 0, 0, 33, 0, 0, 480, 0), 0xa1), &mut out);
+        assert!(matches!(&out[..], [Frame::Status(s)] if s.model == "10K" && s.operate && s.alarm == "N"));
         let one = profile("10K");
         assert_eq!((one.level_watts.low, one.level_watts.high), (600.0, 1000.0));
     }
