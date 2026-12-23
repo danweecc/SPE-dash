@@ -28,8 +28,9 @@ pub struct Config {
     pub serial_port: String,
     pub baud_rate: u32,
     /// Which protocol the amp speaks: "fa" (1.3K-FA, 1.5K-FA, 2K-FA at baudRate), "1k" (the
-    /// original 1K-FA, always 9600 baud) or "auto": while no amp has answered yet, alternate
-    /// between the two every few unanswered requests; the first answer saves the result here.
+    /// original 1K-FA, always 9600 baud) or "auto" (not known yet). It's where the search for
+    /// the amp starts: while none answers, the other protocol is tried too, and the one that
+    /// gets an answer is saved here.
     pub amp_protocol: String,
     /// "::" listens on IPv6 and IPv4; "0.0.0.0" IPv4 only; "127.0.0.1" this machine only.
     pub http_host: String,
@@ -113,7 +114,7 @@ pub fn load(path: &Path) -> Result<(Config, String), String> {
 }
 
 /// A settings file from before ampProtocol existed belongs to a 1.3K/1.5K/2K-FA (nothing else
-/// worked then): keep it on that protocol rather than trying 9600 baud whenever the amp is off.
+/// worked then): start on that protocol.
 fn keep_older_installs_on_fa(cfg: &mut Config, text: &str) {
     if serde_json::from_str::<Value>(text).is_ok_and(|v| v.get("ampProtocol").is_none()) {
         cfg.amp_protocol = "fa".into();
