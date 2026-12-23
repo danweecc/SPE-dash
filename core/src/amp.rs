@@ -103,6 +103,10 @@ fn cfg_proto(cfg: &Config) -> Option<bool> {
     }
 }
 
+fn proto_name(one_k: bool) -> &'static str {
+    if one_k { "1K-FA protocol" } else { "1.3K/1.5K/2K-FA protocol" }
+}
+
 fn reply(ok: Result<(), String>) -> Value {
     match ok {
         Ok(()) => json!({ "ok": true }),
@@ -152,9 +156,10 @@ struct Amp {
     write_fail_run: Option<(u64, Instant)>,
     /// Talking the original 1K-FA's protocol (9600 baud, binary STATUS) instead of the newer one.
     one_k: bool,
-    /// ampProtocol "auto" and no amp has answered yet: alternate protocols (see timed_out).
-    auto: bool,
-    /// Unanswered requests in a row while offline, for the auto switch.
+    /// The protocol an amp last answered on (`one_k`), from ampProtocol; None ("auto") until one
+    /// has. While no amp answers, the other one is tried too (see timed_out).
+    known: Option<bool>,
+    /// Status requests in a row without a STATUS while offline, for that search.
     silent: u32,
     /// Each protocol's first auto try is logged; later rounds (amp off) are not.
     auto_logged: [bool; 2],
@@ -291,9 +296,12 @@ fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::
     serialport::new(path, baud).timeout(Duration::from_millis(10)).open()
 }
 
-/// ampProtocol "auto": unanswered requests (while no amp has answered) before trying the other
-/// protocol. At the offline poll rate (2 s) that's about 12 s on each.
+/// Unanswered status requests while offline before trying the other protocol. At the offline
+/// poll rate (2 s) that's about 12 s.
 const AUTO_SWITCH_AFTER: u32 = 6;
+/// The same on the protocol the last amp did not use: a short look (about 4 s), because the amp
+/// is usually just off, and should be seen soon after it's switched on.
+const OTHER_SWITCH_AFTER: u32 = 2;
 
 const REFRESH: Duration = Duration::from_secs(5);
 
@@ -329,7 +337,7 @@ impl Amp {
             last_broadcast: Instant::now(),
             write_fail_run: None,
             one_k: cfg_proto(&cfg) == Some(true),
-            auto: cfg_proto(&cfg).is_none(),
+            known: cfg_proto(&cfg),
             silent: 0,
             auto_logged: [false; 2],
             temp_guess: None,
@@ -352,12 +360,16 @@ impl Amp {
         }
     }
 
+    fn baud_of(&self, one_k: bool) -> u32 {
+        if one_k { proto1k::BAUD } else { self.cfg.baud_rate }
+    }
+
     fn baud(&self) -> u32 {
-        if self.one_k { proto1k::BAUD } else { self.cfg.baud_rate }
+        self.baud_of(self.one_k)
     }
 
     fn proto_name(&self) -> &'static str {
-        if self.one_k { "1K-FA protocol" } else { "1.3K/1.5K/2K-FA protocol" }
+        proto_name(self.one_k)
     }
 
     fn run(mut self, rx: Receiver<Ctl>) {
@@ -453,7 +465,7 @@ impl Amp {
                 self.port_open = true;
                 self.port_error.clear();
                 self.port_hint.clear();
-                log!("opened {path} @ {} ({}{})", self.baud(), self.proto_name(), if self.auto { ", detecting" } else { "" });
+                log!("opened {path} @ {} ({}{})", self.baud(), self.proto_name(), if self.known.is_none() { ", detecting" } else { "" });
                 if self.cfg.disable_rcu_on_connect {
                     self.write(&protocol::packet(protocol::RCU_OFF));
                 }
@@ -636,7 +648,9 @@ impl Amp {
         // then says nothing about the link.
         if !self.online {
             self.silent += 1;
-            if self.auto && self.silent >= AUTO_SWITCH_AFTER {
+            let limit = if self.known.is_some_and(|k| k != self.one_k) { OTHER_SWITCH_AFTER } else { AUTO_SWITCH_AFTER };
+            // Not during a power-on: its control lines and the amp's start-up come first.
+            if self.silent >= limit && self.power_steps.is_empty() {
                 self.switch_protocol();
                 return;
             }
@@ -717,6 +731,11 @@ impl Amp {
             return Ok(());
         }
         log!("cmd power_on (DTR/RTS pulse)");
+        // The amp is about to answer: listen on its own protocol, for a full round.
+        if self.known.is_some_and(|k| k != self.one_k) {
+            self.switch_protocol();
+        }
+        self.silent = 0;
         let t = Instant::now();
         self.power_steps.extend([
             (t, true, false),
@@ -923,24 +942,33 @@ impl Amp {
 
     // ---------- incoming ----------
 
-    /// ampProtocol "auto", nothing answered: try the other protocol (reopening at its baud rate).
+    /// Nothing answered: try the other protocol, at its baud rate. The speed is changed on the open
+    /// port: opening it again could pulse DTR, which switches a 1K-FA on.
     fn switch_protocol(&mut self) {
         self.one_k = !self.one_k;
         self.silent = 0;
         let i = self.one_k as usize;
-        if !self.auto_logged[i] {
+        if self.known.is_none() && !self.auto_logged[i] {
             self.auto_logged[i] = true;
             log!("no answer: trying the {} at {} baud", self.proto_name(), self.baud());
         }
-        self.port = None; // closes it
         self.parser.clear();
         self.pending = None;
         self.poll_at = None;
-        self.reopen_at = Some(Instant::now() + Duration::from_millis(200));
+        let baud = self.baud();
+        let Some(p) = self.port.as_mut() else { return };
+        if let Err(e) = p.set_baud_rate(baud) {
+            log!("cannot change the port to {baud} baud: {e}; opening it again");
+            self.port = None; // closes it
+            self.port_open = false;
+            self.reopen_at = Some(Instant::now() + Duration::from_millis(200));
+            return;
+        }
+        let _ = p.clear(serialport::ClearBuffer::Input); // noise received at the old speed
+        self.schedule_poll(Some(50));
     }
 
     fn on_frame(&mut self, f: Frame) {
-        self.silent = 0;
         match f {
             Frame::Status(st) => self.on_status(st),
             Frame::Ack(code) => {
@@ -993,6 +1021,9 @@ impl Amp {
     }
 
     fn on_status(&mut self, st: Status) {
+        // Only a STATUS ends the search: a newer amp behind a splitter (which may ignore the speed
+        // we ask for) could ACK the 1K-FA's status request without ever sending one.
+        self.silent = 0;
         self.stats.frames += 1;
         self.last_seen = epoch_ms();
         self.last_seen_at = Some(Instant::now());
@@ -1007,8 +1038,8 @@ impl Amp {
             log!("cmd {} answered in {ms} ms (try {})", p.name, p.tries);
         }
         let is_1k = st.tune.is_some();
-        if self.auto && is_1k == self.one_k {
-            self.auto = false;
+        if self.known != Some(is_1k) && is_1k == self.one_k {
+            self.known = Some(is_1k);
             let proto = if self.one_k { "1k" } else { "fa" };
             log!("detected the {} (saved as ampProtocol \"{proto}\")", self.proto_name());
             if let Err(e) = config::save_amp_protocol(&self.cfg_path, proto) {
@@ -1120,6 +1151,8 @@ impl Amp {
 
     fn snapshot(&self) -> Value {
         let unit = self.temp_unit();
+        // While the amp is off, its own protocol, not the one being tried at the moment.
+        let shown = if self.online { self.one_k } else { self.known.unwrap_or(self.one_k) };
         json!({
             "type": "status",
             "online": self.online,
@@ -1127,8 +1160,8 @@ impl Amp {
             "portError": self.port_error,
             "portHint": self.port_hint,
             "serialPort": self.cfg.serial_port,
-            "baud": self.baud(),
-            "protocol": self.proto_name(),
+            "baud": self.baud_of(shown),
+            "protocol": proto_name(shown),
             "lastSeen": self.last_seen,
             "status": self.status.as_ref().map(|st| {
                 let mut st = st.clone();
@@ -1565,6 +1598,11 @@ mod tests {
         keys: Vec<u8>,
         /// A menu is open: OPERATE is ignored until DISPLAY.
         menu: bool,
+        /// A newer model instead, behind a splitter that ignores the speed asked for.
+        newer: bool,
+        /// Switched off: hears and answers nothing.
+        off: bool,
+        opens: u32,
         /// OPERATE is ignored for another reason (no menu: DISPLAY must not be pressed).
         refuse: bool,
     }
@@ -1600,7 +1638,7 @@ mod tests {
         fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
             let mut g = SIM.lock().unwrap();
             let s = g.as_mut().unwrap();
-            if s.baud != crate::proto1k::BAUD {
+            if s.off || (!s.newer && s.baud != crate::proto1k::BAUD) {
                 return Ok(b.len()); // a 1K-FA hears only noise at another baud rate
             }
             s.rx.extend_from_slice(b);
@@ -1609,6 +1647,14 @@ mod tests {
                 let n = s.rx[3] as usize;
                 let data: Vec<u8> = s.rx[4..4 + n].to_vec();
                 s.rx.drain(..5 + n);
+                if s.newer {
+                    match data.as_slice() {
+                        [protocol::STATUS] => s.tx.extend(protocol::tests::status_frame(protocol::tests::RAW)),
+                        [k] => s.tx.extend([0xaa, 0xaa, 0xaa, 0x01, *k, *k]),
+                        _ => {}
+                    }
+                    continue;
+                }
                 match data.as_slice() {
                     [0x81] => {}
                     [0x10, k] => {
@@ -1638,7 +1684,10 @@ mod tests {
         fn parity(&self) -> serialport::Result<Parity> { Ok(Parity::None) }
         fn stop_bits(&self) -> serialport::Result<StopBits> { Ok(StopBits::One) }
         fn timeout(&self) -> Duration { Duration::from_millis(10) }
-        fn set_baud_rate(&mut self, _: u32) -> serialport::Result<()> { Ok(()) }
+        fn set_baud_rate(&mut self, baud: u32) -> serialport::Result<()> {
+            SIM.lock().unwrap().as_mut().unwrap().baud = baud;
+            Ok(())
+        }
         fn set_data_bits(&mut self, _: DataBits) -> serialport::Result<()> { Ok(()) }
         fn set_flow_control(&mut self, _: FlowControl) -> serialport::Result<()> { Ok(()) }
         fn set_parity(&mut self, _: Parity) -> serialport::Result<()> { Ok(()) }
@@ -1659,7 +1708,9 @@ mod tests {
     }
 
     fn open_sim(_: &str, baud: u32) -> serialport::Result<Box<dyn SerialPort>> {
-        SIM.lock().unwrap().as_mut().unwrap().baud = baud;
+        let mut g = SIM.lock().unwrap();
+        let s = g.as_mut().unwrap();
+        (s.baud, s.opens) = (baud, s.opens + 1);
         Ok(Box::new(FakePort))
     }
 
@@ -1836,6 +1887,62 @@ mod tests {
         for code in [0x80, 0xa0, 0xa1] {
             detect_and_run_keys(code);
         }
+        follows_a_swapped_amp();
+    }
+
+    fn follows_a_swapped_amp() {
+        *SIM.lock().unwrap() = Some(Sim { code: 0xa0, off: true, ..Default::default() });
+        let dir = std::env::temp_dir().join(format!("spe-amp-swap-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let cfg_path = dir.join("config.json");
+        std::fs::write(&cfg_path, r#"{ "serialPort": "SIM", "ampProtocol": "fa" }"#).unwrap();
+        let mut cfg = Config::default();
+        cfg.serial_port = "SIM".into();
+        cfg.amp_protocol = "fa".into();
+        cfg.response_timeout_ms = 15;
+        cfg.offline_after_ms = 60;
+        cfg.follow_tune_led_in_standby = false;
+        cfg.poll_ms = config::PollMs { tx: 20, operate: 20, standby: 20, offline: 10 };
+        let (feed, _) = broadcast::channel(64);
+        let out = Arc::new(Out { latest: Mutex::new(String::new()), feed });
+        let mut amp = Amp::new(cfg, cfg_path.clone(), out, Host { about: json!({}), service: true });
+        amp.opener = open_sim;
+        let mut buf = [0u8; 256];
+        let until = |amp: &mut Amp, buf: &mut [u8], what: &dyn Fn(&Amp) -> bool| {
+            let t = Instant::now();
+            while !what(amp) {
+                assert!(t.elapsed() < Duration::from_secs(5), "timed out");
+                amp.tick(buf);
+            }
+        };
+        let sim = |f: &dyn Fn(&mut Sim)| f(SIM.lock().unwrap().as_mut().unwrap());
+        let saved = || std::fs::read_to_string(&cfg_path).unwrap();
+        // Off: the other protocol gets a look, the clients keep seeing the remembered one.
+        until(&mut amp, &mut buf, &|a| a.one_k);
+        assert_eq!((amp.snapshot()["baud"].as_u64(), amp.known), (Some(115200), Some(false)));
+        // POWER ON goes back to the remembered protocol and stays there during the pulse.
+        amp.run_command("power_on").unwrap();
+        assert!(!amp.one_k && !amp.power_steps.is_empty());
+        let t = Instant::now();
+        while t.elapsed() < Duration::from_millis(400) {
+            amp.tick(&mut buf);
+            assert!(!amp.one_k);
+        }
+        amp.power_steps.clear();
+        // The amp on the port is a 1K-FA now.
+        sim(&|s| s.off = false);
+        until(&mut amp, &mut buf, &|a| a.online);
+        assert_eq!((amp.known, amp.snapshot()["baud"].as_u64()), (Some(true), Some(9600)));
+        assert!(saved().contains(r#""ampProtocol": "1k""#));
+        // And back to a newer model, which ACKs the 1K-FA's status request but isn't one.
+        sim(&|s| s.newer = true);
+        until(&mut amp, &mut buf, &|a| !a.online);
+        until(&mut amp, &mut buf, &|a| a.online);
+        assert_eq!((amp.known, amp.status.as_ref().unwrap().model.as_str()), (Some(false), "13K"));
+        assert!(saved().contains(r#""ampProtocol": "fa""#));
+        // All on one open port: opening it could pulse DTR.
+        sim(&|s| assert_eq!(s.opens, 1));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     fn detect_and_run_keys(code: u8) {
@@ -1853,7 +1960,7 @@ mod tests {
         let host = Host { about: json!({ "version": "test" }), service: true };
         let mut amp = Amp::new(cfg, cfg_path.clone(), out, host);
         amp.opener = open_sim;
-        assert!(amp.auto && !amp.one_k);
+        assert!(amp.known.is_none() && !amp.one_k);
         let mut buf = [0u8; 256];
         let until = |amp: &mut Amp, buf: &mut [u8], what: &dyn Fn(&Amp) -> bool| {
             let t = Instant::now();
@@ -1864,7 +1971,7 @@ mod tests {
         };
         // Starts on the newer models' protocol at 115200, gets no answer, moves to the 1K-FA's.
         until(&mut amp, &mut buf, &|a| a.online);
-        assert!(amp.one_k && !amp.auto);
+        assert!(amp.one_k && amp.known == Some(true));
         assert_eq!(SIM.lock().unwrap().as_ref().unwrap().baud, 9600);
         let st = amp.status.as_ref().unwrap();
         assert_eq!((st.model.as_str(), st.band.as_str(), st.operate), ("10K", "20m", false));

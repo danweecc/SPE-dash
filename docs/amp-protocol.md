@@ -141,10 +141,14 @@ and [EEPROM comparisons](../tools/menu-lab/SPE-EEPROM.md).
 | 1K-FA (original 1 kW) | 9600 (fixed in code) | 8N1, no flow control | `ampProtocol: "1k"` |
 
 - `ampProtocol: "auto"` (the default for a new install): until an amp answers, the server
-  alternates between the two protocols, reopening the port at the other speed after 6
-  unanswered requests in a row (about 12 s each at the offline poll rate). The first valid
-  STATUS decides, and the result is saved to the settings file. A settings file written before
-  `ampProtocol` existed is treated as `"fa"`.
+  alternates between the two protocols after 6 unanswered requests in a row (about 12 s each at
+  the offline poll rate). The first valid STATUS decides, and the result is saved to the settings
+  file. A settings file written before `ampProtocol` existed is treated as `"fa"`.
+- `"fa"` and `"1k"` are where the search starts, not a lock: while the amp is silent, 6 requests go
+  out on the saved protocol, then 2 (about 4 s) on the other. A STATUS on the other one switches
+  and saves it. Only a STATUS counts, because a newer amp ACKs `81`, the 1K-FA's status request.
+  There is no switching during the power-on pulse, and `power_on` returns to the saved protocol.
+- The speed is changed on the open port. Reopening it could pulse DTR, which turns a 1K-FA on.
 - The port is opened with a 10 ms read timeout. Right after opening, **DTR and RTS are both
   lowered**, because a held line makes the amp refuse SWITCH OFF (warning `R`).
 - If the port can't be opened, it is retried every 3 s.

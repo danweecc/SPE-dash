@@ -509,13 +509,13 @@ impl Parser {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
 
     // A real reply recorded 2026-12-03 (STANDBY, RX, 40m, 25 °C).
-    const RAW: &str = ",13K,S,R,A,1,03,1a,0r,L,0000, 0.00, 0.00, 0.0, 0.0, 25,000,000,N,N,";
+    pub const RAW: &str = ",13K,S,R,A,1,03,1a,0r,L,0000, 0.00, 0.00, 0.0, 0.0, 25,000,000,N,N,";
 
-    fn status_frame(text: &str) -> Vec<u8> {
+    pub fn status_frame(text: &str) -> Vec<u8> {
         let mut data = text.as_bytes().to_vec();
         data.resize(67, b' ');
         let sum: u32 = data.iter().map(|&b| b as u32).sum();

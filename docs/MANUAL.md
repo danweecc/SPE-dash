@@ -77,10 +77,13 @@ on the command line, so anything between the server and the amp has to run at th
   splitter asks.
 - **Model detection**: with `ampProtocol` on `auto` (the default) the server first tries the
   1.3K/1.5K/2K-FA protocol at 115200 baud. After 6 unanswered requests in a row (about 12 s
-  while the amp is off) it reopens the port at 9600 baud and tries the 1K-FA protocol, and keeps
-  alternating until an amp answers. The first answer saves `fa` or `1k` in `config.json`, and
-  the log shows `opened COM3 @ 115200 (…)` with the speed in use. If you know the model, set
-  `ampProtocol` yourself so the server never tries the other speed.
+  while the amp is off) it tries the 1K-FA protocol at 9600 baud, and keeps alternating until an
+  amp answers. The first answer saves `fa` or `1k` in `config.json`, and the log says
+  `detected the …`.
+- **Changing amps**: nothing to set. The saved type is only where the search starts. While no amp
+  answers, the server listens for about 12 s on the saved type, then for about 4 s on the other,
+  and repeats. When an amp of the other type answers, it switches and saves that. POWER ON
+  always goes back to the saved type.
 
 `baudRate` in `config.json` (default 115200) changes the speed used for the 1.3K/1.5K/2K-FA. Leave
 it at 115200 unless your amp or splitter needs something else. The 1K-FA always uses 9600:
@@ -699,7 +702,7 @@ defaults, and the file is created with the defaults when it doesn't exist.
 | --- | --- | --- |
 | `serialPort` | `COM3` | the amp's port (`/dev/ttyUSB0` on Linux). The dashboard's port menu changes and saves it |
 | `baudRate` | 115200 | serial speed for the 1.3K-FA, 1.5K-FA and 2K-FA; leave it at 115200 (the 1K-FA always uses 9600). See [Serial port speed](#serial-port-speed) |
-| `ampProtocol` | `auto` | `fa` for the 1.3K-FA, 1.5K-FA and 2K-FA; `1k` for the original 1K-FA. With `auto`, until an amp answers the server alternates between the two (about 12 s each), then saves what it found here. A settings file from an older version, without this key, stays on `fa` |
+| `ampProtocol` | `auto` | `fa` for the 1.3K-FA, 1.5K-FA and 2K-FA; `1k` for the original 1K-FA. The server fills this in when an amp answers, and changes it by itself if a different type of amp is connected later, so it never needs editing. A settings file from an older version, without this key, starts on `fa` |
 | `httpHost` | `::` | listen address: `::` = all addresses (IPv6 and IPv4), `127.0.0.1` = this computer only |
 | `httpPort` | 8080 | dashboard and WebSocket port |
 | `pollMs` | tx 150, operate 300, standby 1000, offline 2000 | status poll interval in each state |
