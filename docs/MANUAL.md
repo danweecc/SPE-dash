@@ -75,15 +75,13 @@ on the command line, so anything between the server and the amp has to run at th
   set the splitter's connection to the amp's real port to the speed in the table. The server
   opens the virtual port at the same speed, so set the virtual port to it as well if your
   splitter asks.
-- **Model detection**: with `ampProtocol` on `auto` (the default) the server first tries the
-  1.3K/1.5K/2K-FA protocol at 115200 baud. After 6 unanswered requests in a row (about 12 s
-  while the amp is off) it tries the 1K-FA protocol at 9600 baud, and keeps alternating until an
-  amp answers. The first answer saves `fa` or `1k` in `config.json`, and the log says
-  `detected the …`.
-- **Changing amps**: nothing to set. The saved type is only where the search starts. While no amp
-  answers, the server listens for about 12 s on the saved type, then for about 4 s on the other,
-  and repeats. When an amp of the other type answers, it switches and saves that. POWER ON
-  always goes back to the saved type.
+- **Model detection** is automatic. While no amp answers, the server asks about once a second on
+  the 1.3K/1.5K/2K-FA protocol at 115200 baud, and follows every second request at once with one on
+  the 1K-FA protocol at 9600 baud. Whichever answers is saved as `fa` or `1k` in `config.json`,
+  and the log says `detected the …`.
+- **Changing amps**: nothing to set. The saved type is asked first from then on, and the other type
+  only in the gaps, so ONLINE comes up within about a second of the amp answering, and a different
+  amp is found within about 2 seconds. After POWER ON the server asks four times a second, for 10 seconds.
 
 `baudRate` in `config.json` (default 115200) changes the speed used for the 1.3K/1.5K/2K-FA. Leave
 it at 115200 unless your amp or splitter needs something else. The 1K-FA always uses 9600:
@@ -597,8 +595,7 @@ similar). The footer shows the port and **local mode**.*
    name: `COM3`, `ttyUSB0` for `/dev/ttyUSB0`, `usbserial-…` for a Mac's `/dev/cu.usbserial-…`
    (the menu lists only the `cu.` device, not its `tty.` twin), followed by the device's own name.
 5. Within a few seconds the pill turns **ONLINE**. The first time, the app works out the amp's
-   model and speed on its own (115200 baud first, then 9600 for an original 1K-FA after about
-   12 s without an answer) and remembers it.
+   model and speed on its own (115200 baud, or 9600 for an original 1K-FA) and remembers it.
 
 The app remembers local mode and the port, and starts in local mode next time. To go back to a
 server, open **MENU → SERVER**, press **SERVER**, then type the server's address and press
