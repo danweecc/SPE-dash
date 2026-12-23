@@ -38,7 +38,7 @@
     c.className = 'pill ' + (cls || (ok ? 'ok' : 'off'));
     c.textContent = text;
     c.title = title;
-    c.classList.toggle('click', !!(last && last.portReleased) && text === 'PORT RELEASED');
+    c.classList.toggle('click', !!(last && last.portReleased) && text === 'NOT CONNECTED');
   }
 
   // Link quality between the server and the amp: the share of requests the amp didn't answer,
@@ -194,9 +194,9 @@
     // NO RESPONSE: the amp's port or USB chip can't be found or opened (why: on the tooltip).
     // AMP OFF: the port is fine but the amp doesn't answer, almost always because it's switched
     // off (its USB chip runs from the cable); not shown as an error.
-    // PORT RELEASED: closed on request, so another program can use it.
+    // NOT CONNECTED: picked in the port list, so other programs can use the port.
     if (m.portReleased) {
-      setConn(false, 'PORT RELEASED', `${portShort(m.serialPort)} is free for other programs to use.\nClick to connect to the amp again.`, 'warn');
+      setConn(false, 'NOT CONNECTED', `${portShort(m.serialPort)} is free for other programs to use.\nClick to connect to ${portShort(m.serialPort)} again.`, 'warn');
     } else if (!m.portOpen) {
       setConn(false, 'NO RESPONSE', (m.portError ? `${portShown(m.serialPort)}: ${m.portError.replace(/^Opening \S+: /, '')}` : `${portShown(m.serialPort)} is closed`)
         + (m.portHint ? `\n${m.portHint}` : ''));
@@ -210,7 +210,7 @@
     if (sel.dataset.listed !== listed) {
       sel.dataset.listed = listed;
       loadPorts();
-    } else if (document.activeElement !== sel) sel.value = m.portReleased ? RELEASED : m.serialPort;
+    } else if (document.activeElement !== sel) sel.value = m.portReleased ? NONE : m.serialPort;
     document.querySelectorAll('button[data-cmd]').forEach((b) => {
       // POWER ON is only useful while the amp is off; every other key needs it on.
       b.disabled = !m.portOpen || (b.dataset.cmd === 'power_on' ? live : !live);
@@ -678,8 +678,8 @@
   });
 
   // ---- serial port selector ----
-  // List entries that aren't ports. A server without portReleased in its status can't do this.
-  const RELEASE = '@release', CONNECT = '@connect', RELEASED = '@released';
+  // The list's "Not connected" entry. A server without portReleased in its status can't do this.
+  const NONE = '@none';
   async function loadPorts() {
     const sel = $('portSel');
     try {
@@ -693,10 +693,6 @@
         o.disabled = disabled;
         sel.appendChild(o);
       };
-      if (released) {
-        line(`${portShort(r.current)} (released)`, RELEASED);
-        line(`Connect ${portShort(r.current)} again`, CONNECT, false);
-      }
       // The configured port, when it isn't on the computer now, is shown but can't be picked.
       for (const p of r.ports) {
         const o = document.createElement('option');
@@ -707,16 +703,16 @@
       }
       if (!r.ports.some((p) => p.present !== false)) line('No serial ports or FTDI devices found');
       if (r.note) line(r.note); // why a USB ID may be missing
-      if (released === false) line(`Release ${portShort(r.current)} (let another program use it)`, RELEASE, false);
-      sel.value = released ? RELEASED : r.current;
+      if (released !== undefined) line('Not connected', NONE, false);
+      sel.value = released ? NONE : r.current;
     } catch { /* server unreachable; keep old list */ }
   }
   $('portSel').addEventListener('focus', loadPorts); // refresh list when opened (USB plug/unplug)
   $('portSel').addEventListener('change', async (e) => {
     const path = e.target.value;
-    if (path === RELEASE || path === CONNECT) {
-      await releasePort(path === RELEASE);
-      // Released or connected, the next status redraws the list; if it failed, put it back.
+    if (path === NONE) {
+      await releasePort(true);
+      // The next status redraws the list; if it failed, put it back.
       e.target.blur();
       return loadPorts();
     }

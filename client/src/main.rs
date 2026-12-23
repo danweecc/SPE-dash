@@ -1276,7 +1276,7 @@ impl eframe::App for App {
                     let conn = if !ws_up {
                         if local { "STARTING".to_string() } else if ever_up { "NO SERVER".to_string() } else { "CONNECTING".to_string() }
                     } else if released == Some(true) {
-                        "PORT RELEASED".to_string()
+                        "NOT CONNECTED".to_string()
                     } else if !port_open {
                         // The amp's port or USB chip can't be found or opened.
                         "NO RESPONSE".to_string()
@@ -1299,7 +1299,7 @@ impl eframe::App for App {
                     let r = pill(ui, &conn, fg, bg, d.small);
                     if released == Some(true) {
                         let r = r.interact(Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
-                        let tip = format!("{port_short} is free for other programs to use.\nClick to connect to the amp again.");
+                        let tip = format!("{port_short} is free for other programs to use.\nClick to connect to {port_short} again.");
                         if r.on_hover_text(tip).clicked() {
                             self.net.release_port(false, ctx);
                         }
@@ -1324,19 +1324,13 @@ impl eframe::App for App {
 
                     // serial port selector (list refreshed whenever it is opened)
                                         let mut pick = None;
-                    let mut release = None;
+                    let mut release = false;
                     let cb = egui::ComboBox::from_id_salt("port")
                         // Short ("COM3", "ttyUSB0", the USB ID serial) so the header doesn't wrap;
                         // the open list has the descriptions.
-                        .selected_text(RichText::new(spe_core::ports::short_name(&serial)).size(d.small + 1.0))
+                        .selected_text(RichText::new(if released == Some(true) { "Not connected" } else { port_short }).size(d.small + 1.0))
                         .width(if compact { 70.0 } else { 110.0 })
                         .show_ui(ui, |ui| {
-                            if released == Some(true) {
-                                if ui.selectable_label(false, format!("Connect {port_short} again")).clicked() {
-                                    release = Some(false);
-                                }
-                                ui.separator();
-                            }
                             if ports.is_empty() {
                                 ui.add_enabled(false, egui::Label::new("No serial ports or FTDI devices found"));
                             }
@@ -1354,15 +1348,15 @@ impl eframe::App for App {
                                     ui.add(egui::Label::new(RichText::new(n).size(d.small + 0.5).color(p.text)).wrap());
                                 });
                             }
-                            if released == Some(false) && !serial.is_empty() {
-                                ui.separator();
-                                if ui.selectable_label(false, format!("Release {port_short} (let another program use it)")).clicked() {
-                                    release = Some(true);
+                            if let Some(off) = released {
+                                // Leaves the port to other programs until one is picked again.
+                                if ui.selectable_label(off, "Not connected").clicked() && !off {
+                                    release = true;
                                 }
                             }
                         });
-                    if let Some(on) = release {
-                        self.net.release_port(on, ctx);
+                    if release {
+                        self.net.release_port(true, ctx);
                     }
                     if cb.response.clicked() {
                         self.net.refresh_ports(ctx);

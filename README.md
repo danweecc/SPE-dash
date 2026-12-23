@@ -134,8 +134,8 @@ The footer says **local mode** when the app is talking to the port itself.
 - Serial port picked from a menu in the page; the choice is saved on the server. On Windows an
   amp in **USB ID mode** (no COM port) is listed by its serial number and opened through FTDI's
   driver.
-- **Release the port** from the same menu to let another program use it (a firmware update with
-  SPE's Term, for example), and connect again with one click. No need to stop the server.
+- Pick **Not connected** in the same menu to let another program use the port (a firmware update
+  with SPE's Term, for example), and connect again with one click. No need to stop the server.
 - Clear link status: **ONLINE**, **AMP OFF** (port fine, amp switched off; the readings are left
   empty) or **NO RESPONSE** (port missing or held by another program; hover for the reason).
 - Installers for Windows, macOS, Linux PCs and Raspberry Pi. The server is one ~2 MB program

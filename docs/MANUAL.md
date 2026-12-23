@@ -484,7 +484,7 @@ The pill next to the model name shows the link to the amp:
 | **ONLINE** (green) | the amp is answering |
 | **AMP OFF** (grey) | the port is fine but the amp doesn't answer, almost always because it's switched off (its USB chip is powered by the cable). **POWER ON** is enabled |
 | **NO RESPONSE** (red) | the amp's port or USB chip can't be found or opened: unplugged, wrong port, or held by another program. Hover over the pill for the reason (e.g. *COM3: Access denied*) |
-| **PORT RELEASED** (amber) | the port was closed on request so another program can use it; click the pill to connect again (see [Releasing the port](#releasing-the-port)) |
+| **NOT CONNECTED** (amber) | *Not connected* was picked in the port menu, so other programs can use the port. Click the pill to connect again (see [section 11](#leaving-the-port-to-another-program)) |
 | **NO SERVER** (red) | the client lost the server; it reconnects by itself |
 
 | Amp off | Port held by another program |
@@ -616,8 +616,8 @@ it to see what to do:
 
 On Windows the same thing shows as *Access is denied*. Either:
 
-- [release the port](#releasing-the-port) in the program that has it, if that is the server or
-  another copy of the app, or
+- pick [**Not connected**](#leaving-the-port-to-another-program) in the port menu of the server's dashboard or the
+  other copy of the app, if that is what has the port, or
 - close the other program (to stop the server on Windows, run
   `Stop-ScheduledTask -TaskName "SPE Dashboard"` in an admin PowerShell, and
   `Start-ScheduledTask -TaskName "SPE Dashboard"` to start it again), or
@@ -701,7 +701,7 @@ defaults, and the file is created with the defaults when it doesn't exist.
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `serialPort` | `COM3` | the amp's port (`/dev/ttyUSB0` on Linux). The dashboard's port menu changes and saves it |
-| `portReleased` | false | `true` = the port was released from a dashboard and stays closed until one connects it again. See [Releasing the port](#releasing-the-port) |
+| `portReleased` | false | `true` = *Not connected* was picked in the port menu: the port stays closed until one is picked again. See [Leaving the port to another program](#leaving-the-port-to-another-program) |
 | `baudRate` | 115200 | serial speed for the 1.3K-FA, 1.5K-FA and 2K-FA; leave it at 115200 (the 1K-FA always uses 9600). See [Serial port speed](#serial-port-speed) |
 | `ampProtocol` | `auto` | `fa` for the 1.3K-FA, 1.5K-FA and 2K-FA; `1k` for the original 1K-FA. The server fills this in when an amp answers, and changes it by itself if a different type of amp is connected later, so it never needs editing. A settings file from an older version, without this key, starts on `fa` |
 | `httpHost` | `::` | listen address: `::` = all addresses (IPv6 and IPv4), `127.0.0.1` = this computer only |
@@ -723,29 +723,29 @@ Command-line options override the file for one run: `--port 8090`, `--host 127.0
 writes the settings file and exits, `--version` prints the version, and `--help` lists every
 option.
 
-### Releasing the port
+### Leaving the port to another program
 
 To use the amp's port for something else for a while, such as a firmware update with SPE's Term
 software, you don't have to stop the server or close the app. Open the port menu next to the
-status pill and pick **Release COM3 (let another program use it)**, the last entry. The server (or
-the app, in local mode) closes the port at once and leaves it closed. The pill shows **PORT
-RELEASED** in every dashboard, the readings are blank and the keys are greyed out.
+status pill and pick **Not connected**. The server (or the app, in local mode) closes the port at
+once and leaves it closed. The pill shows **NOT CONNECTED** in every dashboard, the readings are
+blank and the keys are greyed out.
 
-![The app's port menu with Release COM3 as the last entry](images/native-release-menu.png)
+![The app's port menu with Not connected as the last entry](images/native-not-connected-menu.png)
 
-To connect again, close the other program, then click the **PORT RELEASED** pill, pick **Connect
-COM3 again** in the port menu, or pick any port there.
+To connect again, close the other program and pick the amp's port in the port menu, or click the
+**NOT CONNECTED** pill to go back to the last port.
 
-![The web page with the port released](images/web-port-released.png)
+![The web page while not connected](images/web-not-connected.png)
 
-- The port stays released until you connect it again, **even if the server, the app or the
-  computer is restarted** (`portReleased` in the settings).
+- It stays that way until you pick a port again, **even if the server, the app or the computer is
+  restarted** (`portReleased` in the settings).
 - It applies to the server, so it affects everyone using that server.
-- Releasing the port doesn't switch the amp off or change its mode.
-- With a splitter such as VSPE, this releases the splitter's virtual port. The splitter itself
-  still holds the amp's real port.
+- It doesn't switch the amp off or change its mode.
+- With a splitter such as VSPE, this frees the splitter's virtual port. The splitter itself still
+  holds the amp's real port.
 - For scripts: `curl -X POST http://localhost:8080/api/port/release`, and `/api/port/connect` to
-  take it back. The reply to `release` comes after the port is closed.
+  go back to the last port. The reply to `release` comes after the port is closed.
 
 ### Sharing the port with KTerm
 
@@ -946,7 +946,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | "AMP OFF" through a splitter, but the amp is on | the splitter's connection to the amp runs at the wrong speed: set it to 115200 baud, 8N1 (9600 for a 1K-FA). See [Serial port speed](#serial-port-speed) |
 | "AMP OFF", POWER ON works but nothing else | the amp's firmware is older than 15 May 2015 (15_05_15; SPE writes day_month_year, so 19_03_13 is 2013) and may not support the status command (SPE's guide supports it from 15_05_15). Update the firmware with SPE's Term software or through SPE support |
 | 1K-FA: pill shows "AMP OFF" with the amp on, and *MENU → INFO* counts "bad" replies but no status replies | version 0.5.7 and earlier reject every reply from a second-series 1K-FA (firmware 07_07_07_M and later). Install a newer version; the speed (9600) is right |
-| Pill shows "PORT RELEASED" | someone released the port for another program. Click the pill to connect again ([Releasing the port](#releasing-the-port)) |
+| Pill shows "NOT CONNECTED" | *Not connected* was picked in the port menu. Pick the amp's port there, or click the pill ([more](#leaving-the-port-to-another-program)) |
 | Wrong port selected | open the port menu next to the pill and pick the amp's port |
 | No sound in the browser | click anywhere on the page once, allow autoplay for the address, or use a launcher or the native app ([section 6](#browsers-that-block-sound)) |
 | Port 8080 already in use | another program (or a second copy of the server) uses it; stop it, or set `httpPort` |

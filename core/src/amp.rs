@@ -629,7 +629,7 @@ impl Amp {
 
     /// Why the port isn't open, for a refused key.
     fn not_open(&self) -> String {
-        if self.cfg.port_released { "the serial port is released: connect it first" } else { "serial port not open" }.into()
+        if self.cfg.port_released { "not connected: pick the amp's port first" } else { "serial port not open" }.into()
     }
 
     /// tempUnit from the settings: "auto", "C" or "F".
@@ -1243,7 +1243,7 @@ impl Amp {
             "online": self.online,
             "portOpen": self.port_open,
             // Clients that don't know portReleased show the error text.
-            "portError": if self.cfg.port_released { "released for other programs" } else { self.port_error.as_str() },
+            "portError": if self.cfg.port_released { "not connected (left free for other programs)" } else { self.port_error.as_str() },
             // Closed on request (see release_port), not because of an error.
             "portReleased": self.cfg.port_released,
             "portHint": self.port_hint,
@@ -2012,8 +2012,8 @@ mod tests {
         let s = amp.snapshot();
         assert!(amp.port.is_none() && amp.queue.is_empty() && amp.pending.is_none());
         assert_eq!((&s["portOpen"], &s["portReleased"], &s["online"], &s["status"]), (&json!(false), &json!(true), &json!(false), &Value::Null));
-        assert!(amp.run_command("tune").unwrap_err().contains("released"));
-        assert!(amp.run_command("power_on").unwrap_err().contains("released"));
+        assert!(amp.run_command("tune").unwrap_err().contains("not connected"));
+        assert!(amp.run_command("power_on").unwrap_err().contains("not connected"));
         amp.reopen_at = Some(Instant::now());
         for _ in 0..10 {
             amp.tick(&mut buf2);
