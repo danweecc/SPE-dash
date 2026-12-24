@@ -22,9 +22,9 @@ For the original 1K-FA, a STATUS frame starts with `AA AA AA 1E`, followed by 30
 | Byte 4 | Interpretation | SPE-dash DTR timing for the 1K-FA |
 |---|---|---|
 | `80` | Series I | Assert for 200 ms, then release |
-| `A0` | Series II/III, configured to start in STANDBY | Assert for 6 s, then release |
-| `A1` | Series II/III, configured to start in OPERATE | Assert for 6 s, then release |
-| No previous valid 1K-FA reply | Generation unknown | Default to 6 s when using the 1K-FA protocol |
+| `A0` | Series II/III, configured to start in STANDBY | Assert and hold |
+| `A1` | Series II/III, configured to start in OPERATE | Assert and hold |
+| No previous valid 1K-FA reply | Generation unknown | Assert and hold when using the 1K-FA protocol |
 
 The low bit of `A0` or `A1` describes the startup setting. It cannot distinguish Series II from III. Check the actual operating state after startup. Do not assume STANDBY.
 
@@ -64,7 +64,7 @@ With the shutdown preference **enabled**, Expert Console 2 keeps DTR asserted wh
 
 ## How SPE-dash differs from Expert Console
 
-The [SPE-dash power-control implementation](https://github.com/danweecc/SPE-dash/blob/2783629e6e62f45b60304a7578d58cfea364da20/core/src/amp.rs) uses the DTR timings above and releases DTR in both cases. It checks for a valid STATUS through its normal polling loop. It does not reproduce the Windows application's console-update session.
+The [SPE-dash power-control implementation](https://github.com/danweecc/SPE-dash/blob/main/core/src/amp.rs) releases DTR after the Series I pulse. For Series II/III it holds DTR until SWITCH OFF, until the port closes, or until the amp has been silent for 30 s, like Expert Console 2 with its shutdown preference enabled. It never asserts DTR for an amplifier that already answers. It checks for a valid STATUS through its normal polling loop. It does not reproduce the Windows application's console-update session.
 
 | Purpose | Complete serial frame, hexadecimal |
 |---|---|

@@ -353,15 +353,20 @@ refused". Settings you were changing in that menu are not saved.
   pulses the USB port's control lines (DTR high then low with RTS high, wait 1 s, then DTR high
   and RTS low, then both released). The amp answers about 3 s later and the dashboard plays the
   power-on chime.
-  A 1K-FA gets the signal SPE's Expert Console uses instead: DTR held for 6 seconds (a short pulse
-  on the first series), and it answers after about 5 seconds. If no amp answers within 9 seconds,
+  A 1K-FA gets the signal SPE's Expert Console uses instead, and answers after about 5 seconds.
+  On the second and third series, DTR works as the power switch, so SPE Dash holds it on. **Until
+  you use SWITCH OFF, the amp's own OFF key doesn't work, and the amp turns off if you close the
+  app (with a local port), stop or restart the server, or pick another port or Not connected.**
+  This doesn't apply if you switched the amp on at its front panel. The first series gets a short
+  pulse and isn't held on. If no amp answers within 9 seconds,
   the server tries the other type's signal once, for an amp that was changed while off.
 - **SWITCH OFF** sends the OFF key after you confirm.
 - The amp **refuses to switch off while something holds it on**, such as KTerm with the port
   open, or an external controller on the amp's other serial port. It then reports warning R
   ("POWER SWITCH HELD BY REMOTE") and the dashboard shows "OFF refused".
 - After opening the port, the server lowers DTR and RTS (Windows raises DTR when a port is
-  opened), so the dashboard itself never holds the amp on.
+  opened), so the dashboard itself never holds the amp on, except a second- or third-series 1K-FA
+  after POWER ON (see above).
 
 ## 5. Tuning
 
