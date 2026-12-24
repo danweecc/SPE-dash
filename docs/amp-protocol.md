@@ -385,8 +385,9 @@ and `1A` are debug codes and are ignored, and a protection trip shows only as `1
 
 ## Power ON (control lines, no command)
 
-No serial command can switch the amp on. For `power_on` the server pulses the port's control
-lines in the same sequence KTerm uses, then releases both:
+Power-on uses serial control lines. The original [1K-FA uses DTR alone](1k-remote-power-on.md).
+For the 1.3K-FA, 1.5K-FA, 1.5K-FA Taurus and 2K-FA, the server follows KTerm's
+sequence and releases both lines at the end.
 
 | Time | DTR | RTS |
 | --- | --- | --- |
@@ -400,19 +401,35 @@ or the port isn't open.
 
 ### 1K-FA
 
-The 1K-FA has its own sequence, on DTR alone (RTS stays off). It comes from disassembling SPE's two
-Expert Console programs (`Expert_Console.zip` for the first series, `Expert_Console2.zip` for the
-second and third):
+The original 1K-FA uses **DTR on DE-9 pin 4** with RTS inactive. A three-wire cable
+can pass STATUS while leaving POWER ON unavailable. The adapter and any serial
+bridge must forward DTR changes. See the [1K-FA remote power-on guide](1k-remote-power-on.md)
+for wiring, timing tables, program settings and remote verification.
 
-| Program | What its ON button does |
-| --- | --- |
-| Expert Console (first series) | DTR on for 200 ms, off, wait 2 s, send RCU_ON (`80`) |
-| Expert Console 2 (second and third series) | send RCU_ON; no STATUS within 0.5 s: DTR on, wait 6 s, send RCU_ON. DTR then stays on until the program closes, or goes off at 6 s if *Expert > Shutdown when exit/disconnect* is unticked |
+SPE-dash chooses the pulse from the last valid 1K-FA STATUS. Byte 4 below is the
+first data byte, counting from zero at the start of the frame.
 
-The server does the 200 ms pulse when a STATUS from this amp has shown the first series (`80`), and
-otherwise holds DTR for 6 s and releases it, like Expert Console 2 with that option unticked, so it
-never holds the amp on. The Rev 2.0 guide gives 3 to 4.5 s for the start; the newer models' sequence
-drops DTR after 2 s. SWITCH OFF during the 6 s releases DTR first, as Expert Console 2 does.
+| STATUS byte 4 | Generation | SPE-dash action |
+| --- | --- | --- |
+| `80` | Series I | Assert DTR for 200 ms, then release |
+| `A0` or `A1` | Series II/III | Assert DTR for 6 s, then release |
+| No previous reply | Unknown, using the 1K-FA protocol | Use the 6 s hold |
+
+The two Windows programs use different startup sequences.
+
+- **Expert Console** pulses DTR for 200 ms, releases it, waits another 2 s and sends
+  RCU_ON (`80`). Holding DTR beyond 500 ms can prevent front-panel shutdown on Series I.
+- **Expert Console 2** sends RCU_ON first. If STATUS is absent after the default
+  500 ms response timeout, it asserts DTR for a default 6 s before retrying RCU_ON.
+  SPE gives 3–4.5 s as the typical hardware startup time. With **Shutdown when
+  exit/disconnect** enabled, the program keeps DTR asserted until disconnect.
+  Otherwise it releases DTR at the end of the delay.
+
+SPE-dash releases DTR after either interval and uses normal STATUS polling (`81`).
+SWITCH OFF during the hold releases DTR first. SPE describes DTR release as a
+shutdown request when the PC controls power. Verify that STATUS continues after
+release on the target unit before relying on unattended startup. The software
+sequences were checked by disassembly. Physical behavior across revisions remains unverified.
 
 ### No answer
 

@@ -118,7 +118,9 @@ The footer says **local mode** when the app is talking to the port itself.
   antenna and ATU SWR, PA voltage and current, temperature (°C or °F, detected automatically).
 - Band, input, antenna, ATU, power level and memory bank at a glance.
 - The amp's operating keys, including the tuner keys (L/C, DISPLAY, arrows, backlight), plus
-  POWER ON (it pulses the USB control lines, as KTerm does) and SWITCH OFF.
+  POWER ON and SWITCH OFF. The original [1K-FA uses DTR for remote power-on](docs/1k-remote-power-on.md).
+  Its cable and any USB adapter or serial bridge must carry DTR even if STATUS already works.
+  The newer models use [both DTR and RTS](docs/amp-protocol.md#power-on-control-lines-no-command).
 - **Amp settings**: read, change, back up and restore the SET and CAT settings through the amp's
   own menus, from the web page or the app ([how it works](docs/MANUAL.md#12-amp-settings-set-and-cat)).
 - **Amp info** (MENU → INFO): model, firmware, series, link details.
@@ -475,7 +477,7 @@ This project relies on these documents, programs and projects:
   amplifier's serial protocol: the frames, the STATUS command and the key codes. How SPE-dash uses
   it is described in [docs/amp-protocol.md](docs/amp-protocol.md).
 - **SPE Term 1.3K (KTerm)**, the reference for how the amp behaves, and whose power-on sequence
-  on the USB control lines the dashboard reproduces.
+  on the USB control lines the dashboard reproduces for the newer models.
 - **VSPE** (Virtual Serial Ports Emulator) by Eterlogic, for sharing the amp's port with KTerm
   during development.
 - **Rust** and these crates. Server: [axum](https://github.com/tokio-rs/axum),
