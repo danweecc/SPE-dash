@@ -116,17 +116,17 @@
       }));
     }
     $('readFw').textContent = ai ? 'READ FIRMWARE AGAIN' : 'READ FIRMWARE';
-    $('readFw').disabled = !(m.online && st) || st.operate || (m.protocol || '').startsWith('1K') || readingFw;
+    $('readFw').disabled = !(m.online && st) || st.operate || readingFw;
   }
   let readingFw = false;
   $('readFw').addEventListener('click', async () => {
     readingFw = true;
-    $('infoNote').textContent = 'Reading SYSTEM INFO on the amp…';
+    $('infoNote').textContent = 'Reading the firmware version on the amp…';
     if (last) renderInfo(last);
     try {
       const r = await fetch('/api/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'identify', refresh: !!(last && last.ampInfo) }) });
       const v = r.status === 404 ? { ok: false, error: 'this server is too old for this' } : await r.json();
-      $('infoNote').textContent = v.ok ? '' : `Not read: ${v.error || 'failed'}`;
+      $('infoNote').textContent = v.ok ? v.note || '' : `Not read: ${v.error || 'failed'}`;
     } catch (e) {
       $('infoNote').textContent = `Not read: ${e}`;
     }

@@ -343,7 +343,7 @@ and with these differences:
 | Code | Key name | | Code | Key name |
 | --- | --- | --- | --- | --- |
 | `18` | `switch_off` | | `2B` | `antenna` |
-| `1A` | `power` (MODE: HALF / FULL) | | `2C` | `cat` (refused) |
+| `1A` | `power` (MODE: HALF / FULL) | | `2C` | `cat` (refused; used by READ FIRMWARE) |
 | `1B` | `display` | | `2D` | `left` |
 | `1C` | `operate` | | `2E` | `right` |
 | `28` | `input` | | `2F` | `set` (refused) |
@@ -363,7 +363,7 @@ and with these differences:
 | 0 | `80` first series; `A0` / `A1` second series (set to start in STANDBY / OPERATE) | frame check, protocol revision |
 | 1 | flags: `80` PA protection (second series: temperature unit, 1 = °C, 0 = °F), `10` FULL, `08` alarm, `04` TX, `02` OPERATE, `01` TUNE | `alarm` (`A` / `X`), `level`, `tx`, `operate`, TUNE LED |
 | 2 | display context (which screen is shown) | warnings (`0F`–`1C`), OPERATE failsafe (below) |
-| 3–13 | SETUP_0 … SETUP_10 | not used |
+| 3–13 | SETUP_0 … SETUP_10 | 9–12: firmware release while the CAT report shows (below); the rest not used |
 | 14 | high nibble: band index; low nibble: input − 1 | `band`, `input` |
 | 15 | sub-band | not used |
 | 16–17 | frequency, kHz | not used |
@@ -382,6 +382,25 @@ same: `0F`–`14` supply voltage out of range (`V`), `15`–`16` supply current 
 `17` overheating (`O`), `18` input power too high (`D`), `19`–`1A` no valid band (`B`),
 `1B` reverse power too high (`S`), `1C` alarm amplifier (`M`). On the second series `0F`, `10`, `19`
 and `1A` are debug codes and are ignored, and a protection trip shows only as `1C`.
+
+### 1K-FA firmware release
+
+While the CAT report shows (display context `03`, both revisions), offsets 9–11 hold the release
+date as packed decimal (day, month, year) and offset 12 its letter: `05 06 07 43` is `05_06_07_C`.
+Other screens reuse these bytes, so they count only in context `03`. READ FIRMWARE:
+
+1. The amp must be in STANDBY, receiving, and on its home screen (context `00`). If the report is
+   already open, it is read and left open.
+2. Press CAT (`2C`) **once** and ask for STATUS every 130 ms (SPE's limit is 8 requests a second),
+   for up to 2 s, until context `03` brings a valid release. The STATUS that answers the key can
+   still show the home screen.
+3. Wait 1 s for the home screen. The series III manual says the report shows only while the front
+   panel's CAT is held down, so it may close by itself. If context `03` stays, press CAT again, at
+   most three times (Menu Lab's model steps from the report to the release page to home).
+4. Any other context, OPERATE or TX stops it, and no more keys are sent.
+
+`80` at offset 0 is the first series; `A0` / `A1` is the second or third. The byte layout is SPE's.
+How a real amp treats a remote CAT key (held or stepped) isn't confirmed: simulation only.
 
 ## Power ON (control lines, no command)
 
@@ -622,7 +641,7 @@ check the [firmware and active CONFIG mode](#differences-by-model-and-firmware).
   handler returns a snapshot on demand.
 - **Unknown letters:** warning and alarm letters not in our tables are shown as
   `WARNING x` / `ALARM x`.
-- **1K-FA:** flag bits `40` and `20`, the SETUP bytes, the sub-band and the frequency aren't
+- **1K-FA:** flag bits `40` and `20`, the other SETUP bytes, the sub-band and the frequency aren't
   decoded by the dashboard. [Menu Lab decodes context-specific SETUP fields](../tools/menu-lab/SPE-1K-behavior.md). A NAK (`15`) or unknown-command (`FF`) reply isn't handled specially; the key just
   times out.
 - **Old firmware:** SPE guarantees STATUS from firmware 15_05_15. A 2K-FA on 2013 firmware

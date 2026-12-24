@@ -1539,7 +1539,7 @@ impl Amp {
         if self.port.is_none() || !self.online {
             return fail("the amp is not connected");
         }
-        if self.one_k {
+        if self.one_k && req["action"] != "identify" {
             return fail("reading settings through the menus is not available for the 1K-FA yet");
         }
         match &self.status {
@@ -1562,9 +1562,10 @@ impl Amp {
         };
         let mut fw = self.menu_firmware.take().filter(|(m, _)| *m == model).map(|(_, f)| f);
         let started = Instant::now();
+        let one_k = self.one_k;
         let mut dev = AmpDev { amp: self, frame: Vec::new(), keys: 0 };
         dev.drain();
-        let mut v = crate::menu::jobs::run(&mut dev, &req, &mut fw, progress);
+        let mut v = if one_k { dev.identify_1k(&req, &mut fw) } else { crate::menu::jobs::run(&mut dev, &req, &mut fw, progress) };
         let last = std::mem::take(&mut dev.frame);
         drop(dev);
         self.menu_firmware = fw.map(|f| (model, f));
@@ -1710,6 +1711,164 @@ impl AmpDev<'_> {
     }
 }
 
+/// The 1K-FA's CAT report must show within this time after the CAT key.
+const REPORT_1K_MS: u64 = 2000;
+/// How long the report gets to close by itself before CAT is pressed again.
+const REPORT_1K_HOLD_MS: u64 = 1000;
+/// Between STATUS requests: SPE asks for no more than 8 a second.
+const POLL_1K_MS: u64 = 130;
+
+/// The original 1K-FA sends no LCD frames, but STATUS carries its firmware release while the CAT
+/// report shows (proto1k::release).
+impl AmpDev<'_> {
+    /// identify for the 1K-FA: `{ok, info, note?}`, like jobs::run's. `fw` keeps the answer.
+    fn identify_1k(&mut self, req: &Value, fw: &mut Option<crate::menu::jobs::Ident>) -> Value {
+        if req["refresh"] == true {
+            *fw = None;
+        }
+        let mut note = None;
+        if fw.is_none() {
+            match self.read_1k() {
+                Ok((ident, n)) => (*fw, note) = (Some(ident), n),
+                Err(e) => return json!({ "ok": false, "error": e.msg(), "kind": "stopped" }),
+            }
+        }
+        let mut v = json!({ "ok": true, "info": fw.as_ref().map(|f| f.json()) });
+        if let Some(n) = note {
+            log!("settings: {n}");
+            v["note"] = json!(n);
+        }
+        v
+    }
+
+    /// Open the CAT report, read the release, and see that the amp is back on its home screen.
+    /// The second value is a note for the user when it isn't.
+    fn read_1k(&mut self) -> crate::menu::Result<(crate::menu::jobs::Ident, Option<String>)> {
+        let abort = |m: String| crate::menu::MenuError::Abort(m);
+        let ident = |d: &[u8], release: String| crate::menu::jobs::Ident {
+            firmware: release,
+            model: proto1k::MODEL.into(),
+            info: vec!["EXPERT 1K-FA".into(), proto1k::series(d[0]).into()],
+        };
+        let d = self.status_1k()?;
+        if let Some(r) = proto1k::release(&d) {
+            return Ok((ident(&d, r), None)); // opened on the front panel: left as it is
+        }
+        if d[2] != proto1k::CTX_HOME {
+            return Err(abort(if proto1k::in_menu(d[0], d[2]) {
+                "a menu is open on the amp: close it first".into()
+            } else {
+                format!("the amp is not on its home screen (display {:02X}): try again once it is", d[2])
+            }));
+        }
+        // The key is sent once: if its answer is lost, the amp may still have acted on it.
+        let mut reply = self.cat_1k()?;
+        let until = Instant::now() + Duration::from_millis(REPORT_1K_MS);
+        let mut unreadable = None;
+        let found = loop {
+            let d = match reply.take() {
+                Some(d) => d,
+                None => self.status_1k()?,
+            };
+            if let Some(r) = proto1k::release(&d) {
+                break Some(ident(&d, r));
+            }
+            if d[2] == proto1k::CTX_CAT {
+                unreadable = Some(format!("{:02X} {:02X} {:02X} {:02X}", d[9], d[10], d[11], d[12]));
+            } else if d[2] != proto1k::CTX_HOME && !proto1k::in_between(d[2]) {
+                return Err(abort(format!("CAT did not open the CAT report (display {:02X})", d[2])));
+            }
+            if Instant::now() >= until {
+                break None;
+            }
+            std::thread::sleep(Duration::from_millis(POLL_1K_MS));
+        };
+        let closed = if found.is_some() || unreadable.is_some() { self.close_1k() } else { Ok(()) };
+        let note = closed.err().map(|e| format!("The amp may still show its CAT report ({}). Press CAT on the amp to close it.", e.msg()));
+        match (found, unreadable) {
+            (Some(i), _) => Ok((i, note)),
+            (None, Some(b)) => Err(abort(format!("the CAT report has no valid firmware release ({b}). {}", note.unwrap_or_default()).trim_end().to_string())),
+            (None, None) => Err(abort("the amp did not show its CAT report".into())),
+        }
+    }
+
+    /// Wait for the home screen. On the front panel the report shows only while CAT is held down
+    /// (series III manual), so it may close by itself; if it stays, CAT steps on through the
+    /// release page to home. Pressed only while STATUS still says CAT report.
+    fn close_1k(&mut self) -> crate::menu::Result<()> {
+        for press in 0..=3 {
+            if press > 0 {
+                self.cat_1k()?;
+            }
+            let until = Instant::now() + Duration::from_millis(REPORT_1K_HOLD_MS);
+            loop {
+                std::thread::sleep(Duration::from_millis(POLL_1K_MS));
+                let d = self.status_1k()?;
+                if d[2] == proto1k::CTX_HOME {
+                    return Ok(());
+                }
+                if d[2] != proto1k::CTX_CAT && !proto1k::in_between(d[2]) {
+                    return Err(crate::menu::MenuError::Abort(format!("unexpected display {:02X}", d[2])));
+                }
+                if d[2] == proto1k::CTX_CAT && Instant::now() >= until {
+                    break;
+                }
+                if Instant::now() >= until + Duration::from_millis(REPORT_1K_MS) {
+                    return Err(crate::menu::MenuError::Abort(format!("display stays at {:02X}", d[2])));
+                }
+            }
+        }
+        Err(crate::menu::MenuError::Abort("it stayed open".into()))
+    }
+
+    /// Press CAT. The STATUS that answers it, or None (an ACK, or no answer).
+    fn cat_1k(&mut self) -> crate::menu::Result<Option<Vec<u8>>> {
+        let code = proto1k::key_code("cat").expect("CAT key");
+        if !self.amp.write(&proto1k::key_packet(code)) {
+            return Err(crate::menu::MenuError::Abort("serial write failed".into()));
+        }
+        self.keys += 1;
+        match self.wait(self.amp.cfg.cmd_ack_timeout_ms, |f| matches!(f, Frame::Status(_) | Frame::Ack(proto1k::ACK)))? {
+            Some(Frame::Status(st)) => Self::standby_1k(&st).map(Some),
+            Some(_) => Ok(None),
+            None => {
+                *self.amp.stats.no_ack.get_or_insert(0) += 1;
+                self.drain();
+                Ok(None)
+            }
+        }
+    }
+
+    /// Ask for STATUS (which changes nothing on the amp) and return its 30 data bytes.
+    fn status_1k(&mut self) -> crate::menu::Result<Vec<u8>> {
+        let t = self.amp.cfg.response_timeout_ms.max(300);
+        for i in 0..4 {
+            if i > 0 {
+                self.drain(); // a late reply must not answer the next request
+            }
+            if !self.amp.write(&protocol::packet(proto1k::POLL)) {
+                return Err(crate::menu::MenuError::Abort("serial write failed".into()));
+            }
+            if let Some(Frame::Status(st)) = self.wait(t, |f| matches!(f, Frame::Status(_)))? {
+                return Self::standby_1k(&st);
+            }
+        }
+        Err(crate::menu::MenuError::Abort("the amp sent no STATUS".into()))
+    }
+
+    /// The data bytes of a STATUS, as long as the amp is still in STANDBY and receiving.
+    fn standby_1k(st: &Status) -> crate::menu::Result<Vec<u8>> {
+        if st.tx || st.operate {
+            return Err(crate::menu::MenuError::Abort("the amp left STANDBY".into()));
+        }
+        let d: Vec<u8> = st.raw.split(' ').filter_map(|h| u8::from_str_radix(h, 16).ok()).collect();
+        if d.len() != 30 {
+            return Err(crate::menu::MenuError::Abort("not a 1K-FA STATUS".into()));
+        }
+        Ok(d)
+    }
+}
+
 impl crate::menu::Device for AmpDev<'_> {
     fn press(&mut self, key: u8) -> crate::menu::Result<Vec<u8>> {
         if !crate::menu::keys::ALLOWED.contains(&key) {
@@ -1784,6 +1943,16 @@ mod tests {
         opens: u32,
         /// OPERATE is ignored for another reason (no menu: DISPLAY must not be pressed).
         refuse: bool,
+        /// Pages of the CAT report still to step through (2 = report, 1 = release, 0 = closed).
+        report: u8,
+        /// The report closes by itself after so many STATUS replies, as when the key is let go.
+        report_closes: Option<u8>,
+        report_shown: u8,
+        /// The release bytes the report carries.
+        release: [u8; 4],
+        /// CAT does nothing / leads to a setup page instead.
+        cat_dead: bool,
+        cat_strays: bool,
     }
     static SIM: Mutex<Option<Sim>> = Mutex::new(None);
 
@@ -1794,6 +1963,16 @@ mod tests {
         let flags = if operate { 0x12 } else { 0x10 } | if second { 0x80 } else { 0 }; // 0x80: °C
         let p = crate::proto1k::tests::status_packet(flags, ctx, 4, 0, 0, 0, 30, 0, 0, 0, 0);
         if second { crate::proto1k::tests::rev2(p, code) } else { p }
+    }
+
+    fn sim_status(s: &Sim) -> Vec<u8> {
+        let mut p = status(s.code, s.operate, s.menu);
+        if s.report > 0 {
+            p[6] = 0x03;
+            p[13..17].copy_from_slice(&s.release);
+            p[34] = p[4..34].iter().fold(0u8, |a, &b| a.wrapping_add(b));
+        }
+        p
     }
 
     struct FakePort;
@@ -1838,6 +2017,17 @@ mod tests {
                     [0x81] => {}
                     [0x10, k] => {
                         s.keys.push(*k);
+                        if *k == 0x2c && !s.cat_dead {
+                            // The answer to the key shows the screen from before it.
+                            s.tx.extend(sim_status(s));
+                            if s.cat_strays {
+                                s.menu = true;
+                            } else {
+                                s.report = if s.report == 0 { 2 } else { s.report - 1 };
+                                s.report_shown = 0;
+                            }
+                            continue;
+                        }
                         if *k == 0x1b {
                             s.menu = false;
                         } else if *k == 0x1c && !s.menu && !s.refuse {
@@ -1846,8 +2036,14 @@ mod tests {
                     }
                     _ => continue,
                 }
-                let st = status(s.code, s.operate, s.menu);
+                let st = sim_status(s);
                 s.tx.extend(st);
+                if s.report > 0 {
+                    s.report_shown += 1;
+                    if s.report_closes.is_some_and(|n| s.report_shown >= n) {
+                        s.report = 0;
+                    }
+                }
             }
             Ok(b.len())
         }
@@ -2068,6 +2264,7 @@ mod tests {
         // Both series in one test: they share the simulated port.
         for code in [0x80, 0xa0, 0xa1] {
             detect_and_run_keys(code);
+            reads_the_1k_release(code);
         }
         follows_a_swapped_amp();
         releases_and_takes_back_the_port();
@@ -2233,6 +2430,75 @@ mod tests {
         // All on one open port: opening it could pulse DTR.
         sim(&|s| assert_eq!(s.opens, 1));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// READ FIRMWARE on a 1K-FA: through the CAT report, and back to the home screen.
+    fn reads_the_1k_release(code: u8) {
+        let release = [0x07, 0x07, 0x07, b'M'];
+        *SIM.lock().unwrap() = Some(Sim { code, release, ..Default::default() });
+        let mut amp = test_amp("1k-release");
+        amp.cfg.serial_port = "SIM".into();
+        amp.cfg.amp_protocol = "1k".into();
+        (amp.one_k, amp.known) = (true, Some(true));
+        amp.opener = open_sim;
+        let mut buf = [0u8; 256];
+        let t = Instant::now();
+        while !amp.online {
+            assert!(t.elapsed() < Duration::from_secs(5), "timed out");
+            amp.tick(&mut buf);
+        }
+        let set = |f: &dyn Fn(&mut Sim)| f(SIM.lock().unwrap().as_mut().unwrap());
+        let keys = || std::mem::take(&mut SIM.lock().unwrap().as_mut().unwrap().keys);
+        let home = || SIM.lock().unwrap().as_ref().unwrap().report == 0;
+        let ask = json!({ "action": "identify", "refresh": true });
+        keys();
+
+        // The report stays open: CAT, CAT, CAT walks through it and home.
+        let v = amp.settings(ask.clone());
+        assert_eq!((v["ok"].as_bool(), v["info"]["firmware"].as_str(), v.get("note")), (Some(true), Some("07_07_07_M"), None), "{v}");
+        assert_eq!((keys(), home()), (vec![0x2c; 3], true));
+        let info = &amp.snapshot()["ampInfo"];
+        assert_eq!((info["firmware"].as_str(), info["model"].as_str()), (Some("07_07_07_M"), Some("EXPERT 1K-FA")));
+        assert_eq!(info["series"], if code == 0x80 { "First Series" } else { "Second or Third Series" });
+        // Known already: no keys without refresh.
+        assert_eq!(amp.settings(json!({ "action": "identify" }))["ok"], true);
+        assert!(keys().is_empty());
+
+        // The report closes by itself, as when the key is let go: one CAT is all.
+        set(&|s| s.report_closes = Some(2));
+        assert_eq!(amp.settings(ask.clone())["info"]["firmware"], "07_07_07_M");
+        assert_eq!((keys(), home()), (vec![0x2c], true));
+        set(&|s| s.report_closes = None);
+
+        // Opened on the front panel: read without a key, and left open.
+        set(&|s| s.report = 2);
+        assert_eq!(amp.settings(ask.clone())["info"]["firmware"], "07_07_07_M");
+        assert!(keys().is_empty() && !home());
+        set(&|s| s.report = 0);
+
+        // No valid release: the report is closed again, and nothing is shown as the firmware.
+        set(&|s| s.release = [0x07, 0x0a, 0x07, b'M']);
+        let v = amp.settings(ask.clone());
+        assert!(v["ok"] == false && v["error"].as_str().unwrap().contains("07 0A 07 4D"), "{v}");
+        assert_eq!((keys(), home()), (vec![0x2c; 3], true));
+        assert!(amp.snapshot()["ampInfo"].is_null());
+        set(&|s| s.release = release);
+
+        // CAT does nothing, or opens something else: one key, then stop.
+        set(&|s| s.cat_dead = true);
+        assert!(amp.settings(ask.clone())["error"].as_str().unwrap().contains("did not show"));
+        assert_eq!(keys(), vec![0x2c]);
+        set(&|s| (s.cat_dead, s.cat_strays) = (false, true));
+        assert!(amp.settings(ask.clone())["error"].as_str().unwrap().contains("did not open"));
+        assert_eq!(keys(), vec![0x2c]);
+
+        // Refused without a key: a menu is open, the amp is in OPERATE, or another job is asked for.
+        assert!(amp.settings(ask.clone())["error"].as_str().unwrap().contains("a menu is open"));
+        set(&|s| (s.menu, s.cat_strays, s.operate) = (false, false, true));
+        assert!(amp.settings(ask.clone())["error"].as_str().unwrap().contains("left STANDBY"));
+        set(&|s| s.operate = false);
+        assert_eq!(amp.settings(json!({ "action": "readAll" }))["kind"], "refused");
+        assert!(keys().is_empty());
     }
 
     fn detect_and_run_keys(code: u8) {
