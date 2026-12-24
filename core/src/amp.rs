@@ -170,6 +170,10 @@ struct Amp {
     tried_other: bool,
     /// Until when an amp switched on by POWER ON is expected to answer.
     power_on_until: Option<Instant>,
+    /// When to try the other type's power-on sequence, if the amp hasn't answered by then.
+    power_retry: Option<Instant>,
+    /// That second try is under way: listen on both protocols.
+    power_retrying: bool,
     /// Each protocol's first auto try is logged; later rounds (amp off) are not.
     auto_logged: [bool; 2],
     /// The amp's temperature unit ('C'/'F') guessed from the first reading since it came online.
@@ -309,6 +313,21 @@ fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::
 /// answers about 1-5 s after the start of the pulse.
 const POWER_ON_WAIT: Duration = Duration::from_secs(10);
 const POWER_ON_POLL_MS: u64 = 250;
+/// No answer this long after the start of POWER ON's lines sequence: try the other amp type's.
+const POWER_RETRY_AFTER: Duration = Duration::from_millis(9000);
+
+/// The control lines (time, DTR, RTS) that switch an amp on, as SPE's own programs drive them.
+/// Newer models: Term's sequence. 1K-FA (Expert Console): DTR alone. The first series wants a
+/// 200 ms pulse; the second takes 3 to 4.5 s to start and gives up if DTR drops before that, so
+/// it's held for 6 s. `first_series` only when a STATUS said so; the long hold is the default.
+fn power_on_steps(one_k: bool, first_series: bool, t: Instant) -> Vec<(Instant, bool, bool)> {
+    let at = |ms| t + Duration::from_millis(ms);
+    match (one_k, first_series) {
+        (false, _) => vec![(t, true, false), (t, false, true), (at(1000), true, false), (at(3000), false, false)],
+        (true, true) => vec![(t, true, false), (at(200), false, false)],
+        (true, false) => vec![(t, true, false), (at(6000), false, false)],
+    }
+}
 
 /// How long after opening the port the clients show CONNECTING while no amp answers; then they
 /// show it as switched off (the search goes on either way).
@@ -353,6 +372,8 @@ impl Amp {
             known: cfg_proto(&cfg),
             tried_other: false,
             power_on_until: None,
+            power_retry: None,
+            power_retrying: false,
             auto_logged: [false; 2],
             temp_guess: None,
             opener: open_serial,
@@ -603,17 +624,23 @@ impl Amp {
         }
     }
 
+    /// End a power-on sequence that is still running: don't leave a line up.
+    fn release_lines(&mut self) {
+        if self.power_steps.is_empty() {
+            return;
+        }
+        self.power_steps.clear();
+        if let Some(p) = self.port.as_mut() {
+            let _ = p.write_data_terminal_ready(false);
+            let _ = p.write_request_to_send(false);
+        }
+    }
+
     /// Close the port on request and forget everything about the amp on it.
     fn close_port(&mut self) {
-        if !self.power_steps.is_empty() {
-            // Mid power-on pulse: don't leave a line up.
-            self.power_steps.clear();
-            if let Some(p) = self.port.as_mut() {
-                let _ = p.write_data_terminal_ready(false);
-                let _ = p.write_request_to_send(false);
-            }
-        }
+        self.release_lines();
         self.power_on_until = None;
+        self.power_retry = None;
         self.operate_watch = None;
         self.off_watch_until = None;
         // The amp may come back with other firmware (an update by the other program).
@@ -755,10 +782,13 @@ impl Amp {
             // amp is found about as fast. Not during a power-on: changing the speed could
             // disturb its control lines, and the amp's own protocol should catch the start.
             if self.one_k != self.home() {
+                if !self.power_steps.is_empty() {
+                    return self.schedule_poll(None); // the other type's power-on (see timers)
+                }
                 self.switch_protocol();
                 return self.schedule_poll(if self.queue.is_empty() { None } else { Some(0) });
             }
-            let starting = self.known.is_some() && self.power_on_until.is_some_and(|t| Instant::now() < t);
+            let starting = self.known.is_some() && !self.power_retrying && self.power_on_until.is_some_and(|t| Instant::now() < t);
             self.tried_other = !self.tried_other && !starting && self.power_steps.is_empty();
             if self.tried_other {
                 self.switch_protocol();
@@ -820,6 +850,8 @@ impl Amp {
         }
         // OFF is refused while something holds power on (warning R), e.g. KTerm or a remote controller.
         if name == "switch_off" {
+            // Still holding DTR from POWER ON: the amp would refuse to switch off.
+            self.release_lines();
             self.off_watch_until = Some(Instant::now() + Duration::from_millis(2500));
         }
         if self.pending.is_none() {
@@ -840,7 +872,7 @@ impl Amp {
         if !self.power_steps.is_empty() {
             return Ok(());
         }
-        log!("cmd power_on (DTR/RTS pulse)");
+        log!("cmd power_on (DTR/RTS sequence for the {})", proto_name(self.home()));
         // The amp is about to answer: poll fast, on its own protocol.
         if self.one_k != self.home() {
             self.switch_protocol();
@@ -850,13 +882,37 @@ impl Amp {
             self.schedule_poll(None);
         }
         let t = Instant::now();
-        self.power_steps.extend([
-            (t, true, false),
-            (t, false, true),
-            (t + Duration::from_millis(1000), true, false),
-            (t + Duration::from_millis(3000), false, false),
-        ]);
+        self.power_steps.extend(power_on_steps(self.home(), self.first_series(), t));
+        self.power_retry = Some(t + POWER_RETRY_AFTER);
+        self.power_retrying = false;
         Ok(())
+    }
+
+    /// The last amp seen was a first-series 1K-FA (STATUS code 0x80).
+    fn first_series(&self) -> bool {
+        self.home() && self.status.as_ref().is_some_and(|s| s.raw.starts_with("80"))
+    }
+
+    /// POWER ON got no answer: the amp may be of the other type (swapped while off, or never seen
+    /// yet), which needs another sequence.
+    fn power_on_other(&mut self, now: Instant) {
+        self.power_retry = None;
+        if self.online || !self.port_open || !self.power_steps.is_empty() {
+            return;
+        }
+        // The speed first: changing it can reset the lines.
+        if self.one_k == self.home() {
+            self.switch_protocol();
+        }
+        if self.port.is_none() {
+            return;
+        }
+        log!("no answer to power_on: trying the DTR/RTS sequence for the {}", self.proto_name());
+        self.power_retrying = true;
+        self.power_on_until = Some(now + POWER_ON_WAIT);
+        self.power_steps.extend(power_on_steps(self.one_k, false, now));
+        self.pending = None;
+        self.schedule_poll(None);
     }
 
     /// Queue a key the clients may not send themselves (DISPLAY, OPERATE for the failsafe).
@@ -1224,6 +1280,9 @@ impl Amp {
             if self.power_steps.is_empty() {
                 self.schedule_poll(Some(0));
             }
+        }
+        if self.power_retry.is_some_and(|t| now >= t) {
+            self.power_on_other(now);
         }
         if self.pending.as_ref().is_some_and(|p| now >= p.deadline) {
             self.timed_out();
@@ -1718,6 +1777,8 @@ mod tests {
         menu: bool,
         /// A newer model instead, behind a splitter that ignores the speed asked for.
         newer: bool,
+        /// DTR changes, in order.
+        dtr: Vec<bool>,
         /// Switched off: hears and answers nothing.
         off: bool,
         opens: u32,
@@ -1812,7 +1873,10 @@ mod tests {
         fn set_stop_bits(&mut self, _: StopBits) -> serialport::Result<()> { Ok(()) }
         fn set_timeout(&mut self, _: Duration) -> serialport::Result<()> { Ok(()) }
         fn write_request_to_send(&mut self, _: bool) -> serialport::Result<()> { Ok(()) }
-        fn write_data_terminal_ready(&mut self, _: bool) -> serialport::Result<()> { Ok(()) }
+        fn write_data_terminal_ready(&mut self, on: bool) -> serialport::Result<()> {
+            SIM.lock().unwrap().as_mut().unwrap().dtr.push(on);
+            Ok(())
+        }
         fn read_clear_to_send(&mut self) -> serialport::Result<bool> { Ok(false) }
         fn read_data_set_ready(&mut self) -> serialport::Result<bool> { Ok(false) }
         fn read_ring_indicator(&mut self) -> serialport::Result<bool> { Ok(false) }
@@ -2082,6 +2146,18 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    #[test]
+    fn power_on_lines_per_type() {
+        let t = Instant::now();
+        let ms = |one_k, first| power_on_steps(one_k, first, t).iter().map(|s| ((s.0 - t).as_millis(), s.1, s.2)).collect::<Vec<_>>();
+        assert_eq!(ms(false, false), [(0, true, false), (0, false, true), (1000, true, false), (3000, false, false)]);
+        // SPE's Expert Console: 200 ms for the first series, 6 s for the second. RTS stays low.
+        assert_eq!(ms(true, true), [(0, true, false), (200, false, false)]);
+        assert_eq!(ms(true, false), [(0, true, false), (6000, false, false)]);
+        // The other type's turn comes after the longest sequence, and after a slow start.
+        assert!(POWER_RETRY_AFTER > Duration::from_millis(6000 + 2000));
+    }
+
     fn follows_a_swapped_amp() {
         *SIM.lock().unwrap() = Some(Sim { code: 0xa0, off: true, ..Default::default() });
         let dir = std::env::temp_dir().join(format!("spe-amp-swap-{}", std::process::id()));
@@ -2126,7 +2202,22 @@ mod tests {
             amp.tick(&mut buf);
             assert!(!amp.one_k);
         }
+        // No answer: the other type's sequence, on its protocol, until the lines are released.
         amp.power_steps.clear();
+        amp.power_retry = Some(Instant::now());
+        amp.tick(&mut buf);
+        assert!(amp.one_k && amp.power_retrying && amp.power_retry.is_none());
+        let t = Instant::now();
+        while t.elapsed() < Duration::from_millis(100) {
+            amp.tick(&mut buf);
+            assert!(amp.one_k && amp.power_steps.len() == 1);
+        }
+        sim(&|s| assert_eq!(s.dtr.last(), Some(&true)));
+        amp.release_lines();
+        sim(&|s| assert_eq!(s.dtr.last(), Some(&false)));
+        // Then both are tried again.
+        until(&mut amp, &mut buf, &|a| !a.one_k);
+        until(&mut amp, &mut buf, &|a| a.one_k);
         amp.power_on_until = None;
         // The amp on the port is a 1K-FA now.
         sim(&|s| s.off = false);

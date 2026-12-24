@@ -398,6 +398,27 @@ lines in the same sequence KTerm uses, then releases both:
 The amp starts answering about 1–3 s later. `power_on` is refused if the amp is already online
 or the port isn't open.
 
+### 1K-FA
+
+The 1K-FA has its own sequence, on DTR alone (RTS stays off). It comes from disassembling SPE's two
+Expert Console programs (`Expert_Console.zip` for the first series, `Expert_Console2.zip` for the
+second and third):
+
+| Program | What its ON button does |
+| --- | --- |
+| Expert Console (first series) | DTR on for 200 ms, off, wait 2 s, send RCU_ON (`80`) |
+| Expert Console 2 (second and third series) | send RCU_ON; no STATUS within 0.5 s: DTR on, wait 6 s, send RCU_ON. DTR then stays on until the program closes, or goes off at 6 s if *Expert > Shutdown when exit/disconnect* is unticked |
+
+The server does the 200 ms pulse when a STATUS from this amp has shown the first series (`80`), and
+otherwise holds DTR for 6 s and releases it, like Expert Console 2 with that option unticked, so it
+never holds the amp on. The Rev 2.0 guide gives 3 to 4.5 s for the start; the newer models' sequence
+drops DTR after 2 s. SWITCH OFF during the 6 s releases DTR first, as Expert Console 2 does.
+
+### No answer
+
+If the amp hasn't answered 9 s after `power_on`, the server sends the other type's sequence once and
+listens for that type meanwhile. That covers an amp that was swapped, or never seen, while off.
+
 ## The request loop and timing
 
 One thread owns the port. **Only one request is outstanding at a time**: a STATUS poll
@@ -611,6 +632,5 @@ check the [firmware and active CONFIG mode](#differences-by-model-and-firmware).
 - **Power ON:** the DTR/RTS sequence is copied from KTerm and tested on a 1.3K-FA over USB.
 - **Tested hardware:** the newer protocol is tested on a 1.3K-FA, with field reports from
   1.5K-FA Taurus and 2K-FA users. The 1K-FA protocol (both series) is tested against a simulator only.
-- **1K-FA power ON, second series:** the Rev 2.0 document describes DTR as a level (on = amp on, off for
-  about 500 ms = amp off), where Rev 1.0 describes a pulse. Whether the amp stays on after our
-  pulse is unverified.
+- **1K-FA power ON:** taken from SPE's programs and tested in simulation only. Whether a second-series
+  amp stays on after DTR is released at 6 s isn't confirmed on a real one.

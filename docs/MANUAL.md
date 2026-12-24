@@ -353,6 +353,9 @@ refused". Settings you were changing in that menu are not saved.
   pulses the USB port's control lines (DTR high then low with RTS high, wait 1 s, then DTR high
   and RTS low, then both released). The amp answers about 3 s later and the dashboard plays the
   power-on chime.
+  A 1K-FA gets the signal SPE's Expert Console uses instead: DTR held for 6 seconds (a short pulse
+  on the first series), and it answers after about 5 seconds. If no amp answers within 9 seconds,
+  the server tries the other type's signal once, for an amp that was changed while off.
 - **SWITCH OFF** sends the OFF key after you confirm.
 - The amp **refuses to switch off while something holds it on**, such as KTerm with the port
   open, or an external controller on the amp's other serial port. It then reports warning R
