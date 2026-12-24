@@ -242,18 +242,43 @@ without an amplifier, run the demo server, `node tools/mock-server.js tx` (after
 and open `http://localhost:8099`. More in the manual's
 [Building from source](docs/MANUAL.md#building-from-source) section.
 
-### Hardware checks for settings backups
+## Hardware-aware backup and restore
 
-The current source checks SYSTEM INFO and the actual SET → ANTENNA bands before a full backup or restore. See the [firmware and hardware guide](tools/menu-lab/FIRMWARE.md#automatic-identification-for-backup-and-restore). The application refuses mismatched profiles and older backups without hardware identification. Keep existing backups. Make a fresh backup on the original amplifier before changing settings. The CAT and SET backup excludes power tables and ATU memories.
+The desktop app's **Amp settings** panel can back up SET settings and CAT settings
+for both inputs on supported 1.3K-FA, 1.5K-FA, 1.5K-FA Taurus and 2K-FA builds.
+Use a client and server built from this source revision or later.
+
+1. Put the amplifier in **STANDBY**. Leave the front panel and other controllers
+   idle while SPE-dash navigates the menus.
+2. Choose **READ SETTINGS**. Check the model, firmware and hardware information,
+   then choose **SAVE BACKUP**. SPE-dash reads the other bank or input if needed.
+3. To restore, select the saved backup, tick **confirm** and choose **RESTORE**.
+   SPE-dash checks the connected amplifier again before changing banks or saving
+   settings. It applies changes and verifies the result.
+
+Two amplifiers running the same firmware can have different antenna tables.
+SPE-dash records the full release, any series or hardware code shown on **SYSTEM INFO**,
+and the bands visible under **SET → ANTENNA**. For example, some 1.3K-FA layouts
+include 4 m and others omit it. A match confirms the observed layout, not a unique
+amplifier identity. See the [hardware identification guide](tools/menu-lab/FIRMWARE.md#automatic-identification-for-backup-and-restore).
+
+**Older backups and mismatches.** SPE-dash refuses a full restore if the profile
+differs or the backup lacks the hardware record. Keep older files and make a fresh
+backup on the original amplifier before changing any settings.
+
+**What can change during a backup?** The identification check recorded no EEPROM
+writes in 55 simulated configurations. A full backup can save the bank selection.
+On a 2K-FA, reaching input 2 may require permission to switch COMBINER off briefly.
+The backup excludes power tables and ATU tuning memories.
 
 ## Offline menu emulator
 
-**[Download SPE Menu Lab v1.2.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.2.0/SPE-menu-lab-v1.2.0-tools.zip)**
-· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.2.0)
+**[Download SPE Menu Lab v1.3.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.3.0/SPE-menu-lab-v1.3.0-tools.zip)**
+· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.3.0)
 · [Source and documentation](tools/menu-lab/)
 · [Menu Lab changelog](tools/menu-lab/CHANGELOG.md)
 
-The source tree contains Menu Lab 1.3.0 with 25 firmware profiles. The v1.2.0 download above covers the original 11.
+Menu Lab supports 25 firmware profiles for CAT and SET. ATU replay covers the original 11.
 
 SPE Menu Lab is a standalone tool for exploring the Expert **CAT** and **SET** menus and **ATU memories**.
 Press virtual front-panel keys, inspect the LCD and see which actions change stored
@@ -322,7 +347,7 @@ build you want to explore.
 If you already have a Menu Lab `SPE-firmware-reference.zip`, you can instead
 place it unopened beside `panel.py`. An individual file in `firmware` takes precedence.
 
-When upgrading to v1.2.0, keep older virtual EEPROM files separate. Start a new
+When upgrading to v1.3.0, keep older virtual EEPROM files separate. Start a new
 image for the selected build and series, then check the antenna, CAT and power
 settings. The band count changed for some profiles.
 
