@@ -28,11 +28,14 @@ KEYCH = {
 
 
 class LabDevice:
-    def __init__(self, build, eeprom_path=None):
+    def __init__(self, build, eeprom_path=None, *, series=None):
+        self.series = series
         self.build = build
         self.path = eeprom_path
         self.nv = EEPROM(build, E.builds[build], eeprom_path)
-        self.cpu, self.step, self.w = E.new(build, eeprom=self.nv)
+        self.nv.guard_power = True
+        options = {} if series is None else {'series': series}
+        self.cpu, self.step, self.w = E.new(build, eeprom=self.nv, **options)
         self.frame = self.step('c')
         self.frame = self.step('c')
         self.frame = self.step('c')  # back home via CAT cycle
@@ -48,9 +51,14 @@ class LabDevice:
         """The lab has no timers, so STORING DATA never clears: restart from the saved virtual EEPROM."""
         assert self.path, 'after_store needs a persistent EEPROM file'
         keys = self.keys
-        self.__init__(self.build, self.path)
+        self.__init__(self.build, self.path, series=self.series)
         self.keys = keys
         return self.frame
+
+    def firmware_profile(self):
+        if hasattr(E, 'compatibility'):
+            return E.compatibility(self.build, self.cpu)
+        return None
 
     def cat_profile(self):
         return profile(self.build)

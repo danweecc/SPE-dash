@@ -7,7 +7,7 @@ from eeprom import profile
 def check_antenna_tables(i,a,path):
     """Save distinct 160 m assignments, then reopen each table from disk."""
     two=i in (4,5,10)
-    size=22 if two else 24
+    size=24 if i==9 else 22
     def enter(side):
         n=EEPROM(i,a,path)
         step=new(i,bank_b=bool(side and not two),eeprom=n)[1]
@@ -22,7 +22,7 @@ def check_antenna_tables(i,a,path):
         assert n.report()['byte_requests']==size, (i,side)
     for side,packed in enumerate((0x31,0x12)):
         n,_,row=enter(side)
-        assert n.cells[0x8100+size*side]==packed, (i,side)
+        assert n.cells[0x8100+(22 if two else 24)*side]==packed, (i,side)
         ports=[int(c) for c in row.split(':',1)[1] if c.isdigit()]
         assert ports==[packed&15,packed>>4], (i,side,row)
 

@@ -1,6 +1,6 @@
 __pycache__/
 firmware/
-*.pk[1234]
+*.pk[12345]
 *.zip
 !evidence.zip
 *.bin

@@ -2,6 +2,12 @@
 
 See [VERSION](VERSION) and [CHANGELOG.md](CHANGELOG.md) for the installed version and release history. The desktop title and both CLI programs support version identification. The emulator runs separately from the SPE-dash application.
 
+## Firmware changes and hardware series
+
+Read [the model-by-model changelog](FIRMWARE.md) before comparing backups. The panel offers simulated hardware series for supported models. Each choice has its own temporary image. Use separate disk files for different series. The model and date alone do not identify the simulated band layout.
+
+Run `python emulator.py --build 7 --series 1 --keys cc` to inspect the simulated SYSTEM INFO screen. Compare with `--series 3`. The menu lab uses synthetic selectors and does not test firmware installation. Run `python verify_memory.py` and `python verify_limits.py` with all eleven files installed to regenerate the audit CSVs on stdout.
+
 ## ATU memory lab
 
 Select a firmware profile and open **ATU memory…** to browse stored matches, experiment with MANUAL TUNE or simulate a differential restore. See [the ATU guide](ATU.md) for synthetic inputs, validation limits and examples. Requires a recognized local firmware image.

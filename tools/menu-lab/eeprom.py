@@ -18,6 +18,7 @@ def diff(old,new):
 
 class EEPROM:
     def __init__(self,i,build,path=None):
+        self.guard_power=False
         self.i=i
         self.meta=dict(format='SPE-virtual-1',build=i,file=build['file'],sha256=build['sha256'],default=0)
         self.path=Path(path) if path else None
@@ -84,6 +85,13 @@ class EEPROM:
             if isinstance(result,bytes):
                 from emulator import rows,focus
                 event.update(lcd=rows(result),focus=focus(result))
+            if self.guard_power:
+                touched = [k for k in range(0x8200,0x8248)
+                           if self.cells.get(k,0)!=old.get(k,0)]
+                if touched:
+                    raise RuntimeError('Power table changed outside CAT/SET scope at '+
+                                       ', '.join(f'{k:04X}' for k in touched)+
+                                       '. Virtual key rolled back. Check firmware and series.')
             if event['writes']:self.save()
         except Exception as exc:
             self.cells=old
@@ -126,10 +134,6 @@ class EEPROM:
                 if v in (8,110):
                     cpu.mem_write(int(addr),bytes([self.cells.get(0x7fff+(v==110),0)]))
 
-            # The May 2021 1.5K startup normally supplies a band count. Use
-            # the 12 table positions inferred from the other banked profiles.
-            if a['file']=='13_05_21_A.pk3':
-                cpu.mem_write(0x1a2, bytes([12]))
             # Both tables are needed even when editing only one bank/input.
             # The firmware can save both from a single TUN ANT or RX ANT page.
             for table in (0, 1):

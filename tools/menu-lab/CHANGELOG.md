@@ -2,6 +2,13 @@
 
 Menu Lab has its own version, independent of SPE-dash, the protocol revision and the amplifier firmware date. The panel title, VERSION file and command-line version identify the installed code.
 
+## 1.2.0 (2026-12-24)
+
+- Add a simulated series choice on supported V3 and June 2K profiles, hardware notes and firmware comparisons in FIRMWARE.md.
+- Match the default 11-band count to the simulated model and series. Set the May 2021 count before loading settings. Rebuild affected LCD graphs and EEPROM traces. The 2018 profile retains 12 slots.
+- Add offline power-table overlap and timer tests. The lab intentionally reproduces firmware side effects. The separate backup prototype guards unrelated power bytes.
+- Keep old virtual images separate. Recheck antenna, CAT and power settings after moving from a prior lab. Existing bytes are never silently migrated.
+
 ## 1.1.0 (2026-12-22)
 
 - Add an offline ATU browser for all 11 firmware profiles with simulated CAT frequency selection, both banks or 2K inputs, six synthetic antenna positions and 154 independent sub-bands.
