@@ -412,8 +412,8 @@ first data byte, counting from zero at the start of the frame.
 | STATUS byte 4 | Generation | SPE-dash action |
 | --- | --- | --- |
 | `80` | Series I | Assert DTR for 200 ms, then release |
-| `A0` or `A1` | Series II/III | Assert DTR for 6 s, then release |
-| No previous reply | Unknown, using the 1K-FA protocol | Use the 6 s hold |
+| `A0` or `A1` | Series II/III | Assert DTR and hold it |
+| No previous reply | Unknown, using the 1K-FA protocol | Assert DTR and hold it. Release it if a Series I amp answers |
 
 The two Windows programs use different startup sequences.
 
@@ -428,11 +428,19 @@ The two Windows programs use different startup sequences.
   DTR and the unchecked option leaves it unchanged. Toggling the option alone
   does not change DTR. A confirmed exit always clears DTR without sending OFF.
 
-SPE-dash releases DTR after either interval and uses normal STATUS polling (`81`).
-SWITCH OFF during the hold releases DTR first. SPE describes DTR release as a
-shutdown request when the PC controls power. Verify that STATUS continues after
-release on the target unit before relying on unattended startup. The software
-sequences were checked by disassembly. Physical behavior across revisions remains unverified.
+For Series II/III, SPE's Rev 2.0 guide makes DTR the power switch: raising it turns the amp on,
+and about 500 ms without it turns the amp off. SPE-dash therefore keeps DTR asserted, as
+Expert Console 2 does by default, and uses normal STATUS polling (`81`). It releases DTR:
+
+- before SWITCH OFF sends the OFF key
+- when the port is closed (another port, **Not connected**, or the program ends)
+- when the amp has been silent for 30 s, or never answered POWER ON
+
+While DTR is held, the front-panel OFF key doesn't work, and releasing DTR turns the amp off.
+The port speed isn't changed during that time, because that can reset the line. An amp that
+already answers is left alone: SPE-dash never asserts DTR for it, so it isn't turned off when
+SPE-dash closes. The software sequences were checked by disassembly. Behavior on a real
+1K-FA remains unverified.
 
 ### No answer
 
@@ -563,7 +571,8 @@ Key `0C` (`1B`), sent as is from the keys menu, and by the failsafe above.
 
 Key `0A` (`18`). For 2.5 s afterwards the server watches STATUS for warning `R` (power held on
 by a remote device, such as KTerm or a remote controller on the amp's other port). If it
-appears, the clients are told "OFF refused". The server itself never holds DTR or RTS high.
+appears, the clients are told "OFF refused". The server itself holds DTR high only for a
+Series II/III 1K-FA that it switched on, and releases it before sending OFF.
 
 ### Band, input, antenna, power level
 
@@ -653,4 +662,4 @@ check the [firmware and active CONFIG mode](#differences-by-model-and-firmware).
 - **Tested hardware:** the newer protocol is tested on a 1.3K-FA, with field reports from
   1.5K-FA Taurus and 2K-FA users. The 1K-FA protocol (both series) is tested against a simulator only.
 - **1K-FA power ON:** taken from SPE's programs and tested in simulation only. Whether a second-series
-  amp stays on after DTR is released at 6 s isn't confirmed on a real one.
+  amp starts and stays on with DTR held isn't confirmed on a real one.

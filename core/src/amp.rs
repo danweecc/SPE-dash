@@ -168,6 +168,9 @@ struct Amp {
     known: Option<bool>,
     /// The last unanswered request on the home protocol was followed by a try on the other.
     tried_other: bool,
+    /// DTR is up since POWER ON and keeps a second-series 1K-FA on: until SWITCH OFF, the port
+    /// closes, or nothing answers.
+    dtr_held: bool,
     /// Until when an amp switched on by POWER ON is expected to answer.
     power_on_until: Option<Instant>,
     /// When to try the other type's power-on sequence, if the amp hasn't answered by then.
@@ -318,16 +321,20 @@ const POWER_RETRY_AFTER: Duration = Duration::from_millis(9000);
 
 /// The control lines (time, DTR, RTS) that switch an amp on, as SPE's own programs drive them.
 /// Newer models: Term's sequence. 1K-FA (Expert Console): DTR alone. The first series wants a
-/// 200 ms pulse; the second takes 3 to 4.5 s to start and gives up if DTR drops before that, so
-/// it's held for 6 s. `first_series` only when a STATUS said so; the long hold is the default.
+/// 200 ms pulse; for the second, DTR is the power switch (off for 500 ms = amp off), so it stays
+/// up after the last step: see `dtr_held`. `first_series` only when a STATUS said so.
 fn power_on_steps(one_k: bool, first_series: bool, t: Instant) -> Vec<(Instant, bool, bool)> {
     let at = |ms| t + Duration::from_millis(ms);
     match (one_k, first_series) {
         (false, _) => vec![(t, true, false), (t, false, true), (at(1000), true, false), (at(3000), false, false)],
         (true, true) => vec![(t, true, false), (at(200), false, false)],
-        (true, false) => vec![(t, true, false), (at(6000), false, false)],
+        (true, false) => vec![(t, true, false)],
     }
 }
+
+/// An amp we hold on with DTR that has been silent this long is gone (mains off): let go of DTR,
+/// so it doesn't start by itself when the mains return, and look for other amps again.
+const HOLD_SILENT: Duration = Duration::from_secs(30);
 
 /// How long after opening the port the clients show CONNECTING while no amp answers; then they
 /// show it as switched off (the search goes on either way).
@@ -359,6 +366,7 @@ impl Amp {
             queue: VecDeque::new(),
             off_watch_until: None,
             power_steps: VecDeque::new(),
+            dtr_held: false,
             tune_led: None,
             lcd_until: None,
             lcd_at: None,
@@ -425,7 +433,10 @@ impl Amp {
                     Ok(c) => c,
                     Err(std::sync::mpsc::TryRecvError::Empty) => break,
                     // Every sender is gone: stop, closing the port.
-                    Err(std::sync::mpsc::TryRecvError::Disconnected) => return,
+                    Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                        self.release_lines();
+                        return;
+                    }
                 };
                 match c {
                     Ctl::Cmd(name, r) => {
@@ -527,6 +538,7 @@ impl Amp {
     fn closed(&mut self) {
         log!("serial closed");
         self.port = None;
+        self.dtr_held = false;
         self.write_fail_run = None;
         self.port_open = false;
         self.pending = None;
@@ -624,12 +636,19 @@ impl Amp {
         }
     }
 
-    /// End a power-on sequence that is still running: don't leave a line up.
+    /// POWER ON is using the control lines: the port's speed must not change now, as that can
+    /// reset them.
+    fn lines_busy(&self) -> bool {
+        self.dtr_held || !self.power_steps.is_empty()
+    }
+
+    /// End a power-on sequence that is still running, or let go of a held DTR.
     fn release_lines(&mut self) {
-        if self.power_steps.is_empty() {
+        if !self.lines_busy() {
             return;
         }
         self.power_steps.clear();
+        self.dtr_held = false;
         if let Some(p) = self.port.as_mut() {
             let _ = p.write_data_terminal_ready(false);
             let _ = p.write_request_to_send(false);
@@ -782,14 +801,14 @@ impl Amp {
             // amp is found about as fast. Not during a power-on: changing the speed could
             // disturb its control lines, and the amp's own protocol should catch the start.
             if self.one_k != self.home() {
-                if !self.power_steps.is_empty() {
+                if self.lines_busy() {
                     return self.schedule_poll(None); // the other type's power-on (see timers)
                 }
                 self.switch_protocol();
                 return self.schedule_poll(if self.queue.is_empty() { None } else { Some(0) });
             }
             let starting = self.known.is_some() && !self.power_retrying && self.power_on_until.is_some_and(|t| Instant::now() < t);
-            self.tried_other = !self.tried_other && !starting && self.power_steps.is_empty();
+            self.tried_other = !self.tried_other && !starting && !self.lines_busy();
             if self.tried_other {
                 self.switch_protocol();
                 return self.schedule_poll(Some(20));
@@ -850,7 +869,7 @@ impl Amp {
         }
         // OFF is refused while something holds power on (warning R), e.g. KTerm or a remote controller.
         if name == "switch_off" {
-            // Still holding DTR from POWER ON: the amp would refuse to switch off.
+            // Holding DTR since POWER ON: the amp would refuse to switch off.
             self.release_lines();
             self.off_watch_until = Some(Instant::now() + Duration::from_millis(2500));
         }
@@ -862,6 +881,7 @@ impl Amp {
 
     /// Power ON: no serial command exists; pulse the port's control lines (the sequence KTerm
     /// uses), then release both so nothing holds the amp on. The amp answers ~1-3 s later.
+    /// Only a second-series 1K-FA needs DTR held to stay on.
     fn power_on(&mut self) -> Result<(), String> {
         if !self.port_open {
             return Err(self.not_open());
@@ -869,7 +889,7 @@ impl Amp {
         if self.online {
             return Err("amplifier is already on".into());
         }
-        if !self.power_steps.is_empty() {
+        if self.lines_busy() {
             return Ok(());
         }
         log!("cmd power_on (DTR/RTS sequence for the {})", proto_name(self.home()));
@@ -900,6 +920,7 @@ impl Amp {
         if self.online || !self.port_open || !self.power_steps.is_empty() {
             return;
         }
+        self.release_lines();
         // The speed first: changing it can reset the lines.
         if self.one_k == self.home() {
             self.switch_protocol();
@@ -1210,6 +1231,10 @@ impl Amp {
                 log!("could not save the settings file: {e}");
             }
         }
+        // The first series only needs the pulse, and stays on without DTR.
+        if self.dtr_held && self.one_k && st.raw.starts_with("80") {
+            self.release_lines();
+        }
         self.watch_alarms(&st);
         self.tune_track(&st);
         if let Some(t) = st.tune {
@@ -1278,8 +1303,15 @@ impl Amp {
                 }
             }
             if self.power_steps.is_empty() {
+                self.dtr_held = dtr;
                 self.schedule_poll(Some(0));
             }
+        }
+        if self.dtr_held && !self.online && self.power_retry.is_none() && self.power_on_until.is_none_or(|t| now >= t)
+            && self.last_seen_at.is_none_or(|t| now.saturating_duration_since(t) >= HOLD_SILENT)
+        {
+            log!("no answer from the amp: releasing DTR");
+            self.release_lines();
         }
         if self.power_retry.is_some_and(|t| now >= t) {
             self.power_on_other(now);
@@ -2070,6 +2102,7 @@ mod tests {
             detect_and_run_keys(code);
         }
         follows_a_swapped_amp();
+        holds_dtr_for_a_second_series_1k_fa();
         releases_and_takes_back_the_port();
     }
 
@@ -2151,11 +2184,68 @@ mod tests {
         let t = Instant::now();
         let ms = |one_k, first| power_on_steps(one_k, first, t).iter().map(|s| ((s.0 - t).as_millis(), s.1, s.2)).collect::<Vec<_>>();
         assert_eq!(ms(false, false), [(0, true, false), (0, false, true), (1000, true, false), (3000, false, false)]);
-        // SPE's Expert Console: 200 ms for the first series, 6 s for the second. RTS stays low.
+        // SPE's Expert Console: 200 ms for the first series, held for the second. RTS stays low.
         assert_eq!(ms(true, true), [(0, true, false), (200, false, false)]);
-        assert_eq!(ms(true, false), [(0, true, false), (6000, false, false)]);
-        // The other type's turn comes after the longest sequence, and after a slow start.
-        assert!(POWER_RETRY_AFTER > Duration::from_millis(6000 + 2000));
+        assert_eq!(ms(true, false), [(0, true, false)]);
+    }
+
+    fn holds_dtr_for_a_second_series_1k_fa() {
+        let dtr = || SIM.lock().unwrap().as_ref().unwrap().dtr.last().copied();
+        let set = |f: &dyn Fn(&mut Sim)| f(SIM.lock().unwrap().as_mut().unwrap());
+        let mut buf = [0u8; 256];
+        // 0x80: the first series is let go as soon as it answers.
+        for code in [0xa1, 0x80] {
+            *SIM.lock().unwrap() = Some(Sim { code, off: true, ..Default::default() });
+            let mut amp = test_amp("hold");
+            amp.opener = open_sim;
+            (amp.known, amp.one_k) = (Some(true), true);
+            amp.cfg.response_timeout_ms = 15;
+            amp.cfg.offline_after_ms = 60;
+            amp.cfg.poll_ms = config::PollMs { tx: 20, operate: 20, standby: 20, offline: 10 };
+            let mut run = |amp: &mut Amp, what: &dyn Fn(&Amp) -> bool| {
+                let t = Instant::now();
+                while !what(amp) {
+                    assert!(t.elapsed() < Duration::from_secs(5), "timed out");
+                    amp.tick(&mut buf);
+                }
+            };
+            run(&mut amp, &|a| a.port_open && !a.one_k);
+            amp.run_command("power_on").unwrap();
+            run(&mut amp, &|a| a.dtr_held);
+            assert_eq!(dtr(), Some(true));
+            set(&|s| s.off = false);
+            run(&mut amp, &|a| a.online);
+            if code == 0x80 {
+                assert_eq!((dtr(), amp.dtr_held), (Some(false), false));
+                continue;
+            }
+            // Past the start, and through a short silence, on the same speed: DTR stays up.
+            amp.power_on_until = None;
+            amp.power_retry = Some(Instant::now());
+            run(&mut amp, &|a| a.power_retry.is_none());
+            set(&|s| s.off = true);
+            run(&mut amp, &|a| !a.online);
+            let t = Instant::now();
+            run(&mut amp, &|a| { assert!(a.one_k); t.elapsed() > Duration::from_millis(200) });
+            assert_eq!((dtr(), amp.dtr_held), (Some(true), true));
+            // Gone for good: released, and the search goes on.
+            amp.last_seen_at = Instant::now().checked_sub(HOLD_SILENT);
+            run(&mut amp, &|a| !a.dtr_held && !a.one_k);
+            assert_eq!(dtr(), Some(false));
+            // SWITCH OFF lets go first, and so does closing the port.
+            amp.run_command("power_on").unwrap();
+            run(&mut amp, &|a| a.dtr_held);
+            set(&|s| s.off = false);
+            run(&mut amp, &|a| a.online);
+            amp.run_command("switch_off").unwrap();
+            assert_eq!((dtr(), amp.dtr_held), (Some(false), false));
+            set(&|s| s.off = true);
+            run(&mut amp, &|a| !a.online);
+            amp.run_command("power_on").unwrap();
+            run(&mut amp, &|a| a.dtr_held);
+            amp.close_port();
+            assert_eq!((dtr(), amp.dtr_held), (Some(false), false));
+        }
     }
 
     fn follows_a_swapped_amp() {
@@ -2210,7 +2300,7 @@ mod tests {
         let t = Instant::now();
         while t.elapsed() < Duration::from_millis(100) {
             amp.tick(&mut buf);
-            assert!(amp.one_k && amp.power_steps.len() == 1);
+            assert!(amp.one_k && amp.dtr_held);
         }
         sim(&|s| assert_eq!(s.dtr.last(), Some(&true)));
         amp.release_lines();

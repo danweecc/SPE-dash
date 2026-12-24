@@ -22,9 +22,9 @@ For the original 1K-FA, a STATUS frame starts with `AA AA AA 1E`, followed by 30
 | Byte 4 | Interpretation | SPE-dash DTR timing for the 1K-FA |
 |---|---|---|
 | `80` | Series I | Assert for 200 ms, then release |
-| `A0` | Series II/III, configured to start in STANDBY | Assert for 6 s, then release |
-| `A1` | Series II/III, configured to start in OPERATE | Assert for 6 s, then release |
-| No previous valid 1K-FA reply | Generation unknown | Default to 6 s when using the 1K-FA protocol |
+| `A0` | Series II/III, configured to start in STANDBY | Assert and hold |
+| `A1` | Series II/III, configured to start in OPERATE | Assert and hold |
+| No previous valid 1K-FA reply | Generation unknown | Assert and hold when using the 1K-FA protocol. Release if a Series I unit answers. |
 
 The low bit of `A0` or `A1` describes the startup setting. It cannot distinguish Series II from III. Check the actual operating state after startup. Do not assume STANDBY.
 
@@ -86,9 +86,11 @@ Expert Console 2 reads these per-user Windows registry values under `HKEY_CURREN
 
 ## How SPE-dash differs from Expert Console
 
-The SPE-dash server owns the serial port. Closing a dashboard tab or disconnecting a client leaves the server's serial session open. The Expert Console 2 checkbox and registry settings apply only to that Windows program.
+The Expert Console 2 checkbox and registry settings apply only to that Windows program. In a networked SPE-dash installation, the server owns the serial port. Closing a browser tab or disconnecting a remote client leaves the server's serial session open.
 
-The [SPE-dash power-control implementation](https://github.com/danweecc/SPE-dash/blob/2783629e6e62f45b60304a7578d58cfea364da20/core/src/amp.rs) uses the DTR timings above and releases DTR in both cases. It checks for a valid STATUS through its normal polling loop. It does not reproduce the Windows application's console-update session.
+The [SPE-dash power-control implementation](https://github.com/danweecc/SPE-dash/blob/main/core/src/amp.rs) releases DTR after the Series I pulse. When SPE-dash starts a Series II/III amplifier, it holds DTR as Expert Console 2 does by default. It releases DTR before SWITCH OFF, when the serial port closes, or after 30 seconds of silence from a previously responding amplifier.
+
+**If the amplifier already answers, SPE-dash leaves DTR alone.** Expert Console 2 can assert it on an ON request with the checkbox checked. SPE-dash checks for STATUS through its normal polling loop.
 
 | Purpose | Complete serial frame, hexadecimal |
 |---|---|
@@ -105,7 +107,7 @@ SPE-dash refuses power-on when the amplifier is online or the port is closed. If
 1. Record the last valid STATUS generation, the port and the requested DTR transitions with timestamps.
 2. On an explicit power-on request, check for an existing valid response before pulsing DTR. Keep the port open through the entire sequence.
 3. Record the first valid STATUS and check the reported STANDBY or OPERATE state. A successful serial write alone does not confirm startup.
-4. Continue polling after release. Record whether STATUS remains available several seconds later. If it disappears, report lost communication. Silence alone cannot prove shutdown.
+4. Continue polling after startup. Record whether DTR is held or released. If testing the unchecked option in Expert Console 2, check whether STATUS remains available several seconds after release. If it disappears, report lost communication. Silence alone cannot prove shutdown.
 5. If ordinary polling works when the amplifier is already on but remote startup fails, check whether the adapter, cable and any network serial bridge actually convey DTR.
 
 ## Evidence and reproducibility
