@@ -244,14 +244,21 @@ and open `http://localhost:8099`. More in the manual's
 
 ## Offline menu emulator
 
-**[Download SPE Menu Lab v1.1.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.1.0/SPE-menu-lab-v1.1.0-tools.zip)**
-· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.1.0)
+**[Download SPE Menu Lab v1.2.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.2.0/SPE-menu-lab-v1.2.0-tools.zip)**
+· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.2.0)
 · [Source and documentation](tools/menu-lab/)
-· [Changelog](tools/menu-lab/CHANGELOG.md)
+· [Menu Lab changelog](tools/menu-lab/CHANGELOG.md)
 
 SPE Menu Lab is a standalone tool for exploring the Expert **CAT** and **SET** menus and **ATU memories**.
 Press virtual front-panel keys, inspect the LCD and see which actions change stored
 settings. It runs offline, without a dashboard server, serial port or amplifier.
+
+The [amplifier firmware changelog](tools/menu-lab/FIRMWARE.md) compares releases by
+model and flags [power settings that can overwrite one another](tools/menu-lab/FIRMWARE.md#power-setting-reliability).
+The [hardware compatibility guide](tools/menu-lab/FIRMWARE.md#hardware-series-and-firmware-compatibility)
+explains why the same firmware can show different bands on different hardware series.
+Selecting a series in Menu Lab simulates that hardware. Check with SPE before
+installing firmware on a physical amplifier.
 
 | 1K-FA · CAT report for both inputs | 1.3K-FA · choosing a CAT interface |
 | --- | --- |
@@ -308,6 +315,10 @@ build you want to explore.
 
 If you already have a Menu Lab `SPE-firmware-reference.zip`, you can instead
 place it unopened beside `panel.py`. An individual file in `firmware` takes precedence.
+
+When upgrading to v1.2.0, keep older virtual EEPROM files separate. Start a new
+image for the selected build and series, then check the antenna, CAT and power
+settings. The band count changed for some profiles.
 
 To try a [virtual EEPROM comparison](tools/menu-lab/SPE-EEPROM.md), choose
 **Mark before**, navigate the menu, then choose **Compare**. **New EEPROM**
