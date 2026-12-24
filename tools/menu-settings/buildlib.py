@@ -65,7 +65,9 @@ def scratch_or_live(build, path, k):
 
 def build_lib(build):
     b = E.builds[build]
-    lib = {'build': build, 'model': b['model'], 'firmware': b['file'].rsplit('.', 1)[0], 'pages': {}}
+    stem = b['file'].rsplit('.', 1)[0]
+    reported = b.get('reported', '14_10_15_A' if stem == '14_10_15_A_15s' else stem)
+    lib = {'build': build, 'model': b['model'], 'firmware': reported, 'pages': {}}
     main_stops = ring(build, [S])
     lib['main'] = {'stops': []}
     for k, (r, c, lab, hlp) in enumerate(main_stops):

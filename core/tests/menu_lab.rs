@@ -22,10 +22,14 @@ fn tools() -> PathBuf {
 
 impl Lab {
     fn open(build: usize, eeprom: &Path) -> Lab {
+        Self::fixture(build, eeprom, None)
+    }
+    fn fixture(build: usize, eeprom: &Path, series: Option<u8>) -> Lab {
         let mut child = Command::new(std::env::var("PYTHON").unwrap_or("python3".into()))
             .arg("lab_bridge.py")
             .arg(build.to_string())
             .arg(eeprom)
+            .args(series.map(|s|s.to_string()))
             .current_dir(tools())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -81,7 +85,7 @@ fn builds() -> Option<Vec<usize>> {
     std::env::var("SPE_LAB").ok()?;
     Some(match std::env::var("MENU_LAB_BUILDS") {
         Ok(s) => s.split(',').map(|x| x.trim().parse().unwrap()).collect(),
-        Err(_) => (0..11).collect(),
+        Err(_) => Library::all().into_iter().map(|l| l.build).collect(),
     })
 }
 
@@ -141,7 +145,7 @@ fn recorded_trials_match_python_engine() {
         eprintln!("SPE_LAB not set: skipping Menu Lab tests");
         return;
     };
-    let handles: Vec<_> = list.into_iter().map(|b| std::thread::spawn(move || run_build(b))).collect();
+    let handles: Vec<_> = list.into_iter().filter(|&b| b<11).map(|b| std::thread::spawn(move || run_build(b))).collect();
     let (mut ok, mut refused) = (0, 0);
     for h in handles {
         let (a, r) = h.join().unwrap();
@@ -173,8 +177,9 @@ fn scopes_build(build: usize) {
     let (grid, tun, rx) = (page(4), page(2), page(3));
     let pages = e.read().unwrap().pages;
     let keys: Vec<String> = pages[&grid].as_ref().unwrap().keys().cloned().collect();
-    assert_eq!(keys.len(), if e.two { 33 } else if build == 9 { 24 } else { 22 });
-    let slots: Vec<String> = keys[..if e.two { 3 } else { 2 }].to_vec();
+    assert_eq!(keys.len(), if build==24 {30} else if e.two { 33 } else if matches!(build,9|11) { 24 } else { 22 });
+    let mut slots: Vec<String> = keys.into_iter().filter(|k| k.ends_with(" ON 160m BAND")).collect();
+    slots.sort();
     let t1 = pages[&tun].as_ref().unwrap().keys().next().unwrap().clone();
     let rxv = pages[&rx].as_ref().unwrap();
     let r2 = rxv.keys().find(|k| k.contains(" 2 ")).unwrap().clone();
@@ -228,7 +233,7 @@ fn scopes_build(build: usize) {
     assign(&mut e, mixed);
     let expected = [row(&mut e, a), row(&mut e, b)];
     assert!(expected[0] != expected[1] && expected[1].contains("1b"));
-    if e.two {
+    if e.two && build != 24 {
         e.select_scope(a).unwrap();
         e.apply(&ch(&[(CONFIG, COMBINER, "on")])).unwrap();
         assert!(matches!(e.read_all(false), Err(MenuError::Unavailable(_))), "locked input accepted");
@@ -241,7 +246,7 @@ fn scopes_build(build: usize) {
     let prior = std::fs::read(&path).unwrap();
     assert!(e.restore_all(&invalid, true, 4).unwrap_err().is_conflict(), "incomplete scope accepted");
     assert_eq!(prior, std::fs::read(&path).unwrap());
-    if e.two {
+    if e.two && build != 24 {
         assert!(e.combiner().unwrap());
         e.apply(&ch(&[(CONFIG, COMBINER, "off")])).unwrap();
     }
@@ -263,22 +268,23 @@ fn scopes_build(build: usize) {
     if wide {
         assert!(!row(&mut e, a).contains('5'), "policy save in B should erase hidden 5/6 in A");
     }
-    if e.two {
+    if e.two && build != 24 {
         e.select_scope(a).unwrap();
         e.apply(&ch(&[(CONFIG, COMBINER, "on")])).unwrap();
     }
     let mut e = restart();
     let result = e.restore_all(&target, true, 4).unwrap();
-    assert_eq!(result.verified_before_lock, if e.two { vec!["2".to_string()] } else { vec![] });
+    assert_eq!(result.verified_before_lock, if e.two && build != 24 { vec!["2".to_string()] } else { vec![] });
     assert_eq!(e.current_scope().unwrap(), target.active);
     let mut e = restart();
+    if build == 24 { e.select_scope(&target.active).unwrap(); }
     assert_eq!(e.read_all(true).unwrap(), target);
-    if e.two {
+    if e.two && build != 24 {
         assert!(e.combiner().unwrap());
         e.apply(&ch(&[(CONFIG, COMBINER, "off")])).unwrap();
     }
     assert_eq!([row(&mut e, a), row(&mut e, b)], expected);
-    if e.two {
+    if e.two && build != 24 {
         let open_target = e.read_all(false).unwrap();
         assert_eq!(open_target.active, "2");
         assign(&mut e, &["3", "2", "1"]);
@@ -407,7 +413,7 @@ fn cat_build(build: usize) -> usize {
     assert_eq!(start().restore_cat(&one, false).unwrap().changed, vec!["1".to_string()]);
     verify(&one);
     change(&saved);
-    if e.two {
+    if e.two && build != 24 {
         start().apply(&ch(&[(CONFIG, COMBINER, "on")])).unwrap();
         reject(&icom);
         start().restore_cat(&icom, true).unwrap();
@@ -474,4 +480,54 @@ fn identify_picks_the_right_library() {
         e.downcast_ref::<String>().cloned().or(e.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default()
     }).collect();
     assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+/// Production JSON API, including a stale cached identity, missing legacy fields
+/// and a different grid on the same release. Refusals must precede all writes.
+#[test]
+fn hardware_restore() {
+    use serde_json::json;
+    use spe_core::menu::jobs;
+    let Some(list) = builds() else {return};
+    for build in list {
+        let dir = std::env::temp_dir().join(format!("hardware-{}-{build}",std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let series = matches!(build,0|1|7|12..=19).then_some(1);
+        let mut lab=Lab::fixture(build,&dir.join("first.json"),series);
+        let mut ident=None;
+        let snap=jobs::run(&mut lab,&json!({"action":"readAll"}),&mut ident,|_,_,_|{});
+        assert_eq!(snap["ok"],true,"{build} backup {snap}");
+        let bands=snap["hardware"]["bands"].as_array().unwrap();
+        assert_eq!(bands.len(),if series.is_some() || matches!(build,9|11){12}else if build==24 {10}else{11});
+        let mut invalid=snap.clone();
+        invalid["hardware"]["series"]=json!(99);
+        for bad in [invalid, {let mut old=snap.clone();old.as_object_mut().unwrap().remove("hardware");old}] {
+            let before=lab.writes();
+            let reply=jobs::run(&mut lab,&json!({"action":"restoreAll","backup":bad}),&mut ident,|_,_,_|{});
+            assert_eq!(reply["kind"],"conflict","{build} {reply}");
+            assert_eq!(lab.writes(),before);
+        }
+        let reply=jobs::run(&mut lab,&json!({"action":"restoreAll","backup":snap}),&mut ident,|_,_,_|{});
+        assert_eq!(reply["ok"],true,"{build} restore {reply}");
+        if series.is_some() {
+            let page = "SET ANTENNA ON BANK \"A\"";
+            let key = "SET 1st ANTENNA ON 4m BAND";
+            let mut changed = snap.clone();
+            assert_eq!(changed["scopes"]["A"][page][key],"NO");
+            changed["scopes"]["A"][page][key]=json!("1");
+            for goal in [&changed,&snap] {
+                let result=jobs::run(&mut lab,&json!({"action":"restoreAll","backup":goal}),&mut ident,|_,_,_|{});
+                assert_eq!(result["ok"],true,"{build} 4m restore {result}");
+                let reread=jobs::run(&mut lab,&json!({"action":"readAll","only":"active"}),&mut ident,|_,_,_|{});
+                assert_eq!(reread["scopes"]["A"][page][key],goal["scopes"]["A"][page][key]);
+            }
+            let mut second=Lab::fixture(build,&dir.join("second.json"),Some(2));
+            let reply=jobs::run(&mut second,&json!({"action":"restoreAll","backup":snap}),&mut ident,|_,_,_|{});
+            assert_eq!(reply["kind"],"conflict","{build} hardware swap {reply}");
+            assert_eq!(second.writes(),0);
+        }
+        drop(lab);
+        std::fs::remove_dir_all(dir).unwrap();
+        eprintln!("hardware {build} pass");
+    }
 }

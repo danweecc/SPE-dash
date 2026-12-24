@@ -483,7 +483,7 @@ class Engine:
             self.key(D)
         else:
             self.open_page(CONFIG if CONFIG in self.lib['pages'] else 'STORAGE MANAGEMENT')
-            selected = re.findall(r'\[\*\] BNK ([AB])', ' '.join(rows(self.scr())))
+            selected = re.findall(r'\[\*\] BA?NK ([AB])', ' '.join(rows(self.scr())))
             if len(selected) != 1:
                 raise Abort('cannot identify selected bank')
             self.scope = selected[0]
@@ -509,13 +509,13 @@ class Engine:
             ring = self.walk()
             # The two bank stops have identical help text. Check the label.
             for _ in ring:
-                if self.here()[0][2].endswith('BNK ' + scope):
+                if self.here()[0][2].replace("BANK ", "BNK ").endswith('BNK ' + scope):
                     break
                 self.key(R)
             else:
                 raise Abort('bank selector not found')
             self.key(S)
-            if self.here()[0][2] != '[*] BNK ' + scope:
+            if self.here()[0][2].replace('BANK ', 'BNK ') != '[*] BNK ' + scope:
                 raise Abort('bank selection failed')
             self.save_here(ring)
         if self.current_scope() != scope:
@@ -526,6 +526,7 @@ class Engine:
         return ('1', '2') if self.two else ('A', 'B')
 
     def _combiner(self):
+        if CONFIG not in self.lib["pages"]: return False
         self.open_page(CONFIG)
         _, vals = self.read_page(CONFIG)
         self.key(D)
@@ -600,7 +601,7 @@ class Engine:
             shared = phase(p) == 1 or (self.two and phase(p) != 4)
             if shared and goals[first][p] != goals[second][p]:
                 raise Conflict('inconsistent shared page ' + p)
-        lock = self.two and goals[first][CONFIG][COMBINER] == 'on'
+        lock = self.two and CONFIG in self.lib["pages"] and goals[first][CONFIG][COMBINER] == 'on'
         if lock:
             if snap['active'] == '2':
                 raise Conflict('INPUT 2 blocked by target COMBINER')

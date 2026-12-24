@@ -10,7 +10,7 @@ firmware/
 !legacy.json
 !builds.json
 !graph[0-9].json
-!graph10.json
+!graph[12][0-9].json
 !samples1k/*.json
 *.sha256
 results/

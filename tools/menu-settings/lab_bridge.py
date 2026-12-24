@@ -8,7 +8,7 @@ from lab import LabDevice
 
 
 def main():
-    dev = LabDevice(int(sys.argv[1]), sys.argv[2])
+    dev = LabDevice(int(sys.argv[1]), sys.argv[2], series=int(sys.argv[3]) if len(sys.argv)>3 else None)
     requests = 0
     out = sys.stdout
     for line in sys.stdin:

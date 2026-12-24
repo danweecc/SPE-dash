@@ -64,5 +64,89 @@
   "model": "2K-FA",
   "firmware": "13_08_20_A",
   "file": "10.json"
+ },
+ {
+  "build": 11,
+  "model": "1.3K-FA",
+  "firmware": "14_10_15_A",
+  "file": "11.json"
+ },
+ {
+  "build": 12,
+  "model": "1.3K-FA",
+  "firmware": "30_09_20_D",
+  "file": "12.json"
+ },
+ {
+  "build": 13,
+  "model": "1.3K-FA",
+  "firmware": "02_12_20_C",
+  "file": "13.json"
+ },
+ {
+  "build": 14,
+  "model": "1.3K-FA",
+  "firmware": "09_03_21_B",
+  "file": "14.json"
+ },
+ {
+  "build": 15,
+  "model": "1.3K-FA",
+  "firmware": "09_11_21_C_V3",
+  "file": "15.json"
+ },
+ {
+  "build": 16,
+  "model": "1.3K-FA",
+  "firmware": "21_09_22_A_V3",
+  "file": "16.json"
+ },
+ {
+  "build": 17,
+  "model": "1.3K-FA",
+  "firmware": "19_09_23_A_V3",
+  "file": "17.json"
+ },
+ {
+  "build": 18,
+  "model": "1.3K-FA",
+  "firmware": "26_07_24_A_V3",
+  "file": "18.json"
+ },
+ {
+  "build": 19,
+  "model": "1.3K-FA",
+  "firmware": "22_10_24_A_V3",
+  "file": "19.json"
+ },
+ {
+  "build": 20,
+  "model": "1.5K-FA",
+  "firmware": "29_07_19_A",
+  "file": "20.json"
+ },
+ {
+  "build": 21,
+  "model": "1.5K-FA",
+  "firmware": "01_07_21_A",
+  "file": "21.json"
+ },
+ {
+  "build": 22,
+  "model": "1.5K-FA",
+  "firmware": "28_09_21_A_V3",
+  "file": "22.json"
+ },
+ {
+  "build": 23,
+  "model": "1.5K-FA",
+  "firmware": "18_10_21_B_V3",
+  "file": "23.json"
+ },
+ {
+  "build": 24,
+  "model": "2K-FA",
+  "firmware": "17_05_11_A",
+  "file": "24.json"
  }
 ]

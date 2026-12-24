@@ -8,6 +8,7 @@
 pub mod cat;
 pub mod engine;
 pub mod jobs;
+pub mod hardware;
 pub mod library;
 pub mod planner;
 pub mod screen;

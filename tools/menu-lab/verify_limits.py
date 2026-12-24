@@ -15,10 +15,16 @@ timers=[
  (0x17404,0x4a6,0x364,0x21c,21,0x1648,[0x1708c,0x7474,0x46d4]),V3,V3,
  (0x9cf8,0x3bc,0x304,0x1f8,18,0x154a,[0x1818,0x676c,0x3dbc,0x3dcc]),
  (0xe1c8,0x3ec,0x2f6,0x200,18,0x14fe,[])]
-variants={0:(0x3a1,[0,1]),3:(0x1a3,[15,25,26]),5:(0x342,[2,3])}
+timers=dict(enumerate(timers))
+timers[15]=(0x81fc,0x424,0x34c,0x218,20,0x1622,[0x1818,0x6f2c,0x43d0])
+timers[16]=(0x8320,0x42c,0x34c,0x218,20,0x1626,[0x7048,0x4478])
+variants={15:(0x3a5,[0,1]),0:(0x3a1,[0,1]),3:(0x1a3,[15,25,26]),5:(0x342,[2,3])}
 def observe(i,variant,level,measurement,times=None):
     entry,state,meter,clock,screen,power,skip=timers[i]
-    _,_,inp,_,_,tx,_=PROFILES[i]
+    if i in (15,16):
+        inp,tx={15:(0x7cc4,931),16:(0x7cc0,936)}[i]
+    else:
+        _,_,inp,_,_,tx,_=PROFILES[i]
     c,_,_=new(i)
     def put(k,v,size=1):
         c.mem_write(k,v.to_bytes(size,'little'))
@@ -45,12 +51,14 @@ TIMES=(0,3000,3001,7001,15001,59001,60001,90001,480001)
 # Exact threshold and timer boundary checks. The earlier families also
 # have an intermediate indication. The interval here is the level change.
 def audit():
-    for i,b in enumerate(builds):
+    for i in timers:
+        b=builds[i]
+        ref={15:0,16:2}.get(i,i)
         for v in variants.get(i,(None,[0]))[1]:
             threshold = [11000,10500,10500,11000,11200,16000 if v==3 else 12000,
-                         10500,10500,10500,11000,12000][i]
+                         10500,10500,10500,11000,12000][ref]
             delay=[60000 if v else 15000,3000,3000,480000 if v in (25,26) else 15000,
-                   3000,3000,60000,3000,3000,15000,3000][i]
+                   3000,3000,60000,3000,3000,15000,3000][ref]
             for level in (0,1,2):
                 for value in (threshold-1,threshold):
                     trace=observe(i,v,level,value,[0,delay,delay+1])

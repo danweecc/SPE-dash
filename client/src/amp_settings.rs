@@ -191,7 +191,7 @@ impl AmpSettings {
                 if ui.add_enabled(idle && self.confirm_cat && self.stale.is_none(), egui::Button::new("APPLY CAT")).clicked() {
                     let mut c = b.cat.clone();
                     c.inputs = cur;
-                    let req = json!({ "action": "applyCat", "cat": c, "allowUnlock": self.allow_unlock });
+                    let req = json!({ "action": "applyCat", "hardware": b.hardware, "cat": c, "allowUnlock": self.allow_unlock });
                     self.start(net, ui.ctx(), req);
                 }
                 if ui.add_enabled(idle, egui::Button::new("UNDO")).clicked() {
@@ -266,10 +266,10 @@ impl AmpSettings {
         match action {
             "readAll" => match serde_json::from_value::<Backup>(v.clone()) {
                 Ok(mut b) => {
-                    self.lib = Library::find(&b.model, &b.firmware);
+                    self.lib = Library::find(&b.model, &b.firmware).map(|l| l.with_hardware(b.hardware.as_ref()));
                     let with_cat = req.as_ref().is_none_or(|r| r["cat"] != false);
                     // A read of some scopes only: keep the other scope (and CAT) from the earlier read.
-                    if let Some(old) = self.backup.take().filter(|o| o.model == b.model && o.firmware == b.firmware) {
+                    if let Some(old) = self.backup.take().filter(|o| o.model == b.model && o.firmware == b.firmware && o.hardware == b.hardware) {
                         let read: Vec<String> = b.scopes.keys().cloned().collect();
                         for (sc, pages) in old.scopes {
                             if !read.contains(&sc) {
@@ -283,6 +283,7 @@ impl AmpSettings {
                         self.edits.retain(|(sc, _, _), _| !read.contains(sc));
                     } else {
                         self.edits.clear();
+                        self.cat_edit = None;
                     }
                     if with_cat {
                         self.cat_edit = None;
@@ -549,6 +550,19 @@ impl AmpSettings {
             return;
         };
         let two = b.model == "2K-FA";
+        if let Some(hw) = &b.hardware {
+            let identity = match (hw.series, &hw.hardware_code) {
+                (Some(n), _) => format!("Series {n}"),
+                (_, Some(code)) => format!("Hw {code}"),
+                _ => "Series unreported".into(),
+            };
+            ui.label(format!("{} · {} · {} · {} bands", b.model, hw.release, identity, hw.bands.len()));
+            if (b.model == "1.3K-FA" && hw.bands.contains(&4))
+                || matches!(b.firmware.as_str(), "13_08_20_A" | "29_07_19_A") {
+                ui.colored_label(Color32::from_rgb(230, 160, 40),
+                    "Power settings can overlap across inputs on this firmware. Record them separately before shutdown.");
+            }
+        }
         ui.separator();
         self.cat_ui(ui, net, idle);
         ui.separator();
@@ -675,7 +689,7 @@ impl AmpSettings {
             let label = format!("APPLY {} CHANGE{}", mine.len(), if mine.len() == 1 { "" } else { "S" });
             if ui.add_enabled(idle && !mine.is_empty() && self.stale.is_none(), egui::Button::new(label)).clicked() {
                 let changes: Vec<Value> = mine.iter().map(|((_, p, k), v)| json!([p, k, v])).collect();
-                self.start(net, &ctx, json!({ "action": "apply", "scope": scope, "changes": changes }));
+                self.start(net, &ctx, json!({ "action": "apply", "hardware": self.backup.as_ref().and_then(|b| b.hardware.as_ref()), "scope": scope, "changes": changes }));
             }
             if ui.add_enabled(idle && !self.edits.is_empty(), egui::Button::new("DISCARD CHANGES")).clicked() {
                 self.edits.clear();

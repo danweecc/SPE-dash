@@ -21,7 +21,7 @@ for i in range(2):
             a.press('>')
             count+=1
 print(count,'manual frames')
-for i in range(11):
+for i in range(len(p.builds)):
     if not p.available(i):continue
     a.pick.current(i+2)
     a.reset()

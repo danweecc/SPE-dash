@@ -106,7 +106,7 @@ def run(build):
         assert start().restore_cat(one)['changed'] == ['1']
         verify(one)
         change(saved)
-        if e.two:
+        if e.two and CONFIG in lib["pages"]:
             start().apply({(CONFIG, COMBINER): 'on'})
             reject(icom)
             start().restore_cat(icom, allow_unlock=True)
@@ -123,4 +123,4 @@ def run(build):
 
 if __name__ == '__main__':
     with ProcessPoolExecutor(5) as pool:
-        list(pool.map(run, list(map(int, sys.argv[1:])) or range(11)))
+        list(pool.map(run, list(map(int, sys.argv[1:])) or sorted(int(p.stem) for p in Path('lib').glob('*.json'))))

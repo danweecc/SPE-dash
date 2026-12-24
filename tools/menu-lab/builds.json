@@ -356,5 +356,657 @@
       14724
     ],
     "writer": 13496
+  },
+  {
+    "file": "14_10_15_A_15s.pk2",
+    "model": "1.3K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/Firmware%20updates/1.3K%20Firmware/Firmware%20for%20Series%201%20amps%20only/14_10_15_A_15s.pk2/14_10_15_A_15s.pk2.zip",
+    "sha256": "75d0d71cefc6c276f57a0122f183d7501d200def95370c9872dc5e1cd14ae33f",
+    "path": "firmware/1.3K-FA/14_10_15_A_15s.pk2",
+    "date": "2015-10-14",
+    "bytes": 135343,
+    "pages": 33,
+    "start": 74180,
+    "end": 78740,
+    "lcd": 19704,
+    "bank": 1033,
+    "output": 2136,
+    "writer": 13680,
+    "ram": {
+      "821": 8,
+      "822": 110,
+      "384": 248
+    },
+    "stubs": [
+      17680,
+      13680,
+      7960,
+      17600,
+      17828,
+      14564,
+      14908
+    ],
+    "loaders": [
+      31208,
+      31536,
+      34452
+    ],
+    "antenna": 34744
+  },
+  {
+    "file": "30_09_20_D.pk2",
+    "model": "1.3K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/Firmware%20updates/1.3K%20Firmware/Firmware%20for%20Series%201%20and%20Series%202%20amps/30_09_20_D/30_09_20_D.pk2",
+    "sha256": "4fbd42a17e29af5cf35b5195983523036e3ddc227f4f0bc62c1adeb3a25dc42e",
+    "path": "firmware/1.3K-FA/30_09_20_D.pk2",
+    "date": "2020-09-30",
+    "bytes": 159949,
+    "pages": 39,
+    "start": 90432,
+    "end": 97332,
+    "lcd": 20396,
+    "bank": 1134,
+    "output": 2256,
+    "writer": 14300,
+    "ram": {
+      "894": 8,
+      "895": 110,
+      "419": 23,
+      "388": 248,
+      "418": 11
+    },
+    "stubs": [
+      18372,
+      14300,
+      7960,
+      18292,
+      18520,
+      15184,
+      15528
+    ],
+    "loaders": [
+      34892,
+      35648,
+      39496
+    ],
+    "antenna": 40428,
+    "decision": [
+      41168,
+      14836
+    ],
+    "selectors": [
+      13,
+      23
+    ]
+  },
+  {
+    "file": "02_12_20_C.pk2",
+    "model": "1.3K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/Firmware%20updates/1.3K%20Firmware/Firmware%20for%20Series%201%20and%20Series%202%20amps/02_12_20_C/02_12_20_C.pk2",
+    "sha256": "5904dd070b1ead2928fd25fb3fc850dd007497e998314d05e9eb9c7b1820fd39",
+    "path": "firmware/1.3K-FA/02_12_20_C.pk2",
+    "date": "2020-12-02",
+    "bytes": 159949,
+    "pages": 39,
+    "start": 90632,
+    "end": 97532,
+    "lcd": 20356,
+    "bank": 1142,
+    "output": 2264,
+    "writer": 14260,
+    "ram": {
+      "898": 8,
+      "899": 110,
+      "419": 23,
+      "388": 248,
+      "418": 11
+    },
+    "stubs": [
+      18332,
+      14260,
+      7960,
+      18252,
+      18480,
+      15144,
+      15488
+    ],
+    "loaders": [
+      34852,
+      35608,
+      39456
+    ],
+    "antenna": 40388,
+    "decision": [
+      41128,
+      14796
+    ],
+    "selectors": [
+      13,
+      23
+    ]
+  },
+  {
+    "file": "09_03_21_A.pk2",
+    "model": "1.3K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/09_03_21_A.zip",
+    "sha256": "d9ecdf403cd8c210f35f721639e5bf85a3682cbaa4a5ede66eac7618bb6d6c0a",
+    "path": "firmware/1.3K-FA/09_03_21_A.pk2",
+    "date": "2021-03-09",
+    "bytes": 164050,
+    "pages": 40,
+    "start": 91800,
+    "end": 98808,
+    "lcd": 20316,
+    "bank": 1142,
+    "output": 2272,
+    "writer": 14220,
+    "ram": {
+      "899": 8,
+      "900": 110,
+      "419": 23,
+      "388": 248,
+      "418": 11
+    },
+    "stubs": [
+      18292,
+      14220,
+      7960,
+      18212,
+      18440,
+      15104,
+      15448
+    ],
+    "loaders": [
+      35072,
+      35828,
+      39676
+    ],
+    "antenna": 40804,
+    "decision": [
+      41544,
+      14756
+    ],
+    "reported": "09_03_21_B",
+    "selectors": [
+      13,
+      23
+    ]
+  },
+  {
+    "file": "09_11_21_C_V3.pk2",
+    "model": "1.3K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/09_11_21_C_V3.rar",
+    "sha256": "f23f4901facc17dec1d1e01094200a62ec573f71da324c6498441661a98c4b8e",
+    "path": "firmware/1.3K-FA/09_11_21_C_V3.pk2",
+    "date": "2021-11-09",
+    "bytes": 168151,
+    "pages": 41,
+    "start": 98252,
+    "end": 105452,
+    "lcd": 21712,
+    "bank": 1210,
+    "output": 2344,
+    "writer": 15620,
+    "ram": {
+      "936": 2,
+      "418": 11,
+      "937": 8,
+      "938": 110,
+      "1014": 255,
+      "388": 248,
+      "934": 1
+    },
+    "stubs": [
+      19700,
+      15620,
+      7960,
+      19620,
+      19848,
+      16504,
+      16848
+    ],
+    "loaders": [
+      36852,
+      37656,
+      41332
+    ],
+    "antenna": 42460,
+    "series_ram": 936,
+    "decision": [
+      43200,
+      16156
+    ],
+    "selectors": [
+      13,
+      23,
+      33
+    ]
+  },
+  {
+    "file": "21_09_22_A_V3.pk2",
+    "model": "1.3K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/21_09_22_A_V3.pk2",
+    "sha256": "ab45e01701b838e6b55f49e5936f30a2bf8ea1c79de97fa7fe8ced42c188ec7d",
+    "path": "firmware/1.3K-FA/21_09_22_A_V3.pk2",
+    "date": "2022-09-21",
+    "bytes": 172252,
+    "pages": 42,
+    "start": 98976,
+    "end": 106192,
+    "lcd": 21880,
+    "bank": 1214,
+    "output": 2348,
+    "writer": 15788,
+    "ram": {
+      "941": 2,
+      "418": 11,
+      "942": 8,
+      "943": 110,
+      "1022": 255,
+      "388": 248,
+      "939": 1
+    },
+    "stubs": [
+      19868,
+      15788,
+      7960,
+      19788,
+      20016,
+      16672,
+      17016
+    ],
+    "loaders": [
+      37000,
+      37804,
+      41472
+    ],
+    "antenna": 42600,
+    "series_ram": 941,
+    "decision": [
+      43480,
+      16324
+    ],
+    "selectors": [
+      41,
+      43,
+      45
+    ]
+  },
+  {
+    "file": "19_09_23_A_V3.pk2",
+    "model": "1.3K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/19_09_23_A_V3.pk2",
+    "sha256": "770352d7fe67dbbcda3085bf7d2f1fb54d4bf7435e57e61d62805e86eb2afa9e",
+    "path": "firmware/1.3K-FA/19_09_23_A_V3.pk2",
+    "date": "2023-09-19",
+    "bytes": 172252,
+    "pages": 42,
+    "start": 99568,
+    "end": 106896,
+    "lcd": 22032,
+    "bank": 1226,
+    "output": 2360,
+    "writer": 15940,
+    "ram": {
+      "953": 2,
+      "418": 11,
+      "954": 8,
+      "955": 110,
+      "1035": 255,
+      "388": 248,
+      "951": 1
+    },
+    "stubs": [
+      20020,
+      15940,
+      7960,
+      19940,
+      20168,
+      16824,
+      17168
+    ],
+    "loaders": [
+      37324,
+      38128,
+      41796
+    ],
+    "antenna": 42924,
+    "series_ram": 953,
+    "decision": [
+      43804,
+      16476
+    ],
+    "selectors": [
+      41,
+      43,
+      45
+    ]
+  },
+  {
+    "file": "26_07_24_A_V3.pk2",
+    "model": "1.3K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/26_07_24_A_V3.pk2",
+    "sha256": "f1e9388476d5a38e0ed91fd7fcf0e3c0895b645e61cea5c236f8310586c78a81",
+    "path": "firmware/1.3K-FA/26_07_24_A_V3.pk2",
+    "date": "2024-07-26",
+    "bytes": 172252,
+    "pages": 42,
+    "start": 99884,
+    "end": 107212,
+    "lcd": 22148,
+    "bank": 1230,
+    "output": 2364,
+    "writer": 16056,
+    "ram": {
+      "953": 2,
+      "418": 11,
+      "954": 8,
+      "955": 110,
+      "1039": 255,
+      "388": 248,
+      "951": 1
+    },
+    "stubs": [
+      20136,
+      16056,
+      7960,
+      20056,
+      20284,
+      16940,
+      17284
+    ],
+    "loaders": [
+      37460,
+      38264,
+      41932
+    ],
+    "antenna": 43060,
+    "series_ram": 953,
+    "decision": [
+      43940,
+      16592
+    ],
+    "selectors": [
+      41,
+      43,
+      45
+    ]
+  },
+  {
+    "file": "22_10_24_A_V3.pk2",
+    "model": "1.3K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/Firmware%20Expert%201.3K-FAv3%20june%202025.zip",
+    "sha256": "b0047332c6703b9453fde93e3a16a1bfb22922f781e05c70468a33889d378e01",
+    "path": "firmware/1.3K-FA/22_10_24_A_V3.pk2",
+    "date": "2024-10-22",
+    "bytes": 172252,
+    "pages": 42,
+    "start": 99884,
+    "end": 107212,
+    "lcd": 22148,
+    "bank": 1230,
+    "output": 2364,
+    "writer": 16056,
+    "ram": {
+      "953": 2,
+      "418": 11,
+      "954": 8,
+      "955": 110,
+      "1039": 255,
+      "388": 248,
+      "951": 1
+    },
+    "stubs": [
+      20136,
+      16056,
+      7960,
+      20056,
+      20284,
+      16940,
+      17284
+    ],
+    "loaders": [
+      37460,
+      38264,
+      41932
+    ],
+    "antenna": 43060,
+    "series_ram": 953,
+    "decision": [
+      43940,
+      16592
+    ],
+    "selectors": [
+      41,
+      43,
+      45
+    ]
+  },
+  {
+    "file": "29_07_19_A.pk3",
+    "model": "1.5K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/attachment/8824/0/29_07_19_A.pk3",
+    "sha256": "329261b2f1be7882838589b0a13ede6939203460d7002bcde0bb67f90bfc5c18",
+    "path": "firmware/1.5K-FA/29_07_19_A.pk3",
+    "date": "2019-07-29",
+    "bytes": 159949,
+    "pages": 39,
+    "start": 88684,
+    "end": 94932,
+    "lcd": 20280,
+    "bank": 1126,
+    "output": 2240,
+    "writer": 14184,
+    "ram": {
+      "892": 8,
+      "893": 110,
+      "419": 25,
+      "388": 248,
+      "418": 11
+    },
+    "stubs": [
+      18256,
+      14184,
+      7960,
+      18176,
+      18404,
+      15068,
+      15412
+    ],
+    "loaders": [
+      34552,
+      35180,
+      38964
+    ],
+    "antenna": 39896,
+    "decision": [
+      40636,
+      14720
+    ],
+    "selectors": [
+      15,
+      25
+    ]
+  },
+  {
+    "file": "01_07_21_A.pk3",
+    "model": "1.5K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/1.5K%20Firmware_01_07_21_A.zip",
+    "sha256": "f1e18c55a46baecc357e0dba3955f426ccc5f9caa38fc49f9a41a04695d1414b",
+    "path": "firmware/1.5K-FA/01_07_21_A.pk3",
+    "date": "2021-07-01",
+    "bytes": 164050,
+    "pages": 40,
+    "start": 91740,
+    "end": 98820,
+    "lcd": 20608,
+    "bank": 1150,
+    "output": 2280,
+    "writer": 14512,
+    "ram": {
+      "908": 8,
+      "909": 110,
+      "419": 25,
+      "388": 248,
+      "418": 11
+    },
+    "stubs": [
+      18584,
+      14512,
+      7960,
+      18504,
+      18732,
+      15396,
+      15740
+    ],
+    "loaders": [
+      35460,
+      36216,
+      39844
+    ],
+    "antenna": 40972,
+    "decision": [
+      41704,
+      196352
+    ],
+    "selectors": [
+      15,
+      25
+    ]
+  },
+  {
+    "file": "28_09_21_A_V3.pk3",
+    "model": "1.5K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/28_09_21_A_V3.pk3",
+    "sha256": "ad1241e4cfd47e668539b70277d9355dc7ff445f39f5936829296990f081b30e",
+    "path": "firmware/1.5K-FA/28_09_21_A_V3.pk3",
+    "date": "2021-09-28",
+    "bytes": 168151,
+    "pages": 41,
+    "start": 97488,
+    "end": 104732,
+    "lcd": 21180,
+    "bank": 1186,
+    "output": 2320,
+    "writer": 15076,
+    "ram": {
+      "925": 8,
+      "926": 110,
+      "419": 25,
+      "388": 248,
+      "418": 11,
+      "997": 255
+    },
+    "stubs": [
+      19156,
+      15076,
+      7960,
+      19076,
+      19304,
+      15960,
+      16304
+    ],
+    "loaders": [
+      36460,
+      37264,
+      40992
+    ],
+    "antenna": 42120,
+    "decision": [
+      42852,
+      15612
+    ],
+    "selectors": [
+      15,
+      25,
+      35
+    ]
+  },
+  {
+    "file": "18_10_21_B_V3.pk3",
+    "model": "1.5K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/18_10_21_B_V3.zip",
+    "sha256": "053e338863692b2213342b7ce2fc0b58abcf9d1b65b8361bdea714983a9092b9",
+    "path": "firmware/1.5K-FA/18_10_21_B_V3.pk3",
+    "date": "2021-10-18",
+    "bytes": 168151,
+    "pages": 41,
+    "start": 97504,
+    "end": 104704,
+    "lcd": 21360,
+    "bank": 1194,
+    "output": 2328,
+    "writer": 15256,
+    "ram": {
+      "928": 2,
+      "418": 11,
+      "929": 8,
+      "930": 110,
+      "1001": 255,
+      "388": 248,
+      "925": 1
+    },
+    "stubs": [
+      19336,
+      15256,
+      7960,
+      19256,
+      19484,
+      16140,
+      16484
+    ],
+    "loaders": [
+      36408,
+      37212,
+      40888
+    ],
+    "antenna": 42016,
+    "series_ram": 928,
+    "decision": [
+      42756,
+      15792
+    ],
+    "selectors": [
+      15,
+      25,
+      35
+    ]
+  },
+  {
+    "file": "17_05_11_A.pk1",
+    "model": "2K-FA",
+    "source": "https://speexpertamps.groups.io/g/main/files/SPE%202K-FA/Firmware_2K_FA_17_05_11_A.zip",
+    "sha256": "ad0bf68bb74e1105588b9aba76517e4171505acb86bab9e2ad1aad3cbbb11106",
+    "path": "firmware/2K-FA/17_05_11_A.pk1",
+    "date": "2011-05-17",
+    "bytes": 114838,
+    "pages": 28,
+    "start": 59444,
+    "end": 59356,
+    "lcd": 17508,
+    "output": 1976,
+    "writer": 12028,
+    "ram": {
+      "715": 8,
+      "716": 110,
+      "388": 248
+    },
+    "stubs": [
+      15492,
+      12028,
+      7572,
+      15412,
+      15640,
+      12636,
+      12980
+    ],
+    "loaders": [
+      55236,
+      26808,
+      28864
+    ],
+    "antenna": 43184,
+    "reader": 12288,
+    "fill": null
   }
 ]

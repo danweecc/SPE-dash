@@ -56,7 +56,7 @@ pub struct Library {
 macro_rules! libs {
     ($($n:literal),*) => { &[$(include_str!(concat!("../../menu-libs/", $n, ".json"))),*] };
 }
-const LIBS: &[&str] = libs!("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
+const LIBS: &[&str] = libs!("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24");
 
 impl Library {
     /// All built-in libraries.
@@ -79,8 +79,8 @@ impl Library {
         let words: Vec<&str> = rows.iter().flat_map(|r| r.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))).collect();
         let model_row = rows.iter().map(|r| r.trim()).find(|r| r.starts_with("EXPERT")).unwrap_or("");
         let shown_model = model_row.trim_start_matches("EXPERT").trim();
-        let mut hits: Vec<Library> = Self::all().into_iter().filter(|l| words.contains(&l.firmware.as_str())).collect();
-        if hits.len() > 1 {
+        let mut hits: Vec<Library> = Self::all().into_iter().filter(|l| words.contains(&l.firmware.as_str()) || (l.build == 9 && words.contains(&"31_07_18_C") && rows.iter().any(|r| r.contains("31_07_18_C/15s")))).collect();
+        if !hits.is_empty() {
             // "1.5K-FA Taurus" -> "1.5K-FA": the screen shows the base model.
             let base = |m: &str| m.split_whitespace().next().unwrap_or("").to_string();
             hits.retain(|l| base(&l.model) == base(shown_model));

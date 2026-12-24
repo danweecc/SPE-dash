@@ -73,7 +73,7 @@ def build(i):
  init=snapshot()
  for ch in ['c','s','is']:
   restore(init);explore(key(ch),ch)
- for path in ['ic','is','is'+('>' if i==9 else '>>')+'s','is'+('' if i==9 else '>')+'s','d','dd','ddd','dddd']:
+ for path in ['ic','is','is'+('>' if i in (9,11,24) else '>>')+'s','is'+('' if i in (9,11,24) else '>')+'s','d','dd','ddd','dddd']:
   restore(init)
   try:
    b=key(path)
@@ -82,7 +82,7 @@ def build(i):
  if 'bank' in a:
   restore(init);c.mem_write(a['bank'],bytes([1]))
   initB=snapshot()
-  for j in ([0,2,8,9] if i==9 else [1,3,9,10]):
+  for j in ([0,2,8,9] if i in (9,11,24) else [1,3,9,10]):
    restore(initB)
    path='s'+'>'*j+'s';explore(key(path),'B'+path)
  print(i,len(pages),sum(len(p['frames'])for p in pages.values()),list(errors)[:7],flush=True)

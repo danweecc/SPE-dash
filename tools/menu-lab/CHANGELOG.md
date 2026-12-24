@@ -2,6 +2,13 @@
 
 Menu Lab has its own version, independent of SPE-dash, the protocol revision and the amplifier firmware date. The panel title, VERSION file and command-line version identify the installed code.
 
+## 1.3.0 (2026-12-24)
+
+- Add 14 historical CAT and SET profiles, including the 2011 2K and 2015 1.3K. The original 11 retain ATU replay. The original 1K remains a behavioral simulator.
+- Add identity migration and LCD identification tests, a November B/C comparison and September 2022 transition tests. Document additional power overlaps.
+- Expand stored evidence to 678 EEPROM procedures and 834 DISPLAY cases. The interactive HTML viewer and atlas retain their historical samples.
+- Keep private images outside public kits. Use a separate virtual EEPROM file per build and simulated series.
+
 ## 1.2.0 (2026-12-24)
 
 - Add a simulated series choice on supported V3 and June 2K profiles, hardware notes and firmware comparisons in FIRMWARE.md.

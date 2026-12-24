@@ -6,13 +6,13 @@ The prototype drives SPE Menu Lab through key events and LCD frames. There is no
 
 ## Firmware and backup scope
 
-Use Menu Lab 1.2.0 for the [firmware and series audit](../menu-lab/FIRMWARE.md). The Python adapter accepts `LabDevice(build, path, series=1)` on supported builds. Use an independent EEPROM file for each simulated series. CAT, SET and combined snapshots record the firmware hash, series when known and band count. Restore refuses a mismatched profile before sending keys. Older snapshots lack that extra check.
+Use Menu Lab 1.3.0 for the [firmware and series audit](../menu-lab/FIRMWARE.md). The Python adapter accepts `LabDevice(build, path, series=1)` on supported builds. Use an independent EEPROM file for each simulated series. CAT, SET and combined snapshots record the firmware hash, series when known and band count. Restore refuses a mismatched profile before sending keys. Older snapshots lack that extra check.
 
 CAT/SET snapshots exclude power tables and ATU memories. The Python lab adapter enables a guard on virtual EEPROM 0x8200–0x8247. A key that changes these unrelated settings is rolled back and raises an error. Earlier keys may already have saved data. Keep the original file. Raw Menu Lab deliberately leaves these side effects observable. This guard uses emulator visibility and does not run on a physical amplifier. Run `python test_profiles.py` to exercise it.
 
 ## Setup and tests
 
-Run from `tools/menu-settings` in this branch. Set the environment variable to the directory containing the extracted emulator's `emulator.py`. The tests require all 11 firmware profiles unless you specify build IDs. Run with assertions enabled.
+Run from `tools/menu-settings` in this branch. Set the environment variable to the directory containing the extracted emulator's `emulator.py`. The tests require all 25 firmware profiles for CAT and scope tests. The 66 recorded trials use the original 11 profiles unless you specify build IDs. Run with assertions enabled.
 
 ~~~powershell
 $env:SPE_LAB = 'D:\path\to\SPE-menu-lab'

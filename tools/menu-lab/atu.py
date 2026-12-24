@@ -98,6 +98,8 @@ class Lab:
     def __init__(self,nv):
         self.nv = nv
         self.i = i = nv.i
+        if i >= len(PROFILES):
+            raise ValueError("ATU replay is available for builds 0–10 only")
         self.a = a = builds[i]
         self.two = 'bank' not in a
         self.scopes = ('Input 1','Input 2') if self.two else ('Bank A','Bank B')

@@ -14,7 +14,7 @@ pub const MODES: [&str; 3] = ["REMOTE ANTENNA SWITCH", "SO2R MATRIX ANTENNA SWIT
 pub fn phase(page: &str) -> u8 {
     if page == CONFIG {
         0
-    } else if page.starts_with("TUNABLE") {
+    } else if page.starts_with("TUNABLE") || page.starts_with("TUNEABLE") {
         2
     } else if page.starts_with("RX-") {
         3
@@ -103,7 +103,13 @@ pub fn validate(lib: &Library, pages: &Pages, complete: bool) -> Result<()> {
                 allowed.insert(format!("SET ANTENNA {port} AS TUNABLE TYPE"), ["Yes", "No"].iter().map(|s| s.to_string()).collect());
             }
         }
-        let hidden = phase(page) == 3 && !enabled.is_empty() && !two;
+        let expanded_rx = matches!(lib.build, 12..=14 | 20) && phase(page)==3 && !enabled.is_empty();
+        if expanded_rx {
+            for port in 5..=6 {
+                allowed.insert(format!("SET ANTENNA {port} AS RX-ONLY"), ["Yes", "No"].iter().map(|s|s.to_string()).collect());
+            }
+        }
+        let hidden = phase(page) == 3 && !enabled.is_empty() && !two && !expanded_rx;
         if complete {
             if hidden && values.is_some() {
                 return conflict("RX ANT must be hidden");
@@ -130,7 +136,7 @@ pub fn validate(lib: &Library, pages: &Pages, complete: bool) -> Result<()> {
             }
         }
         if phase(page) == 3 {
-            if !enabled.is_empty() && !two {
+            if hidden {
                 return conflict(format!("RX ANT is hidden by {}", enabled[0]));
             }
             if values.values().filter(|v| *v == "Yes" || *v == "RX Only").count() > 1 {
@@ -196,10 +202,10 @@ pub fn proposed(lib: &Library, current: &Pages, changes: &Changes) -> Result<()>
         let names: Vec<String> = pages.keys().cloned().collect();
         for pg in names {
             let touched = changes.keys().any(|c| c.0 == pg);
-            if phase(&pg) == 3 && enabled && !touched {
+            if phase(&pg) == 3 && enabled && !matches!(lib.build, 12..=14 | 20) && !touched {
                 pages.insert(pg.clone(), Some(Values::new()));
             }
-            if phase(&pg) == 2 && !enabled {
+            if matches!(phase(&pg), 2 | 3) && !enabled {
                 if let Some(Some(vals)) = pages.get_mut(&pg) {
                     vals.retain(|k, _| {
                         !((k.starts_with("SET ANTENNA 5 ") || k.starts_with("SET ANTENNA 6 ")) && changed(&pg, k).is_none())
