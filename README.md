@@ -244,6 +244,8 @@ and open `http://localhost:8099`. More in the manual's
 
 ## Hardware-aware backup and restore
 
+[Identify the model, firmware and hardware layout over USB or COM](docs/serial-identification.md)
+
 The desktop app's **Amp settings** panel can back up SET settings and CAT settings
 for both inputs on supported 1.3K-FA, 1.5K-FA, 1.5K-FA Taurus and 2K-FA builds.
 Use a client and server built from this source revision or later.
