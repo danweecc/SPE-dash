@@ -84,6 +84,34 @@ pub fn in_menu(code: u8, ctx: u8) -> bool {
     ctx != stored && matches!(ctx, 0x03 | 0x05..=0x0e | 0x1d)
 }
 
+/// DISPLAY_CTX: home screen in STANDBY, and the CAT report (the same in both revisions).
+pub const CTX_HOME: u8 = 0x00;
+pub const CTX_CAT: u8 = 0x03;
+
+/// Display contexts that say nothing about where the amp is: 0x04 (debugging, "must be ignored")
+/// and 0x1F ("WAIT" while it switches).
+pub fn in_between(ctx: u8) -> bool {
+    matches!(ctx, 0x04 | 0x1f)
+}
+
+/// Firmware release from the 30 data bytes of a STATUS packet, "07_07_07_M" (day, month, year,
+/// letter): SETUP_6-9, only while the CAT report shows. Other screens reuse those bytes.
+pub fn release(d: &[u8]) -> Option<String> {
+    if d.len() != 30 || d[2] != CTX_CAT {
+        return None;
+    }
+    let (date, letter) = (&d[9..12], d[12]);
+    if !letter.is_ascii_uppercase() || date.iter().any(|b| b >> 4 > 9 || b & 0x0f > 9) {
+        return None;
+    }
+    Some(format!("{:02x}_{:02x}_{:02x}_{}", date[0], date[1], date[2], letter as char))
+}
+
+/// The series as far as STATUS tells: Rev 2.0 covers the second and the third.
+pub fn series(code: u8) -> &'static str {
+    if is_rev2(code) { "Second or Third Series" } else { "First Series" }
+}
+
 /// Warning screens (DISPLAY_CTX 0x0F-0x1C) as the newer models' warning letters where one
 /// fits, so the dashboards' banners and SWR alert treat them alike.
 fn warning(ctx: u8) -> Option<(&'static str, &'static str)> {
@@ -238,6 +266,19 @@ pub mod tests {
         assert_eq!(st(0x82, 0x11).warning, "V");
         // An unknown STATUS_CODE is still refused.
         assert!(parse_status(&rev2(status_packet(0, 0, 0, 0, 0, 0, 30, 0, 0, 0, 0), 0xb0)[4..34]).is_none());
+    }
+
+    #[test]
+    fn firmware_release() {
+        let mut p = status_packet(0x10, CTX_CAT, 4, 0, 0, 0, 30, 0, 0, 0, 0);
+        p[13..17].copy_from_slice(&[0x05, 0x06, 0x07, b'C']); // SPE's own example: 5th June 2007
+        assert_eq!(release(&p[4..34]).as_deref(), Some("05_06_07_C"));
+        for (at, bad) in [(6, 0x00), (6, 0x07), (13, 0x0a), (14, 0xb0), (16, 0), (16, b'c')] {
+            let mut q = p.clone();
+            q[at] = bad;
+            assert_eq!(release(&q[4..34]), None, "byte {at} = {bad:#04x}");
+        }
+        assert_eq!((series(0x80), series(0xa0)), ("First Series", "Second or Third Series"));
     }
 
     #[test]

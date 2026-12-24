@@ -917,6 +917,12 @@ antennas, the temperature limits, the current input, bank, band and antenna, the
 speed, the protocol, the link counters, and the server and app versions. The firmware is filled in
 after the first settings read. **READ FIRMWARE** reads it on demand (amp in STANDBY).
 
+On a **1K-FA**, READ FIRMWARE opens the amp's CAT report, takes the version from there and returns
+to the home screen, in about 3 seconds. The series shows as *First Series* or *Second or Third
+Series*, because the amp doesn't tell the last two apart. If the dashboard says the report may
+still be open, press CAT on the amp to close it. This follows SPE's protocol guides and is tested
+in simulation only, not yet on a real 1K-FA.
+
 | Web page | Native app |
 | --- | --- |
 | ![MENU → INFO on the web page](images/web-info.png) | ![MENU → INFO in the app](images/native-info.png) |
@@ -1043,7 +1049,7 @@ scripts and service files).
 | `POST /api/port/release`, `POST /api/port/connect` | close the port and leave it closed for another program, or open it again (saved; no body needed). The status message carries `portReleased`, and `connecting` while waiting for the amp's first answer |
 | `POST /api/temp-unit` with `{"unit":"auto"}` | temperature unit setting: `auto`, `C` or `F` (saved). The status message carries `tempUnit` (`"C"`, `"F"`, or `null` before a reading) and `tempUnitSetting` |
 | (status message) `alarmEvent` | the latest amp alarm or trip, or `null`: `{at, kind, code, text, warnings, screen}` (see [amp-protocol.md](amp-protocol.md#warnings-alarms-and-trips)) |
-| (status message) `ampInfo`, `baud`, `protocol` | firmware, model, series and IP address from SYSTEM INFO (`null` until read), the serial speed and the protocol in use |
-| `POST /api/settings` with `{"action": …}` | amp settings jobs ([section 12](#12-amp-settings-set-and-cat)): `identify` (firmware; `refresh: true` reads it again), `readAll` (`only`: `"active"` or a bank/input, `cat: false` skips CAT, `choices: true` adds the lists of values), `apply` (`scope`, `changes`: `[[page, setting, value], …]`), `applyCat` (`cat`), `restoreAll` (`backup`). Refused (`kind: "refused"`) while offline, in OPERATE, transmitting, or on a 1K-FA. Progress goes out on `/ws` as `settingsProgress` |
+| (status message) `ampInfo`, `baud`, `protocol` | firmware, model, series and IP address from SYSTEM INFO, or firmware and series from the CAT report on a 1K-FA (`null` until read), the serial speed and the protocol in use |
+| `POST /api/settings` with `{"action": …}` | amp settings jobs ([section 12](#12-amp-settings-set-and-cat)): `identify` (firmware; `refresh: true` reads it again), `readAll` (`only`: `"active"` or a bank/input, `cat: false` skips CAT, `choices: true` adds the lists of values), `apply` (`scope`, `changes`: `[[page, setting, value], …]`), `applyCat` (`cat`), `restoreAll` (`backup`). Refused (`kind: "refused"`) while offline, in OPERATE, transmitting, or on a 1K-FA (except `identify`, whose reply can carry a `note` for the user). Progress goes out on `/ws` as `settingsProgress` |
 | `POST /api/cmd/<name>` | press a key: `operate tune input band_down band_up antenna power l_minus l_plus c_minus c_plus display cat left right set backlight_on backlight_off switch_off power_on` |
 | WebSocket `/ws` | pushes `{"type":"status", …}` on every change; send `{"cmd":"<name>"}` to press a key |

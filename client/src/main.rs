@@ -748,7 +748,7 @@ impl App {
             let mut sh = self.net.shared.lock().unwrap();
             if sh.settings_reply.as_ref().is_some_and(|(a, _)| a == "identify") {
                 let (_, v) = sh.settings_reply.take().unwrap();
-                self.info_note = if v["ok"] == true { String::new() } else { format!("Not read: {}", v["error"].as_str().unwrap_or("failed")) };
+                self.info_note = if v["ok"] == true { v["note"].as_str().unwrap_or_default().to_string() } else { format!("Not read: {}", v["error"].as_str().unwrap_or("failed")) };
             }
             (sh.msg.clone().unwrap_or_default(), sh.settings_busy.clone())
         };
@@ -810,7 +810,7 @@ impl App {
             }
         });
         let one_k = m["protocol"].as_str().is_some_and(|x| x.starts_with("1K"));
-        let ok = live && st["operate"] != true && !one_k && busy.is_none();
+        let ok = live && st["operate"] != true && busy.is_none();
         let label = if busy.as_deref() == Some("identify") {
             "READING…"
         } else if ai.is_null() {
@@ -823,7 +823,11 @@ impl App {
             self.net.settings(serde_json::json!({ "action": "identify", "refresh": !ai.is_null() }), ui.ctx());
         }
         ui.label(
-            RichText::new(if self.info_note.is_empty() { "Reads SYSTEM INFO on the amp (CAT key). The amp must be in STANDBY." } else { &self.info_note })
+            RichText::new(match self.info_note.as_str() {
+                "" if one_k => "Opens the CAT report on the amp (CAT key). The amp must be in STANDBY.",
+                "" => "Reads SYSTEM INFO on the amp (CAT key). The amp must be in STANDBY.",
+                note => note,
+            })
                 .size(fs - 1.0)
                 .color(if self.info_note.is_empty() { p.dim } else { p.red_ink }),
         );
