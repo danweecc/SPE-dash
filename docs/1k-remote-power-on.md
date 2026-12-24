@@ -50,19 +50,43 @@ The executable calls the Windows serial control function, sleeps for 200 ms, cle
 
 The 500 ms response timeout precedes the 6-second DTR interval. An answering amplifier does not need the startup delay. SPE gives **3 to 4.5 seconds** as the typical hardware startup time. The **6 seconds** is the program's default allowance, not a measured minimum.
 
-Static analysis found three settings in Expert Console 2.
+## Shutdown when exit/disconnect
+
+In Expert Console 2, **Expert → Shutdown when exit/disconnect** controls how the **ON** button manages DTR. **A confirmed application exit always clears DTR**, regardless of the check mark. Whether that creates a high-to-low transition depends on what happened earlier in the session.
+
+| Event | Checked (default) | Unchecked |
+|---|---|---|
+| ON receives no STATUS within the response timeout | Assert DTR and keep it high after the startup delay | Assert DTR and release it at the end of the startup delay |
+| ON receives STATUS from an already running amplifier | Assert DTR without waiting for startup | Leave DTR in its current state |
+| User changes the checkbox | Save the preference and display `Auto shutdown: ON` | Save the preference and display `Auto shutdown: OFF` |
+| User confirms application exit | Clear DTR and close the port without sending OFF | Same |
+| User confirms the OFF button | Clear DTR, send the OFF frame and wait 2 seconds | Same |
+
+**Choose the preference before pressing ON.** The checkbox handler updates the registry and status bar without changing DTR. For example, start with the option checked, wait for startup to finish, then uncheck it. The status bar now says `Auto shutdown: OFF`, but DTR can still be high. Exiting can still cause a shutdown. Conversely, checking the box after DTR has been released does not immediately assert it.
+
+If someone started the amplifier locally, pressing ON in Expert Console 2 with the option checked can give the PC power control over that already running amplifier. Merely receiving STATUS does not trigger this action. SPE describes the front-panel OFF key as ineffective while the PC holds power control.
+
+### Exit, disconnect and explicit OFF
+
+On a confirmed exit, the program clears DTR, stops and waits for the receive thread, then closes the serial port. The separate OFF button also sends `55 55 55 02 10 18 28` after clearing DTR.
+
+Changing COM ports closes the old handle without sending the OFF frame. An unexpected cable pull or network failure may bypass the exit handler entirely. The resulting DTR level depends on the driver, adapter and any serial bridge. Do not rely on a lost connection to shut down the amplifier.
+
+### Saved preferences
+
+Expert Console 2 reads these per-user Windows registry values under `HKEY_CURRENT_USER\Software\SPE\Expert_Console`.
 
 | Setting | Observed use |
 |---|---|
 | `DefaultResponseDelay` | Defaults to 500 ms for the initial response |
 | `DefaultStartupDelay` | Defaults to 6,000 ms. The program rounds the loaded value down to a multiple of 100 ms. |
-| `DefaultShutdown` | Controls the **Expert → Shutdown when exit/disconnect** preference |
-
-With the shutdown preference **enabled**, Expert Console 2 keeps DTR asserted while connected and releases it at shutdown. With it **disabled**, the program clears DTR at the end of the startup delay.
+| `DefaultShutdown` | Defaults to `1` (checked) if the saved value is unavailable. Clicking the option saves the new value immediately. |
 
 **Important uncertainty for unattended operation.** The Rev 2.0 guide describes deasserting DTR as a shutdown request when the PC controls power. It gives at least about 500 ms of low time and roughly one second for shutdown. The executable also has a path that releases DTR after startup. Code inspection establishes what the computer requests. It does not establish whether every physical revision stays on after that release. Verify that behavior on the target unit before relying on unattended restart or shutdown.
 
 ## How SPE-dash differs from Expert Console
+
+The SPE-dash server owns the serial port. Closing a dashboard tab or disconnecting a client leaves the server's serial session open. The Expert Console 2 checkbox and registry settings apply only to that Windows program.
 
 The [SPE-dash power-control implementation](https://github.com/danweecc/SPE-dash/blob/2783629e6e62f45b60304a7578d58cfea364da20/core/src/amp.rs) uses the DTR timings above and releases DTR in both cases. It checks for a valid STATUS through its normal polling loop. It does not reproduce the Windows application's console-update session.
 
@@ -92,5 +116,21 @@ The timing analysis used the [official SPE download page](https://www.spetlc.com
 |---|---|
 | [Expert Console, Series I](https://www.spetlc.com/images/download/1K-FA/Expert_Console.zip) | `0e76ae386924cd1fe55d76a2a47a448f8768fb0a2012f1f49f76802335a7a670` |
 | [Expert Console 2, Series II/III](https://www.spetlc.com/images/download/1K-FA/Expert_Console2.zip) | `018051aa0c071119112cc1f1d3a8ed6f55693310dd6884548af7b932fa7e6ca8` |
+
+### Expert Console 2 code references
+
+These virtual addresses refer to the Expert Console 2 executable identified above. The checkbox state is tested in the ON callbacks, while the confirmed exit path calls the DTR release routine directly.
+
+| Virtual address | Observed function |
+|---|---|
+| `0x00408BEC` | Toggle the checkbox and call the preference writer |
+| `0x00401E64`, `0x00401F18` | Save and load the shutdown preference, respectively |
+| `0x00401FF0`, `0x00402098` | Read the startup and response delays, respectively |
+| `0x00404394`, `0x0040435C` | Handle ON and send RCU_ON, respectively |
+| `0x00408D5C` | Check for a response and decide whether to assert DTR |
+| `0x00408E28` | After the startup delay, conditionally clear DTR and retry RCU_ON |
+| `0x004029FC`, `0x00404230` | Handle application exit and the explicit OFF button, respectively |
+| `0x0040A1F4`, `0x0040A214` | Assert and clear DTR through Windows `EscapeCommFunction` |
+| `0x0040A11C` | Close the serial port handle |
 
 For implementation details, see the [SPE-dash serial protocol](amp-protocol.md#power-on-control-lines-no-command) and [serial identification guide](serial-identification.md).
