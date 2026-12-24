@@ -440,9 +440,12 @@ The two Windows programs use different startup sequences.
   RCU_ON (`80`). Holding DTR beyond 500 ms can prevent front-panel shutdown on Series I.
 - **Expert Console 2** sends RCU_ON first. If STATUS is absent after the default
   500 ms response timeout, it asserts DTR for a default 6 s before retrying RCU_ON.
-  SPE gives 3–4.5 s as the typical hardware startup time. With **Shutdown when
-  exit/disconnect** enabled, the program keeps DTR asserted until disconnect.
-  Otherwise it releases DTR at the end of the delay.
+  SPE gives 3–4.5 s as the typical hardware startup time. The
+  [Shutdown when exit/disconnect option](1k-remote-power-on.md#shutdown-when-exitdisconnect)
+  defaults to checked and keeps DTR high after startup. Unchecked, it releases DTR
+  after the delay. If the amplifier already answers ON, the checked option asserts
+  DTR and the unchecked option leaves it unchanged. Toggling the option alone
+  does not change DTR. A confirmed exit always clears DTR without sending OFF.
 
 For Series II/III, SPE's Rev 2.0 guide makes DTR the power switch: raising it turns the amp on,
 and about 500 ms without it turns the amp off. SPE-dash therefore keeps DTR asserted, as
