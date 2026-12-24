@@ -1,8 +1,14 @@
 # Offline CAT and SET backup and restore
 
-The prototype drives SPE Menu Lab through key events and LCD frames. There is no serial connection. Use [Menu Lab 1.0.1](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.0.1) with the matching firmware files. Earlier versions did not reload the two antenna tables correctly.
+The prototype drives SPE Menu Lab through key events and LCD frames. There is no serial connection. Use [the matching Menu Lab](../menu-lab/README.md) with the matching firmware files. Earlier versions did not reload the two antenna tables correctly.
 
 **Multi-bank backup can write virtual EEPROM.** Selecting a bank uses SAVE. On the 2K-FA, COMBINER can prevent access to INPUT 2. By default the engine raises `Unavailable` in that situation. Explicit `allow_unlock=True` permits temporarily switching COMBINER off. Keep a copy of the virtual image before experimenting. Failed operations may have already saved some pages.
+
+## Firmware and backup scope
+
+Use Menu Lab 1.2.0 for the [firmware and series audit](../menu-lab/FIRMWARE.md). The Python adapter accepts `LabDevice(build, path, series=1)` on supported builds. Use an independent EEPROM file for each simulated series. CAT, SET and combined snapshots record the firmware hash, series when known and band count. Restore refuses a mismatched profile before sending keys. Older snapshots lack that extra check.
+
+CAT/SET snapshots exclude power tables and ATU memories. The Python lab adapter enables a guard on virtual EEPROM 0x8200–0x8247. A key that changes these unrelated settings is rolled back and raises an error. Earlier keys may already have saved data. Keep the original file. Raw Menu Lab deliberately leaves these side effects observable. This guard uses emulator visibility and does not run on a physical amplifier. Run `python test_profiles.py` to exercise it.
 
 ## Setup and tests
 

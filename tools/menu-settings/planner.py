@@ -54,6 +54,10 @@ def validate(lib, pages, *, complete=False):
         if phase(page) == 2:
             for port in range(5, ports + 1):
                 allowed[f'SET ANTENNA {port} AS TUNABLE TYPE'] = {'Yes', 'No'}
+        if phase(page) == 4 and not two and lib.get('power_slots') == 12:
+            # First-series 1.3K exposes a fourth row in the rightmost column.
+            for ordinal in ('1st', '2nd'):
+                allowed[f'SET {ordinal} ANTENNA ON 4m BAND'] = set()
         hidden = phase(page) == 3 and enabled and not two
         if complete:
             if hidden and values is not None:

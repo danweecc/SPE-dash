@@ -1,5 +1,6 @@
 """Offline SPE menu emulator with optional virtual EEPROM."""
 from eeprom import EEPROM
+from hardware import apply_series, compatibility
 import argparse, hashlib, json, zipfile
 from pathlib import Path
 from unicorn import Uc,UC_ARCH_MIPS,UC_MODE_MIPS32,UC_HOOK_CODE
@@ -20,7 +21,7 @@ def available(i):
  except (OSError,KeyError,zipfile.BadZipFile):return False
 events={'s':17,'>':16,'<':15,'d':12,'c':14,'i':1,'l':5,'L':6,'t':9,'C':8,'k':7}
 events.update({'-':2,'+':3,'a':4,'x':10,'o':13})
-def new(i,archive=None,bank_b=False,eeprom=None):
+def new(i,archive=None,bank_b=False,eeprom=None,*,series=None):
  a=builds[i]
  b=firmware(a,archive)
  if hashlib.sha256(b).hexdigest()!=a['sha256']:raise ValueError('Unrecognized image')
@@ -33,6 +34,7 @@ def new(i,archive=None,bank_b=False,eeprom=None):
  cpu.mem_map(0,65536);cpu.mem_map(0x1f800000,0x100000)
  cpu.reg_write(UC_MIPS_REG_GP,0xa0008170)
  for addr,value in a['ram'].items():cpu.mem_write(int(addr),bytes([value]))
+ if series is not None:apply_series(cpu,i,series)
  if bank_b:
   if 'bank' not in a:raise ValueError('No bank selector')
   cpu.mem_write(a['bank'],bytes([1]))
@@ -81,6 +83,7 @@ if __name__=='__main__':
  ap.add_argument('--archive',type=Path)
  ap.add_argument('--build',type=int,choices=range(len(builds)),default=7)
  ap.add_argument('--bank-b',action='store_true')
+ ap.add_argument('--series',type=int,choices=[1,2,3],help='Synthetic hardware series for supported V3 or June 2K profiles')
  ap.add_argument('--list',action='store_true')
  ap.add_argument('--eeprom',type=Path,help='Open or create a build-specific virtual image')
  ap.add_argument('--report',type=Path,help='New JSON audit file (enables virtual EEPROM)')
@@ -94,8 +97,9 @@ if __name__=='__main__':
  print(builds[args.build]['file'],'OFFLINE   s SET, < > arrows, c CAT, d DISPLAY, i INPUT, l L inductance -/+, k C capacitance -/+, t TUNE, - + BAND, a ANT, o OPERATE, x OFF (saves), r reset, q quit')
  nv=EEPROM(args.build,builds[args.build],args.eeprom) if args.eeprom or args.report else None
  if args.report and args.report.exists():raise FileExistsError(args.report)
- def reboot():return new(args.build,args.archive,args.bank_b,nv)
+ def reboot():return new(args.build,args.archive,args.bank_b,nv,series=args.series)
  cpu,press,w=reboot()
+ print(compatibility(args.build,cpu))
  if nv:
   import atexit
   if args.report:atexit.register(nv.export,args.report)

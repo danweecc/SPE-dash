@@ -176,6 +176,7 @@ class Cat:
         self.select(active)
         snap = {
             'model': self.e.lib['model'],
+            'firmware_profile': self.e._profile(),
             'firmware': self.e.lib['firmware'],
             'active_input': active,
             'inputs': inputs,
@@ -185,6 +186,7 @@ class Cat:
 
     def preflight(self, snap):
         validate_cat(self.e.lib, self.profile, snap)
+        self.e._check_profile(snap)
         # The lab's uninitialized 00h cannot be dialled back from a real address.
         zeros = [side for side, x in snap['inputs'].items() if x.get('civ') == '00h']
         if zeros:
@@ -286,7 +288,10 @@ class Cat:
                 if self.read()['inputs'][side] != snap['inputs'][side]:
                     raise Abort('CAT readback failed on INPUT ' + side)
             self.select(snap['active_input'])
-            if self.read() != snap:
+            checked = self.read()
+            if 'firmware_profile' not in snap:
+                checked.pop('firmware_profile', None)
+            if checked != snap:
                 raise Abort('CAT verification failed after restore')
         finally:
             if unlock:

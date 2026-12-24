@@ -61,6 +61,9 @@ class Engine:
     def __init__(self, dev, lib, log=print):
         self.dev, self.lib, self.log = dev, lib, log
         self.two = lib['model'] == '2K-FA'
+        profile = self._profile()
+        if profile:
+            self.lib = dict(lib, power_slots=profile['slots'])
         self.scope = None
         self.kinds = {}  # (page, key) -> kind, from the library
         for st in lib['main']['stops']:
@@ -68,6 +71,16 @@ class Engine:
         for name, p in lib['pages'].items():
             for st in p['stops']:
                 self.kinds[(name, stop_key(st['help'], st['label']))] = st
+
+    def _profile(self):
+        info = getattr(self.dev, 'firmware_profile', lambda: None)()
+        if info:
+            return {k: info[k] for k in ('sha256', 'series', 'slots')}
+
+    def _check_profile(self, snap):
+        saved = snap.get('firmware_profile')
+        if saved is not None and saved != self._profile():
+            raise Conflict('different firmware hash, series or band layout')
 
     # ---------- primitives ----------
     def scr(self):
@@ -175,6 +188,9 @@ class Engine:
         return p
 
     def kind(self, page, key, label):
+        if (self.lib.get('power_slots') == 12 and phase(page) == 4
+                and key in ('SET 1st ANTENNA ON 4m BAND','SET 2nd ANTENNA ON 4m BAND')):
+            return 'cycle'
         st = self.kinds.get((page, key))
         if st:
             return st['kind']
@@ -211,7 +227,8 @@ class Engine:
             raise Conflict(f'{page}: ' + '; '.join(bad))
 
     def read(self):
-        snap = {'model': self.lib['model'], 'firmware': self.lib['firmware'], 'pages': {}}
+        snap = {'model': self.lib['model'], 'firmware': self.lib['firmware'], 'pages': {},
+                'firmware_profile': self._profile()}
         self.go_home()
         self.key(CAT)
         snap['cat_report'] = [x.rstrip() for x in rows(self.scr())[:6]]
@@ -383,6 +400,7 @@ class Engine:
         with a conflict instead of saving again."""
         if any(snap.get(k, self.lib[k]) != self.lib[k] for k in ('model', 'firmware')):
             raise Conflict('firmware mismatch')
+        self._check_profile(snap)
         validate(self.lib, snap['pages'], complete=True)
         if self.two and snap.get('scope') == '2' and snap['pages'][CONFIG][COMBINER] == 'on':
             raise Conflict('incompatible INPUT 2 and COMBINER')
@@ -531,6 +549,7 @@ class Engine:
             'active': active,
             'cat': self.read_cat(),
             'scopes': {},
+            'firmware_profile': self._profile(),
         }
         if locked:
             self._apply({(CONFIG, COMBINER): 'off'})
@@ -570,6 +589,7 @@ class Engine:
         """Restore in phases across scopes. Defer the 2K lock until both grids verify."""
         if any(snap.get(k) != self.lib[k] for k in ('model', 'firmware')):
             raise Conflict('wrong model or firmware')
+        self._check_profile(snap)
         goals = copy.deepcopy(snap['scopes'])
         if set(goals) != set(self.scopes) or snap['active'] not in self.scopes:
             raise Conflict('invalid scopes')
@@ -649,6 +669,9 @@ class Engine:
         self.select_scope(snap['active'])
         if cat:
             Cat(self).select(cat['active_input'])
-            if self.read_cat() != cat:
+            checked_cat = self.read_cat()
+            if 'firmware_profile' not in cat:
+                checked_cat.pop('firmware_profile', None)
+            if checked_cat != cat:
                 raise Abort('final CAT mismatch')
         return {'verified': list(self.scopes), 'verified_before_lock': ['2'] if lock else []}

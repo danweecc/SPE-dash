@@ -52,6 +52,9 @@ class Panel:
         self.page.bind('<<ComboboxSelected>>',lambda e:self.show_page())
         self.main=main
         self.images={}
+        self.series=ttk.Combobox(main,state='readonly')
+        self.series.bind('<<ComboboxSelected>>',self.reset)
+        self.series_build=None
         self.models={}
         self.tools=[]
         for j,(name,fn) in enumerate([('New EEPROM',self.create),('Open EEPROM',self.open),('Temporary',self.temporary),('Mark before',self.mark),('Compare',self.compare),('Export audit',self.audit)]):
@@ -89,6 +92,18 @@ class Panel:
             messagebox.showinfo('Firmware required',f"Place a matching copy of {builds[i]['file']} in {base/'firmware'} and retry. Check SPE-firmware-index.csv for the SHA-256.")
             return
         self.active=self.pick.current()
+        from hardware import SERIES
+        self.series.grid_remove()
+        choices=(1,2,3) if i in SERIES else (2,3) if i==5 else ()
+        if i!=self.series_build:
+            self.series.configure(values=['Default hardware fixture']+
+                                  [f'Simulated series {n}' for n in choices])
+            self.series.current(0)
+            self.series_build=i
+        if choices:
+            self.series.grid(row=9,column=0,columnspan=6,sticky='ew')
+        series=choices[self.series.current()-1] if self.series.current()>0 else None
+        self.image_key=(i,series)
         self.manual=i<0
         self.output.configure(text='Export STATUS' if self.manual else 'Export LCD',state='normal')
         for j,(btn,name) in enumerate(self.tools):
@@ -118,11 +133,13 @@ class Panel:
         self.atu.grid(row=5,column=4,sticky="ew")
         if 'bank' not in builds[i]:self.bank.set(False)
         self.b.configure(state='normal' if 'bank' in builds[i] else 'disabled')
-        if i not in self.images:self.images[i]=EEPROM(i,builds[i])
-        self.nv=self.images[i]
-        self.cpu,self.step,self.w=new(i,bank_b=self.bank.get(),eeprom=self.nv)
+        if self.image_key not in self.images:self.images[self.image_key]=EEPROM(i,builds[i])
+        self.nv=self.images[self.image_key]
+        self.cpu,self.step,self.w=new(i,bank_b=self.bank.get(),eeprom=self.nv,series=series)
         self.info.config(text=profile(i)+'   ·   '+(self.nv.path.name if self.nv.path else 'Temporary EEPROM')+'   ·   Reset reloads saved bytes')
         self.write('Reset · '+builds[i]['file'])
+        from hardware import compatibility
+        self.write(compatibility(i,self.cpu)['note'])
         self.press('ccc','Standby via CAT cycle')
     def refresh(self):
         self.output.configure(state='normal')
@@ -161,7 +178,7 @@ class Panel:
         except Exception as e:
             messagebox.showerror('Cannot open EEPROM',str(e))
             return
-        self.images[i]=image
+        self.images[self.image_key]=image
         self.reset()
     def create(self):
         if self.manual:
