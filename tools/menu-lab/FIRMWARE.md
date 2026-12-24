@@ -4,7 +4,7 @@ Unofficial comparison for owners and SPE-dash developers · 24 December 2026
 
 **Identify the model, full release and hardware series before comparing settings.** Press CAT twice to view SYSTEM INFO on the tested modern models. Record the complete screen. A release date can cover more than one software revision. The series describes the amplifier hardware. The same firmware can display different series on different units.
 
-The dates below use day, month, year. Each comparison uses the preceding available sample for that model. A feature first observed here may have appeared in an intervening release. These are research notes, not installation instructions. No hardware was flashed or operated.
+The dates below use day, month, year. Comparisons use the preceding sample unless a different baseline is named. A feature first observed here may have appeared in an intervening release. These are research notes, not installation instructions. No hardware was flashed or operated.
 
 - **SPE notes** are summaries of documents supplied by the manufacturer.
 - **Replay** means the amplifier code ran against a simulated display, clock, memory or serial input. The emulator does not reproduce the physical amplifier or its full startup.
@@ -27,9 +27,40 @@ Sources include the [Second Series announcement](https://rfsolutions.com.au/wp-c
 
 With the same June V3 firmware, switching the representative 1.3K fixture from First to Second Series removes the 4 m row in SET → ANTENNA. First Series exposed 12 band positions. Second and Third exposed 11. The tested 1.5K V3 fixtures exposed 11 in all three series. These are simulated configurations, not a guarantee that every unit in a series has a particular band enabled. Regional and factory options were not inventoried.
 
-In the lab, select the model and series, then press CAT twice. Reset before inspecting SET. The five V3 profiles with a series selector use the native model and band-count decision after the identity read. The June 2K profiles directly simulate two selector states. No physical hardware identification or bootloader acceptance test is performed.
+In the lab, select the model and series, then press CAT twice. Press CAT again to return home before inspecting SET. The V3 profiles with a series selector use the native model and band-count decision after the identity read. The June 2K profile can directly simulate two selector states. No physical hardware identification or bootloader acceptance test is performed.
+
+### Automatic identification for backup and restore
+
+In STANDBY, the SPE-dash settings engine reads the CAT report, then SYSTEM INFO, then returns home. It opens SET → ANTENNA to read the band labels and leaves with DISPLAY. This last check is essential. The same March 2021 firmware showed identical version text on both test fixtures but a different antenna grid. The [55 identification traces](identity.csv) include the grid and observed writes. All 55 returned home without a recorded write in this probe. A full backup can still save a bank selector or temporarily change a lock.
+
+The full backup now stores the model and firmware plus a hardware record with the displayed release (including suffix), explicit series, numeric hardware code when present, and sorted bands in metres. Unknown fields stay null. The check excludes IP addresses. Before restore the application reads the amplifier again and rejects a mismatch before any SAVE or bank change. Older files without this record are refused. Preserve them and take a fresh backup on the original hardware before making changes. A match establishes the observed layout, not the physical identity of the unit. Two units can have identical reports.
+
+| 1.3K sample | Evidence available over serial | What distinguishes the layouts |
+|---|---|---|
+| 2015 A | Release only | 12 bands including 4 m in the sample |
+| 2018 C | Release plus a decimal Hw code | The fixture shows Hw:013 and 12 bands. Keep leading zeroes. |
+| September and December 2020, March 2021 | No series in the tested screens | 4 m is present with selector 13 and absent with 23 |
+| November 2021 B and C | First, Second or Third Series | 13, 23 and 33 respectively in the fixtures. Only First has 4 m. |
+| September 2022 through June 2026 | First, Second or Third Series | 41, 43 and 45 respectively. Again 12, 11 and 11 bands. |
+
+**How the identity changes at startup.** [The identity replay](verify_identity.py) runs all 256 possible byte values through each of the 12 identified 1.3K startup routines using a disposable simulated cell. No corresponding 009C routine was identified in the 2015 sample. The 2018 code converts 3 and 255 to 13. The next five samples also convert 5 to 15. From September 2022 the decision changes again. The table shows decimal values, including fallback cases. A fallback is not evidence of a particular hardware revision.
+
+| Previous values | Normalized value | Branch |
+|---|---:|---|
+| 3, 13, 14, 255 | 41 | 1.3K First |
+| 22, 23, 24 | 43 | 1.3K Second |
+| 33 | 45 | 1.3K Third |
+| 5, 15, 16 | 42 | 1.5K First |
+| 25, 26, 27 | 44 | 1.5K Second |
+| 35 | 46 | 1.5K Third |
+
+These are internal paths through the 1.3K images. They do not identify which files the updater accepts. The ordinary serial probe never reads or changes the identity cell directly. The group [archive classifications](https://speexpertamps.groups.io/g/main/files/Firmware%20updates/1.3K%20Firmware) are useful historical labels. They are not manufacturer certification.
 
 ## Expert 1.3K-FA · PK2
+
+### 14 October 2015 · A/15s · build 11
+
+The group places this file and July 2018 C under Series 1 only. The grid has 12 bands. STORAGE MANAGEMENT spells out BANK A/B. The main menu has a temperature unit toggle and the Icom route goes directly to baud. The same six power bytes overlap as in 2018.
 
 ### 31 July 2018 · C/15s · build 9
 
@@ -37,13 +68,45 @@ In the lab, select the model and series, then press CAT twice. Reset before insp
 
 **Replay.** The tested 12-band layout has a power-setting overlap affecting both the last two slots on input 1 and the first two slots on input 2. Icom goes directly to baud rate. BAND-DATA appears under Yaesu. The timed MAX reduction changes level after 15,000 ticks in the tested case.
 
+### 30 September 2020 · D · build 12
+
+The group labels this and December C for Series 1 and 2. OTHER SETTINGS includes a bank selector. BAND DATA is a top-level CAT choice. Enabling REMOTE ANT SWITCH adds ANT5 and ANT6 to the RX-only page in these samples. The 12-band fixture still has a three-byte overlap. The 11-band fixture passed.
+
+### 2 December 2020 · C · build 13
+
+All 606 common recorded LCD paths outside SYSTEM INFO matched September D. The same selector-dependent 4 m row and power overlap remain. There is no confirmed new user control in this comparison.
+
+### 9 March 2021 · B on screen · build 14
+
+The archive and filename say A, while SYSTEM INFO and the embedded release say B/15s. The settings library matches the displayed B. The 606 common non-identity LCD paths match December C.
+
 ### 9 November 2021 · B V3 · build 0
 
 Compared with the 2018 sample, SET includes OTHER SETTINGS. BAND DATA is a top-level CAT choice. Yaesu includes FT991/FTDX. Icom has a CI-V address editor. Do not infer two-way operation from the editor alone. The frequency table changes 22 primary ranges. An accessory can announce an IP address using command 94. Some serial-number replies can still be truncated at a zero byte. The 12-band First Series fixture still has one overlapping triplet. The tested 11-band fixtures preserve all active power settings.
 
-### 21 September 2022 · policy milestone, image unavailable
+### 9 November 2021 · C V3 · build 15
+
+B and C each have 608 recorded LCD paths. Only SYSTEM INFO changed in the text and highlight comparison. Both have the same CI-V controls, identity classification, power overlap and MAX timer. C changes a countdown load from 1000 to 600 at offset 0x2FAC. A new periodic branch at 0x19CAC checks a 2000-tick interval. With the flag at RAM 0x395 set and the temperature byte at 0x30C at least 44, it calls the same signalling helper twice. An isolated test confirmed the 43/44 boundary. Two requests do not establish the number of audible tones. The exact operating mode and SPE's reason remain unconfirmed. No evidence here ties B versus C to a different series.
+
+### 21 September 2022 · A V3 · build 16
+
+Compared with C, choosing CAT NONE introduces a warning and confirmation. The other 607 common non-identity LCD paths match. The MAX timer changed from 15000 to 3000 ticks on the 1.3K fixture. See [timer results](limits.csv).
+
+The address editor was already present. Both builds load CI-V from EEPROM 0x80E4 and 0x80E5, with FF meaning DISABLED. Confirming an address writes it before baud selection. In B and C the selected-input check writes a shared enable byte. The September code at 0x18208 writes a flag indexed by input. Both tests used 94h and DISABLED on both inputs. A new test at 0x1709C also checks the Icom address when deciding how to update band state. These observations explain why both CAT profiles matter. They do not establish a complete on-wire radio exchange. See [comparison tests](verify_transition.py) and [EEPROM procedures](procedures.csv).
 
 The SPE bulletin supplied for this project covers standard 1.3K and 1.5K models. It describes the transition to two-way Icom CAT, reconfiguration of both inputs and a power cycle, a three-second steady-carrier limit at MAX, and a downgrade restriction. It specifies DISABLED for a CI-V address when the cable lacks two-way support or its capabilities are uncertain. These are bulletin statements. We did not test the update procedure or identify every intermediate release.
+
+### 19 September 2023 · A V3 · build 17
+
+The 2022 identity normalization, CI-V address storage, CAT NONE confirmation and series-specific 4 m row remain. The tested CAT selector still has no polling/passive choice.
+
+### 26 July 2024 · A V3 · build 18
+
+The same CAT and band-layout checks passed. No new CAT choice was identified relative to the September 2023 sample. The Icom editor still has an AFh upper bound in the tested route.
+
+### 22 October 2024 · A V3 · build 19
+
+The group ZIP is labelled June 2025. Its image reports October 2024. Only three bytes of the mapped application differed from July A, all in the date string. The 612 non-identity LCD paths matched.
 
 ### 15 April 2026 · A V3 · build 1
 
@@ -55,9 +118,25 @@ The confirmed external change is the serial-number reply length. April gave the 
 
 ## Expert 1.5K-FA · standard PK3
 
+### 29 July 2019 · A · build 20
+
+This [message attachment](https://speexpertamps.groups.io/g/main/attachment/8824/0/29_07_19_A.pk3) has 11 bands, a separate BAND DATA interface and direct Icom baud selection. The RX-only page expands with the remote switch. OFF overwrites the 60 m power triplet on input 1 with input 2's 160 m triplet. The May 2021 sample passes this test.
+
 ### 13 May 2021 · A/15s · build 3
 
 Icom leads to baud rate. The Yaesu list includes FT991. BAND DATA is available separately. Command 94 and the IP display path are present. The normal lab fixture changes from MAX after 15,000 ticks. The timer also has another selector-dependent path described below. Menu Lab 1.2 sets the band count before loading the table. Earlier versions could save zeros because the synthetic startup initialized the count too late.
+
+### 1 July 2021 · A · build 21
+
+The tested second-series configuration displays Second Series and /8m. The first fixture displays /15s without a series label. Icom still opens baud directly.
+
+### 28 September 2021 · A V3 · build 22
+
+SYSTEM INFO distinguishes three hardware series and all retain 11 bands. The Icom CI-V editor and FT991/FTDX appear here. CAT NONE saves immediately in this sample.
+
+### 18 October 2021 · B V3 · build 23
+
+All 607 non-identity LCD paths matched September A. The hardware decision now derives model and series flags. January 2024 adds a confirmation for CAT NONE relative to these early V3 builds.
 
 ### 24 January 2024 · A V3 · build 2
 
@@ -74,6 +153,10 @@ Compared with January 2024, the CAT mode screen offers polling or passive operat
 Only one verified package is available. The CAT cable screen offers standard RTX-only or Y-cable operation. The CI-V editor reaches BF hex in the lab, compared with AF in the standard V3 fixtures. Command 94 uses the corrected reply length. The MAX timer uses 60,000 ticks. The static 2024 Taurus label on SPE's download page was not sufficient to recover a matching earlier package. No version-to-version attribution is possible yet.
 
 ## Expert 2K-FA · PK1
+
+### 17 May 2011 · A · build 24
+
+The oldest sample has ten bands without 60 m, three antenna slots per band, and two input tables starting at 0x8001 and 0x8015. SPE appears in the CAT choices. The SET layout includes POWER-SUPPLY FAN and lacks the later COMBINER menu. Input selection is volatile in the cold-start simulation. The two 30-byte tables at 0x809D and 0x80BB survived the patterned OFF test.
 
 ### 11 October 2017 · C/3s · reference only
 
@@ -97,7 +180,7 @@ The accessory IP and Bluetooth display paths and a complete binary serial reply 
 
 ## 1K families
 
-The original **1K-FA** remains a behavioral model based on documentation and STATUS samples. No original image was located. The distributor's **1K Taurus** 08_06_26_A_T.pk5 is a separate reference-only package. It contains the 1.0K TAURUS display label. No 1K-FA or 1K Taurus timer, memory or restore results are claimed.
+See the [original CPU board and program memory notes](SPE-1K-behavior.md#program-memory). The original **1K-FA** remains a behavioral model based on documentation and STATUS samples. No original image was located. The distributor's **1K Taurus** 08_06_26_A_T.pk5 is a separate reference-only package. It contains the 1.0K TAURUS display label. No 1K-FA or 1K Taurus timer, memory or restore results are claimed.
 
 ## Power-setting reliability
 
@@ -105,12 +188,13 @@ The [memory tests](memory.csv) trace EEPROM reads into working RAM, then execute
 
 | Tested layout | Observed shared settings | What to do with a backup |
 |---|---|---|
-| 2018 1.3K, 12 slots | Input 1 slots 11–12 overlap input 2 slots 1–2. Six bytes change at 821E–8223. | Verify 60 m and 4 m against 160 m and 80 m independently. |
-| 1.3K V3, tested 12-slot First Series | Input 1 slot 12 shares RAM with input 2 slot 1. Three bytes change at 8221–8223. | Verify 4 m and 160 m. The two sets cannot hold different values in shared RAM. |
+| 2015 and 2018 1.3K, 12 slots | Input 1 slots 11–12 overlap input 2 slots 1–2. Six bytes change at 821E–8223. | Verify 60 m and 4 m against 160 m and 80 m independently. |
+| 1.3K September 2020 onward, tested 12-slot fixtures | Input 1 slot 12 shares RAM with input 2 slot 1. Three bytes change at 8221–8223. | Verify 4 m and 160 m. The two sets cannot hold different values in shared RAM. |
+| 2019 1.5K A | Three bytes change at 821E–8220. | Check input 1 on 60 m against input 2 on 160 m. |
 | 2020 2K A | Input 1 slot 11 overlaps input 2 slot 1. Three bytes change at 821E–8220. | Also check input 2 on 60 m for the separate sample-buffer effect. |
 | Remaining default and supported series fixtures | No active power-table mismatch in the patterned tests. | Treat this as a scoped result. It does not mean OFF is read-only. |
 
-The ranges above are hexadecimal firmware EEPROM arguments. The 2018 loader normalizes values above 50 in the tested path. Patterns use 1–49 to avoid confusing normalization with RAM overlap. On smaller models the second input starts at EEPROM 8224 even when only 11 slots are active. Likewise, a bank can save 22 antenna bytes while bank B still starts 24 bytes after bank A. On the 2K the two input antenna tables start 22 bytes apart.
+The ranges above are hexadecimal firmware EEPROM arguments. The 2018 loader normalizes values above 50 in the tested path. Patterns use 1–49 to avoid confusing normalization with RAM overlap. On smaller models the second input starts at EEPROM 8224 even when only 11 slots are active. Likewise, a bank can save 22 antenna bytes while bank B still starts 24 bytes after bank A. On the 2020 and 2026 2K the two input antenna tables start 22 bytes apart.
 
 **For backups**, preserve an independent original image. The Python CAT/SET prototype now checks profile identity and guards unrelated power bytes in the simulator. Neither CAT/SET backup nor a successful same-RAM reread recovers independent values already lost. Power settings and ATU memories are outside its snapshot. The physical amplifier and the Rust application do not have this virtual EEPROM guard.
 
@@ -121,8 +205,8 @@ The ranges above are hexadecimal firmware EEPROM arguments. The 2018 loader norm
 | Firmware | Trigger value | Interval in ticks | Starting levels that reduce |
 |---|---:|---:|---|
 | 1.3K 2018 C | 11000 | 15000 | MAX |
-| 1.3K 2021 B | 11000 | 15000 or 60000 | MAX |
-| Standard 1.3K April/June 2026 and 1.5K January 2024/June 2026 | 10500 | 3000 | MAX |
+| 1.3K 2021 B and C | 11000 | 15000 or 60000 | MAX |
+| Standard 1.3K September 2022, April/June 2026 and 1.5K January 2024/June 2026 | 10500 | 3000 | MAX |
 | 1.5K May 2021 | 11000 | 15000 or 480000 | MAX |
 | 1.5K Taurus June 2026 | 10500 | 60000 | MAX |
 | 2K 2020 A | 12000 | 3000 | MAX |
@@ -133,6 +217,6 @@ The alternate 2021 intervals come from synthetic branch tests. The November imag
 
 ## Evidence and open questions
 
-The [firmware index](SPE-firmware-index.csv) identifies the eleven Menu Lab inputs. The [changes between sampled releases](frequency-changes.csv) list every affected range. The [ATU table](atu-bands.csv) gives the model-specific records. The [EEPROM procedures](procedures.csv) and [DISPLAY tests](SPE-DISPLAY-tests.csv) cover menu behavior. The bundled historical atlas predates the series selector and can show a different band count. Use live simulated screens when series matters. A graph capture can omit unsupported transitions, including INPUT on DISPLAY SETTINGS.
+The [firmware index](SPE-firmware-index.csv) identifies the 25 Menu Lab inputs. For the original 11 profiles, the [changes between sampled releases](frequency-changes.csv) list every affected range. The [ATU table](atu-bands.csv) gives the model-specific records. The [EEPROM procedures](procedures.csv) and [DISPLAY tests](SPE-DISPLAY-tests.csv) cover menu behavior. The bundled historical atlas predates the series selector and can show a different band count. Use live simulated screens when series matters. A graph capture can omit unsupported transitions, including INPUT on DISPLAY SETTINGS.
 
-Missing releases include 21_09_22_A_V3 for both standard models, intermediate 2K revisions and an earlier 1.5K Taurus. The [owners' group](https://speexpertamps.groups.io/g/main/files) requires a signed-in member session. Preserve the original package, model, release shown on SYSTEM INFO, hardware series, source and SHA-256 when contributing evidence. Do not infer installation compatibility from a filename, an archive listing or successful emulation.
+Missing releases include 21_09_22_A_V3 for the standard 1.5K, intermediate 2K revisions and an earlier 1.5K Taurus. The [owners' group](https://speexpertamps.groups.io/g/main/files) requires a signed-in member session. Preserve the original package, model, release shown on SYSTEM INFO, hardware series, source and SHA-256 when contributing evidence. Do not infer installation compatibility from a filename, an archive listing or successful emulation.

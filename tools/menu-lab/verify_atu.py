@@ -5,7 +5,7 @@ import random
 import tempfile
 from pathlib import Path
 from emulator import available, builds, EEPROM
-from atu import Lab, address, decode, encode, raw, plan
+from atu import PROFILES, Lab, address, decode, encode, raw, plan
 
 
 def check(i,folder,full):
@@ -76,7 +76,7 @@ if __name__=='__main__':
     parser.add_argument('--full',action='store_true')
     args = parser.parse_args()
     assert plan((0,100,0),(0,149,0))==[25,7] or plan((0,100,0),(0,149,0))==[7,25]
-    profiles = [i for i in range(len(builds)) if available(i)]
+    profiles = [i for i in range(len(PROFILES)) if available(i)]
     if not profiles:
         raise SystemExit('No recognized firmware')
     with tempfile.TemporaryDirectory() as tmp:

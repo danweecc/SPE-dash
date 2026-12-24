@@ -16,7 +16,7 @@ def test(i):
     k('x')
     ref=n.cells.copy()
     n,k=machine()
-    k('s'+'>'*(4 if i==9 else 5)+'sd')
+    k('s'+'>'*(4 if i in (9,11,24) else 5)+'sd')
     assert not n.report()['byte_requests']
     assert 'SHUTDOWN' in str(rows(k('x')))
     assert 'BEEP    On' in str(rows(new(i,eeprom=n)[1]('s')))
@@ -27,7 +27,7 @@ def test(i):
         if path.startswith(('B','i')) or title in ('STORING DATA','STANDBY') or 'INPUT 2' in title:continue
         edits=['']
         if title.startswith('SETUP'):
-            edits+=['>'*j+'s' for j in ([4,5] if i==9 else [5,6,7] if i in (4,5,10) else [5,6])]
+            edits+=['>'*j+'s' for j in ([4,5] if i in (9,11,24) else [5,6,7] if i in (4,5,10) else [5,6])]
         elif title.startswith(('OTHER','STORAGE')):edits+=['s' if i in (4,5,10) else '>s']
         elif title.endswith(' PORT') or title.startswith(('SET CAT','SET CIV','SET YAESU','SET TEN')):edits+=['>']
         elif title.startswith(('CAT MODE','CAT CABLE','Confirm NONE')):edits+=['>s']

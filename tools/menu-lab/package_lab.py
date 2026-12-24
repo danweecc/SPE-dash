@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 FILES = """
 VERSION CHANGELOG.md README.md requirements.txt package_lab.py
-hardware.py verify_limits.py verify_memory.py FIRMWARE.md memory.csv limits.csv frequency-changes.csv
+hardware.py verify_identity.py verify_transition.py identity.csv verify_limits.py verify_memory.py FIRMWARE.md memory.csv limits.csv frequency-changes.csv
 atu.py atu_panel.py atu-bands.csv verify_atu.py test_atu_panel.py ATU.md
 panel.py emulator.py eeprom.py builds.json graph.py spe-font.bin legacy.json
 one_grid.py one_k.py status_1k.py verify_1k.py test_selector.py
@@ -18,7 +18,7 @@ SPE-1K-behavior.md SPE-DISPLAY-tests.csv SPE-EEPROM.html SPE-EEPROM.md
 SPE-firmware-index.csv SPE-menu-atlas.html SPE-menu-reference.md
 procedures.csv evidence.zip
 """.split()
-FILES += [f'graph{i}.json' for i in range(11)]
+FILES += [f'graph{i}.json' for i in range(len(json.loads((ROOT/'builds.json').read_text())))]
 FILES += [f'samples1k/rev{i}.{ext}' for i in (1,2) for ext in ('bin','json')]
 
 def build(dest, private=None):

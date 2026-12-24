@@ -144,7 +144,7 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
         Ok(_) => {}
     }
     let allow_unlock = req["allowUnlock"].as_bool().unwrap_or(false);
-    if action == "identify" && req["refresh"].as_bool().unwrap_or(false) {
+    if matches!(action, "readAll" | "restoreAll" | "apply" | "applyCat") || (action == "identify" && req["refresh"].as_bool().unwrap_or(false)) {
         *firmware = None;
     }
     let lib = match firmware.as_ref().and_then(|f| Library::find(&f.model, &f.firmware)) {
@@ -161,6 +161,19 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
         }
     };
     let head = json!({ "model": lib.model, "firmware": lib.firmware, "build": lib.build });
+    let hardware = if matches!(action, "readAll" | "restoreAll" | "apply" | "applyCat") {
+        let info = &firmware.as_ref().unwrap().info;
+        match super::hardware::inspect(&mut dev, &lib, info) {
+            Ok(hw) if !dev.cat => Some(hw),
+            Ok(_) => return err(MenuError::CatError(CAT_ERROR_FIRST.into())),
+            Err(x) if dev.cat => return err(MenuError::CatError(cat_error_during(action, x.msg()))),
+            Err(x) => return err(x),
+        }
+    } else { None };
+    if matches!(action, "apply" | "applyCat") && req.get("hardware").is_some() && req["hardware"] != json!(hardware) {
+        return err(MenuError::Conflict("hardware changed since READ SETTINGS".into()));
+    }
+    let lib = lib.with_hardware(hardware.as_ref());
     let mut e = Engine::new(dev, lib);
     e.log = Box::new(|m| crate::log!("settings: {m}"));
     e.progress = Box::new(progress);
@@ -168,7 +181,8 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
         "identify" => Ok(json!({ "info": firmware.as_ref().map(|f| f.json()) })),
         "read" => e.read().map(|s| serde_json::to_value(s).unwrap()),
         // "only": "active" (or a scope name) reads one scope; "cat": false skips the CAT settings.
-        "readAll" => e.read_some(allow_unlock, req["only"].as_str(), req["cat"].as_bool().unwrap_or(true)).map(|s| {
+        "readAll" => e.read_some(allow_unlock, req["only"].as_str(), req["cat"].as_bool().unwrap_or(true)).map(|mut s| {
+            s.hardware = hardware.clone();
             let mut v = serde_json::to_value(s).unwrap();
             if req["choices"] == true {
                 v["choices"] = serde_json::to_value(super::planner::choices(&e.lib)).unwrap();
@@ -194,7 +208,7 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
         },
         "restoreAll" => match serde_json::from_value::<Backup>(req["backup"].clone()) {
             Err(x) => Err(MenuError::Conflict(format!("not a settings backup: {x}"))),
-            Ok(b) => e.restore_all(&b, allow_unlock, 4).map(|r| serde_json::to_value(r).unwrap()),
+            Ok(b) => hardware.as_ref().unwrap().check(b.hardware.as_ref()).and_then(|_| e.restore_all(&b, allow_unlock, 4)).map(|r| serde_json::to_value(r).unwrap()),
         },
         _ => Err(MenuError::Conflict(format!("unknown settings action '{action}'"))),
     };

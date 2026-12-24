@@ -25,13 +25,24 @@ def decode(i,flash,value):
 SERIES={0:(13,23,33),1:(41,43,45),2:(42,44,46),7:(41,43,45),8:(42,44,46)}
 SERIES_RAM={0:932,1:957,2:953,5:834,7:957,8:957}
 
+import json
+from pathlib import Path
+for i,b in enumerate(json.loads(Path(__file__).with_name("builds.json").read_text())):
+    if "decision" in b: DECISIONS[i]=b["decision"]
+    if "selectors" in b:
+        SERIES[i]=b["selectors"]
+        if "series_ram" in b: SERIES_RAM[i]=b["series_ram"]
+
 def apply_series(cpu,i,series):
     if i==5 and series in (2,3):
         cpu.mem_write(834,bytes([series]))
         return
-    if i not in SERIES or series not in (1,2,3):
+    if i not in SERIES or series not in range(1,len(SERIES[i])+1):
         raise ValueError('No tested hardware series override for this profile')
     result=decode(i,bytes(cpu.mem_read(0x1d000000,0x30000)),SERIES[i][series-1])
+    if i not in SERIES_RAM:
+        cpu.mem_write(418,bytes(result.mem_read(418,2)))
+        return
     end=SERIES_RAM[i]
     assert result.mem_read(end,1)[0]==series
     for address,size in ((end-3,4),(418,1)):
@@ -41,13 +52,20 @@ def compatibility(i,cpu):
     from emulator import builds
     b=builds[i]
     series=cpu.mem_read(SERIES_RAM[i],1)[0] if i in SERIES_RAM else None
-    slots=(12 if i==9 else 11 if i in (4,5,10) else
+    if i in SERIES and i not in SERIES_RAM:
+        value=cpu.mem_read(419,1)[0]
+        if value in SERIES[i]:series=SERIES[i].index(value)+1
+    slots=(12 if i in (9,11) else 10 if i==24 else 11 if i in (4,5,10) else
            cpu.mem_read(422 if i==6 else 418,1)[0])
     note='Power table passed the tested load and OFF round trip.'
-    if i==10:
+    if i==24:
+        note='2011 uses a different EEPROM layout. The two 30-byte tables passed the tested OFF round trip.'
+    elif i==20:
+        note='Power RAM overlap on input 1 (60 m) and input 2 (160 m).'
+    elif i==10:
         note='Power RAM overlap on input 1 (60 m) and input 2 (160 m). Input 2 (60 m) also overlaps a sample buffer.'
-    elif i==9:
-        note='2018 power RAM overlaps both inputs. Verify both 60 m and the last band slot before saving.'
+    elif i in (9,11):
+        note='Legacy power RAM overlaps both inputs. Verify both 60 m and the last band slot before saving.'
     elif slots==12:
         note='12-slot power RAM overlaps input 1 slot 12 and input 2 slot 1.'
     return dict(sha256=b['sha256'],series=series,slots=slots,note=note)

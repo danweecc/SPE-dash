@@ -19,7 +19,7 @@ class Conflict(Abort):
 def phase(page):
     if page == CONFIG:
         return 0
-    if page.startswith('TUNABLE'):
+    if page.startswith(('TUNABLE','TUNEABLE')):
         return 2
     if page.startswith('RX-'):
         return 3
@@ -58,7 +58,11 @@ def validate(lib, pages, *, complete=False):
             # First-series 1.3K exposes a fourth row in the rightmost column.
             for ordinal in ('1st', '2nd'):
                 allowed[f'SET {ordinal} ANTENNA ON 4m BAND'] = set()
-        hidden = phase(page) == 3 and enabled and not two
+        expanded_rx = lib["build"] in (12,13,14,20) and enabled and phase(page)==3
+        if expanded_rx:
+            for port in (5,6):
+                allowed[f'SET ANTENNA {port} AS RX-ONLY'] = {'Yes','No'}
+        hidden = phase(page) == 3 and enabled and not two and not expanded_rx
         if complete:
             if hidden and values is not None:
                 raise Conflict('RX ANT must be hidden')
@@ -74,7 +78,7 @@ def validate(lib, pages, *, complete=False):
             if phase(page) != 4 and value not in allowed[key]:
                 raise Conflict(f'{value} unavailable for {key}')
         if phase(page) == 3:
-            if enabled and not two:
+            if hidden:
                 raise Conflict('RX ANT is hidden by ' + enabled[0])
             if sum(v in ('Yes', 'RX Only') for v in values.values()) > 1:
                 raise Conflict('only one RX-only port is allowed')
@@ -115,9 +119,9 @@ def proposed(lib, current, changes):
     if lib['model'] != '2K-FA':
         enabled = 'on' in config.values()
         for pg, vals in pages.items():
-            if phase(pg) == 3 and enabled and not any(p == pg for p, k in changes):
+            if phase(pg) == 3 and enabled and lib["build"] not in (12,13,14,20) and not any(p == pg for p, k in changes):
                 pages[pg] = {}
-            if phase(pg) == 2 and not enabled:
+            if phase(pg) in (2,3) and not enabled:
                 for key in list(vals):
                     if key.startswith(('SET ANTENNA 5 ', 'SET ANTENNA 6 ')) and (pg, key) not in changes:
                         del vals[key]

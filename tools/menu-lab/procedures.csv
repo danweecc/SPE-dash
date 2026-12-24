@@ -302,3 +302,378 @@
 10,2K-FA,13_08_20_A.pk1,ICOM opens baud rate directly,input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
 10,2K-FA,13_08_20_A.pk1,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
 10,2K-FA,13_08_20_A.pk1,ICOM opens baud rate directly,input2-baud-confirm,is>>sss,net change,99,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,6,2,2,080DA=00->3F 080DC=00->02,SETUP OPTIONS vs. INPUT 1,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,6,0,0,,SETUP OPTIONS vs. INPUT 1,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,CAT-selector-exit,s>s<<s,no writes observed,0,0,0,,,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,DISPLAY-quit,s>>>ss,no writes observed,0,0,0,,,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,DISPLAY-defaults,s>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,DISPLAY-down-up,s>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,antenna-last-item,ss<s,same-value writes,24,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,ANTENNA
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,ANTENNA
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,beep-revert-exit,s>>>>ssds<s,same-value writes,6,0,0,,SETUP OPTIONS vs. INPUT 1,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,beep-later-exit,s>>>>sds<srs,net change,6,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,ANTENNA
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,input1-ICOM-open,s>ss,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>ssd,no writes observed,0,0,0,,,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,input1-baud-confirm,s>sss,net change,100,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,input2-ICOM-open,is>ss,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>ssd,no writes observed,0,0,0,,,
+11,1.3K-FA,14_10_15_A_15s.pk2,ICOM opens baud rate directly,input2-baud-confirm,is>sss,net change,100,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,113,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
+12,1.3K-FA,30_09_20_D.pk2,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,113,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,113,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
+13,1.3K-FA,02_12_20_C.pk2,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,113,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,113,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
+14,1.3K-FA,09_03_21_A.pk2,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,113,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+15,1.3K-FA,09_11_21_C_V3.pk2,CI-V editor · before SPE two-way cutover,NONE-select,s>>s>>>>>>>s,net change,111,1,1,08029=00->07,SET CAT INTERFACE ON INPUT 1,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-select,s>>s>>>>>>>s,no writes observed,0,0,0,,"IF 'NONE' IS SELECTED, IT IS MANDATORY",NO [*]
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-no-save,s>>s>>>>>>>s>>s,no writes observed,0,0,0,,,
+16,1.3K-FA,21_09_22_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-yes-save,s>>s>>>>>>>s>s>s,net change,111,1,1,08029=00->07,,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-select,s>>s>>>>>>>s,no writes observed,0,0,0,,"IF 'NONE' IS SELECTED, IT IS MANDATORY",NO [*]
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-no-save,s>>s>>>>>>>s>>s,no writes observed,0,0,0,,,
+17,1.3K-FA,19_09_23_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-yes-save,s>>s>>>>>>>s>s>s,net change,111,1,1,08029=00->07,,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-select,s>>s>>>>>>>s,no writes observed,0,0,0,,"IF 'NONE' IS SELECTED, IT IS MANDATORY",NO [*]
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-no-save,s>>s>>>>>>>s>>s,no writes observed,0,0,0,,,
+18,1.3K-FA,26_07_24_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-yes-save,s>>s>>>>>>>s>s>s,net change,111,1,1,08029=00->07,,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-select,s>>s>>>>>>>s,no writes observed,0,0,0,,"IF 'NONE' IS SELECTED, IT IS MANDATORY",NO [*]
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-no-save,s>>s>>>>>>>s>>s,no writes observed,0,0,0,,,
+19,1.3K-FA,22_10_24_A_V3.pk2,CI-V editor · SPE two-way generation,NONE-yes-save,s>>s>>>>>>>s>s>s,net change,111,1,1,08029=00->07,,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,113,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
+20,1.5K-FA,29_07_19_A.pk3,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,113,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,109,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
+21,1.5K-FA,01_07_21_A.pk3,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,109,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+22,1.5K-FA,28_09_21_A_V3.pk3,CI-V editor · before SPE two-way cutover,NONE-select,s>>s>>>>>>>s,net change,111,1,1,08029=00->07,SET CAT INTERFACE ON INPUT 1,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+23,1.5K-FA,18_10_21_B_V3.pk3,CI-V editor · before SPE two-way cutover,NONE-select,s>>s>>>>>>>s,net change,111,1,1,08029=00->07,SET CAT INTERFACE ON INPUT 1,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,5,2,2,080DA=00->3F 080DC=00->01,SETUP OPTIONS vs. INPUT 1,EXIT
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,5,0,0,,SETUP OPTIONS vs. INPUT 1,EXIT
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,CAT-selector-exit,s>s<s,no writes observed,0,0,0,,,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,DISPLAY-quit,s>>>ss,no writes observed,0,0,0,,,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,DISPLAY-defaults,s>>>si,net change,2,2,2,07FFF=08->10 08000=6E->6C,DISPLAY SETTINGS,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,DISPLAY-down-up,s>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,antenna-last-item,ss<s,same-value writes,20,0,0,,SET ANTENNA vs. INPUT 1,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,BEEP    On
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,ANTENNA
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,beep-revert-exit,s>>>>ssds>>>>>>>s,same-value writes,5,0,0,,SETUP OPTIONS vs. INPUT 1,EXIT
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,beep-later-exit,s>>>>sds>>>>>>>srs,net change,5,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,ANTENNA
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,input1-ICOM-open,s>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>s>sd,no writes observed,0,0,0,,,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,input1-baud-confirm,s>s>ss,net change,88,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,input2-ICOM-open,is>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>s>sd,no writes observed,0,0,0,,,
+24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,input2-baud-confirm,is>s>ss,net change,88,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,

@@ -28,8 +28,8 @@ def run(build):
         rx = next(p for p in lib['pages'] if phase(p) == 3)
         pages = e.read()['pages']
         keys = list(pages[grid])
-        assert len(keys) == (33 if e.two else 24 if build == 9 else 22)
-        slots = keys[: 3 if e.two else 2]
+        assert len(keys) == (30 if build == 24 else 33 if e.two else 24 if build in (9,11) else 22)
+        slots = sorted(k for k in keys if ' ON 160m BAND' in k)
         t1 = next(iter(pages[tun]))
         r2 = next(k for k in pages[rx] if ' 2 ' in k)
 
@@ -76,7 +76,7 @@ def run(build):
         assign(*(['2', '1b', '3'] if e.two else ['2', '1b']))
         expected = [row(a), row(b)]
         assert expected[0] != expected[1] and '1b' in expected[1]
-        if e.two:
+        if e.two and CONFIG in lib["pages"]:
             e.select_scope(a)
             e.apply({(CONFIG, COMBINER): 'on'})
             try:
@@ -100,7 +100,7 @@ def run(build):
         else:
             raise AssertionError('incomplete scope accepted')
         assert count == device.keys and prior == path.read_bytes()
-        if e.two:
+        if e.two and CONFIG in lib["pages"]:
             assert e._combiner()
             e.apply({(CONFIG, COMBINER): 'off'})
         e.select_scope(a)
@@ -118,20 +118,24 @@ def run(build):
         if wide:
             # This policy save in B must have erased hidden 5/6 in A.
             assert '5' not in row(a)
-        if e.two:
+        if e.two and CONFIG in lib["pages"]:
             e.select_scope(a)
             e.apply({(CONFIG, COMBINER): 'on'})
         e = restart()
         result = e.restore_all(target, allow_unlock=True)
-        assert result['verified_before_lock'] == (['2'] if e.two else [])
+        assert result['verified_before_lock'] == (['2'] if e.two and CONFIG in lib['pages'] else [])
         assert e.current_scope() == target['active']
         e = restart()
+        # The 2011 2K starts on input 1 after a cold boot. Re-select the
+        # previously verified volatile input before comparing persistent data.
+        if build == 24:
+            e.select_scope(target['active'])
         assert e.read_all(allow_unlock=True) == target
-        if e.two:
+        if e.two and CONFIG in lib["pages"]:
             assert e._combiner()
             e.apply({(CONFIG, COMBINER): 'off'})
         assert [row(a), row(b)] == expected
-        if e.two:
+        if e.two and CONFIG in lib["pages"]:
             # With COMBINER off, also round-trip a backup starting on INPUT 2.
             open_target = e.read_all()
             assert open_target['active'] == '2'
@@ -144,6 +148,6 @@ def run(build):
 
 
 if __name__ == '__main__':
-    builds = list(map(int, sys.argv[1:])) or range(11)
+    builds = list(map(int, sys.argv[1:])) or sorted(int(p.stem) for p in Path('lib').glob('*.json'))
     with ProcessPoolExecutor(5) as pool:
         list(pool.map(run, builds))

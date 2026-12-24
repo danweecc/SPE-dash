@@ -94,7 +94,7 @@ class Panel:
         self.active=self.pick.current()
         from hardware import SERIES
         self.series.grid_remove()
-        choices=(1,2,3) if i in SERIES else (2,3) if i==5 else ()
+        choices=tuple(range(1,len(SERIES[i])+1)) if i in SERIES else (2,3) if i==5 else ()
         if i!=self.series_build:
             self.series.configure(values=['Default hardware fixture']+
                                   [f'Simulated series {n}' for n in choices])
@@ -130,7 +130,7 @@ class Panel:
             return
         self.page.grid_remove()
         self.mode.grid_remove()
-        self.atu.grid(row=5,column=4,sticky="ew")
+        if i<11:self.atu.grid(row=5,column=4,sticky="ew")
         if 'bank' not in builds[i]:self.bank.set(False)
         self.b.configure(state='normal' if 'bank' in builds[i] else 'disabled')
         if self.image_key not in self.images:self.images[self.image_key]=EEPROM(i,builds[i])

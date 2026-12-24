@@ -6,11 +6,13 @@ See [VERSION](VERSION) and [CHANGELOG.md](CHANGELOG.md) for the installed versio
 
 Read [the model-by-model changelog](FIRMWARE.md) before comparing backups. The panel offers simulated hardware series for supported models. Each choice has its own temporary image. Use separate disk files for different series. The model and date alone do not identify the simulated band layout.
 
-Run `python emulator.py --build 7 --series 1 --keys cc` to inspect the simulated SYSTEM INFO screen. Compare with `--series 3`. The menu lab uses synthetic selectors and does not test firmware installation. Run `python verify_memory.py` and `python verify_limits.py` with all eleven files installed to regenerate the audit CSVs on stdout.
+Run `python emulator.py --build 7 --series 1 --keys cc` to inspect the simulated SYSTEM INFO screen. Compare with `--series 3`. The menu lab uses synthetic selectors and does not test firmware installation. Run `python verify_memory.py` and `python verify_limits.py` with the matching images installed to regenerate the audit CSVs on stdout.
+
+Run `python verify_identity.py` for serial identification and isolated startup migration tests. Run `python verify_transition.py` for the November 2021 and September 2022 comparisons. Profiles 11–24 support CAT, SET and virtual EEPROM. See [the hardware guide](FIRMWARE.md) for scope and limitations.
 
 ## ATU memory lab
 
-Select a firmware profile and open **ATU memory…** to browse stored matches, experiment with MANUAL TUNE or simulate a differential restore. See [the ATU guide](ATU.md) for synthetic inputs, validation limits and examples. Requires a recognized local firmware image.
+Select one of the original profiles 0–10 and open **ATU memory…** to browse stored matches, experiment with MANUAL TUNE or simulate a differential restore. See [the ATU guide](ATU.md) for synthetic inputs, validation limits and examples. Requires a recognized local firmware image.
 
 ## Quick start
 
@@ -22,7 +24,7 @@ From a checkout, open tools/menu-lab. From a versioned ZIP, open its extracted d
 
 The public tools package contains no amplifier firmware. Both 1K-FA behavioral models, the recorded comparisons and the menu atlas work without firmware. Open the local HTML files in a browser. For firmware replay, create a folder named firmware here and put an exact matching .pk1, .pk2, .pk3 or .pk4 file directly inside it. See [the filename and hash index](SPE-firmware-index.csv). Alternatively, keep an existing private SPE-firmware-reference.zip next to panel.py. A loose image takes precedence. Only select builds for which you have the matching package. The panel starts on the later 1K behavioral profile when build 7 is unavailable.
 
-Start with SPE-EEPROM.html for 303 interactive comparisons. SPE-EEPROM.md describes the findings, CI-V firmware generations and the virtual storage controls. The desktop panel starts with a temporary EEPROM per build. Select New EEPROM to persist changes across sessions. Reset reloads the current image, including both antenna tables. In virtual mode a TUN ANT or RX ANT save can rewrite both tables, even when only one bank is being edited. Keep a backup before experimenting. Mark before and Compare isolate an experiment. Export audit before replacing an image.
+The original SPE-EEPROM.html viewer contains 303 interactive comparisons. The expanded procedures.csv and evidence.zip cover 678 procedures across 25 profiles. SPE-EEPROM.md describes the findings, CI-V firmware generations and the virtual storage controls. The desktop panel starts with a temporary EEPROM per build. Select New EEPROM to persist changes across sessions. Reset reloads the current image, including both antenna tables. In virtual mode a TUN ANT or RX ANT save can rewrite both tables, even when only one bank is being edited. Keep a backup before experimenting. Mark before and Compare isolate an experiment. Export audit before replacing an image.
 
 Open SPE-menu-atlas.html in a browser for the firmware trees and screen examples. No installation, serial port, server or amplifier is required. The reference markdown explains how to interpret the rows, scope, restoration and SAVE hazards.
 
@@ -54,7 +56,7 @@ Each build is hash-checked against builds.json. The application pages are mapped
 
 The first two panel choices are behavioral models for the original 1K-FA Series I and Series II/III. Press CAT and Inspect to see settings from both inputs. See SPE-1K-behavior.md for the independent STATUS decoder, model files and sample captures. The 212 static examples remain available below the log. No 1K firmware is required or included. Its model commits provide no physical EEPROM evidence.
 
-Firmware keys include x for OFF, - and + for BAND down and up, a for ANT and o for OPERATE. OFF saves pending settings. Use Reset to start a new simulated session after shutdown. See the DISPLAY table near the start of SPE-menu-reference.md and SPE-DISPLAY-tests.csv. Run python verify_display.py new-display.csv to reproduce the separate 379-case study. The original 303-case EEPROM viewer remains a separate test set.
+Firmware keys include x for OFF, - and + for BAND down and up, a for ANT and o for OPERATE. OFF saves pending settings. Use Reset to start a new simulated session after shutdown. See the DISPLAY table near the start of SPE-menu-reference.md and SPE-DISPLAY-tests.csv. Run python verify_display.py new-display.csv to reproduce the separate 834-case study. The original 303-case EEPROM viewer remains a separate test set.
 
 ## Reproduction
 
@@ -62,10 +64,10 @@ The graph files are offline reference traces for builds 0–10. Each frames entr
 
 ## Making a release
 
-Run python verify_1k.py and python test_selector.py for the behavioral models and available profiles. The full firmware suites require all eleven images. Update VERSION and add a dated heading to CHANGELOG.md for every release. Use a patch increment for fixes, minor for compatible features and major for incompatible changes. Keep old ZIPs and checksums.
+Run python verify_1k.py and python test_selector.py for the behavioral models and available profiles. The full firmware suites use 25 menu profiles. The ATU suite uses the original 11. Update VERSION and add a dated heading to CHANGELOG.md for every release. Use a patch increment for fixes, minor for compatible features and major for incompatible changes. Keep old ZIPs and checksums.
 
     python package_lab.py dist
 
-The public build uses an explicit file list. The optional --local-firmware path to the original reference ZIP produces a separate private local kit. Never publish the local kit. Save personal model files, traces and EEPROM images outside the checkout. The packager will not overwrite a versioned ZIP or checksum.
+The public build uses an explicit file list. The optional --local-firmware path to a matching 25-image reference ZIP produces a separate private local kit. Never publish the local kit. Save personal model files, traces and EEPROM images outside the checkout. The packager will not overwrite a versioned ZIP or checksum.
 
 Keep firmware separate from any public distribution. Matching binaries under two model names do not imply that the hardware is interchangeable. This kit does not provide flashing or service procedures.

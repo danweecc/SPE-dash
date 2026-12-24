@@ -90,6 +90,8 @@ pub struct Snap {
 /// A full backup: CAT for both inputs and SET for both banks (or both 2K inputs).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Backup {
+    #[serde(default)]
+    pub hardware: Option<super::hardware::Hardware>,
     pub model: String,
     pub firmware: String,
     pub active: String,
@@ -750,7 +752,7 @@ impl<Dv: Device> Engine<Dv> {
             self.key(D)?;
         } else {
             self.open_page(self.bank_page())?;
-            let text = rows(&self.scr()?).join(" ");
+            let text = rows(&self.scr()?).join(" ").replace("BANK ", "BNK ");
             let mut found = Vec::new();
             let mut rest = text.as_str();
             while let Some(i) = rest.find("[*] BNK ") {
@@ -801,7 +803,7 @@ impl<Dv: Device> Engine<Dv> {
             let ring = self.walk()?;
             let mut ok = false;
             for _ in &ring {
-                if self.here()?.0 .2.ends_with(&format!("BNK {scope}")) {
+                if self.here()?.0 .2.replace("BANK ", "BNK ").ends_with(&format!("BNK {scope}")) {
                     ok = true;
                     break;
                 }
@@ -811,7 +813,7 @@ impl<Dv: Device> Engine<Dv> {
                 return abort("bank selector not found");
             }
             self.key(S)?;
-            if self.here()?.0 .2 != format!("[*] BNK {scope}") {
+            if self.here()?.0 .2.replace("BANK ", "BNK ") != format!("[*] BNK {scope}") {
                 return abort("bank selection failed");
             }
             self.save_here(&ring)?;
@@ -823,6 +825,7 @@ impl<Dv: Device> Engine<Dv> {
     }
 
     pub fn combiner(&mut self) -> Result<bool> {
+        if !self.lib.pages.contains_key(CONFIG) { return Ok(false); }
         self.open_page(CONFIG)?;
         let (_, vals) = self.read_page(CONFIG)?;
         self.key(D)?;
@@ -923,7 +926,7 @@ impl<Dv: Device> Engine<Dv> {
             Some(c) => c,
             None => CatSnap { model: self.lib.model.clone(), firmware: self.lib.firmware.clone(), active_input: String::new(), inputs: IndexMap::new() },
         };
-        Ok(Backup { model: self.lib.model.clone(), firmware: self.lib.firmware.clone(), active, cat, scopes })
+        Ok(Backup { hardware: None, model: self.lib.model.clone(), firmware: self.lib.firmware.clone(), active, cat, scopes })
     }
 
     fn read_values(&mut self, page: &str) -> Result<Values> {

@@ -2485,7 +2485,7 @@ mod lab_tests {
         // MENU_LAB_AMP_BUILD picks another Menu Lab build (default 0, the 1.3K-FA 09_11_21_B_V3).
         let build: usize = std::env::var("MENU_LAB_AMP_BUILD").ok().and_then(|b| b.parse().ok()).unwrap_or(0);
         let want = crate::menu::Library::by_build(build).expect("Menu Lab build");
-        let mut child = Command::new("python3")
+        let mut child = Command::new(std::env::var("PYTHON").unwrap_or("python3".into()))
             .args(["lab_bridge.py", &build.to_string()])
             .arg(dir.join("ee.json"))
             .current_dir(tools)

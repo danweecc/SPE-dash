@@ -35,7 +35,7 @@ def test():
                 assert dev.keys==count
             else:
                 raise AssertionError('mismatch accepted')
-        for i in (0, 1, 7):
+        for i in (0, 1, 7, *range(12,20)):
             device=LabDevice(i,Path(tmp)/f'first-{i}.json',series=1)
             eng=Engine(device,json.loads(Path(f'lib/{i}.json').read_text()))
             snap=eng.read_all()

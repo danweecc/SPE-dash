@@ -4,11 +4,11 @@ Open **SPE-EEPROM.html** for a step-by-step comparison. Start with build 7 and r
 
 ## What qualifies for an inspection
 
-Of 303 controlled procedures, 132 issued no observed writes, 59 issued only same-value writes, 11 changed and restored bytes and 101 ended with different bytes. These counts describe the selected experiments. They do not measure the probability of a safe exit.
+The HTML viewer retains the original 303 comparisons. Of 678 controlled procedures in the expanded CSV, 294 issued no observed writes, 138 issued only same-value writes, 25 changed and restored bytes and 221 ended with different bytes. These counts describe the selected experiments. They do not measure the probability of a safe exit.
 
 | Procedure | Observation | Consequence |
 |---|---|---|
-| CAT report cycle, SET browse then DISPLAY, CAT selector EXIT, DISPLAY settings SET quit | No observed EEPROM writes in the tested starting states across all 11 images | Candidates for further read-only validation. Check the actual page, focus, input and return screen each time. |
+| CAT report cycle, SET browse then DISPLAY, CAT selector EXIT, DISPLAY settings SET quit | No observed EEPROM writes in the tested starting states across all 25 images | Candidates for further read-only validation. Check the actual page, focus, input and return screen each time. |
 | SET top-level EXIT | 8 requests on the 2K builds and 2018 1.3K, 14 on May 2021 1.5K, 16 on the others | Exclude from zero-write inspection. Even a clean repeat called the writer. |
 | CONFIG SAVE and TEMP/FANS SAVE where tested | Same-value writes after baseline preparation | Restoring values before SAVE can preserve data while still writing. |
 | BEEP toggle then DISPLAY | No write. Reopening SET shows On. Reload before saving returns Off. Later SET EXIT saves On at byte 00001, changing 00 to 02 in this fixture. | DISPLAY can leave an edit in RAM. A later operation can commit it. |
@@ -25,15 +25,15 @@ The release boundary comes from the SPE notice supplied with this investigation.
 
 | Package indices | ICOM selection in the synthetic test | Interpretation |
 |---|---|---|
-| 9, 3 | 2018 1.3K and May 2021 1.5K go to baud selection | No intermediate address editor on this route |
-| 0 | November 2021 1.3K has the CI-V editor and DISABLED | Predates the notice. The editor cannot establish two-way behavior. |
-| 1, 2, 7, 8 | 2024 and 2026 1.3K / 1.5K samples have the editor | In the two-way generation identified by SPE |
+| 3, 9, 11–14, 20, 21 | Earlier 1.3K and 1.5K images go to baud selection | No intermediate address editor on this route |
+| 0, 15, 22, 23 | Early V3 firmware has the CI-V editor and DISABLED | Predates the notice. The editor cannot establish two-way behavior. |
+| 1, 2, 7, 8, 16–19 | 2022–2026 1.3K / 1.5K samples have the editor | In the two-way generation identified by SPE |
 | 6 | June 2026 Taurus has the editor | Tested separately. No inference about the physical cable |
-| 4, 5, 10 | 2020 and 2026 2K go to baud selection | Do not apply the 1.3K date rule to 2K |
+| 4, 5, 10, 24 | 2011, 2020 and 2026 2K go to baud selection | Do not apply the 1.3K date rule to 2K |
 
-The menu executes each package's own handlers. No date rule inserts or hides a screen. No exact September 2022 image was available. The simulator does not model ICOM serial traffic, cable detection or carrier timing. The original 1K has a separate behavioral simulation without firmware-backed EEPROM tests.
+The menu executes each package's own handlers. No date rule inserts or hides a screen. Build 16 is the September 2022 1.3K release. See [the comparison](FIRMWARE.md) for the input-specific flag checks. The simulator does not model ICOM serial traffic, cable detection or carrier timing. The original 1K has a separate behavioral simulation without firmware-backed EEPROM tests.
 
-On all six editor builds the virtual byte for input 1 is 080E4 and input 2 uses 080E5. Tests saved 01h on one input and DISABLED on the other and reopened the same file to verify both. INPUT inside the editor selects DISABLED. SET writes FF immediately and advances to baud selection. The initial synthetic 00h is distinct from DISABLED. Decrementing 01h produced DISABLED, so reversing an arrow cannot be relied on to restore 00h. Previewing 01h then pressing DISPLAY before confirmation reopened at 00h. Confirming 01h, reloading and confirming it again generated two requests, the second a same-value write. The baud-confirm test includes the earlier address write where applicable. These are emulated addresses, with no serial address access implied.
+On all 13 editor builds the virtual byte for input 1 is 080E4 and input 2 uses 080E5. Tests saved 01h on one input and DISABLED on the other and reopened the same file to verify both. INPUT inside the editor selects DISABLED. SET writes FF immediately and advances to baud selection. The initial synthetic 00h is distinct from DISABLED. Decrementing 01h produced DISABLED, so reversing an arrow cannot be relied on to restore 00h. Previewing 01h then pressing DISPLAY before confirmation reopened at 00h. Confirming 01h, reloading and confirming it again generated two requests, the second a same-value write. The baud-confirm test includes the earlier address write where applicable. These are emulated addresses, with no serial address access implied.
 
 ## Reproduce and compare
 

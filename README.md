@@ -242,12 +242,18 @@ without an amplifier, run the demo server, `node tools/mock-server.js tx` (after
 and open `http://localhost:8099`. More in the manual's
 [Building from source](docs/MANUAL.md#building-from-source) section.
 
+### Hardware checks for settings backups
+
+The current source checks SYSTEM INFO and the actual SET → ANTENNA bands before a full backup or restore. See the [firmware and hardware guide](tools/menu-lab/FIRMWARE.md#automatic-identification-for-backup-and-restore). The application refuses mismatched profiles and older backups without hardware identification. Keep existing backups. Make a fresh backup on the original amplifier before changing settings. The CAT and SET backup excludes power tables and ATU memories.
+
 ## Offline menu emulator
 
 **[Download SPE Menu Lab v1.2.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.2.0/SPE-menu-lab-v1.2.0-tools.zip)**
 · [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.2.0)
 · [Source and documentation](tools/menu-lab/)
 · [Menu Lab changelog](tools/menu-lab/CHANGELOG.md)
+
+The source tree contains Menu Lab 1.3.0 with 25 firmware profiles. The v1.2.0 download above covers the original 11.
 
 SPE Menu Lab is a standalone tool for exploring the Expert **CAT** and **SET** menus and **ATU memories**.
 Press virtual front-panel keys, inspect the LCD and see which actions change stored
