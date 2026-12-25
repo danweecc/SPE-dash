@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPE Dash: fine-tune</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script>
+// Same theme choice as the dashboard (set there with the AUTO / DARK / LIGHT button).
+(() => {
+  const pref = localStorage.getItem('spe.theme') || 'auto';
+  document.documentElement.dataset.theme = pref === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
+})();
+</script>
+<style>
+  [hidden] { display: none !important; }
+  .ft { max-width: 646px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
+  .ft .dim { color: var(--dim); font-size: 13px; }
+  .ft .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ft .acts button { padding: 10px 18px; font-size: 14px; }
+  .ft .say { height: 92px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding: 0 14px; border-radius: 8px; text-align: center; font-size: 20px; font-weight: 700; background: var(--panel); border: 1px solid var(--line); }
+  .ft .say small { display: block; font-size: 13px; font-weight: 400; margin-top: 4px; }
+  .ft .say.go { background: var(--ok-bg); color: var(--green-ink); }
+  .ft .say.bad { background: var(--bad-bg); color: var(--red-ink); }
+  .ft .say.halt { background: #c62f2f; color: #fff; font-size: 28px; animation: halt .5s steps(1) infinite; }
+  @keyframes halt { 50% { background: #7d1a1a; } }
+  @media (prefers-reduced-motion: reduce) { .ft .say.halt { animation: none; } }
+  .ft progress { width: 100%; height: 10px; accent-color: var(--amber); }
+  .ft table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 8px; font-variant-numeric: tabular-nums; }
+  .ft th, .ft td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+  .ft tr:last-child > * { border-bottom: 0; }
+  .ft th { font-size: 12px; font-weight: 600; color: var(--dim); }
+  .ft tr > :first-child { text-align: left; }
+  .ft .big td { font-size: 18px; font-weight: 700; }
+  .ft .big td:first-child { font-size: 13px; }
+  .ft #tried th, .ft #tried td { padding: 4px 10px; font-size: 13px; }
+  /* The lists scroll in a box of fixed height, so the page never grows. */
+  .ft .tabs button { padding: 5px 12px; font-size: 12px; color: var(--dim); }
+  .ft .tabs button[aria-pressed=true] { color: var(--text); border-color: var(--hover-line); background: var(--panel2); }
+  .ft .list { height: 176px; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .ft .list th { position: sticky; top: 0; background: var(--panel); }
+  .ft .list p { margin: 10px; }
+  .ft .acts { min-height: 40px; }
+  .ft #live { min-height: 18px; }
+  .ft .hist button { padding: 4px 10px; font-size: 12px; }
+  .ft .demo { padding: 10px; border: 1px dashed var(--hover-line); border-radius: 8px; }
+  .ft select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: inherit; font-size: 13px; }
+  .ft #key.on { background: #c62f2f; color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><span>FINE-TUNE</span><span id="where" class="dim"></span></div>
+  <div class="modes"><a href="/" class="dim">◀ dashboard</a></div>
+</header>
+<div class="ft">
+  <div id="demo" class="demo acts" hidden>
+    <b>SIMULATED AMP</b>
+    <select id="scene" aria-label="What to simulate"></select>
+    <button id="key" type="button">KEY RADIO</button>
+  </div>
+  <div id="say" class="say" role="status"></div>
+  <progress id="air" value="0" max="25"></progress>
+  <div class="acts">
+    <button id="start" type="button">START</button>
+    <button id="stop" type="button" hidden>STOP</button>
+    <button id="more" type="button" hidden>CONTINUE</button>
+    <span id="note" class="dim"></span>
+  </div>
+  <table class="big">
+    <thead><tr><th></th><th>L (µH)</th><th>C (pF)</th><th>SWR ATU</th></tr></thead>
+    <tbody>
+      <tr id="stored"><td>STORED</td><td></td><td></td><td></td></tr>
+      <tr id="best"><td>BEST</td><td></td><td></td><td></td></tr>
+      <tr id="off" title="The antenna's own SWR, read at the start with the ATU in line"><td>ATU OFF ≈</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div id="live" class="dim"></div>
+  <div class="acts tabs">
+    <button id="triedTab" type="button" aria-pressed="true">TRIED</button>
+    <button id="histTab" type="button" aria-pressed="false">SAVED BEFORE</button>
+  </div>
+  <div class="list" id="list" tabindex="0">
+    <p id="none" class="dim"></p>
+    <table id="tried"></table>
+    <table id="hist" class="hist" hidden></table>
+  </div>
+</div>
+<script src="sound.js"></script>
+<script src="finetune.js"></script>
+</body>
+</html>

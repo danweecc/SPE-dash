@@ -93,6 +93,8 @@ pub async fn serve(cfg: Config, cfg_path: PathBuf, dir: PathBuf) -> Result<(), S
         .route("/api/prefs/{name}", get(prefs_get).post(prefs_set))
         .route("/api/cmd/{name}", post(cmd))
         .route("/api/settings", post(settings))
+        .route("/api/finetune", post(finetune))
+        .route("/api/sim", post(sim))
         .route("/ws", get(ws))
         .fallback(get(static_file))
         .with_state(app);
@@ -226,6 +228,26 @@ async fn settings(State(app): State<App>, body: Bytes) -> Response {
         _ => json!({ "ok": false, "error": "bad request" }),
     };
     json_resp(ok_code(&v), &v)
+}
+
+/// POST {"action": "start" | "stop" | "watch" | "history" | "putback"} (see
+/// spe_core amp/finetune.rs). Start answers at once; progress is "fineTune" in the status.
+async fn finetune(State(app): State<App>, body: Bytes) -> Response {
+    let req = (body.len() <= 1000).then(|| serde_json::from_slice::<Value>(&body).ok()).flatten();
+    let v = match req {
+        Some(r) if r.is_object() => ask(&app, |t| Ctl::FineTune(r, t)).await,
+        _ => json!({ "ok": false, "error": "bad request" }),
+    };
+    json_resp(ok_code(&v), &v)
+}
+
+/// The simulated radio's controls (spe-server --demo); 404 with a real amp.
+async fn sim(State(app): State<App>, body: Bytes) -> Response {
+    let port = serde_json::from_str::<Value>(&app.out.latest.lock().unwrap()).ok().and_then(|v| v["serialPort"].as_str().map(String::from));
+    match port.filter(|p| spe_core::simamp::is_sim(p)) {
+        Some(p) => json_resp(StatusCode::OK, &spe_core::simamp::control(&p, &serde_json::from_slice(&body).unwrap_or_default())),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
 }
 
 // Window size/position per launcher (app.bat passes ?win=<PC name>): the page reports it,

@@ -8,12 +8,14 @@
 //!            --no-follow (don't close together with the program that started it),
 //!            --theme=auto|dark|light, --full, --compact, --small, --scale=80 (app size in %, 50 to 200)
 //!            (set and remember those),
+//!            --finetune (open the FINE-TUNE window too),
 //!            --screenshot=file.png (testing: save the window 4 s after start, then quit).
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod amp_settings;
 mod drive;
+mod finetune;
 #[cfg(target_os = "macos")]
 mod macwin;
 mod onscreen;
@@ -205,13 +207,15 @@ struct Prefs {
     alarm_seen: u64,
     /// AMP SETTINGS window: position and size [x, y, w, h] when it was last open.
     settings_win: Option<[f32; 4]>,
+    /// FINE-TUNE window, the same.
+    fine_win: Option<[f32; 4]>,
     /// App size: scales everything (text, buttons, gaps) on top of the system's display scaling.
     /// 1.0 = normal. MENU > VIEW, or Ctrl + / Ctrl - / Ctrl 0 as in a browser.
     scale: f32,
 }
 impl Default for Prefs {
     fn default() -> Self {
-        Self { theme: "auto".into(), view: "full".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None, scale: 1.0 }
+        Self { theme: "auto".into(), view: "full".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None, fine_win: None, scale: 1.0 }
     }
 }
 impl Prefs {
@@ -246,6 +250,7 @@ struct App {
     shot: Option<(String, Instant, bool)>,
     menu_tab: usize,
     amp_settings: amp_settings::AmpSettings,
+    fine_tune: finetune::FineTune,
     /// When the last flash message appeared, so each new refusal or error is heard once.
     flash_heard: Option<Instant>,
     /// When closing was held back because a settings job was running in local mode.
@@ -315,6 +320,10 @@ impl App {
             net.shared.lock().unwrap().flash = Some((format!("local port not saved: {e}"), Instant::now()));
         }
         net.refresh_ports(&cc.egui_ctx);
+        let mut fine_tune = finetune::FineTune::default();
+        if a.finetune {
+            fine_tune.open_window();
+        }
         if follow {
             parent::watch(cc.egui_ctx.clone());
         }
@@ -332,6 +341,7 @@ impl App {
             shot: a.screenshot.map(|f| (f, Instant::now(), false)),
             menu_tab: 0,
             amp_settings: Default::default(),
+            fine_tune,
             flash_heard: None,
             close_held: None,
             info_note: String::new(),
@@ -465,6 +475,11 @@ impl App {
             };
             if button(ui, "AMP SETTINGS…", bw * 5.0 + g * 3.0, bh, fs, p.text, p.panel2, p.line, why.is_none(), d.radius) {
                 self.amp_settings.open_window();
+                ui.close_menu();
+            }
+            // The window itself says what is missing (STANDBY, ATU off, ...).
+            if button(ui, "FINE-TUNE ATU…", bw * 5.0 + g * 3.0, bh, fs, p.text, p.panel2, p.line, live, d.radius) {
+                self.fine_tune.open_window();
                 ui.close_menu();
             }
             if let Some(w) = why {
@@ -1130,6 +1145,14 @@ impl eframe::App for App {
         self.amp_settings.win = self.prefs.settings_win;
         self.amp_settings.show(ctx, &self.net);
         self.prefs.settings_win = self.amp_settings.win;
+        let dark = self.dark_applied.unwrap_or(true);
+        self.fine_tune.win = self.prefs.fine_win;
+        self.fine_tune.show(ctx, &self.net, if dark { &DARK } else { &LIGHT });
+        self.prefs.fine_win = self.fine_tune.win;
+        // Closing the app must not leave a fine-tuning running unseen, with the radio transmitting.
+        if ctx.input(|i| i.viewport().close_requested()) && self.fine_tune.hold_close(ctx, &self.net) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+        }
         // In local mode a settings job runs inside this app: quitting would stop it halfway, with
         // the amp left in a menu and possibly half its changes made. Hold the first close back and
         // say so; a second close within 10 s quits anyway. (Through a server the job carries on.)
@@ -1515,7 +1538,7 @@ impl eframe::App for App {
         let (live_alarm, live_warn) = (live_text("alarmText", "ALARM"), live_text("warningText", "WARNING"));
         // The amp's SWR warning: from the user's level up, and not while the tuner searches.
         let live_warn =
-            live_warn.filter(|_| st["warning"] != "S" || (tune == TuneView::Idle && net::amp_swr_warning(st, self.prefs.swr_thr)));
+            live_warn.filter(|_| st["warning"] != "S" || (tune == TuneView::Idle && msg["fineTune"]["running"] != true && net::amp_swr_warning(st, self.prefs.swr_thr)));
         if self.banner_hidden.as_ref().is_some_and(|h| Some(h) != live_alarm.as_ref() && Some(h) != live_warn.as_ref()) {
             self.banner_hidden = None;
         }
@@ -1907,6 +1930,8 @@ struct Args {
     /// --scale=80 or --scale=0.8: app size.
     scale: Option<f32>,
     screenshot: Option<String>,
+    /// --finetune: open the FINE-TUNE window at once.
+    finetune: bool,
 }
 
 fn main() -> eframe::Result {
@@ -1933,6 +1958,8 @@ fn main() -> eframe::Result {
             a.view = Some(View::Small);
         } else if let Some(v) = x.strip_prefix("--scale=") {
             a.scale = v.trim_end_matches('%').parse::<f32>().ok().map(|z| if z > 5.0 { z / 100.0 } else { z });
+        } else if x == "--finetune" {
+            a.finetune = true;
         } else if let Some(v) = x.strip_prefix("--screenshot=") {
             a.screenshot = Some(v.to_string());
         }

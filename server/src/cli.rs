@@ -13,6 +13,8 @@ USAGE: spe-server [OPTIONS]
   --host <addr>     listen address (config: httpHost, default \"::\" = all)
   --serial <name>   amp serial port, e.g. COM3, /dev/ttyUSB0, or FTDI:<serial number>
                     for an amp in USB ID mode (Windows, D2XX) (config: serialPort)
+  --demo            try the dashboard with a simulated amp: no serial port is used, and
+                    settings go to a demo folder next to the settings file
   --list-ports      list serial ports and exit
   --save            write the settings file (defaults + file + the options above) and exit
   --version         print the version and exit
@@ -28,10 +30,11 @@ pub struct Cli {
     pub serial: Option<String>,
     pub list_ports: bool,
     pub save: bool,
+    pub demo: bool,
 }
 
 pub fn parse_args(args: impl Iterator<Item = String>) -> Result<Cli, String> {
-    let mut cli = Cli { config: None, port: None, host: None, serial: None, list_ports: false, save: false };
+    let mut cli = Cli { config: None, port: None, host: None, serial: None, list_ports: false, save: false, demo: false };
     let mut it = args.peekable();
     while let Some(a) = it.next() {
         let (key, inline) = match a.split_once('=') {
@@ -45,6 +48,7 @@ pub fn parse_args(args: impl Iterator<Item = String>) -> Result<Cli, String> {
             "--host" => cli.host = Some(val("--host")?),
             "--serial" => cli.serial = Some(val("--serial")?),
             "--list-ports" => cli.list_ports = true,
+            "--demo" => cli.demo = true,
             "--save" => cli.save = true,
             "--help" | "-h" | "/?" => return Err(HELP.into()),
             "--version" | "-V" => return Err(format!("spe-server {} (built {})", env!("CARGO_PKG_VERSION"), env!("BUILD_DATE"))),

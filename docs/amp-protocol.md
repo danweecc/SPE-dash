@@ -609,6 +609,35 @@ Plain keys (`02`/`03`, `01`, `04`, `0B`) that step the amp's own setting; nothin
 directly. The new value is read back from STATUS fields 6 (band), 5 (input), 7 (TX antenna and
 ATU) and 9 (level).
 
+### ATU fine-tuning (MANUAL TUNE page)
+
+`core/src/amp/finetune.rs`, for firmware `09_11_21_B_V3` on the 1.3K-FA only. From STANDBY: SET, RIGHT to
+MANUAL TUNE, SET. LCD row 1 shows the frequency and `SUB-BAND`, rows 2 and 3 show L and C (`Hi` / `Lo` is the
+capacitor side), and row 4 what TUNE does: `[TUNE]:TUNING` while receiving, `[TUNE]:SAVE` while transmitting.
+
+| Key | On this page |
+| --- | --- |
+| `05` / `06`, `1E` / `1F`, `1C` / `1D` | L down / up by 1, 5, 10 steps of 0.05 µH |
+| `07` / `08`, `1A` / `1B`, `18` / `19` | C down / up by 1, 10, 50 steps (10-bit relay number, 2.5 pF first) |
+| `09` | saves L and C to the sub-band shown, **only while transmitting**; receiving, it starts a tune |
+| `0C` | leaves the page; the amp reloads the stored match, so an unsaved L/C is dropped |
+
+`18` to `1F` are sent on this page only; elsewhere they can do other things.
+
+- Every key is checked on the LCD before the next one, and never sent again.
+- The new SWR shows in STATUS 0.2 to 0.4 s after a key (measured on a 1.3K-FA).
+- The amp's SWR alarms don't run on this page, so the server has its own limits: SWR ATU 5, SWR ANT 3.5,
+  30 W, 25 s on the air.
+- The sub-band's range must contain the shown frequency, and it must not change during the run:
+  see the [hold ranges](swr-atu/hold/).
+- With the ATU bypassed the L and C keys do nothing, though TUNE would still write. STATUS then has no
+  SWR ATU. The server refuses to start.
+- Before TUNE is sent, the old L and C are written to `finetune.json` beside the settings file. Afterwards
+  the page is opened again and the stored match read back.
+
+Tried on a real 1.3K-FA (2026-12): searching and saving on 40, 30, 20, 15, 12 and 10 m; saving in the same
+transmission and CONTINUE on 40 m. Not yet: REVERT, and the present C steps above 18 MHz.
+
 ### FlexRadio drive limit (arrow keys)
 
 With CAT set to FLEX-RADIO, LEFT / RIGHT (`0F` / `10`) in OPERATE change the radio's drive limit in
