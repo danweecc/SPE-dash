@@ -238,7 +238,8 @@ Dashboard" scheduled task and firewall rule for a copy in this folder.
   | 1K-FA | HALF 600 W | | FULL 1000 W |
 - **SWR ANT**: the SWR at the antenna connector. **SWR ATU**: the SWR the amplifier sees after
   the tuner. Both bars run from 1.0 to 3.0, turn amber at 1.5 and red at 2.0. They show `—`
-  when the amp isn't transmitting.
+  when the amp isn't transmitting, and `∞` with a full bar when the amp reports an infinite SWR
+  (31 or more).
 - **V PA** and **I PA**: PA supply voltage (0 to 60 V) and current (0 to 50 A on the 1.3K-FA,
   60 A on the 1.5K-FA, 80 A on the 2K-FA).
 - **TEMP**: the highest of the amp's temperature sensors, with its unit (°C or °F); amber from
@@ -424,6 +425,9 @@ there are no sound files, no dialogs, and nothing blocks the screen.
 
 Details:
 
+- **High SWR** is silent during a tune, when a high SWR is normal, and the amp's SWR warning
+  isn't shown then. An SWR *alarm* from the amp still sounds, and a tune that ends with a high SWR
+  gives the warning beep.
 - **Dropped to STANDBY** is silent if you pressed GO STANDBY in that same window within the last
   5 seconds; a press from another window, KTerm or a hardware controller still beeps. A tune never
   triggers it (the amp drops to STANDBY for a tune). It's also skipped right after the alarm
@@ -1002,7 +1006,7 @@ and the app and for screenshots. Run `npm install` once, then:
 node tools/mock-server.js tx          # then open http://localhost:8099
 ```
 
-Scenarios: `standby`, `operate`, `tx`, `highswr`, `warning`, `alarm`, `offline`, `closed`,
+Scenarios: `standby`, `operate`, `tx`, `highswr`, `infswr`, `tuneinf`, `warning`, `alarm`, `offline`, `closed`,
 `tune` (plays armed → tuning → done for each new connection). Switch while it runs by opening
 `http://localhost:8099/mock/<scenario>`. Point the app at it with
 `SPE-Dash.exe --server=http://localhost:8099`.

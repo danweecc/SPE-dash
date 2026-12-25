@@ -116,6 +116,14 @@ fn num(s: &str) -> f64 {
     (1..=end).rev().find_map(|n| s[..n].parse::<f64>().ok()).filter(|v| v.is_finite()).unwrap_or(0.0)
 }
 
+/// SWR shown for "infinite" (the 1K-FA sends 9999 for it).
+pub const SWR_INF: f64 = 99.99;
+
+/// An SWR field. The newer amps send "inf" from 31.00 up (nearly all power reflected).
+fn swr(s: &str) -> f64 {
+    if s.trim().to_ascii_lowercase().starts_with("inf") { SWR_INF } else { num(s) }
+}
+
 /// The ID field: two digits and a letter: 13K, 15K, 20K, or 15T (1.5K-FA Taurus).
 fn is_model(s: &str) -> bool {
     let b = s.as_bytes();
@@ -331,8 +339,8 @@ pub fn parse_status(text: &str) -> Option<Status> {
         }
         .into(),
         power: num(f[10]),
-        swr_atu: num(f[11]),
-        swr_ant: num(f[12]),
+        swr_atu: swr(f[11]),
+        swr_ant: swr(f[12]),
         voltage: num(f[13]),
         current: num(f[14]),
         temp_upper: num(f[15]),
@@ -557,6 +565,13 @@ pub mod tests {
         assert!(st.tx);
         assert_eq!((st.power, st.swr_atu, st.swr_ant, st.current), (5.0, 1.0, 1.03, 0.4));
         assert_eq!(st.warning_text, "TUNING WITH NO POWER");
+    }
+
+    #[test]
+    fn infinite_swr_is_a_reading() {
+        let st = parse_status(",13K,O,T,A,1,03,1a,0r,L,0020, inf ,30.99,48.0, 0.4, 25,000,000,S,N,").unwrap();
+        assert_eq!((st.swr_atu, st.swr_ant, st.voltage), (SWR_INF, 30.99, 48.0));
+        assert_eq!(st.warning_text, "SWR ANTENNA");
     }
 
     #[test]

@@ -71,6 +71,8 @@
 
   function pct(v, lo, hi) { return Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100)); }
   function setBar(id, p) { $(id).style.width = p.toFixed(1) + '%'; }
+  // An SWR reading as text; the server sends 99.99 for infinite.
+  const swrText = (v) => (v >= 99 ? '∞' : v.toFixed(2));
   function cls(el, map) { for (const [k, on] of Object.entries(map)) el.classList.toggle(k, !!on); }
 
   function buildScale() {
@@ -270,7 +272,7 @@
     cls(ob, { isoper: st.operate });
     const tb = document.querySelector('button[data-cmd="tune"]');
     tb.textContent = phase === 'armed' ? 'CANCEL TUNE' // TUNE is a toggle; the chip shows ARMED
-      : tuning ? (st.swrAtu > 0 ? `TUNING… SWR ${st.swrAtu.toFixed(2)}` : `TUNING… ${Math.floor((performance.now() - tune.tuningAt) / 1000)} s`) : 'TUNE';
+      : tuning ? (st.swrAtu > 0 ? `TUNING… SWR ${swrText(st.swrAtu)}` : `TUNING… ${Math.floor((performance.now() - tune.tuningAt) / 1000)} s`) : 'TUNE';
     cls(tb, { tuning });
     // The amp ignores TUNE in OPERATE: only offer it in STANDBY.
     // Nor with a signal present (it won't arm), unless cancelling or tuning.
@@ -288,7 +290,7 @@
 
     for (const k of ['swrAnt', 'swrAtu']) {
       const v = st[k];
-      $('v-' + k).textContent = v > 0 ? v.toFixed(2) : '—';
+      $('v-' + k).textContent = v > 0 ? swrText(v) : '—';
       setBar('b-' + k, v > 0 ? pct(v, 1, 3) : 0);
       cls($('b-' + k), { hi: v >= 1.5, bad: v >= 2.0 });
     }
@@ -335,7 +337,8 @@
     // hidden until its text changes.
     const b = $('banner'), ev = keptAlarm(m.alarmEvent);
     const liveAlarm = live && st.alarmText ? 'ALARM: ' + st.alarmText : '';
-    const liveWarn = live && st.warningText ? 'WARNING: ' + st.warningText : '';
+    // (a high SWR is normal while the tuner searches)
+    const liveWarn = live && st.warningText && !(st.warning === 'S' && tuneActive()) ? 'WARNING: ' + st.warningText : '';
     if (bannerHidden && bannerHidden !== liveAlarm && bannerHidden !== liveWarn) bannerHidden = '';
     b.title = 'Click to dismiss';
     bannerKind = 'live';
@@ -456,8 +459,8 @@
     const [atu, ant] = tune.swr;
     if (!tune.rf || tune.noPower) return ev('TUNE FAILED: NO POWER FROM THE RADIO', false);
     const stop = txNow ? ' · STOP TRANSMITTING' : '';
-    if (atu >= swrThreshold()) return ev(`TUNE ENDED · SWR ATU ${atu.toFixed(2)} TOO HIGH${stop}`, false);
-    return ev(`TUNE DONE${stop} · SWR ATU ${atu.toFixed(2)} · ANT ${ant.toFixed(2)}`, true);
+    if (atu >= swrThreshold()) return ev(`TUNE ENDED · SWR ATU ${swrText(atu)} TOO HIGH${stop}`, false);
+    return ev(`TUNE DONE${stop} · SWR ATU ${swrText(atu)} · ANT ${swrText(ant)}`, true);
   }
   function tuneStatus(live, st, m) {
     if (!live) {
@@ -493,13 +496,13 @@
     }
     if (tune.tuningAt && tuneActive() && !tune.longWarned && now - tune.tuningAt > TUNE_LONG_MS) {
       tune.longWarned = true; // the tune isn't abandoned
-      tuneEvent(ev(`STILL TUNING AFTER ${TUNE_LONG_MS / 1000} S · SWR ATU ${tune.swr[0].toFixed(2)}`, false, false));
+      tuneEvent(ev(`STILL TUNING AFTER ${TUNE_LONG_MS / 1000} S · SWR ATU ${swrText(tune.swr[0])}`, false, false));
     }
     if (!tuneActive()) tuneTimerOn(false);
     if (last) render(last);
   }
 
-  let prevBand = null, swrTimer = null, prevOperate = null, userOperateAt = -1e9, userPressAt = -1e9;
+  let prevBand = null, swrTimer = null, prevOperate = null, userOperateAt = -1e9, tunedAt = -1e9, userPressAt = -1e9;
   const swrThreshold = () => Number($('swrThr').value);
   const ANT_SWR_LIMIT = 5.0; // fixed antenna-SWR warning level
   function audioCues(live, st) {
@@ -521,7 +524,11 @@
     }
     // High SWR while transmitting: ATU SWR (what the amp sees) at the chosen threshold, or
     // antenna SWR at 5.0 (the tuner handles lower values); or the amp's own SWR warning/alarm.
-    const swrHigh = live && ((st.tx && (st.swrAtu >= swrThreshold() || st.swrAnt >= ANT_SWR_LIMIT)) || st.warning === 'S' || st.alarm === 'S');
+    // A high SWR is normal in a tune: only the amp's alarm counts then (and until a second later,
+    // as the SWR and the TUNE LED are read separately).
+    if (tuneActive()) tunedAt = performance.now();
+    const tuning = performance.now() - tunedAt < 1000;
+    const swrHigh = live && ((!tuning && ((st.tx && (st.swrAtu >= swrThreshold() || st.swrAnt >= ANT_SWR_LIMIT)) || st.warning === 'S')) || st.alarm === 'S');
     if (swrHigh && !swrTimer) {
       SpeSound.warn();
       swrTimer = setInterval(() => SpeSound.warn(), 1000); // repeat while the condition lasts

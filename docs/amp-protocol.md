@@ -246,7 +246,8 @@ Clients send keys as `POST /api/cmd/<name>` or over the WebSocket as `{"cmd":"<n
 The parser finds the model ID among the first four fields (in case a firmware shifts the layout
 by one) and needs at least 20 fields. It rejects the frame unless the ID, S/O and R/T fields
 are valid. Numbers are read like JavaScript's `parseFloat` (leading spaces and zeros are fine;
-`--.--` reads as 0).
+`--.--` reads as 0). The two SWR fields read ` inf ` from 31.00 up; we send that on as 99.99, and the
+dashboards show ∞. In receive the amp sends ` 0.00`.
 
 | # | Example | Meaning | JSON field(s) |
 | --- | --- | --- | --- |
