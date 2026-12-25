@@ -7,6 +7,10 @@ found in `09_11_21_B_V3`. It includes [example replies](expert-13k/examples/),
 and [offline tests](expert-13k/README.md#offline-examples). These tools run separately
 from the dashboards.
 
+The [SWR and ATU study](swr-atu/README.md) compares 25 firmware profiles.
+For TUNE and the L/C keys, see [automatic tuning and termination](swr-atu/ATU-report.md)
+and [manual adjustments, SAVE and bypass](swr-atu/Manual-and-bypass.md).
+
 > **Avoid command sweeps.** A single byte can erase logs, reset settings or change
 > service data. Model and screen context matter. In particular the original 1K-FA
 > uses a different protocol.
@@ -250,6 +254,8 @@ are valid. Numbers are read like JavaScript's `parseFloat` (leading spaces and z
 dashboards show ∞. In receive the amp sends ` 0.00`.
 The 1.3K-FA firmware (31_07_18) raises warning `S` on its STANDBY screen when the ATU SWR is 1.70 or
 more; the dashboards count it only from the user's own threshold up.
+The dashboard threshold does not change the amplifier's protection logic.
+See [warning cadence and STANDBY by firmware](swr-atu/SWR-report.md).
 
 | # | Example | Meaning | JSON field(s) |
 | --- | --- | --- | --- |
