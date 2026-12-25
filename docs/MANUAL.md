@@ -412,7 +412,7 @@ there are no sound files, no dialogs, and nothing blocks the screen.
 
 | Event | Sound |
 | --- | --- |
-| **High SWR** while transmitting: ATU SWR at or above your threshold (default 2.0), antenna SWR at or above 5.0, or an SWR warning or alarm from the amp | two-tone beep, repeated every second while it lasts |
+| **High SWR** while transmitting: ATU SWR at or above your threshold (default 2.0), antenna SWR at or above 5.0, or an SWR alarm from the amp | two-tone beep, repeated every second while it lasts |
 | **Amp alarm** (SWR exceeding limits, input overdriving, protection, overheating, combiner) | fast high-low siren, four times |
 | **Dropped to STANDBY** while the amp stays on | three quick beeps, and the STANDBY chip blinks |
 | **Amp on** (starts answering) | rising three-note chime |
@@ -425,6 +425,9 @@ there are no sound files, no dialogs, and nothing blocks the screen.
 
 Details:
 
+- **High SWR**: in STANDBY the amp gives its own SWR warning from a fixed SWR of about 1.7. It's
+  shown and sounded only when the SWR is also at your threshold, so set the threshold to 1.5 or
+  1.8 to be warned that early. (The 1K-FA's warning is about reverse power and always counts.)
 - **High SWR** is silent during a tune, when a high SWR is normal, and the amp's SWR warning
   isn't shown then. An SWR *alarm* from the amp still sounds, and a tune that ends with a high SWR
   gives the warning beep.
@@ -1006,7 +1009,7 @@ and the app and for screenshots. Run `npm install` once, then:
 node tools/mock-server.js tx          # then open http://localhost:8099
 ```
 
-Scenarios: `standby`, `operate`, `tx`, `highswr`, `infswr`, `tuneinf`, `warning`, `alarm`, `offline`, `closed`,
+Scenarios: `standby`, `operate`, `tx`, `highswr`, `infswr`, `lowswr`, `tuneinf`, `warning`, `alarm`, `offline`, `closed`,
 `tune` (plays armed → tuning → done for each new connection). Switch while it runs by opening
 `http://localhost:8099/mock/<scenario>`. Point the app at it with
 `SPE-Dash.exe --server=http://localhost:8099`.
