@@ -130,6 +130,7 @@ The footer says **local mode** when the app is talking to the port itself.
   **NO CARRIER DETECTED**.
   See [how the amplifier searches, stops and saves a match](docs/swr-atu/ATU-report.md)
   and [when manual adjustments replace the current match](docs/swr-atu/Manual-and-bypass.md).
+  [ATU hysteresis examples and tables](docs/swr-atu/hold/README.md) explain why the same dial frequency can overwrite different tuning memories.
 - **Audio alerts**: high SWR, amp dropped to STANDBY, amp on / off, band change, tune finished.
 - The amp's own warnings and alarms shown as a banner.
 - Light, dark or follow-the-system theme, and a compact layout for a small corner window.

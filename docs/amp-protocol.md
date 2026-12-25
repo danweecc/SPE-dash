@@ -10,6 +10,7 @@ from the dashboards.
 The [SWR and ATU study](swr-atu/README.md) compares 25 firmware profiles.
 For TUNE and the L/C keys, see [automatic tuning and termination](swr-atu/ATU-report.md)
 and [manual adjustments, SAVE and bypass](swr-atu/Manual-and-bypass.md).
+See [ATU hysteresis and EEPROM destinations](swr-atu/hold/README.md) before inferring a saved record from CAT frequency.
 
 > **Avoid command sweeps.** A single byte can erase logs, reset settings or change
 > service data. Model and screen context matter. In particular the original 1K-FA
