@@ -430,13 +430,15 @@ Open it from **MENU → KEYS**: **FINE-TUNE ATU…** in the app, **FINE-TUNE…*
 
 1. Press **START** and wait for **TRANSMIT NOW**.
 2. Transmit a steady carrier. Everything, saving included, happens in this one transmission of
-   at most 25 s.
+   at most 25 s. The amp can only write a match to its memory while there is a signal, so
+   saving and REVERT both need you to transmit.
 3. Stop when it says **STOP TRANSMITTING**. The amp's memory is then read back, and the result is
    **SAVED** with both SWR values, or **Nothing better found**.
 
 If time ran out, **CONTINUE** looks further on another transmission without trying the same
-settings again. **SAVED BEFORE** lists the earlier saves. **REVERT** there stores the old match
-again, even if its SWR is higher. It needs the same frequency, antenna and bank, and one short
+settings again. To go back to an old match, open the **REVERT** tab: it lists the earlier saves,
+also when nothing better was found. **REVERT** on one stores its old match again, even if its SWR
+is higher. It needs the same frequency, antenna and bank, and one short
 transmission.
 
 **When it saves.** Only if the new match is clearly better. Right before saving it reads the stored

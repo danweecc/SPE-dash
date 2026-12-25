@@ -54,7 +54,8 @@
     const err = f.error ? f.error[0].toUpperCase() + f.error.slice(1) : '';
     switch (f.phase) {
       case 'checking': return ['', 'Opening MANUAL TUNE…', 'Don’t transmit yet'];
-      case 'waiting': return ['go', 'TRANSMIT NOW', '10 to 20 W, steady carrier'];
+      case 'waiting': if (f.putback) return ['go', 'TRANSMIT NOW', 'The amp only saves while you transmit (10 to 20 W)'];
+        return ['go', 'TRANSMIT NOW', '10 to 20 W, steady carrier'];
       case 'searching': return ['go', 'Searching…', 'Keep transmitting'];
       case 'saving': return ['go', 'Checking and saving…', 'Keep transmitting'];
       case 'leaving': return ['', 'Checking the stored match…', ''];
@@ -76,7 +77,7 @@
   function table(el, head, rows) {
     el.replaceChildren();
     el.dataset.rows = rows.length;
-    $(`${el.id}Tab`).textContent = `${el.id === 'hist' ? 'SAVED BEFORE' : 'TRIED'} (${rows.length})`;
+    $(`${el.id}Tab`).textContent = `${el.id === 'hist' ? 'REVERT' : 'TRIED'} (${rows.length})`;
     show();
     if (!rows.length) return;
     const tr = (list, tag) => {
@@ -100,7 +101,8 @@
     }
     const none = !+$(tab).dataset.rows;
     $('none').hidden = !none;
-    $('none').textContent = tab === 'tried' ? 'Settings tried show here' : 'No saves yet';
+    $('how').hidden = none || tab !== 'hist';
+    $('none').textContent = tab === 'tried' ? 'Settings tried show here' : 'No saves to revert yet';
   }
 
   let shown = 0;
@@ -171,7 +173,7 @@
       b.title = `Save the old match again (${h.place})`;
       b.disabled = !!(last && last.fineTune && last.fineTune.running);
       b.onclick = () => {
-        if (confirm(`Save the old match ${txt(h.old)} again on ${(h.khz / 1000).toFixed(3)} MHz?\nYou will be asked to transmit.`)) act({ action: 'putback', at: h.at });
+        if (confirm(`Save the old match ${txt(h.old)} again on ${(h.khz / 1000).toFixed(3)} MHz?\nYou will be asked to transmit 10 to 20 W: the amp only saves while you do.`)) act({ action: 'putback', at: h.at });
       };
       return [new Date(h.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }), (h.khz / 1000).toFixed(3), txt(h.old, h.oldSwr), txt(h.new, h.newSwr) + (h.saved ? '' : ' not saved'), b];
     }));
