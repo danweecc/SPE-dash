@@ -26,7 +26,7 @@ pub struct FineTune {
     /// Phase last seen, for the sounds.
     phase: Option<String>,
     siren: Option<Instant>,
-    /// List shown: SAVED BEFORE instead of TRIED.
+    /// List shown: REVERT instead of TRIED.
     saved: bool,
     history: Vec<Value>,
     /// `at` of the save whose REVERT waits for a second click.
@@ -92,6 +92,7 @@ fn message(f: &Value, why: &str) -> (Tone, String, String) {
     };
     match f["phase"].as_str().unwrap_or("") {
         "checking" => say(Tone::Plain, "Opening MANUAL TUNE…", "Don't transmit yet"),
+        "waiting" if f["putback"] == true => say(Tone::Go, "TRANSMIT NOW", "The amp only saves while you transmit (10 to 20 W)"),
         "waiting" => say(Tone::Go, "TRANSMIT NOW", "10 to 20 W, steady carrier"),
         "searching" => say(Tone::Go, "Searching…", "Keep transmitting"),
         "saving" => say(Tone::Go, "Checking and saving…", "Keep transmitting"),
@@ -340,7 +341,7 @@ impl FineTune {
 
         let steps = f["steps"].as_array().cloned().unwrap_or_default();
         ui.horizontal(|ui| {
-            for (saved, t) in [(false, format!("TRIED ({})", steps.len())), (true, format!("SAVED BEFORE ({})", self.history.len()))] {
+            for (saved, t) in [(false, format!("TRIED ({})", steps.len())), (true, format!("REVERT ({})", self.history.len()))] {
                 let on = self.saved == saved;
                 let (fg, fill, ln) = if on { (p.text, p.panel2, p.hover_line) } else { (p.dim, p.panel, p.line) };
                 if button(ui, &t, 130.0, 24.0, 11.5, fg, fill, ln, true, 6) {
@@ -364,7 +365,9 @@ impl FineTune {
 
     fn saved_list(&mut self, ui: &mut egui::Ui, net: &Net, p: &Pal, running: bool) {
         if self.history.is_empty() {
-            ui.label(RichText::new("No saves yet").size(12.5).color(p.dim));
+            ui.label(RichText::new("No saves to revert yet").size(12.5).color(p.dim));
+        } else {
+            ui.label(RichText::new("Stores an old match again. You will be asked to transmit: the amp only saves while you do.").size(12.0).color(p.dim));
         }
         for h in self.history.clone() {
             let at = h["at"].as_u64().unwrap_or(0);
@@ -387,6 +390,10 @@ impl FineTune {
                         ui.spacing_mut().item_spacing.y = 0.0;
                         let mhz = format!("{:.3} MHz, {when}{}", vnum(&h["khz"]) / 1000.0, if h["saved"] == true { "" } else { ", not saved" });
                         ui.add(egui::Label::new(RichText::new(mhz).size(12.0).color(p.text)).truncate()).on_hover_text(vstr(&h["place"]));
+                        if sure {
+                            ui.label(RichText::new("Be ready to transmit 10 to 20 W").size(11.5).color(p.amber_ink));
+                            return;
+                        }
                         ui.add(egui::Label::new(RichText::new(format!("{} → {}", txt(&h["old"], &h["oldSwr"]), txt(&h["new"], &h["newSwr"]))).size(11.5).color(p.dim)).truncate());
                     });
                 });
