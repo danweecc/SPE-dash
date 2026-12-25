@@ -1513,6 +1513,8 @@ impl eframe::App for App {
             (live && !t.is_empty()).then(|| format!("{label}: {t}"))
         };
         let (live_alarm, live_warn) = (live_text("alarmText", "ALARM"), live_text("warningText", "WARNING"));
+        // A high SWR is normal while the tuner searches.
+        let live_warn = live_warn.filter(|_| st["warning"] != "S" || tune == TuneView::Idle);
         if self.banner_hidden.as_ref().is_some_and(|h| Some(h) != live_alarm.as_ref() && Some(h) != live_warn.as_ref()) {
             self.banner_hidden = None;
         }
@@ -1614,7 +1616,7 @@ impl eframe::App for App {
                         bar_text(ui, &p, d, r, pct(power, 0.0, max_w), &pk, &if has_st { format!("{} W", power.round()) } else { String::new() });
                         // Row 2: the SWRs, each a bar with its name and value written on it (ATU left, as on the amp).
                         let (sa, su) = (num("swrAnt"), num("swrAtu"));
-                        let sw = |v: f32| if v > 0.0 { format!("{v:.2}") } else if has_st { "—".into() } else { String::new() };
+                        let sw = |v: f32| if v > 0.0 { net::swr_text(v) } else if has_st { "—".into() } else { String::new() };
                         let swr_c = |v: f32| if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
                         let swr_f = |v: f32| if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 };
                         ui.columns(2, |c| {
@@ -1644,7 +1646,7 @@ impl eframe::App for App {
                         // COMPACT: the two SWR bars side by side, on one line.
                         let swr = |ui: &mut egui::Ui, name: &str, k: &str| {
                             let v = num(k);
-                            meter_label(ui, &p, d, name, &if v > 0.0 { format!("{v:.2}") } else if has_st { "—".into() } else { String::new() }, "", false, "");
+                            meter_label(ui, &p, d, name, &if v > 0.0 { net::swr_text(v) } else if has_st { "—".into() } else { String::new() }, "", false, "");
                             let c = if v >= 2.0 { p.red } else if v >= 1.5 { p.amber } else { p.cyan };
                             bar(ui, &p, d.bar, if v > 0.0 { pct(v, 1.0, 3.0) } else { 0.0 }, c);
                         };
@@ -1747,7 +1749,7 @@ impl eframe::App for App {
                                     // Live ATU SWR while the tuner searches.
                                     let swr = vnum(&st["swrAtu"]);
                                     let t = if swr > 0.0 {
-                                        format!("TUNING\u{2026} SWR {swr:.2}")
+                                        format!("TUNING\u{2026} SWR {}", net::swr_text(swr))
                                     } else {
                                         format!("TUNING\u{2026} {} s", since.elapsed().as_secs())
                                     };

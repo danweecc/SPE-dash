@@ -404,8 +404,11 @@ impl Session {
             if self.tune.active() {
                 self.cues.user_operate = Some(Instant::now());
             }
-            self.cues.on_status(&v, &l.settings, &l.snd);
             let ev = self.tune.on_status(&v, l.settings.thr());
+            if self.tune.active() {
+                self.cues.tuned_at = Some(Instant::now());
+            }
+            self.cues.on_status(&v, &l.settings, &l.snd);
             let mut sh = l.shared.lock().unwrap();
             self.tune.publish(ev, &mut sh, &l.settings, &l.snd);
             sh.link.add(&v["stats"], Instant::now());
@@ -659,6 +662,11 @@ pub fn vnum(v: &Value) -> f32 {
 
 pub const ANT_SWR_LIMIT: f32 = 5.0;
 
+/// An SWR reading as text; the server sends 99.99 for infinite.
+pub fn swr_text(v: f32) -> String {
+    if v >= 99.0 { "\u{221e}".into() } else { format!("{v:.2}") }
+}
+
 /// Same rules as the web page (app.js).
 #[derive(Default)]
 struct Cues {
@@ -666,6 +674,9 @@ struct Cues {
     port_opened_at: Option<Instant>,
     prev_band: Option<String>,
     swr_high: bool,
+    /// When a tune was last running. A high SWR is normal then: no SWR warning (until a second
+    /// later, as the SWR and the TUNE LED are read separately).
+    tuned_at: Option<Instant>,
     last_warn: Option<Instant>,
     prev_operate: Option<bool>,
     /// When this client last pressed the OPERATE/STANDBY key.
@@ -731,11 +742,13 @@ impl Cues {
             self.prev_operate = Some(op);
         }
         // High SWR while transmitting: ATU SWR at the chosen threshold, antenna SWR at 5.0,
-        // or the amp's own SWR warning/alarm.
+        // or the amp's own SWR warning/alarm. While tuning only the amp's alarm counts.
+        let tuning = self.tuned_at.is_some_and(|t| t.elapsed() < Duration::from_secs(1));
         let tx = st["tx"] == true;
         let high = live
-            && ((tx && (vnum(&st["swrAtu"]) >= set.thr() || vnum(&st["swrAnt"]) >= ANT_SWR_LIMIT))
-                || st["warning"] == "S"
+            && (!tuning
+                && (tx && (vnum(&st["swrAtu"]) >= set.thr() || vnum(&st["swrAnt"]) >= ANT_SWR_LIMIT)
+                    || st["warning"] == "S")
                 || st["alarm"] == "S");
         if high && !self.swr_high {
             play(Cue::Warn);
@@ -900,15 +913,15 @@ impl Tune {
 
     /// How a tune that saw TX ended; `tx_now` = carrier still on when the LED went off.
     fn result(&self, thr: f32, tx_now: bool) -> Option<TuneEv> {
-        let (atu, ant) = self.swr;
+        let (atu, ant) = (swr_text(self.swr.0), swr_text(self.swr.1));
         if !self.rf || self.no_power {
             return ev("TUNE FAILED: NO POWER FROM THE RADIO", false, true);
         }
         let stop = if tx_now { " \u{b7} STOP TRANSMITTING" } else { "" };
-        if atu >= thr {
-            ev(format!("TUNE ENDED \u{b7} SWR ATU {atu:.2} TOO HIGH{stop}"), false, true)
+        if self.swr.0 >= thr {
+            ev(format!("TUNE ENDED \u{b7} SWR ATU {atu} TOO HIGH{stop}"), false, true)
         } else {
-            ev(format!("TUNE DONE{stop} \u{b7} SWR ATU {atu:.2} \u{b7} ANT {ant:.2}"), true, true)
+            ev(format!("TUNE DONE{stop} \u{b7} SWR ATU {atu} \u{b7} ANT {ant}"), true, true)
         }
     }
 
@@ -926,7 +939,7 @@ impl Tune {
         if let Some(t) = self.tuning_at {
             if self.active() && !self.long_warned && t.elapsed() > TUNE_LONG {
                 self.long_warned = true;
-                return ev(format!("STILL TUNING AFTER {} S \u{b7} SWR ATU {:.2}", TUNE_LONG.as_secs(), self.swr.0), false, false);
+                return ev(format!("STILL TUNING AFTER {} S \u{b7} SWR ATU {}", TUNE_LONG.as_secs(), swr_text(self.swr.0)), false, false);
             }
         }
         None
@@ -1039,6 +1052,34 @@ mod tests {
         t.on_status(&led(true, 20.0, 2.8, Some(true)), 2.0);
         let e = t.on_status(&led(true, 20.0, 2.8, Some(false)), 2.0).unwrap();
         assert!(!e.ok && e.text.contains("TOO HIGH"), "{e:?}");
+    }
+
+    #[test]
+    fn tune_with_infinite_swr_is_too_high() {
+        let mut t = Tune::default();
+        t.on_status(&led(true, 20.0, 99.99, Some(true)), 2.0);
+        let e = t.on_status(&led(true, 20.0, 99.99, Some(false)), 2.0).unwrap();
+        assert!(!e.ok && e.text.contains("\u{221e} TOO HIGH"), "{e:?}");
+    }
+
+    #[test]
+    fn no_swr_warning_while_tuning() {
+        let set = Settings::new(true, 2.0);
+        let (snd, _rx) = std::sync::mpsc::channel();
+        let mut c = Cues { tuned_at: Some(Instant::now()), ..Default::default() };
+        for w in ["N", "S"] {
+            c.on_status(&st(true, 20.0, 99.99, 9.0, w), &set, &snd);
+            assert!(!c.swr_high);
+        }
+        // The amp's own alarm still counts.
+        let mut alarm = st(true, 20.0, 99.99, 9.0, "S");
+        alarm["status"]["alarm"] = json!("S");
+        c.on_status(&alarm, &set, &snd);
+        assert!(c.swr_high);
+        // Over a second after the tune: warned again.
+        c.tuned_at = Instant::now().checked_sub(Duration::from_secs(2));
+        c.on_status(&st(true, 20.0, 99.99, 9.0, "N"), &set, &snd);
+        assert!(c.swr_high);
     }
 
     #[test]
