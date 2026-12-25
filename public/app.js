@@ -216,9 +216,10 @@
       sel.dataset.listed = listed;
       loadPorts();
     } else if (document.activeElement !== sel) sel.value = m.portReleased ? NONE : m.serialPort;
+    const tuningFine = !!(m.fineTune && m.fineTune.running); // the server refuses keys meanwhile
     document.querySelectorAll('button[data-cmd]').forEach((b) => {
       // POWER ON is only useful while the amp is off; every other key needs it on.
-      b.disabled = !m.portOpen || (b.dataset.cmd === 'power_on' ? live : !live);
+      b.disabled = !m.portOpen || tuningFine || (b.dataset.cmd === 'power_on' ? live : !live);
     });
     // Temperature unit: the amp's menu setting isn't in STATUS; the server guesses or is told.
     const tu = $('tempUnit');
@@ -230,7 +231,7 @@
       (m.server ? `server ${m.server.version}` : 'Node.js server');
     renderInfo(m);
     // AMP SETTINGS only with the amp on and in STANDBY: its menus don't open in OPERATE.
-    const why = !live ? 'needs the amp switched on' : (m.protocol || '').startsWith('1K') ? 'not available for the 1K-FA'
+    const why = tuningFine ? 'fine-tuning is running' : !live ? 'needs the amp switched on' : (m.protocol || '').startsWith('1K') ? 'not available for the 1K-FA'
       : st.tx || st.operate ? 'put the amp in STANDBY first' : '';
     $('settingsLink').classList.toggle('off', !!why);
     $('settingsLink').setAttribute('aria-disabled', String(!!why));
@@ -338,7 +339,7 @@
     const b = $('banner'), ev = keptAlarm(m.alarmEvent);
     const liveAlarm = live && st.alarmText ? 'ALARM: ' + st.alarmText : '';
     // (its SWR warning: from the user's level up, and not while the tuner searches)
-    const liveWarn = live && st.warningText && (st.warning !== 'S' || (!tuneActive() && ampSwrWarning(st))) ? 'WARNING: ' + st.warningText : '';
+    const liveWarn = live && st.warningText && (st.warning !== 'S' || (!tuneActive() && !(m.fineTune && m.fineTune.running) && ampSwrWarning(st))) ? 'WARNING: ' + st.warningText : '';
     if (bannerHidden && bannerHidden !== liveAlarm && bannerHidden !== liveWarn) bannerHidden = '';
     b.title = 'Click to dismiss';
     bannerKind = 'live';
@@ -530,7 +531,7 @@
     // antenna SWR at 5.0 (the tuner handles lower values); or the amp's own SWR warning/alarm.
     // A high SWR is normal in a tune: only the amp's alarm counts then (and until a second later,
     // as the SWR and the TUNE LED are read separately).
-    if (tuneActive()) tunedAt = performance.now();
+    if (tuneActive() || (m.fineTune && m.fineTune.running)) tunedAt = performance.now();
     const tuning = performance.now() - tunedAt < 1000;
     const swrHigh = live && ((!tuning && ((st.tx && swrOver(st)) || ampSwrWarning(st))) || st.alarm === 'S');
     if (swrHigh && !swrTimer) {

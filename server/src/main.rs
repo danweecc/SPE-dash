@@ -82,7 +82,10 @@ fn main() {
         return list_ports();
     }
     let cfg_path: PathBuf = cli.config.clone().unwrap_or_else(cli::default_path);
-    let cfg_path = std::path::absolute(&cfg_path).unwrap_or(cfg_path);
+    let mut cfg_path = std::path::absolute(&cfg_path).unwrap_or(cfg_path);
+    if cli.demo {
+        cfg_path = cfg_path.with_file_name("demo").join("config.json");
+    }
     let (mut cfg, note) = match config::load(&cfg_path) {
         Ok(v) => v,
         Err(e) => {
@@ -98,6 +101,11 @@ fn main() {
     }
     if let Some(s) = cli.serial {
         cfg.serial_port = s;
+    }
+    if cli.demo {
+        cfg.serial_port = "SIM".into();
+        cfg.amp_protocol = "fa".into();
+        cfg.port_released = false;
     }
     if cli.save {
         // For installers: a complete settings file with every key, keeping existing values.

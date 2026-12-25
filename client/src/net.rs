@@ -57,6 +57,8 @@ pub struct Shared {
     pub settings_busy: Option<String>,
     pub settings_progress: Option<(String, usize, usize)>,
     pub settings_reply: Option<(String, Value)>,
+    /// Fine-tuning replies not shown yet: (action, JSON). Its progress is "fineTune" in `msg`.
+    pub fine_replies: Vec<(String, Value)>,
 }
 
 /// True when two status messages differ only in the counters (stats, lastSeen).
@@ -154,6 +156,8 @@ enum Req {
     TempUnit(String),
     /// Amp settings job (see spe_core::menu::jobs).
     Settings(Value),
+    /// Fine-tuning (see spe_core amp/finetune.rs).
+    FineTune(Value),
 }
 
 pub struct Net {
@@ -306,6 +310,39 @@ impl Net {
         }
     }
 
+    /// A fine-tuning request ("start", "stop", "history", "putback"), or with
+    /// `sim` one for the simulated radio. The reply lands in Shared::fine_replies.
+    pub fn fine_tune(&self, req: Value, sim: bool, ctx: &eframe::egui::Context) {
+        let action = if sim { "sim".to_string() } else { vstr(&req["action"]) };
+        match self.target() {
+            Target::Local if sim => {
+                let mut sh = self.shared.lock().unwrap();
+                let port = sh.msg.as_ref().map(|m| vstr(&m["serialPort"])).unwrap_or_default();
+                if spe_core::simamp::is_sim(&port) {
+                    let v = spe_core::simamp::control(&port, &req);
+                    sh.fine_replies.push((action, v));
+                }
+            }
+            Target::Local => {
+                let _ = self.req_tx.send(Req::FineTune(req));
+            }
+            Target::Server(base) => {
+                let (shared, ctx) = (self.shared.clone(), ctx.clone());
+                std::thread::spawn(move || {
+                    let url = format!("{base}/api/{}", if sim { "sim" } else { "finetune" });
+                    let v: Value = match ureq::post(&url).timeout(Duration::from_secs(5)).send_json(req) {
+                        Ok(r) => r.into_json().unwrap_or_default(),
+                        Err(ureq::Error::Status(404, _)) => json!({ "ok": false, "error": "this server is too old for fine-tuning" }),
+                        Err(ureq::Error::Status(_, r)) => r.into_json().unwrap_or_default(),
+                        Err(e) => json!({ "ok": false, "error": e.to_string() }),
+                    };
+                    shared.lock().unwrap().fine_replies.push((action, v));
+                    ctx.request_repaint();
+                });
+            }
+        }
+    }
+
     /// POST to the server's API; a refusal or failure is shown as a flash message.
     fn post(&self, base: String, what: &'static str, body: Value, fail: &'static str, ctx: &eframe::egui::Context) {
         let (shared, ctx) = (self.shared.clone(), ctx.clone());
@@ -323,6 +360,15 @@ impl Net {
             ctx.request_repaint();
         });
     }
+}
+
+/// Names this app in the fine-tunings it starts.
+pub fn window_id() -> &'static str {
+    static ID: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    ID.get_or_init(|| {
+        let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+        format!("app-{:x}-{:x}", t.as_nanos(), std::process::id())
+    })
 }
 
 /// "http://host:port" -> host:port for the TCP connection.
@@ -381,6 +427,8 @@ impl Conn {
 struct Session {
     cues: Cues,
     tune: Tune,
+    /// When a fine-tuning was last told that this app is still here.
+    watched: Option<Instant>,
 }
 
 impl Session {
@@ -408,6 +456,11 @@ impl Session {
             if self.tune.active() {
                 self.cues.tuned_at = Some(Instant::now());
             }
+            // Trial settings read high now and then: no SWR warnings while fine-tuning either.
+            if v["fineTune"]["running"] == true {
+                self.cues.user_operate = Some(Instant::now());
+                self.cues.tuned_at = Some(Instant::now());
+            }
             self.cues.on_status(&v, &l.settings, &l.snd);
             let mut sh = l.shared.lock().unwrap();
             self.tune.publish(ev, &mut sh, &l.settings, &l.snd);
@@ -433,6 +486,17 @@ impl Session {
             l.shared.lock().unwrap().flash = Some((err, Instant::now()));
         }
         l.ctx.request_repaint();
+    }
+
+    /// A fine-tuning started here stops unsaved unless it hears from this app all the time. Sent from
+    /// this thread, so it goes on while the window is minimised.
+    fn watch(&mut self, v: &Value) -> Option<Value> {
+        let f = &v["fineTune"];
+        if f["running"] != true || f["window"] != window_id() || self.watched.is_some_and(|t| t.elapsed() < Duration::from_secs(1)) {
+            return None;
+        }
+        self.watched = Some(Instant::now());
+        Some(json!({ "action": "watch", "window": window_id() }))
     }
 
     fn tick(&mut self, l: &Conn) {
@@ -497,6 +561,10 @@ fn run_ws(base: &str, target: &Target, l: &Conn) -> bool {
         match ws.read() {
             Ok(Message::Text(t)) => {
                 if let Ok(v) = serde_json::from_str::<Value>(&t) {
+                    if let Some(w) = s.watch(&v) {
+                        let url = format!("{base}/api/finetune");
+                        std::thread::spawn(move || ureq::post(&url).timeout(Duration::from_secs(3)).send_json(w));
+                    }
                     s.message(v, l);
                 }
             }
@@ -592,6 +660,7 @@ pub mod local {
                     Req::ReleasePort(on) => ("port release".to_string(), Ctl::ReleasePort(on, tx)),
                     Req::TempUnit(u) => ("tempUnit".to_string(), Ctl::TempUnit(u, tx)),
                     Req::Settings(v) => (format!("settings:{}", v["action"].as_str().unwrap_or("")), Ctl::Settings(v, tx)),
+                    Req::FineTune(v) => (format!("fine:{}", v["action"].as_str().unwrap_or("")), Ctl::FineTune(v, tx)),
                 };
                 if ctl.send(c).is_ok() {
                     waiting.push((what, reply));
@@ -603,6 +672,11 @@ pub mod local {
                     sh.settings_busy = None;
                     sh.settings_reply = Some((what["settings:".len()..].to_string(), v));
                     drop(sh);
+                    l.ctx.request_repaint();
+                    false
+                }
+                Ok(v) if what.starts_with("fine:") => {
+                    l.shared.lock().unwrap().fine_replies.push((what["fine:".len()..].to_string(), v));
                     l.ctx.request_repaint();
                     false
                 }
@@ -622,6 +696,9 @@ pub mod local {
                     Ok(t) => {
                         got = true;
                         if let Ok(v) = serde_json::from_str::<Value>(&t) {
+                            if let Some(w) = s.watch(&v) {
+                                let _ = ctl.send(Ctl::FineTune(w, oneshot::channel().0));
+                            }
                             s.message(v, l);
                         }
                     }

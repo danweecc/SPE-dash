@@ -123,6 +123,9 @@ The footer says **local mode** when the app is talking to the port itself.
   The newer models use [both DTR and RTS](docs/amp-protocol.md#power-on-control-lines-no-command).
 - **Amp settings**: read, change, back up and restore the SET and CAT settings through the amp's
   own menus, from the web page or the app ([how it works](docs/MANUAL.md#12-amp-settings-set-and-cat)).
+- **ATU fine-tuning** (1.3K-FA, firmware 09_11_21_B_V3): searches for a lower SWR than the stored
+  match in one transmission, and saves it only if it is better
+  ([how it works](docs/MANUAL.md#fine-tuning-the-atu-match)).
 - **Amp info** (MENU → INFO): model, firmware, series, link details.
 - **Guided TUNE**: follows the front-panel TUNE LED through *armed*, *tuning* and *done*, shows
   the live SWR, and tells you when to stop transmitting and which SWR the tuner reached. A TUNE

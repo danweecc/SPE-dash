@@ -18,6 +18,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::{broadcast, oneshot};
 
+mod atu_rows;
+mod finetune;
+
 /// Requests from the web side; each gets a JSON reply ({ok:true} or {ok:false,error}).
 pub enum Ctl {
     Cmd(String, oneshot::Sender<Value>),
@@ -30,6 +33,8 @@ pub enum Ctl {
     /// A settings job for the menu engine (see crate::menu::jobs). Runs to completion; status
     /// polling pauses meanwhile and progress goes out as "settingsProgress" messages.
     Settings(Value, oneshot::Sender<Value>),
+    /// Fine-tune the ATU match (see amp/finetune.rs).
+    FineTune(Value, oneshot::Sender<Value>),
 }
 
 /// What the web side reads: the latest status message, and a feed of every message.
@@ -190,6 +195,9 @@ struct Amp {
     menu_exit_wait: Duration,
     /// From the latest LCD frame: a SET menu page is open. Cleared before each check.
     lcd_menu: Option<bool>,
+    /// The running or last fine-tuning, as sent to the dashboards.
+    fine_tune: Option<Value>,
+    fine_before: finetune::Before,
     /// Firmware found on SYSTEM INFO by the settings engine; read once per amp (see settings).
     menu_firmware: Option<(String, crate::menu::jobs::Ident)>,
     /// Latest alarm or trip (see AlarmEvent); sent to the clients with every status.
@@ -306,6 +314,9 @@ struct TuneRun {
 type Opener = fn(&str, u32) -> serialport::Result<Box<dyn serialport::SerialPort>>;
 
 fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::SerialPort>> {
+    if crate::simamp::is_sim(path) {
+        return crate::simamp::open(path);
+    }
     if crate::d2xx::serial_of(path).is_some() {
         return crate::d2xx::open(path, baud);
     }
@@ -389,6 +400,8 @@ impl Amp {
             operate_wait: Duration::from_millis(2500),
             menu_exit_wait: Duration::from_millis(800),
             lcd_menu: None,
+            fine_tune: None,
+            fine_before: Default::default(),
             menu_firmware: None,
             alarm_event: None,
             trip_until: None,
@@ -459,6 +472,7 @@ impl Amp {
                         let v = self.settings(req);
                         let _ = r.send(v);
                     }
+                    Ctl::FineTune(req, r) => self.fine_tune(req, r, &rx),
                 }
             }
             self.tick(&mut buf);
@@ -1389,6 +1403,7 @@ impl Amp {
             "driveLimit": self.drive_limit,
             "alarmEvent": self.shown_alarm_event(),
             "server": self.host.about,
+            "fineTune": self.fine_tune,
             // Firmware, series and IP address from SYSTEM INFO, once a settings job has read it.
             "ampInfo": self.menu_firmware.as_ref().filter(|(m, _)| self.status.as_ref().is_some_and(|s| s.model == *m)).map(|(_, f)| f.json()),
         })

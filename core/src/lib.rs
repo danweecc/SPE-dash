@@ -10,6 +10,7 @@ pub mod menu;
 pub mod ports;
 pub mod proto1k;
 pub mod protocol;
+pub mod simamp;
 
 pub use serialport;
 pub use tokio::sync::{broadcast, oneshot};
