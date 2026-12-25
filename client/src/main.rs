@@ -1513,8 +1513,9 @@ impl eframe::App for App {
             (live && !t.is_empty()).then(|| format!("{label}: {t}"))
         };
         let (live_alarm, live_warn) = (live_text("alarmText", "ALARM"), live_text("warningText", "WARNING"));
-        // A high SWR is normal while the tuner searches.
-        let live_warn = live_warn.filter(|_| st["warning"] != "S" || tune == TuneView::Idle);
+        // The amp's SWR warning: from the user's level up, and not while the tuner searches.
+        let live_warn =
+            live_warn.filter(|_| st["warning"] != "S" || (tune == TuneView::Idle && net::amp_swr_warning(st, self.prefs.swr_thr)));
         if self.banner_hidden.as_ref().is_some_and(|h| Some(h) != live_alarm.as_ref() && Some(h) != live_warn.as_ref()) {
             self.banner_hidden = None;
         }

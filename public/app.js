@@ -337,8 +337,8 @@
     // hidden until its text changes.
     const b = $('banner'), ev = keptAlarm(m.alarmEvent);
     const liveAlarm = live && st.alarmText ? 'ALARM: ' + st.alarmText : '';
-    // (a high SWR is normal while the tuner searches)
-    const liveWarn = live && st.warningText && !(st.warning === 'S' && tuneActive()) ? 'WARNING: ' + st.warningText : '';
+    // (its SWR warning: from the user's level up, and not while the tuner searches)
+    const liveWarn = live && st.warningText && (st.warning !== 'S' || (!tuneActive() && ampSwrWarning(st))) ? 'WARNING: ' + st.warningText : '';
     if (bannerHidden && bannerHidden !== liveAlarm && bannerHidden !== liveWarn) bannerHidden = '';
     b.title = 'Click to dismiss';
     bannerKind = 'live';
@@ -505,6 +505,10 @@
   let prevBand = null, swrTimer = null, prevOperate = null, userOperateAt = -1e9, tunedAt = -1e9, userPressAt = -1e9;
   const swrThreshold = () => Number($('swrThr').value);
   const ANT_SWR_LIMIT = 5.0; // fixed antenna-SWR warning level
+  const swrOver = (st) => st.swrAtu >= swrThreshold() || st.swrAnt >= ANT_SWR_LIMIT;
+  // The newer amps give their own SWR warning in STANDBY from a fixed SWR of about 1.7, so it only
+  // counts from the user's level up; the 1K-FA's means too much reverse power.
+  const ampSwrWarning = (st) => st.warning === 'S' && (st.model === '10K' || swrOver(st));
   function audioCues(live, st) {
     // Band change click (not on page load or when the amp comes back online).
     if (!live) prevBand = null;
@@ -528,7 +532,7 @@
     // as the SWR and the TUNE LED are read separately).
     if (tuneActive()) tunedAt = performance.now();
     const tuning = performance.now() - tunedAt < 1000;
-    const swrHigh = live && ((!tuning && ((st.tx && (st.swrAtu >= swrThreshold() || st.swrAnt >= ANT_SWR_LIMIT)) || st.warning === 'S')) || st.alarm === 'S');
+    const swrHigh = live && ((!tuning && ((st.tx && swrOver(st)) || ampSwrWarning(st))) || st.alarm === 'S');
     if (swrHigh && !swrTimer) {
       SpeSound.warn();
       swrTimer = setInterval(() => SpeSound.warn(), 1000); // repeat while the condition lasts

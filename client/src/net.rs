@@ -662,6 +662,17 @@ pub fn vnum(v: &Value) -> f32 {
 
 pub const ANT_SWR_LIMIT: f32 = 5.0;
 
+/// SWR at the user's ATU warning level, or the antenna's fixed one.
+pub fn swr_over(st: &Value, thr: f32) -> bool {
+    vnum(&st["swrAtu"]) >= thr || vnum(&st["swrAnt"]) >= ANT_SWR_LIMIT
+}
+
+/// The amp's own SWR warning. The newer amps give it in STANDBY from a fixed SWR of about 1.7, so
+/// it only counts from the user's level up; the 1K-FA's means too much reverse power.
+pub fn amp_swr_warning(st: &Value, thr: f32) -> bool {
+    st["warning"] == "S" && (st["model"] == "10K" || swr_over(st, thr))
+}
+
 /// An SWR reading as text; the server sends 99.99 for infinite.
 pub fn swr_text(v: f32) -> String {
     if v >= 99.0 { "\u{221e}".into() } else { format!("{v:.2}") }
@@ -747,8 +758,7 @@ impl Cues {
         let tx = st["tx"] == true;
         let high = live
             && (!tuning
-                && (tx && (vnum(&st["swrAtu"]) >= set.thr() || vnum(&st["swrAnt"]) >= ANT_SWR_LIMIT)
-                    || st["warning"] == "S")
+                && (tx && swr_over(st, set.thr()) || amp_swr_warning(st, set.thr()))
                 || st["alarm"] == "S");
         if high && !self.swr_high {
             play(Cue::Warn);
@@ -1080,6 +1090,23 @@ mod tests {
         c.tuned_at = Instant::now().checked_sub(Duration::from_secs(2));
         c.on_status(&st(true, 20.0, 99.99, 9.0, "N"), &set, &snd);
         assert!(c.swr_high);
+    }
+
+    #[test]
+    fn amp_swr_warning_follows_the_threshold() {
+        let set = Settings::new(true, 2.5);
+        let (snd, _rx) = std::sync::mpsc::channel();
+        let mut c = Cues::default();
+        c.on_status(&st(true, 20.0, 2.0, 2.1, "S"), &set, &snd);
+        assert!(!c.swr_high); // the amp warns from 1.7
+        c.on_status(&st(false, 0.0, 0.0, 0.0, "S"), &set, &snd);
+        assert!(!c.swr_high); // back in RX, its warning still up
+        c.on_status(&st(true, 20.0, 2.5, 2.1, "S"), &set, &snd);
+        assert!(c.swr_high);
+        // The 1K-FA's is about reverse power.
+        let mut k1 = st(false, 0.0, 0.0, 0.0, "S");
+        k1["status"]["model"] = json!("10K");
+        assert!(amp_swr_warning(&k1["status"], 2.5));
     }
 
     #[test]

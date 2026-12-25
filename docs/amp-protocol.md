@@ -248,6 +248,8 @@ by one) and needs at least 20 fields. It rejects the frame unless the ID, S/O an
 are valid. Numbers are read like JavaScript's `parseFloat` (leading spaces and zeros are fine;
 `--.--` reads as 0). The two SWR fields read ` inf ` from 31.00 up; we send that on as 99.99, and the
 dashboards show ∞. In receive the amp sends ` 0.00`.
+The 1.3K-FA firmware (31_07_18) raises warning `S` on its STANDBY screen when the ATU SWR is 1.70 or
+more; the dashboards count it only from the user's own threshold up.
 
 | # | Example | Meaning | JSON field(s) |
 | --- | --- | --- | --- |
