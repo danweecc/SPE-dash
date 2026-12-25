@@ -128,6 +128,8 @@ The footer says **local mode** when the app is talking to the port itself.
   the live SWR, and tells you when to stop transmitting and which SWR the tuner reached. A TUNE
   started from the amp's front panel or KTerm shows up too, and a tune that times out says
   **NO CARRIER DETECTED**.
+  See [how the amplifier searches, stops and saves a match](docs/swr-atu/ATU-report.md)
+  and [when manual adjustments replace the current match](docs/swr-atu/Manual-and-bypass.md).
 - **Audio alerts**: high SWR, amp dropped to STANDBY, amp on / off, band change, tune finished.
 - The amp's own warnings and alarms shown as a banner.
 - Light, dark or follow-the-system theme, and a compact layout for a small corner window.
@@ -294,6 +296,10 @@ The [hardware compatibility guide](tools/menu-lab/FIRMWARE.md#hardware-series-an
 explains why the same firmware can show different bands on different hardware series.
 Selecting a series in Menu Lab simulates that hardware. Check with SPE before
 installing firmware on a physical amplifier.
+
+The [SWR and ATU firmware study](docs/swr-atu/README.md) compares 25 firmware
+profiles. It covers warning tones, STANDBY protection, long tuning cycles and
+what happens to the saved match when tuning succeeds or stops early.
 
 | 1K-FA · CAT report for both inputs | 1.3K-FA · choosing a CAT interface |
 | --- | --- |
