@@ -5,6 +5,8 @@ one Taurus and four 2K-FA profiles. The [firmware matrix](matrix.csv) identifies
 the files by name and SHA-256. Two June 2026 profiles share an image. The
 original 1K-FA has no firmware in this study.
 
+[ATU hysteresis and save destinations](hold/README.md) compares fresh CAT lookup with RF counter history across all 25 profiles, plus a separate 1K Taurus reference.
+
 ## ATU tuning cycle and termination
 
 The automatic tuner checks the antenna and input conditions, then tries successive

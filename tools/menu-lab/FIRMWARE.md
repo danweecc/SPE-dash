@@ -180,7 +180,7 @@ The accessory IP and Bluetooth display paths and a complete binary serial reply 
 
 ## 1K families
 
-See the [original CPU board and program memory notes](SPE-1K-behavior.md#program-memory). The original **1K-FA** remains a behavioral model based on documentation and STATUS samples. No original image was located. The distributor's **1K Taurus** 08_06_26_A_T.pk5 is a separate reference-only package. It contains the 1.0K TAURUS display label. No 1K-FA or 1K Taurus timer, memory or restore results are claimed.
+See the [original CPU board and program memory notes](SPE-1K-behavior.md#program-memory). The original **1K-FA** remains a behavioral model based on documentation and STATUS samples. No original image was located. The distributor's **1K Taurus** 08_06_26_A_T.pk5 is a separate reference-only package. It contains the 1.0K TAURUS display label. The [separate PK5 study](../../docs/swr-atu/hold/README.md#pk5-reference) tests ATU selection and EEPROM writer calls only. Menu Lab has no firmware-backed 1K profile.
 
 ## Power-setting reliability
 
