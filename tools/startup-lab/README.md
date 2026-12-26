@@ -1,5 +1,7 @@
 # SPE Startup Lab 0.16.0
 
+[EEPROM migration, OFF saves and recovery across 29 builds](MIGRATION-29.md) · [Per-pair results](migration-summary.csv)
+
 [29-build hardware compatibility and re-upgrade study](HARDWARE-CYCLES.md) · [Offline interactive matrix](hardware-view.html)
 
 > [!WARNING]

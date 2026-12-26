@@ -1,5 +1,7 @@
 # Can an older application run after an upgrade?
 
+[EEPROM migration, OFF saves and recovery across 29 builds](MIGRATION-29.md) · [Per-pair results](migration-summary.csv)
+
 [29-build hardware compatibility and re-upgrade study](HARDWARE-CYCLES.md) · [Offline interactive matrix](hardware-view.html)
 
 **The emulator reproduces an application-level incompatibility. Real bootloader acceptance remains unknown.** There is no need to assume that the resident loader was replaced to explain the observed LCD message. The SPE bulletin for the standard 1.3K and 1.5K warns against downgrading after 21 September 2022.

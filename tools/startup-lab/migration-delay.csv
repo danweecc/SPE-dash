@@ -1,0 +1,25 @@
+file,series,settle,adc_at,rf1_ms,power,panel
+09_11_21_B_V3.pk2,1,500,180,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~ 1.27~ 75~F
+09_11_21_B_V3.pk2,1,500,none,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_B_V3.pk2,1,1600,none,6.5,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_B_V3.pk2,2,500,180,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~ 1.27~ 75~F
+09_11_21_B_V3.pk2,2,500,none,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_B_V3.pk2,2,1600,none,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_B_V3.pk2,3,500,180,512.5,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~ 1.27~ 75~F
+09_11_21_B_V3.pk2,3,500,none,512.5,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_B_V3.pk2,3,1600,none,513.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_C_V3.pk2,1,500,180,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~ 1.27~ 75~F
+09_11_21_C_V3.pk2,1,500,none,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_C_V3.pk2,1,1600,none,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_C_V3.pk2,2,500,180,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~ 1.27~ 75~F
+09_11_21_C_V3.pk2,2,500,none,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_C_V3.pk2,2,1600,none,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_C_V3.pk2,3,500,180,312.5,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~ 1.27~ 75~F
+09_11_21_C_V3.pk2,3,500,none,312.5,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+09_11_21_C_V3.pk2,3,1600,none,313.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+29_07_19_A.pk3,1,500,180,757.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~ 1.27~ 75~F
+29_07_19_A.pk3,1,500,none,757.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+29_07_19_A.pk3,1,1600,none,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+29_07_19_A.pk3,2,500,180,757.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~ 1.27~ 75~F
+29_07_19_A.pk3,2,500,none,757.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F
+29_07_19_A.pk3,2,1600,none,7.0,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 32~F,1 ~ 20m~ 1 ~ A ~KENWD~ MID ~--.--~ 75~F

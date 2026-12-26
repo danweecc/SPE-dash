@@ -1,5 +1,7 @@
 # Hardware series and application compatibility
 
+[EEPROM migration, OFF saves and recovery across 29 builds](MIGRATION-29.md) · [Per-pair results](migration-summary.csv)
+
 [Interactive matrix](hardware-view.html) · [Cold starts](hardware-matrix.csv) · [Cycles and snapshot hashes](hardware-cycles.csv) · [Independent repeats](hardware-confirm.csv) · [Downgrade background](DOWNGRADE.md)
 
 **Offline application tests only.** Open the HTML file locally and choose a model and series. The labels describe virtual hardware identities. The tests do not establish real loader admission, safe operation, protection calibration, update recovery or support for a physical board. No vendor package was modified. Re-upgrade means starting the newer application in the simulator with the retained EEPROM, even if the prior application rejected it.
