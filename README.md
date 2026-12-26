@@ -114,7 +114,7 @@ computers; for those, use the server.
 
 The footer says **local mode** when the app is talking to the port itself.
 
-### Stream Deck keys (experimental)
+### Stream Deck keys
 
 ```
  Stream Deck ── SPE Dash plugin ── SPE Dash app (same computer) ── server or local mode ── SPE Expert
@@ -128,8 +128,8 @@ steps through LOW, MID and HIGH. Both show the current state and work while the 
 You need SPE Dash 0.5.16 or newer running on the computer with the Stream Deck, the Stream Deck
 software 7.1 or newer (Windows or Mac), and `com.danweecc.spedash.streamDeckPlugin` from the
 [Releases](../../releases) page: open it, then drag the keys onto the deck. Details:
-[Stream Deck keys](docs/MANUAL.md#stream-deck-keys) in the manual. A user has it
-working on a real 32-key Stream Deck; [tell us how it works on yours](../../issues/new).
+[Stream Deck keys](docs/MANUAL.md#stream-deck-keys) in the manual. Confirmed
+working on a 32-key Stream Deck.
 
 ## Features
 
@@ -165,7 +165,7 @@ working on a real 32-key Stream Deck; [tell us how it works on yours](../../issu
   with SPE's Term, for example), and connect again with one click. No need to stop the server.
 - Clear link status: **ONLINE**, **AMP OFF** (port fine, amp switched off; the readings are left
   empty) or **NO RESPONSE** (port missing or held by another program; hover for the reason).
-- **Stream Deck keys** (experimental) for OPERATE / STANDBY and power level, through the app
+- **Stream Deck keys** for OPERATE / STANDBY and power level, through the app
   ([setting up](docs/MANUAL.md#stream-deck-keys)).
 - Installers for Windows, macOS, Linux PCs and Raspberry Pi. The server is one ~2 MB program
   with the web page built in, and nothing else to install.
@@ -194,7 +194,7 @@ Download the installers from the [Releases](../../releases) page. There are two 
 | Raspberry Pi (64-bit OS) | `spe-server_<ver>_raspberry-pi_arm64.deb` | `spe-dash_<ver>_raspberry-pi_arm64.deb` |
 
 Optional, for a Stream Deck (Windows and Mac): `com.danweecc.spedash.streamDeckPlugin`, see
-[Stream Deck keys](#stream-deck-keys-experimental).
+[Stream Deck keys](#stream-deck-keys).
 
 **Linux PC or Raspberry Pi?** The file name says which: `linux-pc_amd64` is for ordinary PCs and
 laptops with an Intel or AMD processor; `raspberry-pi_arm64` is for a Raspberry Pi running the
