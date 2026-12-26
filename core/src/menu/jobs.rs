@@ -3,6 +3,8 @@
 //!
 //! Requests ({"action": ...}):
 //! - identify {refresh?}: firmware from SYSTEM INFO (also one with no built-in library)
+//! A release that isn't built in uses the nearest one's library ("nearest" in the answer, unless
+//! the releases before and after have the same menus).
 //! - read: the current bank/input's SET pages (+ CAT report and SYSTEM INFO text)
 //! - readAll {allowUnlock?}: full backup (CAT both inputs, SET both banks / both 2K inputs)
 //! - apply {changes: [[page, stop, value], ...], scope?}: change only these values
@@ -41,14 +43,16 @@ pub fn identify<D: Device>(dev: &mut D) -> Result<(Option<Library>, Ident)> {
         }
         Ok(info)
     })()?;
-    let lib = Library::for_system_info(&info);
+    let mut lib = Library::for_system_info(&info);
     let (firmware, model) = match &lib {
         Some(l) => (l.firmware.clone(), l.model.clone()),
         None => {
             let shown = || info.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" / ");
             let fw = shown_release(&info).ok_or_else(|| MenuError::Abort(format!("no firmware version found on SYSTEM INFO: {}", shown())))?;
             let row = info.iter().find_map(|r| r.trim().strip_prefix("EXPERT")).unwrap_or("");
-            (fw, row.split_whitespace().next().unwrap_or("").to_string())
+            let model = row.split_whitespace().next().unwrap_or("").to_string();
+            lib = Library::nearest(&model, &fw);
+            (fw, lib.as_ref().map_or(model, |l| l.model.clone()))
         }
     };
     let known = lib.is_some();
@@ -131,7 +135,8 @@ pub struct Ident {
     pub firmware: String,
     /// The library's model (two models can share a firmware name).
     pub model: String,
-    /// The settings library has this firmware. Without it only the INFO tab can use what was read.
+    /// There is a settings library for it, its own or the nearest release's. Without one only the
+    /// INFO tab can use what was read.
     pub known: bool,
     /// The SYSTEM INFO screen's text rows (model, firmware, series, IP address).
     pub info: Vec<String>,
@@ -184,14 +189,25 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
         }
         return err(MenuError::Conflict(format!("firmware {} on the {} is not in the settings library yet", id.firmware, id.model)));
     };
-    let head = json!({ "model": lib.model, "firmware": lib.firmware, "build": lib.build });
+    let mut head = json!({ "model": lib.model, "firmware": lib.firmware, "build": lib.build });
+    let guess = lib.nearest.clone().filter(|_| !lib.between_equals);
+    if let Some(n) = &guess {
+        head["nearest"] = json!(n);
+    }
+    // With guessed menus a failed read most likely means its menus differ, so say whose were used.
+    let unlisted = guess.as_ref().map(|n| format!("Firmware {} isn't on the list, and its menus were not as in {n}", lib.firmware));
+    let explain = |e: MenuError| match (&unlisted, e) {
+        (Some(u), MenuError::Conflict(m)) => MenuError::Conflict(format!("{u}: {m}")),
+        (Some(u), MenuError::Abort(m)) => MenuError::Abort(format!("{u}: {m}")),
+        (_, e) => e,
+    };
     let hardware = if matches!(action, "readAll" | "restoreAll" | "apply" | "applyCat") {
         let info = &firmware.as_ref().unwrap().info;
         match super::hardware::inspect(&mut dev, &lib, info) {
             Ok(hw) if !dev.cat => Some(hw),
             Ok(_) => return err(MenuError::CatError(CAT_ERROR_FIRST.into())),
             Err(x) if dev.cat => return err(MenuError::CatError(cat_error_during(action, x.msg()))),
-            Err(x) => return err(x),
+            Err(x) => return err(explain(x)),
         }
     } else { None };
     if matches!(action, "apply" | "applyCat") && req.get("hardware").is_some() && req["hardware"] != json!(hardware) {
@@ -201,11 +217,17 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
     let mut e = Engine::new(dev, lib);
     e.log = Box::new(|m| crate::log!("settings: {m}"));
     e.progress = Box::new(progress);
+    // Nothing is changed with guessed menus until every page of the active bank or input matches.
+    if guess.is_some() && matches!(action, "restoreAll" | "apply" | "applyCat") {
+        if let Err(x) = e.read_some(false, Some("active"), false) {
+            return err(if e.dev.cat { MenuError::CatError(cat_error_during("read", x.msg())) } else { explain(x) });
+        }
+    }
     let out: Result<Value> = match action {
         "identify" => Ok(json!({ "info": firmware.as_ref().map(|f| f.json()) })),
-        "read" => e.read().map(|s| serde_json::to_value(s).unwrap()),
+        "read" => e.read().map_err(&explain).map(|s| serde_json::to_value(s).unwrap()),
         // "only": "active" (or a scope name) reads one scope; "cat": false skips the CAT settings.
-        "readAll" => e.read_some(allow_unlock, req["only"].as_str(), req["cat"].as_bool().unwrap_or(true)).map(|mut s| {
+        "readAll" => e.read_some(allow_unlock, req["only"].as_str(), req["cat"].as_bool().unwrap_or(true)).map_err(&explain).map(|mut s| {
             s.hardware = hardware.clone();
             let mut v = serde_json::to_value(s).unwrap();
             if req["choices"] == true {
@@ -296,20 +318,37 @@ mod tests {
 
     #[test]
     fn a_release_without_a_library_is_still_shown() {
-        // Laid out as a user's 1.5K-FA shows it (26 Dec 2026).
-        let mut dev = amp("EXPERT 1.5K-FA", "Rel.17_04_20_F/8m");
+        // A model with no library at all.
+        let mut dev = amp("EXPERT 3K-FA", "Rel.17_04_20_F/8m");
         let mut fw = None;
         let v = run(&mut dev, &json!({ "action": "identify" }), &mut fw, |_, _, _| {});
         assert_eq!(v["ok"], true, "{v}");
-        assert_eq!(v["info"], json!({ "firmware": "17_04_20_F/8m", "model": "EXPERT 1.5K-FA", "series": "Second Series", "ip": null }));
+        assert_eq!(v["info"], json!({ "firmware": "17_04_20_F/8m", "model": "EXPERT 3K-FA", "series": "Second Series", "ip": null }));
         assert_eq!((dev.at, dev.keys), (0, 3), "back on the home screen");
         // Its settings stay closed, and what was read is kept.
         for action in ["read", "readAll", "apply", "applyCat", "restoreAll"] {
             let v = run(&mut dev, &json!({ "action": action }), &mut fw, |_, _, _| {});
             assert_eq!((v["ok"].as_bool(), v["kind"].as_str()), (Some(false), Some("conflict")), "{action}: {v}");
-            assert!(v["error"].as_str().unwrap().contains("17_04_20_F/8m on the 1.5K-FA is not in the settings library"), "{v}");
+            assert!(v["error"].as_str().unwrap().contains("17_04_20_F/8m on the 3K-FA is not in the settings library"), "{v}");
             assert_eq!(fw.as_ref().unwrap().firmware, "17_04_20_F/8m");
         }
+    }
+
+    #[test]
+    fn an_unlisted_release_is_identified_with_the_nearest_library() {
+        // As a user's 1.5K-FA shows it (26 Dec 2026).
+        let mut dev = amp("EXPERT 1.5K-FA", "Rel.17_04_20_E/8m");
+        let mut fw = None;
+        for _ in 0..2 {
+            let v = run(&mut dev, &json!({ "action": "identify" }), &mut fw, |_, _, _| {});
+            assert_eq!((v["ok"].as_bool(), v["build"].as_u64(), v["firmware"].as_str()), (Some(true), Some(20), Some("17_04_20_E")), "{v}");
+            assert!(v["nearest"].is_null(), "same menus before and after: {v}");
+            assert_eq!(v["info"]["firmware"], "17_04_20_E/8m");
+        }
+        assert_eq!(dev.keys, 3, "the second one is from memory");
+        // Newer than any built in: the menus are a guess, and the answer says so.
+        let v = run(&mut amp("EXPERT 1.5K-FA", "Rel.01_01_27_A_V3"), &json!({ "action": "identify" }), &mut None, |_, _, _| {});
+        assert_eq!((v["ok"].as_bool(), v["nearest"].as_str()), (Some(true), Some("08_06_26_A_V3")), "{v}");
     }
 
     #[test]

@@ -883,16 +883,18 @@ from SPE's firmware by emulating it. These firmware versions are known:
 | Model | Firmware |
 | --- | --- |
 | 1.3K-FA | 14_10_15_A, 31_07_18_C_15s, 30_09_20_D, 02_12_20_C, 09_03_21_B, 09_11_21_B_V3, 09_11_21_C_V3, 21_09_22_A_V3, 19_09_23_A_V3, 26_07_24_A_V3, 22_10_24_A_V3, 15_04_26_A_V3, 08_06_26_A_V3 |
-| 1.5K-FA | 29_07_19_A, 17_04_20_E, 13_05_21_A, 01_07_21_A, 28_09_21_A_V3, 18_10_21_B_V3, 24_01_24_A_V3, 08_06_26_A_V3 |
+| 1.5K-FA | 29_07_19_A, 13_05_21_A, 01_07_21_A, 28_09_21_A_V3, 18_10_21_B_V3, 24_01_24_A_V3, 08_06_26_A_V3 |
 | 1.5K-FA Taurus | 08_06_26_A_T |
 | 2K-FA | 17_05_11_A, 13_08_20_A, 13_08_20_D, 08_06_26_A |
 
-For 17_04_20_E we have no copy of the firmware. It uses the menus of 29_07_19_A, which are the same
-in 13_05_21_A. Read the settings and save a backup before you change anything on it.
+Other versions work too. When the listed versions just before and after yours have the same menus,
+yours is taken to have them as well (17_04_20_E on the 1.5K-FA, for example). Otherwise the
+dashboard uses the menus of the nearest version for the same model and says so next to the firmware
+version. It then checks every menu page before it changes anything. Save a backup first.
 
 The first time you use it, the dashboard reads the firmware version from the amp's SYSTEM INFO
-screen (CAT key, twice) and remembers it until the amp or port changes. An amp with firmware that
-isn't in the list is refused, and nothing is changed. **It has been tested on a real 1.3K-FA**
+screen (CAT key, twice) and remembers it until the amp or port changes. If its menus don't
+match, the read stops and nothing is changed. **It has been tested on a real 1.3K-FA**
 (firmware 09_11_21_B_V3). The other models and versions have only been tested against the
 emulated firmware. The original **1K-FA isn't supported**.
 

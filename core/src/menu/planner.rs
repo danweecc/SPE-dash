@@ -103,7 +103,13 @@ pub fn validate(lib: &Library, pages: &Pages, complete: bool) -> Result<()> {
                 allowed.insert(format!("SET ANTENNA {port} AS TUNABLE TYPE"), ["Yes", "No"].iter().map(|s| s.to_string()).collect());
             }
         }
-        let expanded_rx = matches!(lib.build, 12..=14 | 20) && phase(page)==3 && !enabled.is_empty();
+        // Some releases add ports 5-6 to the RX-only page in these modes, the others hide it. On an
+        // unlisted release (lib.nearest) either is right: go by whether the amp showed the page.
+        let expands = match lib.nearest {
+            Some(_) => !two && values.as_ref().is_some_and(|v| !v.is_empty()),
+            None => matches!(lib.build, 12..=14 | 20),
+        };
+        let expanded_rx = expands && phase(page)==3 && !enabled.is_empty();
         if expanded_rx {
             for port in 5..=6 {
                 allowed.insert(format!("SET ANTENNA {port} AS RX-ONLY"), ["Yes", "No"].iter().map(|s|s.to_string()).collect());
@@ -202,7 +208,7 @@ pub fn proposed(lib: &Library, current: &Pages, changes: &Changes) -> Result<()>
         let names: Vec<String> = pages.keys().cloned().collect();
         for pg in names {
             let touched = changes.keys().any(|c| c.0 == pg);
-            if phase(&pg) == 3 && enabled && !matches!(lib.build, 12..=14 | 20) && !touched {
+            if phase(&pg) == 3 && enabled && (lib.nearest.is_some() || !matches!(lib.build, 12..=14 | 20)) && !touched {
                 pages.insert(pg.clone(), Some(Values::new()));
             }
             if matches!(phase(&pg), 2 | 3) && !enabled {
