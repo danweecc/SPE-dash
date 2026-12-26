@@ -140,7 +140,10 @@ class Instruments(unittest.TestCase):
             p = observer.profile(sha)
             mid, low, trip, clear = p["limits"]
             self.assertTrue(clear < mid < low < trip)
-            if build["id"] >= 25:
+            if build["id"] in (29,30):
+                self.assertEqual(p["limits"], (105,106,107,100))
+                self.assertEqual((p["drive"],p["swr"]), (80,50) if build["id"]==29 else (100,100))
+            elif build["id"] >= 25:
                 self.assertEqual(
                     p["limits"],
                     (75, 76, 77, 72) if build["id"] in (25, 28) else (75, 77, 79, 70),

@@ -16,9 +16,9 @@ def path(r):
 class TestCycles(unittest.TestCase):
     def test_coverage(self):
         direct = read("matrix")
-        self.assertEqual(len(direct), 143)
+        self.assertEqual(len(direct), 155)
         self.assertEqual(
-            Counter(r["status"] for r in direct), {"Standby": 101, "Wrong Firmware": 42}
+            Counter(r["status"] for r in direct), {"Standby": 105, "Wrong Firmware": 50}
         )
         self.assertEqual({r["file"] for r in direct}, {s["name"] for s in catalog()})
         for r in direct:
@@ -47,7 +47,7 @@ class TestCycles(unittest.TestCase):
         )
         self.assertEqual(
             Counter(path(r) for r in records if r["kind"] == "pair"),
-            dict(SSSS=172, SSWS=102, WSWS=56, WWWW=9, SWSW=5),
+            dict(SSSS=194, SSWS=110, WSWS=64, WWWW=16, SWSW=5),
         )
         for r in records:
             self.assertEqual(r["upgrade_sha256"], r["reupgrade_sha256"])

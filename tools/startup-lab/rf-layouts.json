@@ -558,5 +558,45 @@
   "enable": 941,
   "ptt_first": false,
   "antenna_swr": 830
+ },
+ "2f979e2de017d382fef71b9fa651bd58d41b2f8cd6a81fd22ec0aae5efa642b6": {
+  "tx": 895,
+  "op": 891,
+  "lc": 1852,
+  "bypass": 420,
+  "input": 1124,
+  "freq": [
+   1144,
+   1108
+  ],
+  "band": 5522,
+  "stride": 20,
+  "table": 3704,
+  "bank": 1134,
+  "bands": 12,
+  "state": 687,
+  "enable": 890,
+  "ptt_first": false,
+  "antenna_swr": 786
+ },
+ "a0b865e135e1309c14a32d080a23551205323b61ae8d3f57bf2e06f9f4390a02": {
+  "tx": 897,
+  "op": 892,
+  "lc": 1864,
+  "bypass": 420,
+  "input": 1128,
+  "freq": [
+   1148,
+   1112
+  ],
+  "band": 5574,
+  "stride": 20,
+  "table": 3756,
+  "bank": 1138,
+  "bands": 12,
+  "state": 692,
+  "enable": 891,
+  "ptt_first": false,
+  "antenna_swr": 790
  }
 }

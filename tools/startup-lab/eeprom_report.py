@@ -95,7 +95,7 @@ def decode(i, e):
                 )
             )
         for a in range(1, 7):
-            for row in table("atu-ranges-29.csv", i):
+            for row in table("atu-ranges-29.csv" if i<29 else "atu-ranges-extra.csv", i):
                 if row["status"] == "special":
                     continue
                 s = int(row["selector"])

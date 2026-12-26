@@ -137,7 +137,9 @@ This [message attachment](https://speexpertamps.groups.io/g/main/attachment/8824
 
 ### 17 April 2020 · E · build 29
 
-The synthetic identity 15 displayed /15s. Identity 25 displayed /8m and Second Series. The seven-page dashboard survey matched July 2019. CPU2 matches April and May 2021 byte for byte. The normal input and SWR countdowns both loaded 80. The LOW, MID and MAX P1 fallback codes were 80, 166 and 230.
+[Detailed 2019–2021 comparison and simulator trials](../startup-lab/PK3-31.md)
+
+The synthetic identity 15 displayed /15s. Identity 25 displayed /8m and Second Series. The seven-page dashboard survey matched July 2019. CPU2 matches April and May 2021 byte for byte. The normal input-power countdown loaded 80 and the separate SWR countdown loaded 50. The LOW, MID and MAX P1 fallback codes were 80, 166 and 230.
 
 ### 9 April 2021 · B · build 30
 
@@ -145,7 +147,7 @@ The same two identities reached Standby. The dashboard survey matched May 2021. 
 
 ### 13 May 2021 · A/15s · build 3
 
-The 2019 power-table overlap was absent in the tested layout. Relative to 2019, 22 nominal and hold intervals changed and the 40 m hold anomaly disappeared. Icom leads to baud rate. The Yaesu list includes FT991. BAND DATA is available separately. Command 94 and the IP display path are present. The normal lab fixture changes from MAX after 15,000 ticks. The timer also has another selector-dependent path described below. Menu Lab 1.2 sets the band count before loading the table. Earlier versions could save zeros because the synthetic startup initialized the count too late.
+The 2019 power-table overlap was absent in the tested layout. The 22 changes to nominal or hold intervals since 2019, including the correction to the 40 m hold anomaly, were already present in April 2020. Icom leads to baud rate. The Yaesu list includes FT991. BAND DATA is available separately. Command 94 and the IP display path are present. The normal lab fixture changes from MAX after 15,000 ticks. The timer also has another selector-dependent path described below. Menu Lab 1.2 sets the band count before loading the table. Earlier versions could save zeros because the synthetic startup initialized the count too late.
 
 ### 1 July 2021 · A · build 21
 
