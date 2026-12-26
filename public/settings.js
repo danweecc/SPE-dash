@@ -16,6 +16,7 @@
   let stale = null; // a write that stopped part way: the amp may not match the page until read again
   let restoreFile = null;
   let catProfile = null; // the firmware's CAT choices
+  let nearest = null; // on a release that isn't built in: the one whose menus are used
   let catEdit = null;    // edited CAT inputs (null: as read)
   // The amp showed CAT ERROR, which stops a read: read again (these options) once it has cleared.
   let catWait = null;
@@ -208,7 +209,7 @@
     $('unlockWrap').hidden = !two();
     $('stale').hidden = !stale;
     $('stale').textContent = stale ? '⚠ ' + stale : '';
-    $('fw').textContent = backup ? `${backup.model}  firmware ${backup.firmware}` : '';
+    $('fw').textContent = backup ? `${backup.model}  firmware ${backup.firmware}` + (nearest ? ` (not on the list: menus as in ${nearest})` : '') : '';
     const cat = $('cat');
     cat.replaceChildren();
     $('catBar').hidden = true;
@@ -324,7 +325,8 @@
     catWait = null;
     choices = v.choices || {};
     catProfile = v.catProfile || null;
-    delete v.choices; delete v.catProfile; delete v.ok; delete v.build;
+    nearest = v.nearest || null;
+    delete v.choices; delete v.catProfile; delete v.ok; delete v.build; delete v.nearest;
     const read = Object.keys(v.scopes);
     if (backup && backup.model === v.model && backup.firmware === v.firmware) {
       for (const [s, pages] of Object.entries(backup.scopes)) if (!read.includes(s)) v.scopes[s] = pages;

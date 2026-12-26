@@ -483,7 +483,8 @@ impl AmpSettings {
                 }
             }
             if let Some(b) = &self.backup {
-                ui.label(RichText::new(format!("{}  firmware {}", b.model, b.firmware)).weak());
+                let near = self.lib.as_ref().filter(|l| !l.between_equals).and_then(|l| l.nearest.as_ref()).map(|n| format!(" (not on the list: menus as in {n})")).unwrap_or_default();
+                ui.label(RichText::new(format!("{}  firmware {}{near}", b.model, b.firmware)).weak());
             }
         });
         if self.backup.as_ref().is_some_and(|b| b.model == "2K-FA") {
@@ -558,7 +559,7 @@ impl AmpSettings {
             };
             ui.label(format!("{} · {} · {} · {} bands", b.model, hw.release, identity, hw.bands.len()));
             if (b.model == "1.3K-FA" && hw.bands.contains(&4))
-                || matches!(b.firmware.as_str(), "13_08_20_A" | "29_07_19_A") {
+                || matches!(self.lib.as_ref().and_then(|l| l.nearest.as_deref()).unwrap_or(&b.firmware), "13_08_20_A" | "29_07_19_A") {
                 ui.colored_label(Color32::from_rgb(230, 160, 40),
                     "Power settings can overlap across inputs on this firmware. Record them separately before shutdown.");
             }
