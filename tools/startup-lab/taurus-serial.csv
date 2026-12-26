@@ -1,0 +1,37 @@
+package,test,channel,request,length,response,ram,series,indicator,writes
+02_05_24_A_T.pk4,status,remote,55 55 55 01 90 90,76,aa aa aa 43 2c 31 35 54 2c 53 2c 52 2c 41 2c 31 2c 30 35 2c 31 61 2c 30 72 2c 4c 2c 30 30 30 30 2c 20 30 2e 30 30 2c 20,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,lcd,remote,55 55 55 01 80 80,371,aa aa aa 6a 01 95 fe 01 f8 8d 8d 8d 8d 8d 8d 8d 8d 8d 8d 8d 8d 8d 00 33 39 33 34 25 2d 00 29 2e 26 2f 00 8d 8d 8d 8d 8d,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,read,remote,55 55 55 01 94 94,9,aa aa aa 02 27 0f 36 0d 0a,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,bad sum,remote,55 55 55 05 94 2a 01 a8 c0 00,0,,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,wrong channel,antenna,55 55 55 05 94 2a 01 a8 c0 27,0,,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,announce,remote,55 55 55 05 94 2a 01 a8 c0 27,9,aa aa aa 02 27 0f 36 0d 0a,2a 01 a8 c0,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,reopen,remote,,0,,2a 01 a8 c0,First Series,IP ADDR: 192.168.1.42,0
+02_05_24_A_T.pk4,sentinel,remote,55 55 55 05 94 ff 00 00 00 93,9,aa aa aa 02 27 0f 36 0d 0a,ff 00 00 00,First Series,IP ADDR: 192.168.1.42,0
+02_05_24_A_T.pk4,reopen FF,remote,,0,,ff 00 00 00,First Series,IP ADDR: 0.0.0.255,0
+02_05_24_A_T.pk4,clear,remote,55 55 55 05 94 00 00 00 00 94,9,aa aa aa 02 27 0f 36 0d 0a,00 00 00 00,First Series,IP ADDR: 0.0.0.255,0
+02_05_24_A_T.pk4,reopen zero,remote,,0,,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,remote ASCII,remote,46 41 3b 49 46 3b,0,,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,FA,antenna,46 41 3b,14,46 41 30 30 30 31 34 30 35 30 30 30 30 3b,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,IF,antenna,49 46 3b,38,49 46 30 30 30 31 34 30 35 30 30 30 30 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 3b,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,0x1200,remote,55 55 55 01 94 94,5,aa aa aa 02 12,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,0x1234,remote,55 55 55 01 94 94,9,aa aa aa 02 12 34 46 0d 0a,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,0x12ee,remote,55 55 55 01 94 94,6,aa aa aa 02 12 ee,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+02_05_24_A_T.pk4,0x12ff,remote,55 55 55 01 94 94,10,aa aa aa 02 12 ff 11 01 0d 0a,00 00 00 00,First Series,IP ADDR: 0.0.0.0,0
+08_06_26_A_T.pk4,status,remote,55 55 55 01 90 90,76,aa aa aa 43 2c 31 35 54 2c 53 2c 52 2c 41 2c 31 2c 30 35 2c 31 61 2c 30 72 2c 4c 2c 30 30 30 30 2c 20 30 2e 30 30 2c 20,00 00 00 00,,,0
+08_06_26_A_T.pk4,lcd,remote,55 55 55 01 80 80,371,aa aa aa 6a 01 95 fe 01 f8 8d 8d 8d 8d 8d 8d 8d 8d 8d 8d 8d 8d 8d 00 33 39 33 34 25 2d 00 29 2e 26 2f 00 8d 8d 8d 8d 8d,00 00 00 00,,,0
+08_06_26_A_T.pk4,read,remote,55 55 55 01 94 94,9,aa aa aa 02 27 0f 36 0d 0a,00 00 00 00,,,0
+08_06_26_A_T.pk4,bad sum,remote,55 55 55 05 94 2a 01 a8 c0 00,0,,00 00 00 00,,,0
+08_06_26_A_T.pk4,wrong channel,antenna,55 55 55 05 94 2a 01 a8 c0 27,0,,00 00 00 00,,,0
+08_06_26_A_T.pk4,announce,remote,55 55 55 05 94 2a 01 a8 c0 27,9,aa aa aa 02 27 0f 36 0d 0a,2a 01 a8 c0,,IP ADDR: 192.168.1.42,0
+08_06_26_A_T.pk4,reopen,remote,,0,,2a 01 a8 c0,,IP ADDR: 192.168.1.42,0
+08_06_26_A_T.pk4,sentinel,remote,55 55 55 05 94 ff 00 00 00 93,9,aa aa aa 02 27 0f 36 0d 0a,ff 00 00 00,,BLUETOOTH PORT ENABLED,0
+08_06_26_A_T.pk4,reopen FF,remote,,0,,ff 00 00 00,,BLUETOOTH PORT ENABLED,0
+08_06_26_A_T.pk4,clear,remote,55 55 55 05 94 00 00 00 00 94,9,aa aa aa 02 27 0f 36 0d 0a,00 00 00 00,,BLUETOOTH PORT ENABLED,0
+08_06_26_A_T.pk4,reopen zero,remote,,0,,00 00 00 00,,,0
+08_06_26_A_T.pk4,remote ASCII,remote,46 41 3b 49 46 3b,0,,00 00 00 00,,,0
+08_06_26_A_T.pk4,FA,antenna,46 41 3b,14,46 41 30 30 30 31 34 30 35 30 30 30 30 3b,00 00 00 00,,,0
+08_06_26_A_T.pk4,IF,antenna,49 46 3b,38,49 46 30 30 30 31 34 30 35 30 30 30 30 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 3b,00 00 00 00,,,0
+08_06_26_A_T.pk4,0x1200,remote,55 55 55 01 94 94,9,aa aa aa 02 12 00 12 0d 0a,00 00 00 00,,,0
+08_06_26_A_T.pk4,0x1234,remote,55 55 55 01 94 94,9,aa aa aa 02 12 34 46 0d 0a,00 00 00 00,,,0
+08_06_26_A_T.pk4,0x12ee,remote,55 55 55 01 94 94,10,aa aa aa 02 12 ee 00 01 0d 0a,00 00 00 00,,,0
+08_06_26_A_T.pk4,0x12ff,remote,55 55 55 01 94 94,10,aa aa aa 02 12 ff 11 01 0d 0a,00 00 00 00,,,0

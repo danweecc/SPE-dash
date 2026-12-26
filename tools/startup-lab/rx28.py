@@ -15,17 +15,17 @@ def jobs():
     for i, n, p in images(sys.argv[1]):
         yield i, n, group(p, 0), group(p, 1)
     extra = {p.name: p for p in map(Path, sys.argv[2:5])}
-    for s in catalog()[25:]:
+    for s in catalog()[25:28]:
         yield s["id"], s["name"], *load(extra[s["name"]])
 
 
-def fixture(job, cat=False, tuner=False):
+def fixture(job, cat=False, tuner=False, *, identity=None):
     i, n, a, b = job
     r = Rig((a, b))
     m = r.m
     m.ee[156] = (
         61
-        if i == 6
+        if i in (6, 28)
         else 100
         if i == 25
         else 46
@@ -34,6 +34,8 @@ def fixture(job, cat=False, tuner=False):
         if i in (3, 20, 21, 22, 23)
         else 255
     )
+    if identity is not None:
+        m.ee[156] = identity
     two = n.endswith("pk1")
     base = 0x8001 if i == 24 else 0x8100
     size = 40 if i == 24 else 44 if two else 48

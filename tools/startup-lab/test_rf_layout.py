@@ -1,4 +1,4 @@
-"""Exercise the paired firmware routing, serial CAT and disk state on all 28 builds."""
+"""Exercise the paired firmware routing, serial CAT and disk state on the original 28 builds and optional May Taurus."""
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import tempfile
@@ -13,7 +13,7 @@ from rig_state import save, load
 def check(job):
     i, n = job[:2]
     empty = Rig(job[2:])
-    empty.m.ee[156] = 61 if i == 6 else 100 if i == 25 else 255
+    empty.m.ee[156] = 61 if i in (6, 28) else 100 if i == 25 else 255
     empty.advance(2000)
     assert empty.m.c.get(empty.m.rf["bypass"]) & 255 == 1, n
     assert "1b" in empty.m.screen()[-1], n
@@ -67,6 +67,11 @@ def check(job):
 
 
 if __name__ == "__main__":
-    with ProcessPoolExecutor(3) as p:
-        rows = list(p.map(check, jobs()))
-    assert rows == list(range(28))
+    import sys
+    from paired_atu import job_for
+    cases = list(jobs())
+    if len(sys.argv) == 6:
+        cases.append(job_for(Path(sys.argv[5])))
+    with ProcessPoolExecutor(5) as p:
+        rows = list(p.map(check, cases))
+    assert rows == list(range(29 if len(sys.argv) == 6 else 28))

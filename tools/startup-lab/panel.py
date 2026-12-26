@@ -326,7 +326,7 @@ class Panel:
             return False, False, "This firmware has no technical log view."
         if not r.board.live or r.ptt or r.m.key:
             return False, False, "Wait for the virtual key to release and keep PTT off."
-        armed_build = build in (0, 1, 2, 6, 7, 8, 15, 16, 17, 18, 19, 22, 23, 25)
+        armed_build = build in (0, 1, 2, 6, 7, 8, 15, 16, 17, 18, 19, 22, 23, 25, 28)
         if "ALARMS LOG" in lines[0] and "CLEAR HISTORY" in lines[-1]:
             return False, True, "Empty slots may show false alarms. Press DISPLAY for technical details."
         if "OP Time:" in lines[0]:

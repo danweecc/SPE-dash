@@ -23,7 +23,7 @@ class Tests(unittest.TestCase):
                 ram=bytearray(8192);ram[p['t']['selector']]=selectors[0]
                 val=next(x for x in inspect(sha,ee,ram)['rows'] if x['field']=='P1 MAX')
                 self.assertEqual(val['expected'],int(code))
-        self.assertEqual(sum(len(p['names']) for p in profiles().values()),28)
+        self.assertEqual(sum(len(p['names']) for p in profiles().values()),29)
         with self.assertRaises(ValueError):inspect(sha,b'')
     def test_ui(self):
         root=tk.Tk();root.withdraw()

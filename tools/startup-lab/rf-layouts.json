@@ -511,5 +511,24 @@
   "state": 659,
   "enable": 824,
   "ptt_first": false
+ },
+ "848bd3907ca8e224b18424b53577dce535d2c2cc6d1572101e1dd6ccd01d8ec9": {
+  "tx": 948,
+  "op": 942,
+  "lc": 1956,
+  "bypass": 420,
+  "input": 1212,
+  "freq": [
+   1240,
+   1196
+  ],
+  "band": 5679,
+  "stride": 20,
+  "table": 3848,
+  "bank": 1226,
+  "bands": 12,
+  "state": 728,
+  "enable": 941,
+  "ptt_first": false
  }
 }

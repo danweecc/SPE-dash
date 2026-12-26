@@ -9,6 +9,10 @@ from functools import lru_cache
 @lru_cache(8)
 def settings(buf):
     i = next(row["id"] for row in catalog() if row["images"][0]["sha"] == digest(buf))
+    if i == 28:
+        return dict(start=0xD310, st=0x2D8, en=0x3AD, lc=0x7A4, tab=0x162F,
+                    delay=47, ratio=0x312, stubs=[0xBF68, 0xBA18, 0xBCE0],
+                    counter=0x18D), dis(buf)
     return json.loads(Path(__file__).with_name("atu-profiles.json").read_text())[
         i
     ], dis(buf)
