@@ -76,3 +76,5 @@ python timed_search.py ./refine.dll $sweep trials-new.csv
 python summarize_windows.py trials-new.csv summary-new.csv
 python test_rig_state.py $fw
 ~~~
+
+[Estimating the load and rechecking several coarse candidates in a PIC32 guest](SCALAR.md)

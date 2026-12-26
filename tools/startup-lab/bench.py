@@ -19,6 +19,7 @@ from panel import (
 from plant import Drive, Plant, swr, gamma
 from feedback import Dummy
 from detector import Detector, PROFILES
+from rf_network import Network
 
 
 class Bench:
@@ -82,6 +83,8 @@ class Bench:
         self.alc = pick(w, ["Legacy", "Connected", "Open cable", "Slow radio"], 13)
         label(w, "Detector")
         self.detector = pick(w, ["Ideal", *PROFILES], 10)
+        label(w, "ATU")
+        self.network = pick(w, ["Ideal", "Lossy"], 7)
         w = row(t)
         self.cat = tk.IntVar(value=1)
         tk.Checkbutton(
@@ -171,6 +174,10 @@ class Bench:
         if q.radio:
             u.r.m.adc[4] = u.saved[-1]
         q.radio = RadioALC(self.alc.get()) if self.alc.current() else None
+        if self.network.current() and not hasattr(q, "network"):
+            q.network = Network()
+        elif not self.network.current() and hasattr(q, "network"):
+            del q.network
         mode = self.detector.get()
         if mode != getattr(getattr(q, "detector", None), "mode", "Ideal"):
             q.detector = Detector(701, *PROFILES[mode]) if mode in PROFILES else None

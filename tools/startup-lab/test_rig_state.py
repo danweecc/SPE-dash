@@ -25,6 +25,7 @@ def check_panel(path, mode="Ideal"):
             b.assign(1, Dummy())
             assert b.detector.get() == "Ideal"
             b.detector.set(mode)
+            b.network.current(int(mode!='Ideal'))
             b.apply()
             u.r.advance(2650)
             b.key(True)
@@ -45,6 +46,7 @@ def check_panel(path, mode="Ideal"):
                 u.bench.win.withdraw()
                 u.r.advance(3200)
                 assert u.bench.detector.get() == mode
+                assert u.bench.network.current() == int(mode!='Ideal')
                 assert observe(u.r) == expected
                 assert u.r.plant.loads.profiles is u.profiles
             with_swap = tuple(reversed(u.images))

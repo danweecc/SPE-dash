@@ -133,3 +133,5 @@ Both applications execute from +1000 after the missing cold-boot stage. The simu
 Timing budgets are approximate. The SPI model holds one pending peer clock and one main transmit latch per slice. UART baud timing, physical EEPROM capacity, full I²C expander behavior, calibration, watchdog expiry and RF protection have not been validated. With Load & heat disabled, ADC defaults are zero and EEPROM starts at FF. Invalid synthetic memory can halt the guest. Flash and reset requests stop execution. No bootloader recovery guarantee follows from a successful startup. Use only as an offline simulator.
 
 [Detector profiles and timed ATU fine tuning](DETECTOR.md) covers the optional RF bench detector, ADC traces and separate host C experiment.
+
+[Three-reading impedance estimation and MIPS tuner comparison](SCALAR.md) covers the optional lossy network, both virtual processors, measurement limits and test data.

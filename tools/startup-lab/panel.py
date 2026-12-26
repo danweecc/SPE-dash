@@ -356,6 +356,7 @@ class Panel:
             if q and q.drive:
                 b = self.bench
                 b.port.current(q.drive.port-1)
+                b.network.current(int(hasattr(q, 'network')))
                 b.detector.set(getattr(getattr(q, "detector", None), "mode", "Ideal"))
                 b.alc.set(q.radio.mode if q.radio else "Legacy")
                 for field, value in ((b.freq,q.drive.khz), (b.gain,q.drive.gain), (b.power,q.drive.power)):

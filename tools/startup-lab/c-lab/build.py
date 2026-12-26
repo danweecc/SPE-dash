@@ -61,7 +61,7 @@ def build():
             "startup.S",
             "hal.c",
             "common.c",
-            *(["remote.c"] if side == 1 else []),
+            *(["remote.c","scalar.c"] if side == 1 else []),
             f"cpu{side}.c",
         ]:
             obj = OUT / f"{side}-{src}.o"

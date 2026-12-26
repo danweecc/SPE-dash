@@ -138,7 +138,7 @@ class Plant:
             l, c, s = r.board.stuck
         self.lc = l, c, s
         self.z = (
-            network(self.khz, self.load, l, c, bool(s) ^ self.flip)
+            getattr(self, "network", network)(self.khz, self.load, l, c, bool(s) ^ self.flip)
             if l <= 127 and c <= 1023 and s <= 1 and not bypass
             else self.load
         )
