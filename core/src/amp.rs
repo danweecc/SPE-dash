@@ -4,6 +4,7 @@
 //! amp drops a share of requests: STATUS polls are retried, keys never are (they're toggles,
 //! and the amp sometimes runs a key but drops only its ACK).
 
+use crate::menu::library::Tested;
 use crate::config::{self, Config};
 use crate::log;
 use crate::proto1k;
@@ -1593,10 +1594,34 @@ impl Amp {
 
     // ---------- settings (menu engine) ----------
 
+    /// Remember how a release did in the compatibility test, also after a restart.
+    fn remember_tested(&mut self, t: Tested) {
+        let list = &mut self.cfg.tested_firmware;
+        if list.contains(&t) {
+            return;
+        }
+        list.retain(|x| (&x.model, &x.firmware) != (&t.model, &t.firmware));
+        list.push(t);
+        if let Err(e) = config::save_tested_firmware(&self.cfg_path, list) {
+            log!("could not save the settings file: {e}");
+        }
+    }
+
     /// Run one settings job (crate::menu::jobs) with the amp's keys and LCD. Only in STANDBY:
     /// the amp's menus do not open in OPERATE, and a menu must never be open while transmitting.
-    fn settings(&mut self, req: Value) -> Value {
+    fn settings(&mut self, mut req: Value) -> Value {
         let fail = |e: &str| json!({ "ok": false, "error": e, "kind": "refused" });
+        if req["action"] == "clearFirmware" {
+            // A dashboard found this release on the list of cleared ones (menu::library::CLEARED_URL).
+            return match serde_json::from_value::<Tested>(req) {
+                Ok(t) => {
+                    self.remember_tested(Tested { safe: true, ..t });
+                    json!({ "ok": true })
+                }
+                Err(e) => fail(&format!("not a firmware version: {e}")),
+            };
+        }
+        req["tested"] = json!(self.cfg.tested_firmware);
         if self.port.is_none() || !self.online {
             return fail("the amp is not connected");
         }
@@ -1637,6 +1662,13 @@ impl Amp {
             // What the amp showed when the job stopped, for the log.
             let rows: Vec<String> = crate::menu::screen::rows(&last).iter().map(|r| r.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|r| !r.is_empty()).collect();
             log!("settings: the amp showed: {}", rows.join(" / "));
+        }
+        if v["ok"] == true && req["action"] == "compat" {
+            if let (Some(model), Some(firmware), Some(menus)) = (v["model"].as_str(), v["firmware"].as_str(), v["nearest"].as_str()) {
+                let safe = v["result"] == "safe";
+                log!("settings: firmware {firmware} on the {model} compared with {menus}: {}", if safe { "the same" } else { "differs in places" });
+                self.remember_tested(Tested { model: model.into(), firmware: firmware.into(), menus: menus.into(), safe });
+            }
         }
         if v["kind"] == "caterror" {
             // Watch the screen until the error clears, so the clients can read again by themselves.

@@ -154,7 +154,10 @@ pub fn list(current: Option<&str>) -> Result<PortList, String> {
         }
     }
     let mut list = port_list(ports, scan, current.filter(|p| *p != "LAB"));
-    list.ports.push(PortInfo { path: "LAB".into(), label: "LAB (Startup Lab, localhost)".into(), present: true });
+    // For testing only: listed when it was chosen on the command line or in the settings file.
+    if current == Some("LAB") {
+        list.ports.push(PortInfo { path: "LAB".into(), label: "LAB (Startup Lab, localhost)".into(), present: true });
+    }
     Ok(list)
 }
 
@@ -311,5 +314,12 @@ mod tests {
         let l = port_list(vec![usb("COM2", "x")], scan(vec![]), Some("COM7"));
         assert_eq!(paths(&l.ports), ["COM2", "COM7"]);
         assert_eq!((l.ports[0].present, l.ports[1].present), (true, false));
+    }
+
+    #[test]
+    fn lab_is_listed_only_when_chosen() {
+        let has = |current| list(current).unwrap().ports.iter().any(|p| p.path == "LAB");
+        assert!(!has(None) && !has(Some("COM1")));
+        assert!(has(Some("LAB")));
     }
 }

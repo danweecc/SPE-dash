@@ -14,7 +14,7 @@ Contents
 6. [Alerts and sounds](#6-alerts-and-sounds)
 7. [Warnings, alarms and connection states](#7-warnings-alarms-and-connection-states) · [Standby asterisk](#standby-asterisk)
 8. [Themes and compact view](#8-themes-and-compact-view)
-9. [The native app (SPE Dash)](#9-the-native-app-spe-dash)
+9. [The native app (SPE Dash)](#9-the-native-app-spe-dash) · [Stream Deck keys](#stream-deck-keys)
 10. [Browser launchers](#10-browser-launchers)
 11. [Server settings](#11-server-settings)
 12. [Amp settings (SET and CAT)](#12-amp-settings-set-and-cat)
@@ -51,6 +51,9 @@ Or, with only one computer and no server:
 - In [local mode](#local-mode-no-server) the **SPE Dash** app opens the amp's serial port
   itself, with the server's own serial code, and no server is needed. It's one dashboard on the
   computer wired to the amp: no web page and no other clients.
+
+A [Stream Deck](#stream-deck-keys) can press OPERATE / STANDBY and the power level through the
+**SPE Dash** app on the same computer, whichever of the two ways that app is connected.
 
 The amp's USB port is a serial port: `COM3` or similar on Windows, `/dev/ttyUSB0` on Linux,
 `/dev/cu.usbserial-…` on a Mac.
@@ -186,6 +189,9 @@ After editing `config.json` by hand, restart the server:
   server's address under **MENU → SERVER** (see [section 9](#9-the-native-app-spe-dash)). On
   the computer wired to the amp, the app can also run with no server at all: see
   [Local mode](#local-mode-no-server).
+- **Stream Deck plugin** (optional, experimental, Windows and Mac):
+  `com.danweecc.spedash.streamDeckPlugin`, for the computer that has the Stream Deck and the SPE
+  Dash app. See [Stream Deck keys](#stream-deck-keys).
 
 Use the server's **IP address** rather than its name if your router's DNS doesn't answer for
 local names. A `.local` name then resolves only through mDNS, which can return an IPv6
@@ -751,6 +757,40 @@ Command-line options:
 
 The app renders with wgpu (Direct3D on Windows, Metal on the Mac, Vulkan or OpenGL on Linux).
 
+### Stream Deck keys
+
+A plugin for Elgato's Stream Deck puts two keys on the deck. They work while SPE Dash is in the
+background or minimised, and show the amp's state all the time.
+
+**Experimental:** tested with simulated amps only, not yet on a real Stream Deck. Please
+[tell us how it works for you](https://github.com/danweecc/SPE-dash/issues/new).
+
+![Stream Deck keys](images/stream-deck-keys.png)
+
+| Key | Press |
+| --- | --- |
+| **Operate / Standby** | switches between OPERATE and STANDBY. Shows **…** until the amp has switched; a second press in that time is ignored, since it would switch back |
+| **Power Level** | the next level: LOW, MID, HIGH (HALF and FULL on a 1K-FA) |
+
+**Setting up:** install the Stream Deck software 7.1 or newer (Windows 10 or macOS 12 and up), open
+`com.danweecc.spedash.streamDeckPlugin` (on the [release page](https://github.com/danweecc/SPE-dash/releases/latest)), and drag the keys from the **SPE Dash** group onto the deck.
+There is nothing to set. The plugin talks to the SPE Dash app on the same computer, and the app
+passes the keys on over its own connection: to a server here or elsewhere, or in local mode straight
+to the amp. So the app has to be running; the web page can't do this.
+
+A yellow triangle means the key did nothing. Words other than the amp's state:
+
+| Shown | Meaning |
+| --- | --- |
+| NO APP | SPE Dash isn't running, or is older than 0.5.16 |
+| NO LINK | the app can't reach its server |
+| NO PORT | the amp's serial port isn't open |
+| WAIT | connecting to the amp |
+| OFF | the amp is off |
+
+The app listens for the plugin on 127.0.0.1 port 18080. Other computers can't reach it, and
+connections from web pages are refused. With two copies of SPE Dash open, the first has the keys.
+
 ## 10. Browser launchers
 
 These scripts open the web dashboard in its own Chrome app window (no address bar), with a
@@ -882,14 +922,32 @@ from SPE's firmware by emulating it. These firmware versions are known:
 
 | Model | Firmware |
 | --- | --- |
-| 1.3K-FA | 09_11_21_B_V3, 15_04_26_A_V3, 08_06_26_A_V3, 31_07_18_C_15s |
-| 1.5K-FA | 24_01_24_A_V3, 13_05_21_A, 08_06_26_A_V3 |
+| 1.3K-FA | 14_10_15_A, 31_07_18_C_15s, 30_09_20_D, 02_12_20_C, 09_03_21_B, 09_11_21_B_V3, 09_11_21_C_V3, 21_09_22_A_V3, 19_09_23_A_V3, 26_07_24_A_V3, 22_10_24_A_V3, 15_04_26_A_V3, 08_06_26_A_V3 |
+| 1.5K-FA | 29_07_19_A, 13_05_21_A, 01_07_21_A, 28_09_21_A_V3, 18_10_21_B_V3, 24_01_24_A_V3, 08_06_26_A_V3 |
 | 1.5K-FA Taurus | 08_06_26_A_T |
-| 2K-FA | 13_08_20_A, 13_08_20_D, 08_06_26_A |
+| 2K-FA | 17_05_11_A, 13_08_20_A, 13_08_20_D, 08_06_26_A |
+
+Other versions work too. When the listed versions just before and after yours have the same menus,
+yours is taken to have them as well (17_04_20_E on the 1.5K-FA, for example). Otherwise the
+dashboard uses the menus of the nearest version for the same model and says so next to the firmware
+version. It first looks for your version on a
+[list of cleared versions](../core/menu-libs/cleared.json) on GitHub (only the list is downloaded,
+nothing about your amp is sent). If it isn't there, or there is no internet, AMP SETTINGS offers
+**TEST COMPATIBILITY**. The test compares every menu page of the active bank or input and changes no
+settings:
+
+- **Everything matches:** the version is marked as safe on this setup and works like a listed one.
+- **Something differs:** only those pages are locked. The rest can be read and changed. Entries that
+  are new in your version are listed but not shown. While a page is locked, backups can't be saved or
+  restored.
+
+After the test, **SAVE REPORT** makes a file with the amp's menu screens (no IP address). Please
+[send it to us](https://github.com/danweecc/SPE-dash/issues/new), also when everything matched, so
+the version can be added for everyone.
 
 The first time you use it, the dashboard reads the firmware version from the amp's SYSTEM INFO
-screen (CAT key, twice) and remembers it until the amp or port changes. An amp with firmware that
-isn't in the list is refused, and nothing is changed. **It has been tested on a real 1.3K-FA**
+screen (CAT key, twice) and remembers it until the amp or port changes. If its menus don't
+match, the read stops and nothing is changed. **It has been tested on a real 1.3K-FA**
 (firmware 09_11_21_B_V3). The other models and versions have only been tested against the
 emulated firmware. The original **1K-FA isn't supported**.
 
@@ -1025,6 +1083,9 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 - Keep the server on your home network. Don't forward port 8080 from your router to the internet.
 - For remote access from outside, use a VPN into your home network.
 - To allow only the server computer itself, set `"httpHost": "127.0.0.1"`.
+- The SPE Dash app listens on 127.0.0.1 port 18080 for the [Stream Deck plugin](#stream-deck-keys).
+  Only programs on the same computer can reach it, web pages are refused, and it takes only the
+  OPERATE / STANDBY and power level keys.
 
 ## 14. Troubleshooting
 
@@ -1044,6 +1105,8 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | App in local mode: "NO RESPONSE", hover says "Access is denied" or "Device or resource busy" | another program (the server, KTerm, VSPE) has the port. Close it, or share the port through a splitter. See [Sharing the port](#sharing-the-port) |
 | USB ID port: "NO RESPONSE", hover says "device busy" | another program (SPE's Term, the server or the app in local mode) has the amp open through D2XX. Only one program can use it in USB ID mode. See [USB ID mode](#usb-id-mode-ftdi-d2xx-windows) |
 | App in local mode on Linux: "NO RESPONSE", hover says "Permission denied" | add your user to the port's group (hover over the pill for the command, usually `sudo usermod -aG dialout $USER`), then log out and back in |
+| Stream Deck keys show NO APP | start SPE Dash 0.5.16 or newer on the same computer as the Stream Deck. If it is running, another program may hold port 18080: the app's `local.log` ([section 9](#settings-and-log)) then says "no Stream Deck connection yet" |
+| A Stream Deck key shows a yellow triangle | the key did nothing: the amp is off or not connected, or it refused the key. The other words on the keys are explained in [Stream Deck keys](#stream-deck-keys) |
 | Need more detail | the server log: `logs/server.log` next to the program, `C:\ProgramData\SPE Dashboard\logs\` (Windows install), or `journalctl -u spe-server` (Linux). In local mode, the app's `local.log` ([section 9](#settings-and-log)) |
 
 ## Building from source
@@ -1060,6 +1123,7 @@ You need Rust from [rustup.rs](https://rustup.rs) for the server and the app.
 | Windows installers | `installers\windows\build-windows.cmd` | needs Rust, the VS C++ tools and Inno Setup 6 |
 | Linux installers | `bash installers/linux/build-linux.sh` | on Ubuntu or WSL; run `setup-build-tools.sh` once. Makes the four .deb files, named `…_linux-pc_amd64.deb` and `…_raspberry-pi_arm64.deb` |
 | Mac installers | `bash installers/mac/build-mac-installers.sh` | makes the .pkg and the .dmg |
+| Stream Deck plugin | in `streamdeck/`: `npm install`, `npm test`, `npm run pack` | needs Node.js 24; one file in `streamdeck/dist` for Windows and Mac |
 
 The build scripts keep the build folders outside the project folder, and strip local paths
 from the binaries. Versions come from `server/Cargo.toml` and `client/Cargo.toml`; the app
@@ -1117,7 +1181,8 @@ Based on the SPE Expert Application Programmer's Guide (Rev. 1.1):
 Source layout: `server/src/` (`protocol.rs` frames and codes, `amp.rs` serial loop, `web.rs`
 HTTP and WebSocket, `config.rs` settings), `client/src/` (the native app), `public/` (the web
 page), `lib/protocol.js` and `server.js` (the Node.js server), `installers/` (installer
-scripts and service files).
+scripts and service files), `streamdeck/` (the Stream Deck plugin; the app's side is
+`client/src/door.rs`).
 
 ## 17. HTTP API
 

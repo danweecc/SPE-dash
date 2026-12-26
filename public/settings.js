@@ -16,6 +16,12 @@
   let stale = null; // a write that stopped part way: the amp may not match the page until read again
   let restoreFile = null;
   let catProfile = null; // the firmware's CAT choices
+  // A release that isn't built in, read with the menus of another one:
+  // { model, firmware, nearest, tested, locked: {page: why}, new: {page: [entries]} }.
+  let guess = null;
+  let report = null;     // the compatibility test's report, ready to save
+  const lookedUp = {};   // releases already looked up on GitHub's list of cleared ones
+  const CLEARED_URL = 'https://raw.githubusercontent.com/danweecc/SPE-dash/main/core/menu-libs/cleared.json';
   let catEdit = null;    // edited CAT inputs (null: as read)
   // The amp showed CAT ERROR, which stops a read: read again (these options) once it has cleared.
   let catWait = null;
@@ -63,7 +69,7 @@
       p.max = m.total || 1;
       p.value = m.done || 0;
       const act = m.action || busy;
-      const verb = { apply: 'Applying', applyCat: 'Writing CAT', restoreAll: 'Restoring' }[act] || 'Reading';
+      const verb = { apply: 'Applying', applyCat: 'Writing CAT', restoreAll: 'Restoring', compat: 'Testing' }[act] || 'Reading';
       // A job started earlier (this page reloaded, or another window) is still running: ours waits for it.
       const other = busy && m.action && m.action !== busy ? 'Finishing a job started earlier, then reading. ' : '';
       note(`${other}${verb}: ${m.what} (${m.done}/${m.total})`, true);
@@ -88,12 +94,17 @@
     busy = null;
     $('prog').hidden = true;
     lastFail = v.ok ? null : v;
+    // A failed read of a guessed release says so too, so the test can still be offered.
+    if (req.action === 'readAll' && (v.ok || v.nearest)) {
+      guess = v.nearest ? { model: v.model, firmware: v.firmware, nearest: v.nearest, tested: v.tested, locked: v.locked || {}, new: v.new || {} } : null;
+    }
     if (!v.ok) {
       SpeSound.warn();
       const err = v.error || 'failed';
       if (v.kind === 'caterror') catClearAt = null;
-      if (v.kind === 'caterror' && ['readAll', 'read', 'identify'].includes(req.action)) note(err, false);
+      if (v.kind === 'caterror' && ['readAll', 'read', 'identify', 'compat'].includes(req.action)) note(err, false);
       else if (v.kind === 'conflict' || v.kind === 'refused') note(`Refused, nothing was sent to the amp: ${err}`, false);
+      else if (req.action === 'compat') note(`The test did not finish (${err}). No setting was changed.`, false);
       else if (['readAll', 'read', 'identify'].includes(req.action)) note(`The read did not finish (${err}). Nothing on the amp was changed.`, false);
       else {
         note(err, false);
@@ -198,17 +209,92 @@
     $('applyCat').disabled = !idle || !catEdit || !$('confirmCat').checked || !!stale;
   }
 
+  // A release that isn't built in: offer the compatibility test, say what is locked, and offer the
+  // report after a test.
+  function renderCompat(idle) {
+    $('compat').hidden = !guess && !report;
+    const box = $('compatText');
+    box.replaceChildren();
+    const line = (t, bold) => { const d = document.createElement(bold ? 'b' : 'div'); d.textContent = t; box.append(d); };
+    if (guess) {
+      if (guess.tested) line(`Firmware ${guess.firmware} differs from ${guess.nearest} in places.`, true);
+      else {
+        line(`Firmware ${guess.firmware} is new to SPE Dash.`, true);
+        line(`It is read with the menus of ${guess.nearest}. The test compares every menu page and changes no settings.`);
+      }
+      for (const [p, why] of Object.entries(guess.locked)) line(`Locked: ${p} (${why})`);
+      for (const [p, l] of Object.entries(guess.new)) line(`New, not shown: ${l.join(', ')} (${p})`);
+    }
+    if (report) line('Please send us the report, so the next version knows this firmware. It holds the amp\'s menu screens, and no IP address.');
+    $('compatTest').hidden = !guess;
+    $('compatTest').disabled = !idle;
+    $('compatTest').textContent = guess && guess.tested ? 'TEST AGAIN' : 'TEST COMPATIBILITY';
+    for (const id of ['compatSave', 'compatSend', 'compatClose']) $(id).hidden = !report;
+  }
+
+  $('compatTest').addEventListener('click', async () => {
+    report = null;
+    const v = await ask({ action: 'compat' });
+    if (!v) return;
+    report = v.report;
+    if (v.result === 'safe') {
+      guess = null;
+      note(`Every menu page matches. Firmware ${v.firmware} is now marked as safe on this setup.`, true);
+    } else {
+      if (guess) {
+        guess.tested = true;
+        guess.locked = Object.fromEntries(v.pages.filter((p) => p.changed.length).map((p) => [p.page, p.changed.join('; ')]));
+        guess.new = Object.fromEntries(v.pages.filter((p) => p.new.length).map((p) => [p.page, p.new]));
+      }
+      note(`Firmware ${v.firmware} differs in places. The parts that match can be used.`, true);
+    }
+    render();
+  });
+  $('compatClose').addEventListener('click', () => { report = null; render(); });
+  $('compatSave').addEventListener('click', () => {
+    const part = (s) => String(s || '').replace(/[/ ]/g, '-');
+    // .txt: GitHub and the forum accept it as an attachment.
+    download(`SPE-${part(report.model)}-${part(report.firmware)}-report.txt`, report);
+  });
+
+  // A release we aren't sure about: see whether it was cleared since this server came out. Only
+  // fetches the list; nothing about the amp is sent. No internet: the test is offered as usual.
+  async function lookUp() {
+    const g = guess;
+    if (!g || g.tested || lookedUp[g.firmware]) return;
+    lookedUp[g.firmware] = true;
+    let list = [];
+    try { list = await (await fetch(CLEARED_URL, { signal: AbortSignal.timeout(6000) })).json(); } catch { return; }
+    if (!Array.isArray(list) || !list.some((t) => t.safe !== false && t.model === g.model && t.firmware === g.firmware && t.menus === g.nearest)) return;
+    if (busy || guess !== g) { lookedUp[g.firmware] = false; return; }
+    if (await ask({ action: 'clearFirmware', model: g.model, firmware: g.firmware, menus: g.nearest })) {
+      guess = null;
+      note('This firmware is on the list of cleared versions. Everything can be used.', true);
+      render();
+    }
+  }
+
+  function download(name, data) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
   const open = {}; // page -> details open?
   function render() {
     const idle = !busy;
     $('read').disabled = !idle;
     $('openBtn').disabled = !idle;
-    $('save').disabled = !idle || !backup;
+    // A backup without every page can't be restored.
+    $('save').disabled = !idle || !backup || !!(guess && Object.keys(guess.locked).length);
     $('restore').disabled = !idle || !restoreFile || !$('confirm').checked;
     $('unlockWrap').hidden = !two();
     $('stale').hidden = !stale;
     $('stale').textContent = stale ? '⚠ ' + stale : '';
     $('fw').textContent = backup ? `${backup.model}  firmware ${backup.firmware}` : '';
+    renderCompat(idle);
     const cat = $('cat');
     cat.replaceChildren();
     $('catBar').hidden = true;
@@ -319,12 +405,14 @@
     const v = await ask({ action: 'readAll', allowUnlock: $('unlock').checked, choices: true, ...opts });
     if (!v) {
       if (lastFail && lastFail.kind === 'caterror') catWait = opts;
+      lookUp();
       return false;
     }
     catWait = null;
     choices = v.choices || {};
     catProfile = v.catProfile || null;
     delete v.choices; delete v.catProfile; delete v.ok; delete v.build;
+    for (const k of ['nearest', 'tested', 'locked', 'new']) delete v[k];
     const read = Object.keys(v.scopes);
     if (backup && backup.model === v.model && backup.firmware === v.firmware) {
       for (const [s, pages] of Object.entries(backup.scopes)) if (!read.includes(s)) v.scopes[s] = pages;
@@ -340,6 +428,7 @@
     if (!(scope in backup.scopes) || opts.only === 'active') scope = backup.active;
     note('Settings read. Change values below, then APPLY.', true);
     render();
+    lookUp();
     return true;
   }
   $('read').addEventListener('click', () => readAll());
@@ -356,7 +445,6 @@
     note(`The amp is now on ${scopeName(now)}: reading it.`, true);
     readAll({ only: 'active', cat: false });
   }
-  $('read').addEventListener('click', readAll);
 
   $('apply').addEventListener('click', async () => {
     const mine = Object.entries(edits).filter(([x]) => x.split('\u0000')[0] === scope);
@@ -404,11 +492,7 @@
     SpeSound.click();
     const ts = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
     const name = `${backup.model}-${backup.firmware}-${ts}.json`;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    download(name, backup);
     note(`Saved ${name} (in your browser's downloads).`, true);
   });
 

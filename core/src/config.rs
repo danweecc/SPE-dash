@@ -62,6 +62,9 @@ pub struct Config {
     /// amp comes online: below 58 is °C, 58 or more °F), "C" or "F". STATUS has no unit field.
     /// Also changeable from the dashboards (saved here).
     pub temp_unit: String,
+    /// Firmware versions that aren't built in and went through the compatibility test of AMP
+    /// SETTINGS (saved here by the dashboards).
+    pub tested_firmware: Vec<crate::menu::library::Tested>,
     /// Log file (relative to this file's folder); "" = console only. The previous run's log is
     /// kept as <name>.old.<ext>.
     pub log_file: String,
@@ -91,6 +94,7 @@ impl Default for Config {
             lcd_tick_ms: 300,
             follow_tune_led_in_standby: true,
             temp_unit: "auto".into(),
+            tested_firmware: Vec::new(),
             log_file: "logs/server.log".into(),
             public_dir: String::new(),
             debug: false,
@@ -171,6 +175,11 @@ pub fn save_amp_protocol(path: &Path, proto: &str) -> Result<(), String> {
 /// Saves the temperature unit setting ("auto", "C" or "F").
 pub fn save_temp_unit(path: &Path, unit: &str) -> Result<(), String> {
     save_key(path, "tempUnit", unit)
+}
+
+/// Saves the firmware versions that went through the compatibility test.
+pub fn save_tested_firmware(path: &Path, list: &[crate::menu::library::Tested]) -> Result<(), String> {
+    save_key(path, "testedFirmware", serde_json::to_value(list).unwrap())
 }
 
 /// A tempUnit value as "auto", "C" or "F"; None if it is none of those.

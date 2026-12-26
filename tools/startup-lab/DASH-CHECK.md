@@ -51,7 +51,7 @@ $cfg = Join-Path $env:TEMP "spe-dash-lab-only.json"
 cargo run --locked --manifest-path server/Cargo.toml -- --config "$cfg" --host 127.0.0.1 --port 18652 --serial LAB
 ~~~
 
-Open [the local dashboard](http://127.0.0.1:18652/). Check **LAB (Startup Lab, localhost)** and **ONLINE**. LAB in the list means the client supports it. ONLINE means the firmware answered. Use the newer FA protocol for the examples here. The normal 115200 setting is fine. The command-line override can leave a different saved port in the JSON file, so retain the flag on restart.
+Open [the local dashboard](http://127.0.0.1:18652/). Check **LAB (Startup Lab, localhost)** and **ONLINE**. The port list shows LAB only when it was selected with --serial LAB (app: --local=LAB) or in the settings file. ONLINE means the firmware answered. Use the newer FA protocol for the examples here. The normal 115200 setting is fine. The command-line override can leave a different saved port in the JSON file, so retain the flag on restart.
 
 ## 3. Exercise the dashboard
 
@@ -171,7 +171,7 @@ The Rust adapter removes clock frames before the SPE parser sees any bytes. Thes
 
 ## Results and troubleshooting
 
-* **No LAB option** — build the server and web assets from this checkout. A previous binary may only support hardware and SIM.
+* **No LAB option** — start with --serial LAB, and build the server and web assets from this checkout. A previous binary may only support hardware and SIM.
 * **Connecting or offline** — confirm one listener on 17332, one client, an advancing guest, both USB switches and a matching bridge version. Close any raw test client. The browser connects to 18652. Switching targets may require a fresh dashboard session and a new firmware read.
 * **Slow or lost keys** — The minimum LAB2 response deadline is 500 simulated ms, command ACK 300 simulated ms and offline interval 2 simulated seconds. Larger configured values still apply. Watch --trace and read back state before repeating a toggle.
 * **Paused or reset board** — if clock updates stop for 15 host seconds with no incoming data, the client closes the link and retries. A backward clock disconnects the session. Resume the simulator and check the actual LCD before starting another operation.
