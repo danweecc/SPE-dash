@@ -1,5 +1,8 @@
 # Hidden settings, resets and PA response
 
+> [!WARNING]
+> [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
+
 Startup Lab 0.10.0 · 25 application pairs · offline experiment
 
 [Access and live edits](service-access.csv) · [Exact reset write sets](service-reset.csv) · [LCD and write history](service-steps.csv) · [Overdrive edges](observer-edges.csv) · [Calibration loader and limits](PROTECTION.md)

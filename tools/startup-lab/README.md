@@ -1,5 +1,8 @@
 # SPE Startup Lab 0.14.0
 
+> [!WARNING]
+> [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
+
 **[Start here](GUIDE.md)** · [Switching and protection](SWITCHING.md) · [Catalog](placement.csv) · [Research index](GUIDE.md#research-index) · [Change history](#change-history)
 
 Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and compare simulated feedback. No amplifier connection is required. Supply your own supported package for the panel. Run **python module_lab.py** for an independent MIPS32 exercise without a package.

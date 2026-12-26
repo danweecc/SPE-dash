@@ -1,5 +1,8 @@
 # SPE front-panel shortcuts and hidden settings
 
+> [!WARNING]
+> [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
+
 Startup Lab 0.12.0 · offline study of 25 application packages
 
 [One row per build](keys-builds.csv) · [Search by key, page or EEPROM address](keys-index.csv) · [All page probes](keys-pages.csv) · [Raw codes](keys-scanner.csv)

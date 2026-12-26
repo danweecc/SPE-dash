@@ -298,6 +298,13 @@ The backup excludes power tables and ATU tuning memories.
 > [!WARNING]
 > Startup Lab is independent experimental software provided without warranty. Keep fault, switching and firmware experiments offline. The real bootloaders are missing and the analog models are uncalibrated. A successful simulation gives no assurance of safe RF operation, flashing or recovery. [Limits and guidance for owners](tools/startup-lab/GUIDE.md#what-owners-can-compare-on-their-own-amplifier).
 
+## Undocumented functions and hidden menus
+
+> [!WARNING]
+> On 23 of 25 tested firmware packages, confirming **YES → SAVE** at the hidden settings warning recorded a persistent service flag before any adjustment. Some editors write calibration immediately and may skip the warning. A factory reset can erase ATU memories while leaving the flag and calibration intact.
+
+[Recognize the warning, standby star and hidden screens](tools/startup-lab/UNDOCUMENTED.md). The guide explains which actions change EEPROM, why clearing history can have different effects and how to inspect the recorded screens without experimenting on a real amplifier.
+
 ## Offline menu emulator
 
 **[Download SPE Menu Lab v1.3.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.3.0/SPE-menu-lab-v1.3.0-tools.zip)**

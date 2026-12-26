@@ -1,5 +1,8 @@
 # Calibration and hidden settings • Startup Lab 0.11.1
 
+> [!WARNING]
+> [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
+
 [Using the inspector](#using-the-inspector) · [Hidden settings](#hidden-settings) · [Build comparison](cal-builds.csv) · [EEPROM to RAM map](cal-fields.csv) · [Actual RAM readers](cal-consumers.csv) · [Flags and banners](cal-gates.csv) · [Reset study](SERVICE.md)
 
 All results here come from local application code and disposable simulated boards. The sample covers 25 packages and 24 distinct CPU1 images. The June standard V3 pk2 and pk3 applications are identical. The 1K-FA is excluded. No real amplifier was connected. The applications contain no measurement of the actual unit's original calibration history.

@@ -1,5 +1,8 @@
 # Startup Lab field guide
 
+> [!WARNING]
+> [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
+
 Startup Lab runs two cooperating PIC32 applications in software. Try a key, change a simulated input, watch what crosses SPI2 and check the LCD and EEPROM. Keep the dashboard disconnected during experiments. **All controls, power levels, faults and update operations below belong to the simulator.**
 
 > [!WARNING]
