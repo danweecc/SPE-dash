@@ -1795,6 +1795,7 @@ impl AmpDev<'_> {
         let ident = |d: &[u8], release: String| crate::menu::jobs::Ident {
             firmware: release,
             model: proto1k::MODEL.into(),
+            known: false, // its settings aren't supported
             info: vec!["EXPERT 1K-FA".into(), proto1k::series(d[0]).into()],
         };
         let d = self.status_1k()?;

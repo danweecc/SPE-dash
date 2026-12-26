@@ -978,9 +978,7 @@ impl Amp {
         job.dev.drain();
         let known = match &fw {
             Some(_) => Ok(()),
-            None => crate::menu::jobs::identify(&mut job.dev).map_err(|e| e.msg().to_string()).map(|(lib, info)| {
-                fw = Some(crate::menu::jobs::Ident { firmware: lib.firmware, model: lib.model, info: info.into_iter().take(6).collect() });
-            }),
+            None => crate::menu::jobs::identify(&mut job.dev).map_err(|e| e.msg().to_string()).map(|(_, ident)| fw = Some(ident)),
         };
         match known {
             Err(e) => job.finish("failed", Some(format!("can't read the amp's firmware: {e}"))),
