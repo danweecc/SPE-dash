@@ -296,19 +296,19 @@ mod tests {
 
     #[test]
     fn a_release_without_a_library_is_still_shown() {
-        // A user's 1.5K-FA (26 Dec 2026).
-        let mut dev = amp("EXPERT 1.5K-FA", "Rel.17_04_20_E/8m");
+        // Laid out as a user's 1.5K-FA shows it (26 Dec 2026).
+        let mut dev = amp("EXPERT 1.5K-FA", "Rel.17_04_20_F/8m");
         let mut fw = None;
         let v = run(&mut dev, &json!({ "action": "identify" }), &mut fw, |_, _, _| {});
         assert_eq!(v["ok"], true, "{v}");
-        assert_eq!(v["info"], json!({ "firmware": "17_04_20_E/8m", "model": "EXPERT 1.5K-FA", "series": "Second Series", "ip": null }));
+        assert_eq!(v["info"], json!({ "firmware": "17_04_20_F/8m", "model": "EXPERT 1.5K-FA", "series": "Second Series", "ip": null }));
         assert_eq!((dev.at, dev.keys), (0, 3), "back on the home screen");
         // Its settings stay closed, and what was read is kept.
         for action in ["read", "readAll", "apply", "applyCat", "restoreAll"] {
             let v = run(&mut dev, &json!({ "action": action }), &mut fw, |_, _, _| {});
             assert_eq!((v["ok"].as_bool(), v["kind"].as_str()), (Some(false), Some("conflict")), "{action}: {v}");
-            assert!(v["error"].as_str().unwrap().contains("17_04_20_E/8m on the 1.5K-FA is not in the settings library"), "{v}");
-            assert_eq!(fw.as_ref().unwrap().firmware, "17_04_20_E/8m");
+            assert!(v["error"].as_str().unwrap().contains("17_04_20_F/8m on the 1.5K-FA is not in the settings library"), "{v}");
+            assert_eq!(fw.as_ref().unwrap().firmware, "17_04_20_F/8m");
         }
     }
 

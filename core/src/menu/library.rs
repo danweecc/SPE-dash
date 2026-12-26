@@ -58,10 +58,24 @@ macro_rules! libs {
 }
 const LIBS: &[&str] = libs!("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24");
 
+/// Releases whose firmware we don't have, with the build whose library they use: (model, firmware,
+/// build). The 1.5K-FA's menus are the same in July 2019 (build 20) and May 2021 (build 3), so
+/// April 2020 is taken to match. Those two differ only with a CONFIG mode on: the RX-only page
+/// grows in 2019 and is hidden in 2021. Which one 2020 does is unknown; a page that isn't as
+/// expected stops the job.
+const SAME_MENUS: &[(&str, &str, usize)] = &[("1.5K-FA", "17_04_20_E", 20)];
+
 impl Library {
-    /// All built-in libraries.
+    /// All built-in libraries, then the releases that share one (SAME_MENUS).
     pub fn all() -> Vec<Library> {
-        LIBS.iter().map(|s| serde_json::from_str(s).expect("built-in menu library")).collect()
+        let mut all: Vec<Library> = LIBS.iter().map(|s| serde_json::from_str(s).expect("built-in menu library")).collect();
+        for (model, firmware, build) in SAME_MENUS {
+            let mut lib = all.iter().find(|l| l.build == *build).expect("built-in menu library").clone();
+            assert_eq!(lib.model, *model);
+            lib.firmware = firmware.to_string();
+            all.push(lib);
+        }
+        all
     }
     /// The library for a model and firmware as a snapshot or backup records them.
     pub fn find(model: &str, firmware: &str) -> Option<Library> {
@@ -131,6 +145,20 @@ mod tests {
     fn unknown_firmware_is_not_matched_by_prefix() {
         assert!(Library::for_system_info(&info("1.5K-FA", "08_06_26_A_T2")).is_none());
         assert!(Library::for_system_info(&info("1.5K-FA", "15_03_25_A_T")).is_none());
+    }
+
+    #[test]
+    fn a_release_between_two_equal_ones_uses_their_menus() {
+        let lib = |b| Library::by_build(b).unwrap();
+        let menus = |l: &Library| serde_json::to_string(&(&l.pages, &l.main, &l.cat)).unwrap();
+        assert_eq!(menus(&lib(20)), menus(&lib(3)));
+        assert_eq!(lib(20).firmware, "29_07_19_A");
+        // As a user's amp shows it.
+        let got = Library::for_system_info(&["SYSTEM INFO", "EXPERT 1.5K-FA", "Rel.17_04_20_E/8m", "Second Series"].map(String::from)).unwrap();
+        assert_eq!((got.build, got.firmware.as_str()), (20, "17_04_20_E"));
+        assert_eq!(menus(&got), menus(&lib(20)));
+        assert!(Library::find("1.5K-FA", "17_04_20_E").is_some());
+        assert!(Library::find("1.3K-FA", "17_04_20_E").is_none());
     }
 
     #[test]

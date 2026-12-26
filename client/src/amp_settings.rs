@@ -558,7 +558,7 @@ impl AmpSettings {
             };
             ui.label(format!("{} · {} · {} · {} bands", b.model, hw.release, identity, hw.bands.len()));
             if (b.model == "1.3K-FA" && hw.bands.contains(&4))
-                || matches!(b.firmware.as_str(), "13_08_20_A" | "29_07_19_A") {
+                || matches!(b.firmware.as_str(), "13_08_20_A" | "29_07_19_A" | "17_04_20_E") {
                 ui.colored_label(Color32::from_rgb(230, 160, 40),
                     "Power settings can overlap across inputs on this firmware. Record them separately before shutdown.");
             }
