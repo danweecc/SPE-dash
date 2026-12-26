@@ -991,6 +991,7 @@ firmware version, series and IP address (from SYSTEM INFO), the power levels and
 antennas, the temperature limits, the current input, bank, band and antenna, the serial port and
 speed, the protocol, the link counters, and the server and app versions. The firmware is filled in
 after the first settings read. **READ FIRMWARE** reads it on demand (amp in STANDBY).
+It shows the version the amp gives even when AMP SETTINGS doesn't support that firmware yet.
 
 On a **1K-FA**, READ FIRMWARE opens the amp's CAT report, takes the version from there and returns
 to the home screen, in about 3 seconds. The series shows as *First Series* or *Second or Third
