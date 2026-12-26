@@ -762,8 +762,8 @@ The app renders with wgpu (Direct3D on Windows, Metal on the Mac, Vulkan or Open
 A plugin for Elgato's Stream Deck puts two keys on the deck. They work while SPE Dash is in the
 background or minimised, and show the amp's state all the time.
 
-**Experimental:** tested with simulated amps only, not yet on a real Stream Deck. Please
-[tell us how it works for you](https://github.com/danweecc/SPE-dash/issues/new).
+**Experimental:** a user has it working on a real 32-key Stream Deck; other models haven't been
+tried yet. Please [tell us how it works for you](https://github.com/danweecc/SPE-dash/issues/new).
 
 ![Stream Deck keys](images/stream-deck-keys.png)
 

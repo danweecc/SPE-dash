@@ -128,8 +128,8 @@ steps through LOW, MID and HIGH. Both show the current state and work while the 
 You need SPE Dash 0.5.16 or newer running on the computer with the Stream Deck, the Stream Deck
 software 7.1 or newer (Windows or Mac), and `com.danweecc.spedash.streamDeckPlugin` from the
 [Releases](../../releases) page: open it, then drag the keys onto the deck. Details:
-[Stream Deck keys](docs/MANUAL.md#stream-deck-keys) in the manual. It hasn't been tried on a real
-Stream Deck yet, so [tell us how it works](../../issues/new).
+[Stream Deck keys](docs/MANUAL.md#stream-deck-keys) in the manual. A user has it
+working on a real 32-key Stream Deck; [tell us how it works on yours](../../issues/new).
 
 ## Features
 
