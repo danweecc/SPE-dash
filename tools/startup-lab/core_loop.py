@@ -69,6 +69,15 @@ class Core(ct.Structure):
             BASE + c.wait,
         )
         self.chip = c
+        if hasattr(c, "lcd"):
+            c.recent.lcd = None
+            if getattr(c, "native_lcd", True) and len(c.args) <= 64 and 0 <= c.pointer < 65536:
+                # Keep the exported buffer alive for the lifetime of this core.
+                self.display = (ct.c_uint8 * 65536).from_buffer(c.lcd)
+                c.recent.lcd = ct.addressof(self.display)
+                c.recent.cursor = c.pointer
+                c.recent.nargs = len(c.args)
+                c.recent.args[:len(c.args)] = c.args
         self.ptr = ct.byref(self)
 
     def prepare(self, d):
@@ -191,6 +200,9 @@ def cores(rig, parallel=False):
         yield rig
     finally:
         live = False
+        for core in (a, b):
+            if hasattr(core, "display"):
+                core.chip.recent.lcd = None
         rig._parallel = None
         if handle:
             if worker and worker.ident is not None:

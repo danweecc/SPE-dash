@@ -124,6 +124,11 @@ class Registers(ct.Structure):
             "pc_id","fast","scan","port_b","mirror","missing",
             "tx_count","tx_pc","tx_word","dirty","line_b","line_d","used")],
         ("stream", ct.c_uint32 * 256),
+        ("lcd", ct.c_void_p),
+        *[(name, ct.c_uint32) for name in ("cursor","nargs","writes","touched","dirty_lcd")],
+        ("commands", ct.c_uint32 * 256),
+        ("args", ct.c_uint8 * 64),
+        ("keys", ct.c_uint8 * 256),
     ]
 
     def __iter__(self):

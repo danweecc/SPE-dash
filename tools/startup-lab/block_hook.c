@@ -54,6 +54,9 @@ typedef struct {
     uint32_t tx_count, tx_pc, tx_word;
     uint32_t dirty, line_b, line_d;
     uint32_t used, stream[256];
+    uint8_t *lcd;
+    uint32_t cursor, nargs, writes, touched, dirty_lcd, commands[256];
+    uint8_t args[64], keys[256];
 } Registers;
 
 EXPORT uint32_t registers_size(void) {return sizeof(Registers);}
@@ -80,6 +83,26 @@ EXPORT void access_sfr(void *uc, int op, uint64_t address, int size, int64_t val
             }
         } else {
             switch (k) {
+            case 0x7040:
+                if (!r->lcd) goto delegate;
+                if ((r->control & 7) == 4) {
+                    if (r->nargs == 64) goto delegate;
+                    r->args[r->nargs++] = (uint8_t)value;
+                } else if ((r->control & 7) == 5) {
+                    if ((uint64_t)value > 255) goto delegate;
+                    if (!r->commands[value]++) r->keys[r->touched++] = (uint8_t)value;
+                    uint32_t n = r->nargs;
+                    if (value == 0x24 && n >= 2)
+                        r->cursor = r->args[n-2] | (r->args[n-1] << 8);
+                    if ((value == 0xc0 || value == 0xc4) && n) {
+                        r->lcd[r->cursor] = r->args[n-1];
+                        r->writes++;
+                        r->cursor = (r->cursor + (value == 0xc0)) & 65535;
+                    }
+                    r->nargs = 0;
+                } else goto handled;
+                r->dirty_lcd = 1;
+                goto handled;
             case 0x5a20:
                 if (r->read_reg(uc, r->pc_id, &r->tx_pc)) goto delegate;
                 r->tx_count++;

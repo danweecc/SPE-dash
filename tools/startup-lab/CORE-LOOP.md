@@ -1,5 +1,7 @@
 # PIC32 execution loop in C
 
+[Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
+
 [Native I/O and worker benchmarks, the 2011 ATU round limit and alarm controls](IO-AND-TUNING.md)
 
 Serial C led the Windows suite. Dual C led the latest single-amplifier M2 Pro test. For a collection of independent trials, run multiple serial pairs in separate processes. The C loop is opt-in. Existing applications keep their original scheduler and can still supply custom Python hooks.

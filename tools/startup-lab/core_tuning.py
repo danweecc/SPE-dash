@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 import os
 from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256
@@ -88,7 +89,7 @@ def observe(saved, mode, case, z):
 
 
 def batch(task):
-    job, loads, expected = task
+    job, loads, expected, traces = task
     saved = ready(job)
     rows = []
     for case, z in loads.items():
@@ -110,6 +111,8 @@ def batch(task):
                     )
                 )
         info, trace, events, _ = ref
+        if traces:
+            (traces / f"{job[1]}-{case}.json").write_text(json.dumps([info, trace]))
         rows.append(
             dict(
                 build=job[1],
@@ -137,7 +140,12 @@ def main():
     p.add_argument(
         "--recheck", type=Path, help="compare both C loops to a previous three-mode CSV"
     )
+    p.add_argument(
+        "--traces", type=Path, help="new folder for offline ATU policy replay"
+    )
     a = p.parse_args()
+    if a.traces:
+        a.traces.mkdir(parents=True, exist_ok=False)
     os.environ["SPE_FAST"] = "native"
     profile = Sweep(a.sweep)
     print(sha256(a.sweep.read_bytes()).hexdigest(), flush=True)
@@ -155,7 +163,7 @@ def main():
             expected = {(r["build"], r["case"]): r["digest"] for r in csv.DictReader(f)}
         if not expected:
             p.error("expected a populated reference CSV")
-    tasks = [(job, cases, expected) for job, cases in tasks]
+    tasks = [(job, cases, expected, a.traces) for job, cases in tasks]
     if not tasks:
         p.error("unknown firmware")
     tasks.sort(key=lambda t: t[0][0] not in REPRESENTATIVES)

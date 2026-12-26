@@ -103,7 +103,8 @@ class Scope:
         self.status.config(
             text=f"/PW_IN_PROT {p>>14&1}    /SWR1_PROT {p>>15&1}   /BIAS {f>>1&1}   /PTT1 {r.p.pins(5)>>12&1}   /PTT2 {r.p.pins(3)>>14&1}\n/ALC1 {g&1}    /ALC2 {g>>1&1}    /CS {g>>12&1}    pot codes {m.pots}\n"
             + f"VPA select {r.p.lines.get(6, 0)&3:02b}   Power code {b.power_index}   "
-            + (", ".join(sorted(b.trip)) or "No modeled comparator trip")
+            + ("Bias cut requested   " if b.analog and b.comparators.inhibit else "")
+            + (", ".join(sorted(b.trip)) or "No comparator pin")
         )
         self.log.config(
             text="CPU1 ticks     SPI1 PC      Data\n"

@@ -1,5 +1,7 @@
 # Why 14.050 MHz takes 625 relay commands
 
+[Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
+
 [Native I/O and worker benchmarks, the 2011 ATU round limit and alarm controls](IO-AND-TUNING.md)
 
 [Full trace](search-14050.csv) · [28-build replay](search-paths.csv) · [Search comparison](search-comparison.csv) · [Paired RF setup](PAIRED-ATU.md)

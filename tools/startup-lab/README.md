@@ -1,5 +1,7 @@
 # SPE Startup Lab 0.16.0
 
+[Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
+
 [Native I/O and worker benchmarks, the 2011 ATU round limit and alarm controls](IO-AND-TUNING.md)
 
 [Native PIC32 processor loop](CORE-LOOP.md) covers the faster serial C option, threaded execution, independent amplifier workers, synchronization measurements and full tuning replays.

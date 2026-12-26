@@ -1,5 +1,7 @@
 # Native I/O, independent workers and tuning behaviour
 
+[Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
+
 These offline measurements cover the 29 catalogued PIC32 applications. All comparisons use the same simulated board within a test. There is no connection to an amplifier. The [execution guide](CORE-LOOP.md) describes the reference, serial and dual schedulers.
 
 ## Choosing a worker count

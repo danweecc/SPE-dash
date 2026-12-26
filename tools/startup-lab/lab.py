@@ -140,6 +140,16 @@ class Device(Chip):
         s.control = self.pm | self.led
         s.panel = 1
 
+    def drain_lcd(self):
+        s = self.recent
+        self.args[:] = s.args[:s.nargs]
+        self.pointer = s.cursor
+        self.writes += s.writes
+        for key in s.keys[:s.touched]:
+            self.cmd[key] = self.cmd.get(key, 0) + s.commands[key]
+            s.commands[key] = 0
+        s.touched = s.writes = s.dirty_lcd = 0
+
     def drain_bus(self):
         s = self.recent
         for v in s.stream[:s.used]:
@@ -162,6 +172,8 @@ class Device(Chip):
         s = self.recent
         if s.fast:
             s.fast = 0
+            if s.dirty_lcd:
+                self.drain_lcd()
             if s.dirty:
                 self.drain_lines()
             if s.used:
@@ -242,6 +254,10 @@ class Device(Chip):
                 return
         if data is True and op == UC_MEM_WRITE:
             if k == 0x7040 and self.recent.panel:
+                if self.recent.fast and self.recent.lcd:
+                    # Oversize command or argument list. Stay delegated this run.
+                    self.drain_lcd()
+                    self.recent.lcd = None
                 self.pm = self.recent.control & 7
                 if self.pm == 4:
                     self.args.append(value & 255)

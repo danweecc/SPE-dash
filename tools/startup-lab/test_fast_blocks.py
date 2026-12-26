@@ -173,6 +173,31 @@ class FastTests(unittest.TestCase):
         d.c.u.reg_write(s.pc_id, BASE + 48)
         access(0x5A20, 1)
         access(0x5A20, 42)
+        d.args, d.cmd, d.writes = [], {}, 0
+        pixels = (ct.c_uint8 * 65536)()
+        s.lcd = ct.addressof(pixels)
+        s.panel = 1
+        for args, cmd in [
+            ([255, 255], 0x24),
+            ([1], 0xC4),
+            ([2], 0xC0),
+            ([3], 0xC4),
+            ([], 0xC0),
+        ]:
+            access(0x7020, 4)
+            for byte in args:
+                access(0x7040, byte)
+            access(0x7020, 5)
+            access(0x7040, cmd)
+        self.assertEqual((pixels[65535], pixels[0]), (2, 3))
+        access(0x7020, 4)
+        for byte in range(65):
+            access(0x7040, byte)
+        self.assertIsNone(s.lcd)
+        self.assertEqual(d.args, list(range(65)))
+        self.assertEqual(
+            (d.pointer, d.writes, d.cmd), (0, 3, {0x24: 1, 0xC4: 2, 0xC0: 2})
+        )
         d.finish_io()
         self.assertEqual(frames, [(123, (n,)) for n in range(130)])
         self.assertEqual(d.lines, {1: 7, 3: 0x2345})

@@ -175,19 +175,22 @@ class Plant:
         elif r.board.alc:
             self.state = "Current limit"
         trips = set()
-        if r.board.analog and self.drive and tx and operate and watts:
-            if swr(self.z) > 2.5:
-                trips.add("SWR trip")
-            if actual > 85:
-                trips.add("Drive trip")
-            if trips:
+        if r.board.analog:
+            detector = r.board.comparators
+            previous = detector.inhibit
+            trips = detector.step(r.delta / 36000, bool(self.drive and tx and watts),
+                                  operate, actual, swr(self.z))
+            if previous != detector.inhibit:
+                r.board.record("Analog bias inhibit " + str(detector.inhibit))
+            if detector.inhibit and operate:
                 watts = 0
                 self.state = "Bias inhibited"
+                r.board.amps = 0
+                if r.board.pa_model:
+                    r.board.pa_model.draw(r.board, 0)
         if trips != r.board.trip:
             r.board.record("Comparator " + str(sorted(trips)))
         r.board.trip = trips
-        if trips and r.board.pa_model:
-            r.board.pa_model.draw(r.board, 0)
         self.forward = watts
         detector = getattr(self, "detector", None)
         m.adc[0], m.adc[1] = (counts(self.z, watts) if detector is None else

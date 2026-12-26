@@ -1,5 +1,7 @@
 # Startup Lab 0.7.0 | Power, protection and board signals
 
+[Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
+
 [RF, filter, antenna and ATU switching times](SWITCH-TIMING.md) · [Offline timeline](switch-timeline.html)
 
 [Independent application resets and SPI2 recovery](SPI-RESET.md)
@@ -23,7 +25,7 @@ On sheet 15 the comparators each have a branch to the bias circuit and a conditi
 
 **The drawing labels are simulation parameters.** They do not establish calibrated thresholds for the smaller models. The 1.70 and 1.80 firmware comparisons are separate from this hardware path. An alarm message alone cannot identify which path fired.
 
-In **Power and faults**, Drive trip and SWR trip force just the digital inputs. In **Buzzer / ALC**, enable the optional 2K comparator approximation to couple the modeled RF source and load to those pins. During driven OPERATE transmission it evaluates input watts and modeled network SWR independently. A trip suppresses modeled forward power and asserts the corresponding pin. Both can assert together. The CPU output /ON_BIAS (RF1) remains separately observable. RC delays, detector tolerances, hysteresis, physical bias voltage and recovery are unmeasured. The model clears the request when its operating conditions cease.
+In **Power and faults**, Drive trip and SWR trip force just the digital inputs. In **Buzzer / ALC**, enable the optional 2K comparator approximation to couple the modeled RF source and load to those pins. During driven OPERATE transmission it evaluates input watts and modeled network SWR independently. A trip suppresses modeled forward power and asserts the corresponding pin. Both can assert together. The CPU output /ON_BIAS (RF1) remains separately observable. RC delays, detector tolerances, hysteresis, physical bias voltage and recovery are unmeasured. By default the model clears the request when its operating conditions cease. The optional comparator model allows independent pin delays and release holds. These are experimental settings.
 
 * [Matched input test](drive-trip.json) starts at 5 W into 50 Ω, then steps to 86 W. Only RA14 went low. [Mismatch test](comparator.json) uses 5 W and a 175 Ω resistive load. Only RA15 went low. The model generated the trips and the application generated the displayed messages. In both traces the request cleared after 110.5 simulated ticks. This interval includes application behavior and is not a measured circuit time constant.
 * [Direct fault runs](alarms.json) independently forced each input at tick 2500. By 2900 the June application had left OPERATE and TX. M AN5 at 270 gave EXCESS OVERHEATING. P RA14 (AL_3KW) high and peer AN0 or AN8 at 270 did not cause a shutdown during the 1500-tick observation. This does not exclude longer qualification or other conditions.
