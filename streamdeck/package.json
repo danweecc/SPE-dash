@@ -1,0 +1,19 @@
+{
+  "name": "spe-dash-streamdeck",
+  "private": true,
+  "description": "Stream Deck plugin for SPE Dash",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/plugin.js --bundle --platform=node --target=node24 --format=cjs --outfile=com.danweecc.spedash.sdPlugin/bin/plugin.cjs",
+    "test": "npm run build && node --test --test-timeout=60000 test/plugin.test.js",
+    "pack": "npm run build && streamdeck validate com.danweecc.spedash.sdPlugin && streamdeck pack com.danweecc.spedash.sdPlugin --output dist --force"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.9"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.8",
+    "esbuild": "^0.28.2",
+    "ws": "^8"
+  }
+}

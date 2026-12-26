@@ -40,6 +40,8 @@ pub struct Shared {
     pub ws_up: bool,
     pub ever_up: bool,
     pub flash: Option<(String, Instant)>,
+    /// How many keys have failed, and why the last one did (told to the Stream Deck).
+    pub key_fail: (u64, String),
     pub last_change: Option<chrono::DateTime<chrono::Local>>,
     /// (path, label)
     pub ports: Vec<(String, String)>,
@@ -160,6 +162,24 @@ enum Req {
     FineTune(Value),
 }
 
+/// Presses keys from other threads, like Net::send.
+pub struct Presser {
+    req_tx: Sender<Req>,
+    settings: Arc<Settings>,
+    snd: Sender<Cue>,
+}
+
+impl Presser {
+    /// Sends a key or command to the amp, with a click so the press is heard.
+    pub fn press(&self, cmd: &str) {
+        if self.settings.sound.load(Ordering::Relaxed) {
+            let _ = self.snd.send(Cue::Click);
+        }
+        *self.settings.last_press.lock().unwrap() = Some(Instant::now());
+        let _ = self.req_tx.send(Req::Cmd(cmd.to_string()));
+    }
+}
+
 pub struct Net {
     pub shared: Arc<Mutex<Shared>>,
     target: Arc<Mutex<Target>>,
@@ -198,9 +218,11 @@ impl Net {
 
     /// Sends a key or command to the amp, with a click so the press is heard.
     pub fn send(&self, cmd: &str) {
-        self.cue(Cue::Click);
-        *self.settings.last_press.lock().unwrap() = Some(Instant::now());
-        let _ = self.req_tx.send(Req::Cmd(cmd.to_string()));
+        self.presser().press(cmd);
+    }
+
+    pub fn presser(&self) -> Presser {
+        Presser { req_tx: self.req_tx.clone(), settings: self.settings.clone(), snd: self.snd.clone() }
     }
 
     pub fn refresh_ports(&self, ctx: &eframe::egui::Context) {
@@ -420,6 +442,12 @@ impl Conn {
         self.shared.lock().unwrap().flash = Some((err, Instant::now()));
         self.ctx.request_repaint();
     }
+    fn key_failed(&self, err: String) {
+        let mut sh = self.shared.lock().unwrap();
+        sh.key_fail = (sh.key_fail.0 + 1, err.clone());
+        drop(sh);
+        self.flash(err);
+    }
 }
 
 /// Audio cues and the tune tracker for one connection; the same for a server and local mode.
@@ -483,7 +511,7 @@ impl Session {
             };
         } else if v["type"] == "cmd" && v["ok"] == false {
             let err = v["error"].as_str().unwrap_or("command failed").to_string();
-            l.shared.lock().unwrap().flash = Some((err, Instant::now()));
+            l.key_failed(err);
         }
         l.ctx.request_repaint();
     }
@@ -683,7 +711,7 @@ pub mod local {
                 Ok(v) => {
                     if v["ok"] == false {
                         let err = v["error"].as_str().map(String::from).unwrap_or(format!("{what} failed"));
-                        l.flash(err);
+                        l.key_failed(err);
                     }
                     false
                 }

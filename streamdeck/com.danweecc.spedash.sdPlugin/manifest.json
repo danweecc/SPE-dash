@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "SPE Dash",
+  "Description": "Keys for an SPE Expert amplifier, through the SPE Dash app running on this computer.",
+  "Author": "Daniel Wee",
+  "Version": "0.1.0.0",
+  "UUID": "com.danweecc.spedash",
+  "URL": "https://github.com/danweecc/SPE-dash",
+  "Icon": "imgs/plugin",
+  "Category": "SPE Dash",
+  "CategoryIcon": "imgs/category",
+  "CodePath": "bin/plugin.cjs",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "Nodejs": {
+    "Version": "24"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    }
+  ],
+  "Actions": [
+    {
+      "Name": "Operate / Standby",
+      "UUID": "com.danweecc.spedash.operate",
+      "Icon": "imgs/operate",
+      "Tooltip": "Shows OPERATE or STANDBY and switches between them",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "Name": "Power Level",
+      "UUID": "com.danweecc.spedash.level",
+      "Icon": "imgs/level",
+      "Tooltip": "Shows the power level and steps through LOW, MID and HIGH (HALF and FULL on a 1K-FA)",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}
