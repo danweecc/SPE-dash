@@ -501,8 +501,13 @@ or shared them.
 
 **From other amateurs and the web**
 
-- The [SPE Expert amplifiers group on groups.io](https://speexpertamps.groups.io/g/main), for its
-  file archive, and its members for their test reports, logs and questions.
+- The [SPE Expert amplifiers group on groups.io](https://speexpertamps.groups.io/g/main), and its
+  members for their test reports, logs and questions, the firmware archive, circuit board photos,
+  supply voltage measurements ([1.3K-FA](https://speexpertamps.groups.io/g/main/topic/1_3k_fa_voltages/88556526),
+  [1.5K-FA](https://speexpertamps.groups.io/g/main/topic/1_5k_series_2_what_s_your_v/87239052),
+  [2K-FA](https://speexpertamps.groups.io/g/main/topic/121137467)) and the
+  [2011 2K-FA schematics](https://speexpertamps.groups.io/g/main/attachment/18266/0/Expert+Exhibit+2K-FA_+Schematics.pdf),
+  the electrical reference for the hardware emulator. Some of these need a group login.
 - [spe-remote](https://github.com/vu2cpl/spe-remote) by VU2CPL and the
   [VU3ESV fork](https://github.com/VU3ESV/spe-remote), for the undocumented LCD commands and
   following the TUNE light.
@@ -518,9 +523,17 @@ or shared them.
   hardware.
 - The [1K-FA schematics](https://ok1hra.nagano.cz/Expert_Schematic_diagramsII.pdf) hosted by OK1HRA,
   which our notes on the original amplifier's boards and memory rely on.
-- Chip data sheets, for reading the firmware and building the emulators: Microchip's PIC32MX (main
-  processor), [Toshiba's T6963C](https://www.futurlec.com/Datasheet/LED/T6963C.pdf) (LCD) and
-  [AMD's Am29F010](https://ardent-tool.com/datasheets/AMD_Am29F010.pdf) (1K-FA program memory).
+- The photos of the circuit boards in SPE's FCC filings for the
+  [1.3K-FA](https://fccid.io/2ADK5GC324809/Internal-Photos/Bottom-Wiew-Photos-of-all-Circuit-Boards-2466881)
+  and [1.5K-FA](https://fccid.io/2ADK5GC324810/Internal-Photos/internal-photos-3431021).
+- Data sheets, for reading the firmware and building the emulators: Microchip's PIC32MX (processors)
+  and [MCP42010](https://cdn-reichelt.de/documents/datenblatt/A200/MCP42010_MIC.pdf) (ALC and supply
+  control), [Toshiba's T6963C](https://www.futurlec.com/Datasheet/LED/T6963C.pdf) (LCD),
+  [FTDI's FT232R](https://cdn.velleman.eu/downloads/29/infosheets/ft232r_datasheet.pdf) (USB),
+  [Nexperia's 74HC4040](https://assets.nexperia.com/documents/data-sheet/74HC_HCT4040.pdf) (frequency
+  counter), [AMD's Am29F010](https://ardent-tool.com/datasheets/AMD_Am29F010.pdf) (1K-FA program
+  memory) and [Mean Well's RSP-3000](https://www.meanwell.com/Upload/PDF/RSP-3000/RSP-3000-SPEC.PDF)
+  and RSP-2000 power supplies.
 
 SPE, Expert and 1.3K-FA are names of SPE s.r.l. This project is independent and is not
 affiliated with or endorsed by SPE. Use it at your own risk: it can switch your amplifier on and
