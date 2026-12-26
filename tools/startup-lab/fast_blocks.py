@@ -88,6 +88,97 @@ class MappedCPU(CPU):
             super().put(a, v, n)
 
 
+class Registers(ct.Structure):
+    _fields_ = [
+        ("fallback", ct.c_void_p),
+        ("words", ct.c_void_p),
+        ("handled", ct.c_uint64),
+        ("delegated", ct.c_uint64),
+        ("offsets", ct.c_uint32 * 10),
+        ("values", ct.c_int64 * 10),
+        ("pos", ct.c_uint32),
+        ("count", ct.c_uint32),
+        ("peer", ct.c_uint32),
+        ("port_d", ct.c_uint32),
+        ("port_f", ct.c_uint32),
+    ]
+
+    def __iter__(self):
+        for index in range(self.pos - self.count, self.pos):
+            k = self.offsets[index % 10]
+            yield hex(k & 0x7FFFFFFF), "R" if k >> 31 else hex(self.values[index % 10])
+
+    def __repr__(self):
+        from collections import deque
+
+        return repr(deque(self, maxlen=10))
+
+    def append(self, pair):
+        # Explicit calls to Device.io outside the hook also participate.
+        offset, value = pair
+        self.offsets[self.pos] = int(offset, 16) | ((value == "R") << 31)
+        self.values[self.pos] = 0 if value == "R" else int(value, 16)
+        self.pos = (self.pos + 1) % 10
+        self.count = min(10, self.count + 1)
+
+
+def attach_io(u, callback):
+    from unicorn.unicorn_py3.unicorn import uclib, uccallback, HOOK_MEM_ACCESS_CFUNC
+    from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_MEM_READ
+
+    if UC_MEM_READ != 16:
+        raise RuntimeError("Unexpected Unicorn access type")
+
+    # Preserve Unicorn's exception guard and keep the callback alive on the engine.
+    @uccallback(u, HOOK_MEM_ACCESS_CFUNC)
+    def fallback(cpu, op, address, size, value, _):
+        callback(cpu, op, address, size, value, True)
+
+    if library().registers_size() != ct.sizeof(Registers):
+        raise RuntimeError("Rebuild native helper")
+    regs = Registers()
+    regs.fallback = ct.cast(fallback, ct.c_void_p)
+    regs.words = ct.addressof(ct.c_char.from_buffer(u._spe_io))
+    handle = ct.c_size_t()
+    err = uclib.uc_hook_add(
+        u._uch,
+        ct.byref(handle),
+        UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE,
+        library().access_sfr,
+        ct.byref(regs),
+        IO,
+        IO + 0xFFFFF,
+    )
+    if err:
+        raise RuntimeError(f"Failed to install peripheral hook ({err})")
+    u._spe_registers = regs
+    u._spe_fallback = fallback
+    return regs
+
+
+class Visit(ct.Structure):
+    _fields_ = [("first", ct.c_void_p), ("count", ct.c_uint64)]
+
+
+def attach_visit(u, pc, mark, offset):
+    from unicorn.unicorn_py3.unicorn import uclib, uccallback, HOOK_CODE_CFUNC
+    from unicorn import UC_HOOK_CODE
+
+    @uccallback(u, HOOK_CODE_CFUNC)
+    def first(cpu, addr, size, _):
+        mark(cpu, addr, size, offset)
+
+    point = Visit(ct.cast(first, ct.c_void_p), 0)
+    handle = ct.c_size_t()
+    err = uclib.uc_hook_add(
+        u._uch, ct.byref(handle), UC_HOOK_CODE, library().visit, ct.byref(point), pc, pc
+    )
+    if err:
+        raise RuntimeError(f"Failed to install diagnostic hook ({err})")
+    point.callback = first
+    return point
+
+
 if __name__ == "__main__":
     import os, subprocess
 

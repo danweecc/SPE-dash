@@ -149,7 +149,8 @@ class Device(Chip):
                 words[0x9000 >> 2] = 0
                 return
             elif k == 0x9008:
-                self.recent.append(("0x9008", hex(value)))
+                if data is not True:
+                    self.recent.append(("0x9008", hex(value)))
                 if value & 2:
                     channel = (words[0x9040 >> 2] >> 16) & 15
                     self.adcounts[channel] += 1

@@ -14,6 +14,10 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 **0.16.0** · [Compile and run the dual C applications](c-lab/README.md) · [Testing SPE-dash over LAB, USB serial and power lines](DASH-CHECK.md) · [Timer-driven guest and switching regression](TIMER-SWITCHING.md) · [28-build PA and RX experiments, oscilloscope and original guest firmware](INSTRUMENTS.md) · [Results by package](instruments-28.csv)
 
+### Development version after 0.16.0
+
+[Real-time execution and deterministic replay](REALTIME.md) covers the new C peripheral callbacks, panel 1× mode, headless recording, virtual RF and ATU stress test and reference comparisons. Rebuild the optional helper before using this checkout. The v0.16.0 release uses the earlier tracker.
+
 ## Change history
 
 **0.16.0** connects the graphical dashboard through [LAB2](DASH-CHECK.md), including simulated timing and power lines. Adds [optional native acceleration](PERFORMANCE.md), the 28-build comparison, simulated [update and recovery tests](RECOVERY.md), switching and relay experiments, instruments and the [independent C development bench](c-lab/README.md). Build spe-server from the matching SPE-dash source to use LAB. No firmware, compiled accelerator or amplifier programming utility is supplied.

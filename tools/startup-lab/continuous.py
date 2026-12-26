@@ -27,13 +27,17 @@ class Chip(Board):
             from meter import profile
             self.rf_profile=profile(buf,z)
         self.backend = os.environ.get("SPE_FAST", "python")
-        if self.backend in ("native", "mapped"):
+        if self.backend in ("native", "mapped", "hybrid"):
             from fast_blocks import MappedCPU
             cpu = MappedCPU(buf, z)
+            cpu.native_mmio = self.backend == "native"
         else:
             cpu = CPU(buf, z)
         super().__init__(cpu)
         self.peer = peer
+        self.pin_snapshot = self.recent if peer and self.backend == "native" else None
+        if self.pin_snapshot is not None:
+            self.pin_snapshot.peer = 1
         if not peer:
             self.port.update({0: 0xC000, 1: 0x7C00})
             # These two CPU1 images poll RD9 low during TX. An unconnected
@@ -54,7 +58,8 @@ class Chip(Board):
         self.now = 0
         self.log = []
         self.control = []
-        self.recent = deque(maxlen=10)
+        if self.backend != "native":
+            self.recent = deque(maxlen=10)
         self.pending = None
         self.words = []
         self.latch = 0
@@ -73,7 +78,9 @@ class Chip(Board):
         self.sent = []
         self.ee = bytearray([255]) * 0x40000
         self.seen = set()
-        self.visits = Counter()
+        self._visits = Counter()
+        self.visit_hooks = {}
+        u._spe_visits = self.visit_hooks
         # Substitute CP0 operations only in the execution copy. Model shadow GPRs by saving context.
         for j, s in z.items():
             if j > spec["end"]:
@@ -138,10 +145,14 @@ class Chip(Board):
         if not z[self.wait].startswith("jal "):
             self.wait = -1
         for j in marks + [0x1000, 0x1800]:
-            u.hook_add(UC_HOOK_CODE, self.mark, j, BASE + j, BASE + j)
+            if self.backend == "native" and j != 0x188D0:
+                from fast_blocks import attach_visit
+                self.visit_hooks[j] = attach_visit(u, BASE + j, self.mark, j)
+            else:
+                u.hook_add(UC_HOOK_CODE, self.mark, j, BASE + j, BASE + j)
         self.io_words = getattr(self.c, "words", None)
         self.tracker = None
-        if self.backend in ("blocks", "native"):
+        if self.backend in ("blocks", "native", "hybrid"):
             from fast_blocks import attach
             self.tracker = attach(u)
         elif self.backend in ("python", "mapped"):
@@ -149,10 +160,17 @@ class Chip(Board):
         else:
             raise ValueError("Unknown SPE_FAST backend")
 
+    @property
+    def visits(self):
+        for offset, point in self.visit_hooks.items():
+            if point.count:
+                self._visits[offset] = point.count
+        return self._visits
+
     def mark(self, u, pc, size, j):
-        if not self.visits[j]:
+        if not self._visits[j]:
             self.log.append((self.now, hex(j)))
-        self.visits[j] += 1
+        self._visits[j] += 1
         if j == 0x188D0 and u.reg_read(UC_MIPS_REG_V0) & 0x300:
             self.events[(hex(u.reg_read(UC_MIPS_REG_V0)), self.c.get(0x4C9) & 255)] += 1
 
@@ -193,7 +211,8 @@ class Chip(Board):
     def io(self, u, op, a, size, value, data):
         k = a - IO
         read = op == UC_MEM_READ
-        self.recent.append((hex(k), "R" if read else hex(value)))
+        if data is not True:
+            self.recent.append((hex(k), "R" if read else hex(value)))
         if not read and k in (0xf000,0xf004,0xf008,0xf00c):
             self.clock_writes.append((u.reg_read(PC)-BASE,k,value))
         if not read and k % 16 in (4, 8, 12):
@@ -274,7 +293,12 @@ class Chip(Board):
         if tracker.outside:
             raise RuntimeError("Block outside application flash")
 
+    pin_snapshot = None
+
     def step(self, delta):
+        if self.pin_snapshot is not None:
+            self.pin_snapshot.port_d = self.pins(3)
+            self.pin_snapshot.port_f = self.pins(5)
         self.now += delta
         cp = self.cp
         prev = cp[9, 0]

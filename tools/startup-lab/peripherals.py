@@ -24,6 +24,10 @@ class Board:
         self.led = 0
         self.spi = deque()
         self.partner = None
+        if getattr(c, "native_mmio", False):
+            from fast_blocks import attach_io
+            self.recent = attach_io(c.u, self.io)
+            return
         c.u.hook_add(
             UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE,
             self.io,

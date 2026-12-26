@@ -4,7 +4,7 @@ import ctypes as ct
 import unittest
 from collections import Counter, deque
 from types import SimpleNamespace
-from fast_blocks import LIB, library, Tracker, MappedCPU
+from fast_blocks import LIB, library, Tracker, MappedCPU, attach_io, Registers
 from matrix import CPU, BASE
 from continuous import Chip, IO
 from lab import Device, UC_MEM_READ, UC_MEM_WRITE
@@ -55,10 +55,29 @@ class FastTests(unittest.TestCase):
             d.adcounts = Counter()
             d.peer = d.ee_absent = False
             d.adc = list(range(16))
+            d.port = {3: 0x4000, 5: 0x1000}
+            d.overrides = {}
             d.recent = deque(maxlen=10)
             return d
 
         pair = [stub(CPU), stub(MappedCPU)]
+        if LIB.is_file():
+            native = stub(MappedCPU)
+            native.recent = attach_io(native.c.u, native.io)
+            native.recent.peer = 1
+            native.recent.port_d = native.pins(3)
+            native.recent.port_f = native.pins(5)
+            pair.append(native)
+            hook = library().access_sfr
+            hook.argtypes = [
+                ct.c_void_p,
+                ct.c_int,
+                ct.c_uint64,
+                ct.c_int,
+                ct.c_int64,
+                ct.POINTER(Registers),
+            ]
+            hook.restype = None
         for d in pair:
             d.c.put(IO + 0x9040, 11 << 16)
             for k in (0x5000, 0x81030, 0x81040, 0x81070, 0x81100, 0x5A00):
@@ -66,6 +85,16 @@ class FastTests(unittest.TestCase):
         for k in (
             0x5000,
             0x5010,
+            0x5200,
+            0x860D0,
+            0x86150,
+            0x7010,
+            0x7040,
+            0x81038,
+            0x81048,
+            0x81078,
+            0x81108,
+            0x5A08,
             0x9000,
             0x9070,
             0x81040,
@@ -83,7 +112,12 @@ class FastTests(unittest.TestCase):
             for v in (0, 1, 2, 0xFF00FFFF):
 
                 def apply(d):
-                    d.io(d.c.u, op, IO + k, 4, v, None)
+                    if isinstance(d.recent, Registers):
+                        hook(d.c.u._uch, op, IO + k, 4, v, ct.byref(d.recent))
+                        if d.c.u._hook_exception:
+                            raise d.c.u._hook_exception
+                    else:
+                        d.io(d.c.u, op, IO + k, 4, v, None)
                     return (
                         d.c.get(IO + (k & ~15)),
                         d.c.get(IO + 0x9070),
@@ -92,7 +126,12 @@ class FastTests(unittest.TestCase):
                         list(d.recent),
                     )
 
-                self.assertEqual(apply(pair[0]), apply(pair[1]), hex(k))
+                expected = apply(pair[0])
+                for d in pair[1:]:
+                    self.assertEqual(expected, apply(d), hex(k))
+        if LIB.is_file():
+            self.assertGreater(native.recent.handled, 0)
+            self.assertGreater(native.recent.delegated, 0)
 
 
 if __name__ == "__main__":

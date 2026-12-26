@@ -6,6 +6,8 @@ These examples assume the full repository. If you downloaded the Startup Lab ZIP
 
 > **Keep the test isolated.** Use a separate server configuration and pass --serial LAB every time. Check the selected port before sending keys. Avoid AUTO and all physical COM, USB ID and D2XX entries. The port list may show attached hardware. Selecting a physical port could operate a real amplifier. Keep both services on loopback. The bridge accepts one local client and has no authentication.
 
+The [post-0.16.0 development version](REALTIME.md) also accepts **--realtime** for 1× pacing and **--record** for a new offline replay file.
+
 ## 1. Start one simulated amplifier
 
 ### A. Paired SPE applications, headless

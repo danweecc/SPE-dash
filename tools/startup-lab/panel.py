@@ -86,7 +86,7 @@ class Panel:
         self.path = path
         self.bridge = None
         self.r = None
-        root.title("SPE  /  Startup Lab 0.16.0     •     Dual PIC32")
+        root.title("SPE  /  Startup Lab 0.16.0+dev     •     Dual PIC32")
         root.configure(bg=BG)
         root.report_callback_exception = lambda typ, v, tb: messagebox.showerror(
             "Startup Lab", str(v)
@@ -103,7 +103,7 @@ class Panel:
         self.play = btn(b, "Pause", self.toggle, "#156558")
         btn(b, "Step  ½ tick", self.step)
         btn(b, "+ 10 ticks", lambda: self.step(20))
-        self.speed = pick(b, ["Fast", "0.1×", "0.05×", "0.01×"], 7)
+        self.speed = pick(b, ["Fast", "0.1×", "0.05×", "0.01×", "1×"], 7)
         btn(b, "Restart", lambda: self.reset(self.r.m.ee))
         btn(b, "Export LCD", self.snapshot)
         btn(b, "RF & I/O", self.open_bench, "#156558")
@@ -506,10 +506,12 @@ class Panel:
         self.previous = {}
         self.lines = deque(maxlen=6)
         self.nextdraw = 0
+        self.pacer = None
         self.origin = time.monotonic()
         self.draw()
 
     def setrun(self, v):
+        self.pacer = None
         self.running = v and not self.failed
         self.play.config(text="Pause" if self.running else "Run")
 
@@ -549,17 +551,23 @@ class Panel:
     def loop(self):
         start = time.monotonic()
         t = self.r.time
+        mode = self.speed.current()
+        if mode != 4:
+            self.pacer = None
+        elif self.running and self.pacer is None:
+            from timeline import Pacer
+            self.pacer = Pacer(t)
         if self.running:
             while (
                 time.monotonic() - start < 0.018
                 and self.running
-                and (not self.speed.current() or self.r.time - t < 1)
+                and (self.pacer.lead(self.r.time + 0.5) <= 0 if self.pacer else (not mode or self.r.time - t < 1))
             ):
                 self.advance(1)
         if start >= self.nextdraw:
             self.draw()
             self.nextdraw = start + 0.12
-        rate = [0, 0.1, 0.05, 0.01][self.speed.current()]
+        rate = [0, 0.1, 0.05, 0.01, 0][mode]
         wait = (
             int((self.r.time - t) / rate - 1000 * (time.monotonic() - start))
             if rate
