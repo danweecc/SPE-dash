@@ -14,7 +14,7 @@ Contents
 6. [Alerts and sounds](#6-alerts-and-sounds)
 7. [Warnings, alarms and connection states](#7-warnings-alarms-and-connection-states) · [Standby asterisk](#standby-asterisk)
 8. [Themes and compact view](#8-themes-and-compact-view)
-9. [The native app (SPE Dash)](#9-the-native-app-spe-dash)
+9. [The native app (SPE Dash)](#9-the-native-app-spe-dash) · [Stream Deck keys](#stream-deck-keys)
 10. [Browser launchers](#10-browser-launchers)
 11. [Server settings](#11-server-settings)
 12. [Amp settings (SET and CAT)](#12-amp-settings-set-and-cat)
@@ -51,6 +51,9 @@ Or, with only one computer and no server:
 - In [local mode](#local-mode-no-server) the **SPE Dash** app opens the amp's serial port
   itself, with the server's own serial code, and no server is needed. It's one dashboard on the
   computer wired to the amp: no web page and no other clients.
+
+A [Stream Deck](#stream-deck-keys) can press OPERATE / STANDBY and the power level through the
+**SPE Dash** app on the same computer, whichever of the two ways that app is connected.
 
 The amp's USB port is a serial port: `COM3` or similar on Windows, `/dev/ttyUSB0` on Linux,
 `/dev/cu.usbserial-…` on a Mac.
@@ -186,6 +189,9 @@ After editing `config.json` by hand, restart the server:
   server's address under **MENU → SERVER** (see [section 9](#9-the-native-app-spe-dash)). On
   the computer wired to the amp, the app can also run with no server at all: see
   [Local mode](#local-mode-no-server).
+- **Stream Deck plugin** (optional, experimental, Windows and Mac):
+  `com.danweecc.spedash.streamDeckPlugin`, for the computer that has the Stream Deck and the SPE
+  Dash app. See [Stream Deck keys](#stream-deck-keys).
 
 Use the server's **IP address** rather than its name if your router's DNS doesn't answer for
 local names. A `.local` name then resolves only through mDNS, which can return an IPv6
@@ -1077,6 +1083,9 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 - Keep the server on your home network. Don't forward port 8080 from your router to the internet.
 - For remote access from outside, use a VPN into your home network.
 - To allow only the server computer itself, set `"httpHost": "127.0.0.1"`.
+- The SPE Dash app listens on 127.0.0.1 port 18080 for the [Stream Deck plugin](#stream-deck-keys).
+  Only programs on the same computer can reach it, web pages are refused, and it takes only the
+  OPERATE / STANDBY and power level keys.
 
 ## 14. Troubleshooting
 
@@ -1096,6 +1105,8 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | App in local mode: "NO RESPONSE", hover says "Access is denied" or "Device or resource busy" | another program (the server, KTerm, VSPE) has the port. Close it, or share the port through a splitter. See [Sharing the port](#sharing-the-port) |
 | USB ID port: "NO RESPONSE", hover says "device busy" | another program (SPE's Term, the server or the app in local mode) has the amp open through D2XX. Only one program can use it in USB ID mode. See [USB ID mode](#usb-id-mode-ftdi-d2xx-windows) |
 | App in local mode on Linux: "NO RESPONSE", hover says "Permission denied" | add your user to the port's group (hover over the pill for the command, usually `sudo usermod -aG dialout $USER`), then log out and back in |
+| Stream Deck keys show NO APP | start SPE Dash 0.5.16 or newer on the same computer as the Stream Deck. If it is running, another program may hold port 18080: the app's `local.log` ([section 9](#settings-and-log)) then says "no Stream Deck connection yet" |
+| A Stream Deck key shows a yellow triangle | the key did nothing: the amp is off or not connected, or it refused the key. The other words on the keys are explained in [Stream Deck keys](#stream-deck-keys) |
 | Need more detail | the server log: `logs/server.log` next to the program, `C:\ProgramData\SPE Dashboard\logs\` (Windows install), or `journalctl -u spe-server` (Linux). In local mode, the app's `local.log` ([section 9](#settings-and-log)) |
 
 ## Building from source
@@ -1170,7 +1181,8 @@ Based on the SPE Expert Application Programmer's Guide (Rev. 1.1):
 Source layout: `server/src/` (`protocol.rs` frames and codes, `amp.rs` serial loop, `web.rs`
 HTTP and WebSocket, `config.rs` settings), `client/src/` (the native app), `public/` (the web
 page), `lib/protocol.js` and `server.js` (the Node.js server), `installers/` (installer
-scripts and service files).
+scripts and service files), `streamdeck/` (the Stream Deck plugin; the app's side is
+`client/src/door.rs`).
 
 ## 17. HTTP API
 

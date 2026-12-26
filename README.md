@@ -114,6 +114,23 @@ computers; for those, use the server.
 
 The footer says **local mode** when the app is talking to the port itself.
 
+### Stream Deck keys (experimental)
+
+```
+ Stream Deck ── SPE Dash plugin ── SPE Dash app (same computer) ── server or local mode ── SPE Expert
+```
+
+Two keys on an Elgato Stream Deck: **Operate / Standby** switches between the two, **Power Level**
+steps through LOW, MID and HIGH. Both show the current state and work while the app is minimised.
+
+![Stream Deck keys](docs/images/stream-deck-keys.png)
+
+You need SPE Dash 0.5.16 or newer running on the computer with the Stream Deck, the Stream Deck
+software 7.1 or newer (Windows or Mac), and `com.danweecc.spedash.streamDeckPlugin` from the
+[Releases](../../releases) page: open it, then drag the keys onto the deck. Details:
+[Stream Deck keys](docs/MANUAL.md#stream-deck-keys) in the manual. It hasn't been tried on a real
+Stream Deck yet, so [tell us how it works](../../issues/new).
+
 ## Features
 
 - Live meters: output power with peak hold (the scale follows the LOW / MID / HIGH power level),
@@ -176,6 +193,9 @@ Download the installers from the [Releases](../../releases) page. There are two 
 | Linux PC (Intel/AMD) | `spe-server_<ver>_linux-pc_amd64.deb` | `spe-dash_<ver>_linux-pc_amd64.deb` |
 | Raspberry Pi (64-bit OS) | `spe-server_<ver>_raspberry-pi_arm64.deb` | `spe-dash_<ver>_raspberry-pi_arm64.deb` |
 
+Optional, for a Stream Deck (Windows and Mac): `com.danweecc.spedash.streamDeckPlugin`, see
+[Stream Deck keys](#stream-deck-keys-experimental).
+
 **Linux PC or Raspberry Pi?** The file name says which: `linux-pc_amd64` is for ordinary PCs and
 laptops with an Intel or AMD processor; `raspberry-pi_arm64` is for a Raspberry Pi running the
 64-bit Raspberry Pi OS (and other 64-bit ARM Linux boards). Not sure? Run
@@ -236,7 +256,8 @@ procedure, the alerts and sounds, the settings, the launchers and troubleshootin
 
 The server has **no login**: anyone who can reach port 8080 can key the amplifier. Keep it on
 your home network and don't forward the port from the internet, or set
-`"httpHost": "127.0.0.1"` to allow only the server computer itself. See the
+`"httpHost": "127.0.0.1"` to allow only the server computer itself. The app's connection for the
+Stream Deck can be reached only from the same computer. See the
 [manual](docs/MANUAL.md#security).
 
 ## Building from source
