@@ -140,8 +140,39 @@ class Device(Chip):
         s.control = self.pm | self.led
         s.panel = 1
 
+    def drain_bus(self):
+        s = self.recent
+        for v in s.stream[:s.used]:
+            if v == 256:
+                self.bus[0] = []
+            else:
+                self.bus[0].append(v)
+                self.i2c.write(self.now, self.bus[0])
+        s.used = 0
+
+    def drain_lines(self):
+        s = self.recent
+        if s.dirty & 1:
+            self.lines[1] = s.line_b
+        if s.dirty & 2:
+            self.lines[3] = s.line_d
+        s.dirty = 0
+
     def finish_io(self):
         s = self.recent
+        if s.fast:
+            s.fast = 0
+            if s.dirty:
+                self.drain_lines()
+            if s.used:
+                self.drain_bus()
+            if s.tx_count:
+                self.origin = s.tx_pc - BASE
+                self.count += s.tx_count
+                self.latch = s.tx_word
+                if self.peer:
+                    self.pending = s.tx_word
+                s.tx_count = 0
         self.pm, self.led = s.control & 7, s.control & 248
         s.panel = s.spi_mode = s.adc_enabled = 0
         if s.consumed:
@@ -169,6 +200,11 @@ class Device(Chip):
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
+        if data is True and self.recent.fast:
+            if 0x5000 <= k < 0x5100 and self.recent.used:
+                self.drain_bus()
+            if 0x86000 <= k < 0x861c0 and self.recent.dirty:
+                self.drain_lines()
         # Mapped SFR hot paths. These are the same single-access effects as
         # Chip.io + Board.io. Keep diagnostic ordering and never batch polls.
         words = self.io_words

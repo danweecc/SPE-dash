@@ -88,14 +88,16 @@ def observe(saved, mode, case, z):
 
 
 def batch(task):
-    job, loads = task
+    job, loads, expected = task
     saved = ready(job)
     rows = []
     for case, z in loads.items():
         if job[0] not in REPRESENTATIVES and case != "normal":
             continue
-        ref = observe(saved, False, case, z)
-        for mode in MODES[1:]:
+        ref = observe(saved, "serial" if expected else False, case, z)
+        if expected and state_hash(ref) != expected[job[1], case]:
+            raise RuntimeError((job[1], case, "historical digest mismatch"))
+        for mode in MODES[2:] if expected else MODES[1:]:
             actual = observe(saved, mode, case, z)
             if actual != ref:
                 labels = ("summary", "search", "events", "checkpoint")
@@ -126,11 +128,14 @@ def main():
     p.add_argument("library", type=Path)
     p.add_argument("sweep", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("--workers", type=int, choices=range(1, 17), default=4)
+    p.add_argument("--workers", type=int, choices=range(1, 33), default=4)
     p.add_argument(
         "--control-only",
         action="store_true",
         help="repeat the 7148 kHz fault-free comparison only",
+    )
+    p.add_argument(
+        "--recheck", type=Path, help="compare both C loops to a previous three-mode CSV"
     )
     a = p.parse_args()
     os.environ["SPE_FAST"] = "native"
@@ -144,6 +149,13 @@ def main():
             for job, _ in tasks
             if job[0] in REPRESENTATIVES
         ]
+    expected = {}
+    if a.recheck:
+        with a.recheck.open() as f:
+            expected = {(r["build"], r["case"]): r["digest"] for r in csv.DictReader(f)}
+        if not expected:
+            p.error("expected a populated reference CSV")
+    tasks = [(job, cases, expected) for job, cases in tasks]
     if not tasks:
         p.error("unknown firmware")
     tasks.sort(key=lambda t: t[0][0] not in REPRESENTATIVES)

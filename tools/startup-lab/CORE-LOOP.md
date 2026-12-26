@@ -1,6 +1,8 @@
 # PIC32 execution loop in C
 
-The fastest tested option for one amplifier is the serial C loop. For a collection of independent trials, run multiple serial pairs in separate processes. The C loop is opt-in. Existing applications keep their original scheduler and can still supply custom Python hooks.
+[Native I/O and worker benchmarks, the 2011 ATU round limit and alarm controls](IO-AND-TUNING.md)
+
+Serial C led the Windows suite. Dual C led the latest single-amplifier M2 Pro test. For a collection of independent trials, run multiple serial pairs in separate processes. The C loop is opt-in. Existing applications keep their original scheduler and can still supply custom Python hooks.
 
 ## What moved
 
@@ -107,4 +109,4 @@ There was just one quiet slice per boot and no run of two. During startup 1,560 
 
 ## Scope and diagnostics
 
-Use the reference processor loop for untested packages, alternate instruction hooks or experimental peripherals that inspect Python-side interrupt state during execution. The optional native loop targets the catalogued applications. The unit tests use small synthetic MIPS programs for Count wraparound, interrupt masks, CPU2-only vectors, chip replacement and hook errors. The C loop was verified on Windows across the full set and on x86-64 Ubuntu under WSL with the 2K-FA August 2020 A image. Earlier Mac timings apply to the previous scheduler. Rebuild and rerun on a Mac before attributing the C loop results to Apple silicon.
+Use the reference processor loop for untested packages, alternate instruction hooks or experimental peripherals that inspect Python-side interrupt state during execution. The optional native loop targets the catalogued applications. The unit tests use small synthetic MIPS programs for Count wraparound, interrupt masks, CPU2-only vectors, chip replacement and hook errors. The C loop was verified on Windows across the full set and on x86-64 Ubuntu under WSL with the 2K-FA August 2020 A image. The original results on this page predate the new peripheral callbacks. See the linked follow-up for the Apple silicon measurements.

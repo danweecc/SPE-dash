@@ -1,5 +1,7 @@
 # SPE Startup Lab 0.16.0
 
+[Native I/O and worker benchmarks, the 2011 ATU round limit and alarm controls](IO-AND-TUNING.md)
+
 [Native PIC32 processor loop](CORE-LOOP.md) covers the faster serial C option, threaded execution, independent amplifier workers, synchronization measurements and full tuning replays.
 
 **Firmware research** · [29-build CAT and EEPROM guide](CAT-29.md) · [Upgrade and rollback outcomes](MIGRATION-29.md) · [Recovery LCD](CAT-29.md#spe-recovery-primer) · [Package hashes and sources](firmware-index-29.csv)

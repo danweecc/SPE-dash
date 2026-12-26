@@ -66,7 +66,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--workers", type=int, default=1, choices=range(1, 17))
+    parser.add_argument("--workers", type=int, default=1, choices=range(1, 33))
     parser.add_argument("--repeats", type=int, default=1)
     args = parser.parse_args()
     os.environ["SPE_FAST"] = "native"

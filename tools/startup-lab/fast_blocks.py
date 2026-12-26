@@ -119,6 +119,11 @@ class Registers(ct.Structure):
         ("consumed", ct.c_uint32),
         ("panel", ct.c_uint32),
         ("control", ct.c_uint32),
+        ("read_reg", ct.c_void_p),
+        *[(name,ct.c_uint32) for name in (
+            "pc_id","fast","scan","port_b","mirror","missing",
+            "tx_count","tx_pc","tx_word","dirty","line_b","line_d","used")],
+        ("stream", ct.c_uint32 * 256),
     ]
 
     def __iter__(self):
@@ -156,6 +161,9 @@ def attach_io(u, callback):
         raise RuntimeError("Rebuild native helper")
     regs = Registers()
     regs.fallback = ct.cast(fallback, ct.c_void_p)
+    from unicorn.mips_const import UC_MIPS_REG_PC
+    regs.read_reg = ct.cast(uclib.uc_reg_read,ct.c_void_p)
+    regs.pc_id = UC_MIPS_REG_PC
     regs.words = ct.addressof(ct.c_char.from_buffer(u._spe_io))
     handle = ct.c_size_t()
     err = uclib.uc_hook_add(

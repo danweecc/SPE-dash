@@ -1,5 +1,7 @@
 # PA protection, calibration and supply simulation
 
+[Native I/O and worker benchmarks, the 2011 ATU round limit and alarm controls](IO-AND-TUNING.md)
+
 Startup Lab 0.9.0 · Offline study of 25 paired PIC32 application packages
 
 [25-build comparison](guard-builds.csv) · [Fault outcomes](guard-outcomes.csv) · [Alarm masks](guard-alarms.csv) · [TX edges](guard-cycles.csv) · [Using the new PA model](#using-the-pa-model)

@@ -74,6 +74,13 @@ class Core(ct.Structure):
     def prepare(self, d):
         c = self.chip
         c.prepare_io()
+        if c.recent.panel:
+            s = c.recent
+            s.scan = bool(c.key)
+            s.port_b = c.pins(1)
+            s.mirror = c.mirror_gate
+            s.missing = c.ee_absent
+            s.fast = 1
         if c.pin_snapshot is not None:
             c.pin_snapshot.port_d = c.pins(3)
             c.pin_snapshot.port_f = c.pins(5)

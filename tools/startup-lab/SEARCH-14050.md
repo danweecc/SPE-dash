@@ -1,5 +1,7 @@
 # Why 14.050 MHz takes 625 relay commands
 
+[Native I/O and worker benchmarks, the 2011 ATU round limit and alarm controls](IO-AND-TUNING.md)
+
 [Full trace](search-14050.csv) · [28-build replay](search-paths.csv) · [Search comparison](search-comparison.csv) · [Paired RF setup](PAIRED-ATU.md)
 
 **Simulation only.** The input is the measured TR0003 point 82.81448 + j27.41153 Ω. The experiment runs two original applications, synthetic detectors, a nominal switched network, 10 W of virtual drive and seeded virtual memory. A transition means one change of the decoded L, C, C_IN, C_OUT tuple at the 0.5 ms observation boundary. Neither physical relay travel nor RF safety is inferred.

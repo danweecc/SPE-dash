@@ -48,6 +48,12 @@ typedef struct {
     uint32_t adc_enabled, adc[16], samples[16], changed;
     uint32_t spi_mode, spi_word, consumed;
     uint32_t panel, control;
+    // Enabled only by the C processor loop, while both devices are isolated.
+    int (*read_reg)(void *,int,void *);
+    uint32_t pc_id, fast, scan, port_b, mirror, missing;
+    uint32_t tx_count, tx_pc, tx_word;
+    uint32_t dirty, line_b, line_d;
+    uint32_t used, stream[256];
 } Registers;
 
 EXPORT uint32_t registers_size(void) {return sizeof(Registers);}
@@ -61,6 +67,48 @@ EXPORT void access_sfr(void *uc, int op, uint64_t address, int size, int64_t val
     r->pos = (i+1)%10;
     if (r->count < 10) r->count++;
     uint32_t *w = r->words;
+    if (r->fast) {
+        if (read) {
+            switch (k) {
+            case 0x86050:
+                if (r->scan) break;
+                w[k/4] = r->port_b;
+                goto handled;
+            case 0x5210:
+                if (r->missing) w[k/4] |= 0x8000;
+                goto handled;
+            }
+        } else {
+            switch (k) {
+            case 0x5a20:
+                if (r->read_reg(uc, r->pc_id, &r->tx_pc)) goto delegate;
+                r->tx_count++;
+                r->tx_word = (uint32_t)value;
+                goto handled;
+            case 0x86050:
+                r->line_b = value & 65535;
+                r->dirty |= 1;
+                goto handled;
+            case 0x860d0: case 0x860e0:
+                r->line_d = value & 65535;
+                r->dirty |= 2;
+                if (k == 0x860d0 && r->mirror) w[0x860e0/4] = r->line_d;
+                goto handled;
+            case 0x5210: case 0x5200:
+                goto handled;
+            // Maintain ordered I2C1 events. Drain before reads and on overflow.
+            case 0x5008:
+                if ((value & 7) && r->used == 256) goto delegate;
+                w[0x5000/4] |= (uint32_t)value;
+                if (value & 7) r->stream[r->used++] = 256;
+                goto handled;
+            case 0x5050:
+                if (r->used == 256 || (uint64_t)value > 255) goto delegate;
+                r->stream[r->used++] = (uint32_t)value;
+                goto handled;
+            }
+        }
+    }
     if (read) {
         switch(k) {
         // CPU2 PTT inputs are external pins, resolved at each scheduling boundary.
@@ -121,6 +169,7 @@ EXPORT void access_sfr(void *uc, int op, uint64_t address, int size, int64_t val
         default: goto delegate;
         }
     }
+handled:
     r->handled++;
     return;
 delegate:
