@@ -1,0 +1,1534 @@
+[
+ {
+  "file": "11_10_17_C_3s.pk1",
+  "case": "rx",
+  "rows": [
+   {
+    "key": "SET",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TEMPERATURE ~C/~F|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TUNABLE ANTENNAS SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|RX-ONLY ANTENNA SETTING|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "SET",
+    "lcd": "RX-ONLY ANTENNA|ANT4: No|ANT2: No      ANT5: No|ANT3: No      ANT6: No      SAVE|||SET ANTENNA 2 AS RX-ONLY|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "RX-ONLY ANTENNA|ANT4: No|ANT2: No      ANT5: No|ANT3: No      ANT6: No      SAVE|||SET ANTENNA 3 AS RX-ONLY|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "SET",
+    "lcd": "RX-ONLY ANTENNA|ANT4: No|ANT2: No      ANT5: No|ANT3: Yes     ANT6: No      SAVE|||SET ANTENNA 3 AS RX-ONLY|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ],
+     [
+      131.5,
+      0,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "\u25c0",
+    "lcd": "RX-ONLY ANTENNA|ANT4: No|ANT2: No      ANT5: No|ANT3: Yes     ANT6: No      SAVE|||SET ANTENNA 2 AS RX-ONLY|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "\u25c0",
+    "lcd": "RX-ONLY ANTENNA|ANT4: No|ANT2: No      ANT5: No|ANT3: Yes     ANT6: No      SAVE|||SAVE SETTINGS AND EXIT|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "SET",
+    "lcd": "RX-ONLY ANTENNA||STORING DATA!||||SAVE SETTINGS AND EXIT|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 51,
+    "addresses": "0000-0002 003E 0042 80DA 80DC 8100-812B",
+    "values": {
+     "0x0": 0,
+     "0x1": 255,
+     "0x2": 255,
+     "0x3e": 0,
+     "0x42": 0,
+     "0x80da": 251,
+     "0x80dc": 2,
+     "0x8100": 33,
+     "0x8101": 3,
+     "0x8102": 33,
+     "0x8103": 3,
+     "0x8104": 33
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      50716
+     ],
+     [
+      68.0,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "ANT",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "on",
+    "lcd": "|0   50   100  150  200|RTX ~~~~~~~~~~~~~~~~~~~~~  0.0 W pep||SWR ANT:--.--||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50748
+     ],
+     [
+      12.0,
+      0,
+      0,
+      50748
+     ],
+     [
+      59.0,
+      0,
+      0,
+      58940
+     ]
+    ]
+   },
+   {
+    "key": "off",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ],
+     [
+      35.5,
+      0,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "ANT",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 2 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 22,
+    "addresses": "8100-8115",
+    "values": {
+     "0x8100": 33,
+     "0x8101": 3,
+     "0x8102": 33,
+     "0x8103": 3,
+     "0x8104": 33,
+     "0x8105": 19,
+     "0x8106": 33,
+     "0x8107": 3,
+     "0x8108": 33,
+     "0x8109": 3,
+     "0x810a": 33,
+     "0x810b": 3
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      50716
+     ],
+     [
+      36.5,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "on",
+    "lcd": "|0   50   100  150  200|RTX ~~~~~~~~~~~~~~~~~~~~~  0.0 W pep||SWR ANT:--.--|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 2 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50748
+     ],
+     [
+      11.5,
+      3,
+      0,
+      50748
+     ],
+     [
+      60.0,
+      3,
+      0,
+      50812
+     ]
+    ]
+   },
+   {
+    "key": "off",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 2 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      3,
+      0,
+      50780
+     ],
+     [
+      11.5,
+      5,
+      0,
+      50780
+     ],
+     [
+      72.0,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "ANT",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 22,
+    "addresses": "8100-8115",
+    "values": {
+     "0x8100": 33,
+     "0x8101": 3,
+     "0x8102": 33,
+     "0x8103": 3,
+     "0x8104": 33,
+     "0x8105": 3,
+     "0x8106": 33,
+     "0x8107": 3,
+     "0x8108": 33,
+     "0x8109": 3,
+     "0x810a": 33,
+     "0x810b": 3
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50716
+     ],
+     [
+      35.5,
+      0,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "ANT",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 2 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 22,
+    "addresses": "8100-8115",
+    "values": {
+     "0x8100": 33,
+     "0x8101": 3,
+     "0x8102": 33,
+     "0x8103": 3,
+     "0x8104": 33,
+     "0x8105": 19,
+     "0x8106": 33,
+     "0x8107": 3,
+     "0x8108": 33,
+     "0x8109": 3,
+     "0x810a": 33,
+     "0x810b": 3
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      50716
+     ],
+     [
+      35.5,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "ANT",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 22,
+    "addresses": "8100-8115",
+    "values": {
+     "0x8100": 33,
+     "0x8101": 3,
+     "0x8102": 33,
+     "0x8103": 3,
+     "0x8104": 33,
+     "0x8105": 3,
+     "0x8106": 33,
+     "0x8107": 3,
+     "0x8108": 33,
+     "0x8109": 3,
+     "0x810a": 33,
+     "0x810b": 3
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50716
+     ],
+     [
+      35.5,
+      0,
+      0,
+      50716
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "16_03_16_A_3s.pk1",
+  "case": "rx",
+  "rows": [
+   {
+    "key": "SET",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TEMPERATURE ~C/~F|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TUNABLE ANTENNAS SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|RX-ONLY ANTENNA SETTING|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "SET",
+    "lcd": "RX-ONLY ANTENNA|ANT4: No|ANT2: No      ANT5: No|ANT3: No      ANT6: No      SAVE|||SET ANTENNA 2 AS RX-ONLY|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "RX-ONLY ANTENNA|ANT4: No|ANT2: No      ANT5: No|ANT3: No      ANT6: No      SAVE|||SET ANTENNA 3 AS RX-ONLY|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "SET",
+    "lcd": "RX-ONLY ANTENNA|ANT4: No|ANT2: No      ANT5: No|ANT3: Yes     ANT6: No      SAVE|||SET ANTENNA 3 AS RX-ONLY|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ],
+     [
+      122.0,
+      0,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "\u25c0",
+    "lcd": "RX-ONLY ANTENNA|ANT4: No|ANT2: No      ANT5: No|ANT3: Yes     ANT6: No      SAVE|||SET ANTENNA 2 AS RX-ONLY|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "\u25c0",
+    "lcd": "RX-ONLY ANTENNA|ANT4: No|ANT2: No      ANT5: No|ANT3: Yes     ANT6: No      SAVE|||SAVE SETTINGS AND EXIT|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "SET",
+    "lcd": "RX-ONLY ANTENNA||STORING DATA!||||SAVE SETTINGS AND EXIT|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 49,
+    "addresses": "0000-0002 80DA 80DC 8100-812B",
+    "values": {
+     "0x0": 0,
+     "0x1": 255,
+     "0x2": 255,
+     "0x80da": 251,
+     "0x80dc": 2,
+     "0x8100": 33,
+     "0x8101": 3,
+     "0x8102": 33,
+     "0x8103": 3,
+     "0x8104": 33,
+     "0x8105": 3,
+     "0x8106": 33
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      50716
+     ],
+     [
+      67.5,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "ANT",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "on",
+    "lcd": "|0   50   100  150  200|RTX ~~~~~~~~~~~~~~~~~~~~~  0.0 W pep||SWR ANT:--.--|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50748
+     ],
+     [
+      11.5,
+      0,
+      0,
+      50748
+     ],
+     [
+      58.5,
+      0,
+      0,
+      58940
+     ]
+    ]
+   },
+   {
+    "key": "off",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ],
+     [
+      11.5,
+      5,
+      0,
+      58908
+     ],
+     [
+      26.0,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "ANT",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 2 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 22,
+    "addresses": "8100-8115",
+    "values": {
+     "0x8100": 33,
+     "0x8101": 3,
+     "0x8102": 33,
+     "0x8103": 3,
+     "0x8104": 33,
+     "0x8105": 19,
+     "0x8106": 33,
+     "0x8107": 3,
+     "0x8108": 33,
+     "0x8109": 3,
+     "0x810a": 33,
+     "0x810b": 3
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "on",
+    "lcd": "|0   50   100  150  200|RTX ~~~~~~~~~~~~~~~~~~~~~  0.0 W pep||SWR ANT:--.--|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 2 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50748
+     ],
+     [
+      12.0,
+      3,
+      0,
+      50748
+     ],
+     [
+      59.0,
+      3,
+      0,
+      50812
+     ]
+    ]
+   },
+   {
+    "key": "off",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 2 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      3,
+      0,
+      50780
+     ],
+     [
+      12.0,
+      5,
+      0,
+      50780
+     ],
+     [
+      62.5,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "ANT",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 22,
+    "addresses": "8100-8115",
+    "values": {
+     "0x8100": 33,
+     "0x8101": 3,
+     "0x8102": 33,
+     "0x8103": 3,
+     "0x8104": 33,
+     "0x8105": 3,
+     "0x8106": 33,
+     "0x8107": 3,
+     "0x8108": 33,
+     "0x8109": 3,
+     "0x810a": 33,
+     "0x810b": 3
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "ANT",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 2 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 22,
+    "addresses": "8100-8115",
+    "values": {
+     "0x8100": 33,
+     "0x8101": 3,
+     "0x8102": 33,
+     "0x8103": 3,
+     "0x8104": 33,
+     "0x8105": 19,
+     "0x8106": 33,
+     "0x8107": 3,
+     "0x8108": 33,
+     "0x8109": 3,
+     "0x810a": 33,
+     "0x810b": 3
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50716
+     ]
+    ]
+   },
+   {
+    "key": "ANT",
+    "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby|[ 3r]|IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 22,
+    "addresses": "8100-8115",
+    "values": {
+     "0x8100": 33,
+     "0x8101": 3,
+     "0x8102": 33,
+     "0x8103": 3,
+     "0x8104": 33,
+     "0x8105": 3,
+     "0x8106": 33,
+     "0x8107": 3,
+     "0x8108": 33,
+     "0x8109": 3,
+     "0x810a": 33,
+     "0x810b": 3
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      5,
+      0,
+      50716
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "11_10_17_C_3s.pk1",
+  "case": "log",
+  "rows": [
+   {
+    "key": "SET",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TEMPERATURE ~C/~F|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "SET",
+    "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "(10, 4)",
+    "lcd": "ALARMS LOG||STORING DATA!||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+    "writes": 172,
+    "addresses": "0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-00AD 805F-809A",
+    "values": {
+     "0x3": 255,
+     "0x4": 255,
+     "0x8": 255,
+     "0xc": 255,
+     "0x10": 255,
+     "0x14": 255,
+     "0x18": 255,
+     "0x1c": 255,
+     "0x20": 255,
+     "0x24": 255,
+     "0x28": 255,
+     "0x4c": 0
+    },
+    "marker": 255,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "11_10_17_C_3s.pk1",
+  "case": "fan",
+  "rows": [
+   {
+    "key": "SET",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TEMPERATURE ~C/~F|[~~][~~]:SELECT           [SET]:CHANGE",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TUNABLE ANTENNAS SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|RX-ONLY ANTENNA SETTING|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "\u25b6",
+    "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|POWER-SUPPLY FAN MANAGEMENT|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "SET",
+    "lcd": "POWER-SUPPLY FAN||[ ] QUIET  MODE (SSB ONLY)|[~] NORMAL MODE (ALL MODES)   SAVE|||ALWAYS SPINNING WHILE IN OPERATE|[~~][~~]:SELECT          [SET]:CONFIRM",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "(10, 4)",
+    "lcd": "|EXPERT 2K-FA *|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 4,
+    "addresses": "0048-004B",
+    "values": {
+     "0x48": 0,
+     "0x49": 0,
+     "0x4a": 0,
+     "0x4b": 0
+    },
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "11_10_17_C_3s.pk1",
+  "case": "config",
+  "rows": [
+   {
+    "key": "OPERATE",
+    "lcd": "0   300  600  900 1200|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "DISPLAY",
+    "lcd": "0   15   30   45   60|V PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 V||PA GAIN(dB):  --.-   SWR ANTENNA:--.--|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   },
+   {
+    "key": "(10, 4)",
+    "lcd": "0   15   30   45   60|V PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 V||PA GAIN(dB):  --.-   SWR ANTENNA:--.--|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1 ~ICOM ~ MID ~--.--~  0~C",
+    "writes": 0,
+    "addresses": "",
+    "values": {},
+    "marker": 1,
+    "bus": [
+     [
+      0.5,
+      0,
+      0,
+      58908
+     ]
+    ]
+   }
+  ]
+ }
+]

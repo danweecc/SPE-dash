@@ -1,10 +1,9 @@
-"""Isolated June 1K Taurus profile for disposable paired LCD and EEPROM trials."""
+"""June 1K Taurus catalogue profile for disposable paired LCD and EEPROM trials."""
 
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from unittest.mock import patch
 
 from flash import catalog, digest, halves, parse, require
 from fw import dis
@@ -22,18 +21,7 @@ def rig(data, identity):
     a, b = halves(parse(data))
     peer = catalog()[6]["images"][1]
     require(digest(b) == peer["sha"], "peer")
-    spec = {
-        "sha": digest(a),
-        "irq": 0x1CB38,
-        "end": 0x1CE0C,
-        "entry": 0x18BBC,
-        "lat": [0x7440, 0xB8B8, 0x16D58, 0x17084],
-    }
-    with patch(
-        "continuous.catalog",
-        return_value=[{"images": [spec, peer], "name": "08_06_26_A_T.pk5"}],
-    ):
-        r = Rig((a, b))
+    r = Rig((a, b))
     r.m.ee[156] = identity
     return r
 

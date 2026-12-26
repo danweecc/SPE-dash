@@ -32,6 +32,8 @@ def inspect(sha,ee,ram=None,changes=()):
     if ram is not None:
         ram=bytes(ram)
         if len(ram)<0x2000:raise ValueError('Incomplete CPU1 RAM snapshot')
+    if sha not in profiles():
+        raise ValueError('Calibration map unavailable for this firmware')
     p=profiles()[sha];t=p['t'];two=t['file'].endswith('pk1')
     rows=[];planned={};notes=[]
     init=t['flags'][1][1]
@@ -111,6 +113,8 @@ def snapshot(r):
 def window(ui):
     import tkinter as tk
     from tkinter import ttk,filedialog,messagebox
+    if ui.r.m.spec['sha'] not in profiles():
+        return messagebox.showinfo('Calibration inspector','No verified calibration map for this firmware.',parent=ui.root)
     w=tk.Toplevel(ui.root);w.title('Calibration inspector   /   read only')
     w.geometry('1110x620')
     head=ttk.Frame(w,padding=8);head.pack(fill='x')
@@ -140,7 +144,9 @@ def window(ui):
         timer={None:'unavailable',0:'off',1:'on'}.get(data['timer_gate'],'unknown')
         status.set(source+'    |    '+' / '.join(data['builds'])+'\nPA gate '+state+'   |   timer gate '+timer+'   |   marker '+('n/a' if mark is None else f'{mark:02X}')+'    |    predicted trim writes '+writes+'    |    recorded stores '+str(len(data['events'])))
         detail.set('¹ Predicted loader value using available selector data. Snapshot only. Accepted values may still be miscalibrated. '+' '.join(data['notes']))
-    def refresh():render(snapshot(ui.r),f'Virtual board at tick {ui.r.time:.1f}')
+    def refresh():
+        try:render(snapshot(ui.r),f'Virtual board at tick {ui.r.time:.1f}')
+        except ValueError as e:messagebox.showinfo('Calibration inspector',str(e),parent=w)
     def open_copy():
         path=filedialog.askopenfilename(parent=w,title='Read EEPROM copy using currently loaded firmware profile')
         if path:

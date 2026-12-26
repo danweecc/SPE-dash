@@ -65,7 +65,7 @@ Both factory reset and the extended log write still displayed STORING DATA at th
 
 ## Reproduction and limits
 
-The [paired test](taurus1_keys.py) uses a local, digest-checked profile for this package only. Virtual EEPROM 009C = 100 decimal produced standby, consistent with the comparison at CPU1 +A9A4. The test values 41, 61 and 255 produced Wrong Firmware. This is an emulator fixture, not a procedure for converting hardware. No general GUI profile or firmware distribution is added.
+The [paired test](taurus1_keys.py) uses the digest-checked Startup Lab catalogue profile, ID 25. Virtual EEPROM 009C = 100 decimal produced standby, consistent with the comparison at CPU1 +A9A4. The test values 41, 61 and 255 produced Wrong Firmware. This is an emulator fixture, not a procedure for converting hardware. The current source panel supports PK5 at launch and in virtual flash. See [fixture handling](EARLY2K.md#startup-lab-integration). Firmware remains private.
 
 The original CPU1 scanner at +4ABC ran over all 131,072 subsets of the 17 contacts. There were 17 distinct chord outputs, the same set as the June 1.5K Taurus. None required a third contact. Multiple contacts can also alias a single key. This test does not exhaust every long hold, ordering, boot condition or menu state. All EEPROM experiments used disposable copies. The two acceptance runs and pre-marked calibration controls are separate fixtures.
 

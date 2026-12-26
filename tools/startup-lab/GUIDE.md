@@ -1,5 +1,7 @@
 # Startup Lab field guide
 
+[28-build startup results](startup-28.csv) · [2016/2017 2K-FA findings](EARLY2K.md) · [1K Taurus](TAURUS1.md)
+
 [Simulated dual firmware uploads, interrupted writes and recovery trials](UPLOAD.md)
 
 [Relay feedback, ADC sample timing and the ATU busy flag](RELAY-TIMING.md)

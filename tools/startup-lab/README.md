@@ -3,7 +3,7 @@
 > [!WARNING]
 > [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
 
-**[Start here](GUIDE.md)** · [Switching and protection](SWITCHING.md) · [Catalog](placement.csv) · [Research index](GUIDE.md#research-index) · [Change history](#change-history)
+**[Start here](GUIDE.md)** · [Switching and protection](SWITCHING.md) · [28-build startup matrix](startup-28.csv) · [Research index](GUIDE.md#research-index) · [Change history](#change-history)
 
 Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and compare simulated feedback. No amplifier connection is required. Supply your own supported package for the panel. Run **python module_lab.py** for an independent MIPS32 exercise without a package.
 
@@ -40,7 +40,7 @@ Open the comparison page directly in a browser. It uses embedded observations an
 
 **New in 0.7.0** — [Power, GPIO, independent frequency counting, filters, fans, bias, ALC and analog protection](MOTHERBOARD.md). Use RF & I/O to explore the optional circuits. Legacy controls remain the default.
 
-Offline research panel and SPI2 analyzer for 25 catalogued SPE application pairs. This is separate from SPE-dash and Menu Lab. The package contains no vendor firmware or hardware flasher. The 2 KiB spe-font.bin display table and raster layout come from the SPE-dash Menu Lab renderer. They supply the 6×8 characters on the 240×64 LCD.
+Offline research panel and SPI2 analyzer for 28 catalogued SPE application pairs. This is separate from SPE-dash and Menu Lab. The package contains no vendor firmware or hardware flasher. The 2 KiB spe-font.bin display table and raster layout come from the SPE-dash Menu Lab renderer. They supply the 6×8 characters on the 240×64 LCD.
 
 **New in 0.6.0** — [RF source, six antenna sockets, USB, DTR, RTS, REMOTE ON and GPIO controls](BENCH.md). Open RF & I/O on the toolbar.
 
@@ -65,7 +65,7 @@ Select your own 08_06_26_A_V3.pk2. Alternatively double-click Start.cmd or drop 
 python panel.py "D:/downloads/08_06_26_A_V3.pk2"
 ```
 
-The panel recognizes the files in [placement.csv](placement.csv) by digest. The walkthrough below uses the June V3 PK2. Other builds have experimental peripheral and keypad support. The file is read into memory. No changes are made to the input file. Wait for Standby, typically near 1,750 model ticks. Fast means unrestricted execution, which still runs slower than real time on the test machine. Leave Fast selected for normal use.
+The source panel recognizes [28 labels](startup-28.csv) by [package digest](builds-lab.json). See [the three additional profiles](EARLY2K.md#startup-lab-integration) for model identity and coverage. The [earlier placement study](placement.csv) covers 25. The walkthrough below uses the June V3 PK2. Other builds have experimental peripheral and keypad support. The file is read into memory. No changes are made to the input file. Wait for Standby, typically near 1,750 model ticks. Fast means unrestricted execution, which still runs slower than real time on the test machine. Leave Fast selected for normal use.
 
 ## Try it
 

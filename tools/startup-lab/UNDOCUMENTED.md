@@ -44,6 +44,7 @@ One June 2026 pk4 package. The LCD says **EXPERT 1.5K TAURUS**. The star sits im
 Four pk1 packages in the original study. See the [2016 and 2017 follow-up](EARLY2K.md) for two additional builds. **October 2017 writes the persistent marker immediately on entry to the main editor without a warning.** In the original four, LCD defaults are fixed. The normal OFF + INPUT reset includes the upper tuning region on the later three packages.
 
 * **May 2011** has direct main-editor access without an observed persistent marker, no technical log view and no matching voltage editor. The reset touched 59 bytes. ANT wrote 8001–8014. Both C− + OFF and ANT + OFF decoded as OFF.
+* **March 2016 and October 2017** both open POWER_IN SETUP directly. October immediately writes 01 at 00AD. Its extended log operation also writes calibration. See [restart and protection tests](EARLY2K.md#service-and-alarm-memory).
 * **August 2020 A and D** use 00AD. **June 2026** uses 00B0. These three show a warning on the normal calibration route. A different standby route can expose POWER_IN SETUP on the next OPERATE without setting the marker. Technical log access is direct. The operating-time reset is on FAN NOISE. ANT wrote 8100–8115.
 * All four reached the power-meter page when the emulator withheld EEPROM acknowledgements. A functioning display is no indication that valid calibration was loaded.
 

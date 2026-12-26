@@ -318,11 +318,11 @@ class Panel:
         r = self.r
         lines = r.m.screen()
         build = self.spec["id"]
-        if build in (11, 24):
+        if build in (11, 24, 26):
             return False, False, "This firmware has no technical log view."
         if not r.board.live or r.ptt or r.m.key:
             return False, False, "Wait for the virtual key to release and keep PTT off."
-        armed_build = build in (0, 1, 2, 6, 7, 8, 15, 16, 17, 18, 19, 22, 23)
+        armed_build = build in (0, 1, 2, 6, 7, 8, 15, 16, 17, 18, 19, 22, 23, 25)
         if "ALARMS LOG" in lines[0] and "CLEAR HISTORY" in lines[-1]:
             return False, True, "Empty slots may show false alarms. Press DISPLAY for technical details."
         if "OP Time:" in lines[0]:
@@ -383,7 +383,7 @@ class Panel:
     def choose_flash(self):
         self.setrun(False)
         path = filedialog.askopenfilename(
-            title="Virtual flash only", filetypes=[("SPE", "*.pk1 *.pk2 *.pk3 *.pk4")]
+            title="Virtual flash only", filetypes=[("SPE", "*.pk1 *.pk2 *.pk3 *.pk4 *.pk5")]
         )
         if path:
             self.install(path, True)
@@ -405,12 +405,15 @@ class Panel:
         if retain:
             from ee_audit import checkpoint
             self.last_backup = checkpoint(bytes(self.r.m.ee), Path.home() / "SPE-Startup-Lab" / "checkpoints", self.path)
+        if self.bench and self.spec["id"] != spec["id"]:
+            self.bench.win.destroy()
+            self.bench = None
         self.images = images
         self.pair = pair
         self.spec = spec
         self.path = path
         self.build_label.config(text=Path(path).name + "   •   OFFLINE")
-        self.reset(bytes(self.r.m.ee) if retain else None)
+        self.reset(bytes(self.r.m.ee) if retain else None, fixture=not retain)
         if retain:
             self.backup_label.config(text=f"Pre-install copy   {self.last_backup.name}")
 
@@ -470,7 +473,7 @@ class Panel:
             self.bridge.close()
         self.root.destroy()
 
-    def reset(self, ee):
+    def reset(self, ee, fixture=False):
         if self.r:
             self.r.buzzer.stop()
         if self.bridge:
@@ -483,6 +486,8 @@ class Panel:
         for v in [self.follow, self.auto, *self.stalls]:
             v.set(0)
         self.r = Rig(self.images, ee)
+        if fixture and ee is None and "fixture_identity" in self.spec:
+            self.r.m.ee[156] = self.spec["fixture_identity"]
         self.r.flash = self.pair
         for chip, flash, b in zip((self.r.m, self.r.p), self.pair.chips, self.images):
             chip.u.mem_map(PF + 0x40000, 0x40000)
@@ -805,7 +810,7 @@ if __name__ == "__main__":
         if len(sys.argv) > 1
         else filedialog.askopenfilename(
             title="Choose a catalogued package",
-            filetypes=[("SPE", "*.pk1 *.pk2 *.pk3 *.pk4")],
+            filetypes=[("SPE", "*.pk1 *.pk2 *.pk3 *.pk4 *.pk5")],
         )
     )
     if path:

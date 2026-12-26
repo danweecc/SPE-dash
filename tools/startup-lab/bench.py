@@ -62,12 +62,17 @@ class Bench:
 
         pa = tk.Frame(tabs, bg=BG)
         tabs.add(pa, text=" PA rails ")
-        self.pa = PATab(ui, pa)
+        from pa_supply import profiles
+        mapped = ui.r.m.spec["sha"] in profiles()
+        self.pa = PATab(ui, pa) if mapped else None
         from observer_tab import ObserverTab
 
         obs = tk.Frame(tabs, bg=BG)
         tabs.add(obs, text=" Heat / monitor ")
-        self.observer = ObserverTab(ui, obs)
+        self.observer = ObserverTab(ui, obs) if mapped else None
+        if not mapped:
+            for frame in (pa, obs):
+                label(row(frame), "No verified PA or thermal profile for this firmware.", GOLD)
         label(row(t, BG), "01    Radio source", TEAL, 12)
         w = row(t)
         self.port = pick(w, ["IN 1", "IN 2"], 6)
@@ -226,8 +231,9 @@ class Bench:
         r = u.r
         self.wiring.draw()
         self.board.draw()
-        self.pa.draw()
-        self.observer.draw()
+        if self.pa:
+            self.pa.draw()
+            self.observer.draw()
         self.buses.draw()
         self.scope.draw()
         d = self.current()

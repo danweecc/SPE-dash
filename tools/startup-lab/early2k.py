@@ -28,32 +28,9 @@ def images(p):
 def run(job):
     p, case, keys = job
     a, b = images(p)
-    from unittest.mock import patch
-
     from lab import Rig
 
-    spec = []
-    for h in (a, b):
-        z = dis(h)
-        irq = next(
-            k - 4
-            for k, s in z.items()
-            if "0x1008(" in s and z[k - 4].startswith("jal ")
-        )
-        lat = [k for k, s in z.items() if "0x61a0(" in s and z[k - 4] == "jr $ra"]
-        end = max(k for k, s in z.items() if s == "jr $ra") + 4
-        entry = (
-            (int(z[0x104C].split()[-1], 0) << 16)
-            + int(z[0x1050].split()[-1], 0)
-            - 0x9D000000
-        )
-        spec.append(
-            {"sha": digest(h), "irq": irq, "lat": lat, "end": end, "entry": entry}
-        )
-    with patch(
-        "continuous.catalog", return_value=[{"images": spec, "name": p.stem + ".pk1"}]
-    ):
-        r = Rig((a, b))
+    r = Rig((a, b))
     m = r.m
     m.ee[0x48:0x4C] = bytes(4)
     result = []
@@ -83,11 +60,7 @@ def run(job):
     print(p.stem, case, result[-1]["lcd"][:75], flush=True)
     if case == "main":
         ee = bytes(m.ee)
-        with patch(
-            "continuous.catalog",
-            return_value=[{"images": spec, "name": p.stem + ".pk1"}],
-        ):
-            fresh = Rig((a, b), ee)
+        fresh = Rig((a, b), ee)
         fresh.advance(1950)
         print(p.stem, ee[0xAD], fresh.m.screen(), flush=True)
         return {

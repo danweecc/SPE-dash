@@ -4,7 +4,7 @@ from pathlib import Path
 from itertools import combinations
 from hashlib import sha256
 
-def study(i,name,b,ref):
+def study(i,name,b,ref,*,dispatch_only=False):
     d=dis(b)
     u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32)
     u.mem_map(0,65536)
@@ -69,6 +69,8 @@ def study(i,name,b,ref):
     assert labels['0x1']=='SWR EXCEEDING LIMITS' and 'OVERDRIV' in labels['0x2'],labels
     pairs={hex(int(a,0)|int(b1,0)):alert(int(a,0)|int(b1,0)) for a,b1 in combinations(labels,2)}
     for h in hooks:u.hook_del(h)
+    if dispatch_only:
+        return dict(dispatch=hex(entry), logger=hex(log), labels=labels, sources=sources, pairs=pairs)
     # Locate and run the final thermal comparison in isolation.
     th=int(sources['0x4'][0][0],0)
     cmp=prev(th,lambda k:op(k,'sltiu'))

@@ -576,5 +576,78 @@
         "entry": 17460
       }
     ]
+  },
+  {
+    "id": 25,
+    "name": "08_06_26_A_T.pk5",
+    "sha256": "c551e8b1e1d4ebecbbe643345d9ffb2d37fe65c73cfcd1f12a134abcf7ca8a55",
+    "images": [
+      {
+        "sha": "61477bc92f5b466bec844049db8c0294d2ca837a44cc64371560fe11f4fecd9e",
+        "irq": 117560,
+        "end": 118284,
+        "entry": 101308,
+        "lat": [
+          29760,
+          47288,
+          93528,
+          94340
+        ]
+      },
+      {
+        "sha": "ad71e62c53c029c291c8f33b8ce90715deb1231a619564700aa63c8ba4f7684b",
+        "irq": 24628,
+        "end": 25460,
+        "lat": [],
+        "entry": 19536
+      }
+    ],
+    "fixture_identity": 100
+  },
+  {
+    "id": 26,
+    "name": "16_03_16_A_3s.pk1",
+    "sha256": "26cc16f455faebfdb894e28c96ec17bfd579d443fe5773e9942cbf7d261a2ced",
+    "images": [
+      {
+        "sha": "c100b4fd4494456c23ed52818899a3d466a40f3eb384755faae6a32ece9d96bc",
+        "irq": 83968,
+        "lat": [
+          24924
+        ],
+        "end": 84532,
+        "entry": 80916
+      },
+      {
+        "sha": "468363fbe1c7374e945870dde91d5342aa47863ad3b885302417518531f9fe49",
+        "irq": 21036,
+        "lat": [],
+        "end": 21672,
+        "entry": 20180
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "name": "11_10_17_C_3s.pk1",
+    "sha256": "d7b4d4b18a6eee3bb76fd3cbfdba833b5e8e069f54a933c2e17aed8903001300",
+    "images": [
+      {
+        "sha": "e1efe49868b666fb70130f1515f6edf5982c414a785c4b21b603dae5138a83b4",
+        "irq": 89744,
+        "lat": [
+          25480
+        ],
+        "end": 90308,
+        "entry": 86692
+      },
+      {
+        "sha": "b0fc9f36ee2fd9cbb0509c48ad8742dd847e0844b0ca1f5cdcb28a3534b1d6df",
+        "irq": 21048,
+        "lat": [],
+        "end": 21684,
+        "entry": 20192
+      }
+    ]
   }
 ]

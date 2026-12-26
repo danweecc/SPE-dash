@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from flash import profile
 from lab import Rig
 from upload_trials import boot
 from virtual_loader import known
@@ -40,6 +41,8 @@ def main():
     old, new = a.old.read_bytes(), a.new.read_bytes()
     known(new)
     r = Rig(known(old))
+    if "fixture_identity" in profile(old):
+        r.m.ee[156] = profile(old)["fixture_identity"]
     r.advance(1900)
     result = boot(
         ("rollback" if a.restore else "upload", old, new, bytes(r.m.ee), phase)
