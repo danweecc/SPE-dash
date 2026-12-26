@@ -12,7 +12,7 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ![Live applications and bus trace](live.png)
 
-**Source build** · [Compile and run the dual C applications](c-lab/README.md) · [SPE-dash loopback check](DASH-CHECK.md) · [Timer-driven guest and switching regression](TIMER-SWITCHING.md) · [28-build PA and RX experiments, oscilloscope and original guest firmware](INSTRUMENTS.md) · [Results by package](instruments-28.csv)
+**Source build** · [Compile and run the dual C applications](c-lab/README.md) · [Testing SPE-dash over LAB, USB serial and power lines](DASH-CHECK.md) · [Timer-driven guest and switching regression](TIMER-SWITCHING.md) · [28-build PA and RX experiments, oscilloscope and original guest firmware](INSTRUMENTS.md) · [Results by package](instruments-28.csv)
 
 ## Change history
 
@@ -97,7 +97,7 @@ with socket.create_connection(("127.0.0.1", 17332), timeout=30) as s:
     print(packet.hex())
 ```
 
-The bridge is a byte-stream test interface. Stock SPE-dash opens serial ports and cannot open this TCP endpoint directly. A virtual serial adapter or a simulator transport in SPE-dash would be needed. No device drivers were installed or real ports opened. The GPIO matrix and raw UART are independent, so a button can be pressed during a simulated host session.
+The bridge is a byte-stream test interface. This source version of SPE-dash can connect directly using **LAB**. See [Testing SPE-dash](DASH-CHECK.md) for setup, line controls, the raw UART check and limitations of older releases. No device drivers were installed or real ports opened. The GPIO matrix and raw UART are independent, so a button can be pressed during a simulated host session.
 
 ## Reproduce the evidence
 

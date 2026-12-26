@@ -11,6 +11,41 @@ class Bridge:
         self.server.setblocking(False)
         self.client = None
         self.pending = bytearray()
+        self.incoming = bytearray()
+        self.mode = None
+        self.rig = None
+
+    def consume(self, r, data):
+        self.incoming.extend(data)
+        b = self.incoming
+        if self.mode is None:
+            magic = b"SPELAB1\n"
+            if len(b) < len(magic) and magic.startswith(b):
+                return
+            if b.startswith(magic):
+                del b[: len(magic)]
+                self.mode = "lab"
+                self.pending.extend(b"LAB1")
+            else:
+                self.mode = "raw"
+        if self.mode == "raw":
+            if b:
+                r.send(bytes(b))
+            b.clear()
+            return
+        while len(b) >= 2:
+            tag, n = b[:2]
+            if len(b) < n + 2:
+                return
+            body = bytes(b[2 : n + 2])
+            del b[: n + 2]
+            if tag == 1:
+                if r.board.live:
+                    r.send(body)
+            elif tag in (2, 3) and body in (b"\0", b"\1"):
+                r.io.set(tag, bool(body[0]))
+            else:
+                raise ConnectionError("bad LAB frame")
 
     def poll(self, r):
         if not self.client:
@@ -19,8 +54,14 @@ class Bridge:
             except BlockingIOError:
                 return
             self.client.setblocking(False)
+            self.rig = r
+            self.cpu = r.m
             self.pos = len(r.m.tx[1])
-        if not r.io.online or not r.board.live:
+        if r.m is not self.cpu:
+            self.cpu = r.m
+            self.pos = 0
+            self.pending.clear()
+        if not r.io.online or (self.mode == "raw" and not r.board.live):
             self.drop()
             return
         try:
@@ -33,7 +74,7 @@ class Bridge:
                     self.drop()
                     return
                 if data:
-                    r.send(data)
+                    self.consume(r, data)
             self.pending.extend(r.m.tx[1][self.pos :])
             self.pos = len(r.m.tx[1])
             if self.pending:
@@ -47,6 +88,12 @@ class Bridge:
     def drop(self):
         if self.client:
             self.client.close()
+        if self.rig and self.mode == "lab":
+            for line in (2, 3):
+                self.rig.io.set(line, False)
+        self.rig = None
+        self.mode = None
+        self.incoming.clear()
         self.client = None
         self.pending.clear()
 

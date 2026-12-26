@@ -153,7 +153,9 @@ pub fn list(current: Option<&str>) -> Result<PortList, String> {
             *last = Some(scan.clone());
         }
     }
-    Ok(port_list(ports, scan, current))
+    let mut list = port_list(ports, scan, current.filter(|p| *p != "LAB"));
+    list.ports.push(PortInfo { path: "LAB".into(), label: "LAB (Startup Lab, localhost)".into(), present: true });
+    Ok(list)
 }
 
 /// The scan in words, for the log.

@@ -28,7 +28,8 @@ u32 app_flags(void) {
     fail(PROTECT);
   if (adc(5) >= 245)
     fail(HOT);
-  if (keypad() == 4)
+  u32 cmd = remote_key();
+  if (!status.fault && (keypad() == 4 || cmd == 4))
     antenna = 3 - antenna;
   return request ? REQUEST : OFF;
 }

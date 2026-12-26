@@ -291,6 +291,8 @@ The backup excludes power tables and ATU tuning memories.
 
 **[SPE Startup Lab v0.15.0](tools/startup-lab/)** runs both amplifier applications together on a virtual board. [Start here](tools/startup-lab/GUIDE.md) for installation, a CAT-to-LCD walkthrough and a comparison of radio feedback with a connected, missing or slow ALC response. The existing [Menu Lab](#offline-menu-emulator) is still available for menu and settings work.
 
+**Testing SPE-dash without an amplifier** — [Connect the graphical dashboard to Startup Lab](tools/startup-lab/DASH-CHECK.md) using the LAB port in this source tree. The guide covers USB serial, DTR and RTS, CAT inputs, settings tests and a firmware-free C example. Build both sides from source for this feature. The v0.15.0 ZIP predates it.
+
 ![Startup Lab with simulated front panel and interprocessor trace](tools/startup-lab/live.png)
 
 * **Asterisk on the standby LCD?** [See what the star means](docs/MANUAL.md#standby-asterisk), [compare undocumented functions by model](tools/startup-lab/UNDOCUMENTED.md#find-your-amplifier) and [check startup fault behaviour](tools/startup-lab/STARTUP-FAULTS.md).

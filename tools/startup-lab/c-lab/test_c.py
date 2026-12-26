@@ -4,7 +4,8 @@ import unittest
 
 import sys
 from pathlib import Path
-sys.path.insert(1,str(Path(__file__).resolve().parent.parent))
+
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent))
 
 from scope import NAMES
 
@@ -23,6 +24,28 @@ class Tests(unittest.TestCase):
         b.setptt(True)
         self.assertEqual(b.run(5), ("TX", "TX"))
         return b
+
+    def test_remote(self):
+        b = Bench("small")
+        b.run(80)
+
+        def request(cmd):
+            start = len(b.m.tx[1])
+            b.send(bytes([85, 85, 85, 1, cmd, cmd]))
+            b.run(20)
+            return bytes(b.m.tx[1][start:])
+
+        data = request(0x90)
+        self.assertEqual(len(data), 76)
+        self.assertEqual(sum(data[4:71]), int.from_bytes(data[71:73], "little"))
+        self.assertEqual(data[20], 49)
+        lcd = request(0x80)
+        self.assertEqual(len(lcd), 371)
+        self.assertEqual(sum(lcd[7:-2]) & 65535, int.from_bytes(lcd[-2:], "little"))
+        self.assertEqual(request(4), bytes([170, 170, 170, 1, 4, 4]))
+        b.run(80)
+        self.assertEqual(request(0x90)[20], 50)
+        self.assertEqual(request(0x81), bytes([170, 170, 170, 1, 129, 129]))
 
     def test_boot(self):
         for model in MODELS:

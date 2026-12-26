@@ -7,6 +7,10 @@ u32 pins(u32 port) { return REG(0x86010 + 64 * port); }
 void gpio(u32 port, u32 mask, u32 high) {
   REG((high ? 0x86028 : 0x86024) + 64 * port) = mask;
 }
+u8 display_bytes[320];
+u32 remote_ready(void) { return REG(0x6210) & 1; }
+u8 remote_rx(void) { return REG(0x6230); }
+void remote_tx(u8 byte) { REG(0x6220) = byte; }
 void uart(u8 byte) { REG(0x6020) = byte; }
 void spi_send(u32 value) { REG(0x5a20) = value; }
 u32 spi_read(void) { return (REG(0x5a10) & 1) ? REG(0x5a20) : 0; }
@@ -31,7 +35,8 @@ void lcd(u32 row, const char *s) {
   pmp(4, dest >> 8);
   pmp(5, 0x24);
   for (u32 i = 0; i < 24; i++) {
-    pmp(4, *s ? *s++ - 32 : 0);
+    display_bytes[row * 40 + i] = *s ? *s++ - 32 : 0;
+    pmp(4, display_bytes[row * 40 + i]);
     pmp(5, 0xc0);
   }
 }

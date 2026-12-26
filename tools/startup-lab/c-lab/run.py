@@ -126,8 +126,17 @@ class Bench(Demo):
         self.scope = Capture()
         from types import SimpleNamespace
 
-        self.board = SimpleNamespace(vout=0, amps=0)
+        self.board = SimpleNamespace(vout=0, amps=0, live=True)
+        from connectors import Connectors
+
+        self.io = Connectors(self)
         self.time = 0
+
+    def note(self, text):
+        print(text, flush=True)
+
+    def send(self, data):
+        self.m.rx[1].extend(data)
 
     def freq(self, khz):
         self.m.c.put(SIM + 4, khz)
@@ -207,9 +216,35 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELS, default="small")
     parser.add_argument("--panel", action="store_true")
+    parser.add_argument(
+        "--serve", action="store_true", help="LAB bridge on 127.0.0.1:17332"
+    )
+    parser.add_argument(
+        "--spi-loss",
+        action="store_true",
+        help="cut the simulated SPI link after boot in --serve mode",
+    )
     opts = parser.parse_args()
+    if opts.spi_loss and not opts.serve:
+        parser.error("--spi-loss requires --serve")
     build()
-    if opts.panel:
+    if opts.serve:
+        from bridge import Bridge
+
+        b = Bench(opts.model)
+        b.run(80)
+        if opts.spi_loss:
+            b.link = False
+        bridge = Bridge(17332)
+        try:
+            while True:
+                bridge.poll(b)
+                b.run(1)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            bridge.close()
+    elif opts.panel:
         from controls import launch
 
         launch(opts.model)

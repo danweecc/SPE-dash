@@ -57,7 +57,13 @@ def build():
     OUT.mkdir(exist_ok=True)
     for side in [1, 2]:
         objects = []
-        for src in ["startup.S", "hal.c", "common.c", f"cpu{side}.c"]:
+        for src in [
+            "startup.S",
+            "hal.c",
+            "common.c",
+            *(["remote.c"] if side == 1 else []),
+            f"cpu{side}.c",
+        ]:
             obj = OUT / f"{side}-{src}.o"
             command(
                 "cc",

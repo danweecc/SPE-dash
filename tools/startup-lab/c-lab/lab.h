@@ -58,3 +58,9 @@ u32 keypad(void);
 u32 ee_read(u32 addr);
 void expander(u32 dev, u32 reg, u8 value);
 void led(u32 bits);
+
+extern u8 display_bytes[320];
+u32 remote_key(void);
+u32 remote_ready(void);
+u8 remote_rx(void);
+void remote_tx(u8 byte);

@@ -331,7 +331,7 @@
     }
 
 
-    audioCues(live, st);
+    audioCues(live, st, m);
     alarmCue(m.alarmEvent);
 
     // Any banner goes away with a click anywhere on it; the amp's current alarm or warning stays
@@ -510,7 +510,7 @@
   // The newer amps give their own SWR warning in STANDBY from a fixed SWR of about 1.7, so it only
   // counts from the user's level up; the 1K-FA's means too much reverse power.
   const ampSwrWarning = (st) => st.warning === 'S' && (st.model === '10K' || swrOver(st));
-  function audioCues(live, st) {
+  function audioCues(live, st, m) {
     // Band change click (not on page load or when the amp comes back online).
     if (!live) prevBand = null;
     else {

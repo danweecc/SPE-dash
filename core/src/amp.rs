@@ -314,6 +314,7 @@ struct TuneRun {
 type Opener = fn(&str, u32) -> serialport::Result<Box<dyn serialport::SerialPort>>;
 
 fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::SerialPort>> {
+    if path == "LAB" { return crate::lab::open(baud); }
     if crate::simamp::is_sim(path) {
         return crate::simamp::open(path);
     }
@@ -769,7 +770,7 @@ impl Amp {
         if !self.port_open || self.pending.is_some() {
             return;
         }
-        if self.last_seen_at.is_some_and(|t| t.elapsed() > Duration::from_millis(self.cfg.offline_after_ms)) {
+        if self.last_seen_at.is_some_and(|t| t.elapsed() > Duration::from_millis(crate::lab::offline_after(&self.cfg.serial_port, self.cfg.offline_after_ms))) {
             self.set_offline();
         }
         // Keys are for the home protocol: they wait for a try on the other one to end.
@@ -786,6 +787,7 @@ impl Amp {
         req.tries += 1;
         req.sent_at = Instant::now();
         let t = if req.kind == Kind::Cmd { self.cfg.cmd_ack_timeout_ms } else { self.cfg.response_timeout_ms };
+        let t = crate::lab::timeout(&self.cfg.serial_port, t, req.kind == Kind::Cmd);
         req.deadline = req.sent_at + Duration::from_millis(t);
         if self.one_k && req.kind == Kind::Cmd {
             self.write(&proto1k::key_packet(req.code));
@@ -911,13 +913,17 @@ impl Amp {
         if self.one_k != self.home() {
             self.switch_protocol();
         }
-        self.power_on_until = Some(Instant::now() + POWER_ON_WAIT);
+        // Both Startup Lab targets use FA. Slow guest startup can exceed the
+        // physical retry deadline, so don't pulse the legacy 1K lines in LAB.
+        let lab = self.cfg.serial_port == "LAB";
+        let wait = if lab { Duration::from_secs(45) } else { POWER_ON_WAIT };
+        self.power_on_until = Some(Instant::now() + wait);
         if self.pending.is_none() {
             self.schedule_poll(None);
         }
         let t = Instant::now();
         self.power_steps.extend(power_on_steps(self.home(), self.first_series(), t));
-        self.power_retry = Some(t + POWER_RETRY_AFTER);
+        self.power_retry = (!lab).then_some(t + POWER_RETRY_AFTER);
         self.power_retrying = false;
         Ok(())
     }
@@ -1355,7 +1361,7 @@ impl Amp {
         // Offline watchdog, independent of polling.
         if now >= self.next_watchdog {
             self.next_watchdog = now + Duration::from_secs(1);
-            if self.online && self.last_seen_at.is_some_and(|t| t.elapsed() > Duration::from_millis(self.cfg.offline_after_ms)) {
+            if self.online && self.last_seen_at.is_some_and(|t| t.elapsed() > Duration::from_millis(crate::lab::offline_after(&self.cfg.serial_port, self.cfg.offline_after_ms))) {
                 self.set_offline();
             }
             if self.last_broadcast.elapsed() >= REFRESH {
@@ -1725,7 +1731,7 @@ impl AmpDev<'_> {
     }
 
     fn poll(&mut self) -> crate::menu::Result<Vec<u8>> {
-        let t = self.amp.cfg.response_timeout_ms.max(300);
+        let t = crate::lab::timeout(&self.amp.cfg.serial_port, self.amp.cfg.response_timeout_ms, false).max(300);
         for i in 0..4 {
             if i > 0 {
                 // The last request timed out: its frame may still come, and would then be taken
@@ -1875,7 +1881,7 @@ impl AmpDev<'_> {
             return Err(crate::menu::MenuError::Abort("serial write failed".into()));
         }
         self.keys += 1;
-        match self.wait(self.amp.cfg.cmd_ack_timeout_ms, |f| matches!(f, Frame::Status(_) | Frame::Ack(proto1k::ACK)))? {
+        match self.wait(crate::lab::timeout(&self.amp.cfg.serial_port, self.amp.cfg.cmd_ack_timeout_ms, true), |f| matches!(f, Frame::Status(_) | Frame::Ack(proto1k::ACK)))? {
             Some(Frame::Status(st)) => Self::standby_1k(&st).map(Some),
             Some(_) => Ok(None),
             None => {
@@ -1888,7 +1894,7 @@ impl AmpDev<'_> {
 
     /// Ask for STATUS (which changes nothing on the amp) and return its 30 data bytes.
     fn status_1k(&mut self) -> crate::menu::Result<Vec<u8>> {
-        let t = self.amp.cfg.response_timeout_ms.max(300);
+        let t = crate::lab::timeout(&self.amp.cfg.serial_port, self.amp.cfg.response_timeout_ms, false).max(300);
         for i in 0..4 {
             if i > 0 {
                 self.drain(); // a late reply must not answer the next request
@@ -1927,7 +1933,7 @@ impl crate::menu::Device for AmpDev<'_> {
         }
         self.keys += 1;
         // The ACK is sometimes dropped although the key acted: the screen is what counts.
-        let ack = self.wait(self.amp.cfg.cmd_ack_timeout_ms, |f| *f == Frame::Ack(key))?;
+        let ack = self.wait(crate::lab::timeout(&self.amp.cfg.serial_port, self.amp.cfg.cmd_ack_timeout_ms, true), |f| *f == Frame::Ack(key))?;
         if ack.is_none() {
             *self.amp.stats.no_ack.get_or_insert(0) += 1;
         }
