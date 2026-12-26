@@ -7,6 +7,10 @@ These observations come from paired PIC32 application tests in Startup Lab. They
 
 **If you encounter a hidden page unexpectedly on an amplifier**, avoid further adjustments. Do not assume DISPLAY cancels, OFF discards changes or SAVE is harmless. Record the exact screen, model and firmware version. Consult SPE or a qualified service technician before proceeding. Do not attempt to remove a marker by clearing history or resetting the unit.
 
+**Reading the screenshots.** Each image comes from the emulated 240 × 64 LCD, enlarged 3× by Startup Lab’s display renderer. Select an image to see it at full size. The numbers come from disposable virtual EEPROMs and simulated inputs. **Never use them as calibration targets.** The [capture index](hidden-lcd/README.md) identifies the exact packages and virtual times.
+
+[Service marker](#what-the-star-means) · [Calibration](#power-current-and-voltage-calibration) · [Detector and timer](#detector-and-timer-shortcuts) · [Log and sound](#technical-log-and-sound-controls) · [Reset and maintenance](#destructive-and-page-dependent-combinations)
+
 ## Recognizing the service warning
 
 The same key combination can have different effects depending on the active screen. In the June 2026 1.3K V3 trial, DISPLAY + C+ on the main OPERATE screen showed this prompt.
@@ -38,6 +42,35 @@ A standby title such as **EXPERT 1.3K-FA *** can indicate a stored service marke
 
 **A star does not prove that a coefficient changed. A missing star does not prove that calibration is original.** In four additional virtual trials even 0x00 produced the marked state. On three later 2K builds, a standby shortcut armed the editor in RAM and subsequent adjustments wrote calibration while leaving the marker unchanged. See the [per-build gates](cal-gates.csv), [cold-start observations](CALIBRATION.md#entry-confirmation-and-exit) and [2K trials](keys-two.jsonl).
 
+### Where the warning appears
+
+The June 2026 1.3K changes the SYSTEM INFO heading. The 2K keeps its heading and puts the warning in the body. Both show a star on the standby screen. These captures used a pre-marked virtual EEPROM.
+
+| 1.3K V3 · Marked standby | 2K · Marked standby |
+|---|---|
+| ![1.3K V3 · Marked standby](hidden-lcd/07-star.png) | ![2K · Marked standby](hidden-lcd/05-star.png) |
+
+| 1.3K V3 · Warning in the title | 2K · Warning below the model |
+|---|---|
+| ![1.3K V3 · Warning in the title](hidden-lcd/07-marked-info.png) | ![2K · Warning below the model](hidden-lcd/05-marked-info.png) |
+
+<details>
+<summary>Compare older firmware, standard 1.5K and Taurus</summary>
+
+| 1.3K · July 2018 | 1.3K V3 · November 2021 C |
+|---|---|
+| ![1.3K · July 2018](hidden-lcd/09-marked-info.png) | ![1.3K V3 · November 2021 C](hidden-lcd/15-marked-info.png) |
+
+| 1.5K V3 · June 2026 | Taurus · June 2026 |
+|---|---|
+| ![1.5K V3 · June 2026](hidden-lcd/08b-star.png) | ![Taurus · June 2026](hidden-lcd/06-star.png) |
+
+| 1.5K V3 · SYSTEM INFO page | Taurus · SYSTEM INFO page |
+|---|---|
+| ![1.5K V3 · SYSTEM INFO page](hidden-lcd/08b-marked-info.png) | ![Taurus · SYSTEM INFO page](hidden-lcd/06-marked-info.png) |
+
+</details>
+
 ## Key sequences and access conditions
 
 > [!CAUTION]
@@ -54,6 +87,58 @@ Read **→** as release the previous key, wait for the screen to settle, then co
 | Main editor already active on a smaller unit | DISPLAY | Changes to the current offset and multiplier view. L± or arrow keys in these editors may write immediately. |
 | Active editor in the tested trials | OPERATE | Returns to standby and closes live editing. Earlier writes and the acceptance marker survive. |
 
+#### What changes on the meter screen
+
+Look immediately above the status strip. DISPLAY changes the power adjustment row to the current adjustment row. On the 2K the multiplier precedes the offset. The smaller model shows the offset first. The 2K voltage example has no PSU code next to the multiplier.
+
+| 1.3K V3 · Input power | 2K · Input power |
+|---|---|
+| ![1.3K V3 · Input power](hidden-lcd/07-power.png) | ![2K · Input power](hidden-lcd/05-power.png) |
+
+| 1.3K V3 · Current | 2K · Current |
+|---|---|
+| ![1.3K V3 · Current](hidden-lcd/07-current.png) | ![2K · Current](hidden-lcd/05-current.png) |
+
+| 1.3K V3 · Voltage | 2K · Voltage |
+|---|---|
+| ![1.3K V3 · Voltage](hidden-lcd/07-volts.png) | ![2K · Voltage](hidden-lcd/05-volts.png) |
+
+<details>
+<summary>Compare June 2026 standard 1.5K and Taurus</summary>
+
+| 1.5K V3 · Input power | Taurus · Input power |
+|---|---|
+| ![1.5K V3 · Input power](hidden-lcd/08b-power.png) | ![Taurus · Input power](hidden-lcd/06-power.png) |
+
+| 1.5K V3 · Current | Taurus · Current |
+|---|---|
+| ![1.5K V3 · Current](hidden-lcd/08b-current.png) | ![Taurus · Current](hidden-lcd/06-current.png) |
+
+| 1.5K V3 · Voltage | Taurus · Voltage |
+|---|---|
+| ![1.5K V3 · Voltage](hidden-lcd/08b-volts.png) | ![Taurus · Voltage](hidden-lcd/06-volts.png) |
+
+</details>
+
+<details>
+<summary>Compare legacy editors and the 2011 voltage page</summary>
+
+The 2015 1.3K and 2011 2K main editors opened without a warning. The 2011 2K voltage page stayed a meter display in this trial.
+
+| 1.3K · October 2015 | 2K · May 2011 |
+|---|---|
+| ![1.3K · October 2015](hidden-lcd/11-power.png) | ![2K · May 2011](hidden-lcd/24-power.png) |
+
+| 2015 · Voltage editor | 2011 · No voltage editor |
+|---|---|
+| ![2015 · Voltage editor](hidden-lcd/11-volts.png) | ![2011 · No voltage editor](hidden-lcd/24-volts.png) |
+
+| 1.5K · May 2021 | 1.3K V3 · November 2021 C |
+|---|---|
+| ![1.5K · May 2021](hidden-lcd/03b-power.png) | ![1.3K V3 · November 2021 C](hidden-lcd/15-power.png) |
+
+</details>
+
 The virtual warning trial held **DISPLAY + C+** for 1,180 simulator ticks. This was a successful test interval, not a measured minimum for a physical switch. See the [recorded trial sequence](cal_pair.py).
 
 **At the warning, starting from the initial NO selection**
@@ -61,7 +146,13 @@ The virtual warning trial held **DISPLAY + C+** for 1,180 simulator ticks. This 
 * **Decline** with LEFT → SET only if the screen still shows NO and LEFT highlights SAVE with EXIT WITHOUT CHANGES. This exit was verified on [four packages](cal-no.jsonl) only, namely July 2018 1.3K and June 2026 1.3K V3, Taurus and 2K. If the screen differs, stop the virtual trial and discard the copy.
 * **Acceptance test on a disposable copy only.** RIGHT → SET selects YES. RIGHT → SET again confirms SAVE. **That last SET writes the marker**, even if you leave every number untouched. The two oldest direct-entry builds and already marked boards can skip this prompt. Never send this sequence blindly.
 
-### Other meanings of DISPLAY + C+
+The initial NO prompt above was pixel-identical on the June 2026 1.3K V3, Taurus and 2K trials. The following frames stop **before** the final SET. The change from CHANGE to CONFIRM on the bottom line is the cue to stop.
+
+| YES selected · Warning still on screen | SAVE highlighted · Next SET commits |
+|---|---|
+| ![YES selected · Warning still on screen](hidden-lcd/07-yes.png) | ![SAVE highlighted · Next SET commits](hidden-lcd/07-save.png) |
+
+### Detector and timer shortcuts
 
 | Starting condition | Virtual sequence | Result and risk |
 |---|---|---|
@@ -71,12 +162,88 @@ The virtual warning trial held **DISPLAY + C+** for 1,180 simulator ticks. This 
 | STANDBY, all 25 packages | SET → MANUAL TUNE → **DISPLAY + C+** | Reveals a signed timer trim such as [+003]. Both arrows write immediately. DISPLAY exited the tested editor. |
 | MANUAL TUNE, active ATU with a usable working network | Hold POWER with C± or L±, or CAT with C± or L± | POWER changes C by 50 or L by 10. CAT changes C by 10 or L by 5. These are working codes. BYPASS can prevent the change. |
 
+#### Standby detector and direct service entry
+
+The smaller units display XCTR_MUL on the RTX meter. On the later 2K the same standby combination can instead arm POWER_IN SETUP for the next OPERATE. The separate 2K report retains its ordinary title after the shortcut. The August 2020 D and June 2026 report captures matched pixel for pixel.
+
+| 1.3K V3 · Input detector | Taurus · Input detector |
+|---|---|
+| ![1.3K V3 · Input detector](hidden-lcd/07-xctr.png) | ![Taurus · Input detector](hidden-lcd/06-xctr.png) |
+
+| 2K · Direct editor after standby shortcut | 2K · MEASUREMENTS REPORT after shortcut |
+|---|---|
+| ![2K · Direct editor after standby shortcut](hidden-lcd/05-direct.png) | ![2K · MEASUREMENTS REPORT after shortcut](hidden-lcd/05-report.png) |
+
+#### Manual tuning and the hidden timer field
+
+Look next to MHz for the bracketed value. The June 1.3K V3 displays the active bank and sub-band 77 in this fixture. The 2K omits the bank and displays 57. Older firmware can also change what TUNE does. The May 2011 2K screen explicitly says **[TUNE]:SAVE**.
+
+| 1.3K V3 · Before the shortcut | 1.3K V3 · Timer trim visible |
+|---|---|
+| ![1.3K V3 · Before the shortcut](hidden-lcd/07-manual.png) | ![1.3K V3 · Timer trim visible](hidden-lcd/07-trim.png) |
+
+| 2K · May 2011 | 2K · June 2026 |
+|---|---|
+| ![2K · May 2011](hidden-lcd/24-trim.png) | ![2K · June 2026](hidden-lcd/05-trim.png) |
+
+<details>
+<summary>Compare 1.5K and Taurus, and see a coarse capacitor change</summary>
+
+| 1.5K V3 · June 2026 | Taurus · June 2026 |
+|---|---|
+| ![1.5K V3 · June 2026](hidden-lcd/08b-trim.png) | ![Taurus · June 2026](hidden-lcd/06-trim.png) |
+
+On a separate virtual board with an active tuning memory, POWER + C+ changed the working capacitance from 1320.0 to 1445.0 pF. The 50-code step is not 50 pF. Neither screen indicates a save.
+
+| 1.3K V3 · Before coarse step | 1.3K V3 · After coarse step |
+|---|---|
+| ![1.3K V3 · Before coarse step](hidden-lcd/07-lc.png) | ![1.3K V3 · After coarse step](hidden-lcd/07-coarse.png) |
+
+</details>
+
 ### Technical log and sound controls
 
 1. Check **log_detail** for the exact filename in the [build table](keys-builds.csv). On the 13 rows marked **POWER + C- first**, hold **POWER + C−** in STANDBY to arm a temporary flag. Ten builds allow direct access. The 2011 2K and 2015 1.3K lack the extensions.
-2. From STANDBY use SET → ALARMS LOG. DISPLAY toggles technical details. From the ordinary log view CAT toggles CARRIERS IN MAX on 20 builds. OPERATE toggles a band-switch counter on 18. Turn off a previous heading if it obscures another. Check **log_CAT** and **log_OPERATE** for the actual labels.
+2. From STANDBY use SET → ALARMS LOG. The DISPLAY event toggled technical details in Menu Lab. See the paired-run limitation below. From the ordinary log view CAT toggles CARRIERS IN MAX on 20 builds. OPERATE toggles a band-switch counter on 18. Turn off a previous heading if it obscures another. Check **log_CAT** and **log_OPERATE** for the actual labels.
 3. On extended log pages **DISPLAY + L+** forces the displayed count to ten in RAM. The extra entries can be empty. **Avoid the reset combinations below.**
 4. For sound selection start separately in STANDBY and use CAT → CAT. Confirm SYSTEM INFO or its marked title before interpreting any shortcut. The **system_info_audio** column lists the recognized pairs for each build. June standard V3 uses **DISPLAY + L−**. Other builds use **DISPLAY + C+**, **OFF + C−**, both alternatives or neither. The LCD can remain unchanged.
+
+#### What the log headings mean
+
+The counter headings can appear even when the fault buffer is empty. The September 2020 1.3K labels hot switching in OPERATE. The June 2026 build names improper switching with CAT NONE.
+
+| 1.3K V3 · Ordinary log | 1.3K V3 · CAT counter |
+|---|---|
+| ![1.3K V3 · Ordinary log](hidden-lcd/07-log.png) | ![1.3K V3 · CAT counter](hidden-lcd/07-carrier.png) |
+
+| 1.3K · September 2020 D | 1.3K V3 · June 2026 |
+|---|---|
+| ![1.3K · September 2020 D](hidden-lcd/12-switch.png) | ![1.3K V3 · June 2026](hidden-lcd/07-switch.png) |
+
+**Empty slots can look like faults.** Both boards below started with empty logs. DISPLAY + L+ forced ten slots into view. Neither the record count nor GENERAL FAILURE here establishes that a real fault occurred.
+
+| 1.3K V3 · Forced empty slots | 2K · Forced empty slots |
+|---|---|
+| ![1.3K V3 · Forced empty slots](hidden-lcd/07-forced.png) | ![2K · Forced empty slots](hidden-lcd/05-forced.png) |
+
+#### Technical records
+
+These examples use **Menu Lab** to dispatch the log events and render the firmware’s checksummed LCD packets. The paired Startup Lab trial still showed the ordinary rows after DISPLAY in this sequence. The technical view is therefore verified at the menu-handler level. Its presentation depends on the active flags and timing. The fixture uses synthetic slots.
+
+| 1.3K · September 2020 · AFTER format | 1.3K V3 · June 2026 · Time ranges |
+|---|---|
+| ![1.3K · September 2020 · AFTER format](hidden-lcd/12-packet.png) | ![1.3K V3 · June 2026 · Time ranges](hidden-lcd/07-packet.png) |
+
+<details>
+<summary>2K technical format and sound selection</summary>
+
+| 2K · June 2026 · AFTER format | 1.3K V3 · SYSTEM INFO after sound shortcut |
+|---|---|
+| ![2K · June 2026 · AFTER format](hidden-lcd/05-packet.png) | ![1.3K V3 · SYSTEM INFO after sound shortcut](hidden-lcd/07-sound.png) |
+
+The 2K example omits the T field shown on the smaller models. The June 1.3K SYSTEM INFO frame was identical before and after DISPLAY + L−. There is no separate sound-selection screen in this trial.
+
+</details>
 
 ### Destructive and page-dependent combinations
 
@@ -93,6 +260,41 @@ The virtual warning trial held **DISPLAY + C+** for 1,180 simulator ticks. This 
 | STANDBY on July 2018 1.3K only | OFF + C− | Resets 33 power calibration cells despite the familiar factory-defaults message. |
 | Normal key input accepted, including outside display setup | DISPLAY + INPUT | Writes the active LCD parameters to EEPROM. |
 
+
+#### Maintenance and reset messages
+
+**Do not wait for a confirmation dialog.** These LCD messages appeared while the virtual operation was underway. The hidden log action progressed from ERASING EEPROM LOG to STORING DATA. The latter message gives no indication of which calibration fields were written.
+
+| 1.3K V3 · Hidden log maintenance | 1.3K V3 · Later in the same operation |
+|---|---|
+| ![1.3K V3 · Hidden log maintenance](hidden-lcd/07-maintenance.png) | ![1.3K V3 · Later in the same operation](hidden-lcd/07-maintenance-end.png) |
+
+The two reset operations below have the same headline. The June factory reset erased tuning memories. The July 2018 alternate reset targeted 33 power cells. The words on the screen cannot identify the write range.
+
+| June 2026 · OFF + INPUT | July 2018 · OFF + C− |
+|---|---|
+| ![June 2026 · OFF + INPUT](hidden-lcd/07-reset.png) | ![July 2018 · OFF + C−](hidden-lcd/09-alternate.png) |
+
+<details>
+<summary>Operating-time reset locations and controls without a dedicated screen</summary>
+
+The three operating-time shortcuts start on different ordinary settings pages. The screenshots show the pages **before** the action. The fourth image shows the voltage page where OFF + ANT instead toggled a frequency-processing flag.
+
+| 1.3K V3 · CONFIG | July 2018 1.3K · BANK |
+|---|---|
+| ![1.3K V3 · CONFIG](hidden-lcd/07-time.png) | ![July 2018 1.3K · BANK](hidden-lcd/09-time.png) |
+
+| June 2026 2K · FAN NOISE | July 2018 1.3K · Voltage page |
+|---|---|
+| ![June 2026 2K · FAN NOISE](hidden-lcd/05-time.png) | ![July 2018 1.3K · Voltage page](hidden-lcd/09-inhibit.png) |
+
+The July 2018 voltage frame matched its pre-toggle image exactly. The June 1.3K LCD restore also left the captured pixels unchanged. An unchanged screen cannot establish that no write occurred.
+
+| After DISPLAY + INPUT in standby | Ordinary history clear on an empty log |
+|---|---|
+| ![After DISPLAY + INPUT in standby](hidden-lcd/07-lcd.png) | ![Ordinary history clear on an empty log](hidden-lcd/07-ordinary.png) |
+
+</details>
 
 ## Why reset and history clearing cannot undo a service change
 
