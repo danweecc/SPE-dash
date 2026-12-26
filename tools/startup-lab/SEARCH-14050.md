@@ -87,3 +87,17 @@ Each case restores a single previous result to the matching virtual EEPROM recor
 At 10 W all 18 admitted source-default points finished at the same modeled SWR as before. Five took 0.571–0.712 s with no command changes. The other 13 took 8.798–30.982 s. Two were slightly slower than the original run, at 7.032 and 24.954 MHz. A stored result helps most when the internal reading meets the early exit condition below 1.02. For example, 7.148 MHz took 0.571 s with no moves while 7.206 MHz took 10.396 s and 188 moves. The model's unrounded SWR is distinct from the firmware's quantized reading.
 
 At 14.050 MHz, starting from either side at L=0 C=8 took 30.982 s, 617 changes and three write requests. Only the side bit changed in memory. Starting from the C prototype's L=10 C=60 side=1 match still took 20.830 s and 410 changes to return to 1.0421 with no net byte change. At a fixed L=0 C=8 side=0 seed, changing only simulated input from 5 to 10, 15 and 20 W gave 26.658, 30.982, 32.486 and 32.486 s. The ideal network is unchanged. Integer detector readings change the number of steps before reversal. These are sensitivity tests of a synthetic detector, not suggested operating powers.
+
+## Should fine tuning take longer?
+
+[Fine search data](fine-search.csv) and [offline experiment](fine_search.py). With NumPy installed and the C library above, run the following.
+
+~~~powershell
+python fine_search.py c-lab/build/tuner_search.dll $sweep new-fine.csv
+~~~
+
+At fixed 10 W, replay the C search at 18 admitted frequencies in both orientations. Expand a square on its winning side out to four code steps in each axis. Skip previously sampled settings and keep only strictly better reverse ADC scores. Compare separately with the exact minimum modeled SWR among 128 × 1024 × 2 combinations per frequency. This mathematical bound ignores code availability, nonlinearities and parasitics. The C search cannot see the impedance or this bound.
+
+The extra square scan averaged 62.5 new probes, or 2.94 s of nominal 47 ms windows, without improving any detector score. At 17 of 18 frequencies the original score already matched the score at the exact modeled minimum. At 14.050 MHz, C=60 and C=61 at L=10 on the load side give 1.0421 and 1.03335 respectively, both reading three reverse counts. Waiting longer with a stationary, noiseless integer detector supplies no extra information.
+
+At 24.896 MHz, an exploratory alternative tried L ±1 combined with C ±8 or ±6 when the original reverse count exceeded four. After excluding known settings this used six extra probes per orientation and improved modeled SWR from 1.0812 to 1.0617 (six to five counts). The minimum was 1.05977. The step choices were made after inspecting this example and need independent validation. These 282 ms cover probe windows alone. Neither this pass nor any change to settling time is enabled in the C tuner. Physical settling and noisy readings require separate tests.
