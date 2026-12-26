@@ -764,6 +764,12 @@ background or minimised, and show the amp's state all the time.
 
 Confirmed working on a 32-key Stream Deck; the plugin is the same for the other models with keys.
 
+![The two keys on a Stream Deck: the amp in OPERATE at power level MID](images/stream-deck-photo.jpg)
+
+*On a user's 32-key Stream Deck, among their other keys: the amp is in OPERATE, at power level MID.*
+
+What the keys look like in STANDBY and OPERATE, and at LOW and HIGH power:
+
 ![Stream Deck keys](images/stream-deck-keys.png)
 
 | Key | Press |
