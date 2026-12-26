@@ -53,18 +53,23 @@ def readback(side):
         return bytes(image[: (end + 4095) & ~4095])
 
 
-def build():
+def build(watch=False):
     OUT.mkdir(exist_ok=True)
-    for side in [1, 2]:
+    for side in [1] if watch else [1, 2]:
+        target = "1watch" if watch else side
         objects = []
-        for src in [
-            "startup.S",
-            "hal.c",
-            "common.c",
-            *(["remote.c","scalar.c"] if side == 1 else []),
-            f"cpu{side}.c",
-        ]:
-            obj = OUT / f"{side}-{src}.o"
+        for src in (
+            ["startup.S", "hal.c", "watch.c"]
+            if watch
+            else [
+                "startup.S",
+                "hal.c",
+                "common.c",
+                *(["remote.c", "scalar.c", "plateau.c"] if side == 1 else []),
+                f"cpu{side}.c",
+            ]
+        ):
+            obj = OUT / f"{target}-{src}.o"
             command(
                 "cc",
                 "-target",
@@ -94,9 +99,9 @@ def build():
             "lab.ld",
             *objects,
             "-o",
-            OUT / f"cpu{side}.elf",
+            OUT / f"cpu{target}.elf",
         )
-        print(f"CPU{side}: {len(readback(side))} bytes")
+        print(f"CPU{target}: {len(readback(target))} bytes")
 
 
 if __name__ == "__main__":

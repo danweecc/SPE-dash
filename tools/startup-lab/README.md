@@ -1,8 +1,12 @@
-# SPE Startup Lab 0.17.0
+# SPE Startup Lab 0.18.0
 
 [All 31 firmware packages](FIRMWARE-REGISTER.md) · [April PK3 comparison and simulator tests](PK3-31.md)
 
-The two additional PK3 profiles require the current source tree. The packaged 0.17.0 release predates them.
+**New in 0.18.0** — The ZIP includes the April 2020 and April 2021 standard 1.5K-FA profiles, the 31-package hardware matrix and [C experiments](c-lab/README.md) for both CAT inputs, isolated virtual settings and automatic tuning. The optional near-match exit is disabled by default.
+
+Extract the ZIP, run `python -m pip install -r requirements.txt` and then `python panel.py`. Select your own matching package locally. The [C lab](c-lab/README.md) also offers a firmware-free demonstration. No SPE applications or bootloaders are included.
+
+[Replacement firmware experiments across 31 packages](EXPERIMENTS-31.md) · [Development experiments with the C tuner, distributed RF tests and receive-only CPU1](C-ATU.md) · [Dashboard speed comparison](DASHBOARD-TIMING.md)
 
 [Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
 
@@ -10,7 +14,7 @@ The two additional PK3 profiles require the current source tree. The packaged 0.
 
 [Native PIC32 processor loop](CORE-LOOP.md) covers the faster serial C option, threaded execution, independent amplifier workers, synchronization measurements and full tuning replays.
 
-**Firmware research** · [29-build CAT and EEPROM guide](CAT-29.md) · [Upgrade and rollback outcomes](MIGRATION-29.md) · [Recovery LCD](CAT-29.md#spe-recovery-primer) · [Package hashes and sources](firmware-index-29.csv)
+**Firmware research** · [29-build CAT and EEPROM guide](CAT-29.md) · [Upgrade and rollback outcomes](MIGRATION-29.md) · [Recovery LCD](CAT-29.md#spe-recovery-primer) · [Package hashes and sources](firmware-index-31.csv)
 
 This release includes a read-only virtual EEPROM decoder and a persistent update simulator. A successful simulated restore cannot establish recovery on hardware. Use private copies offline. Rebuild the optional native helper with `python fast_blocks.py` when upgrading.
 
