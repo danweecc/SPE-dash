@@ -73,3 +73,17 @@ python test_search_recall.py $fw $sweep new-comparison.csv
 ~~~
 
 The trace scripts use the one measured complex impedance embedded in search_builds.py. The C comparison checks the private sweep against the recorded input values. Plotting requires matplotlib.
+
+## Why retuning the same memory can still take seconds
+
+[23 virtual retunes](retune.csv) using the June V3 application and the measured loads. Run from this directory with the original TR0003 sweep and a new output filename.
+
+~~~powershell
+python retune.py $fw $sweep repeat.csv
+~~~
+
+Each case restores a single previous result to the matching virtual EEPROM record in a fresh fixture. The runner checks the initial L, C and side after CI-V selection. This isolates the starting memory from previous changes in heat or other state. The original comparison used the standard seeded fixture, which already contains two 40 m records. It was not a fully erased amplifier.
+
+At 10 W all 18 admitted source-default points finished at the same modeled SWR as before. Five took 0.571–0.712 s with no command changes. The other 13 took 8.798–30.982 s. Two were slightly slower than the original run, at 7.032 and 24.954 MHz. A stored result helps most when the internal reading meets the early exit condition below 1.02. For example, 7.148 MHz took 0.571 s with no moves while 7.206 MHz took 10.396 s and 188 moves. The model's unrounded SWR is distinct from the firmware's quantized reading.
+
+At 14.050 MHz, starting from either side at L=0 C=8 took 30.982 s, 617 changes and three write requests. Only the side bit changed in memory. Starting from the C prototype's L=10 C=60 side=1 match still took 20.830 s and 410 changes to return to 1.0421 with no net byte change. At a fixed L=0 C=8 side=0 seed, changing only simulated input from 5 to 10, 15 and 20 W gave 26.658, 30.982, 32.486 and 32.486 s. The ideal network is unchanged. Integer detector readings change the number of steps before reversal. These are sensitivity tests of a synthetic detector, not suggested operating powers.
