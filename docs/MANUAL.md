@@ -753,7 +753,7 @@ The app renders with wgpu (Direct3D on Windows, Metal on the Mac, Vulkan or Open
 
 ### Stream Deck keys
 
-A plugin for Elgato's Stream Deck puts three keys on the deck. They work while SPE Dash is in the
+A plugin for Elgato's Stream Deck puts two keys on the deck. They work while SPE Dash is in the
 background or minimised, and show the amp's state all the time.
 
 ![Stream Deck keys](images/stream-deck-keys.png)
@@ -762,7 +762,6 @@ background or minimised, and show the amp's state all the time.
 | --- | --- |
 | **Operate / Standby** | switches between OPERATE and STANDBY. Shows **…** until the amp has switched; a second press in that time is ignored, since it would switch back |
 | **Power Level** | the next level: LOW, MID, HIGH (HALF and FULL on a 1K-FA) |
-| **Power On / Off** | hold for a second, so that a stray touch does nothing |
 
 **Setting up:** install the Stream Deck software 7.1 or newer (Windows 10 or macOS 12 and up), open
 `com.danweecc.spedash.streamDeckPlugin`, and drag the keys from the **SPE Dash** group onto the deck.

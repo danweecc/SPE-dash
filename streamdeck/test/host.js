@@ -29,7 +29,7 @@ export async function host(appPort) {
       shows[m.context] = { svg, text: [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map((x) => x[1]).join(' ') };
     } else if (m.event === 'showAlert') alerts[m.context] = (alerts[m.context] || 0) + 1;
   });
-  const names = ['operate', 'level', 'onoff'];
+  const names = ['operate', 'level'];
   const ev = (event, name) => ws.send(JSON.stringify({
     event, action: `${ID}.${name}`, context: name, device: 'dev',
     payload: { settings: {}, resources: {}, coordinates: { column: names.indexOf(name), row: 0 }, controller: 'Keypad', isInMultiAction: false, state: 0 },

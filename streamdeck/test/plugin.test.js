@@ -28,7 +28,6 @@ test('keys follow the amp and press it', async (t) => {
   t.after(() => { h.close(); a.close(); });
   await h.until('operate', 'AMP STANDBY');
   await h.until('level', 'POWER LOW');
-  await h.until('onoff', 'AMP ON');
 
   // A double press is one key: the second would switch back.
   await h.press('operate');
@@ -57,39 +56,14 @@ test('keys follow the amp and press it', async (t) => {
   a.set({ level: 'H', levelText: 'FULL', model: '10K' });
   await h.until('level', 'POWER FULL');
 
-  // Off: only when held.
-  await h.press('onoff', 300);
-  await sleep(1000);
-  assert.equal(a.got.length, 0);
-  h.down('onoff');
-  await h.until('onoff', 'SWITCH OFF HOLD');
-  await h.until('onoff', 'AMP STOPPING');
-  h.up('onoff');
-  assert.deepEqual(a.got.splice(0), [{ cmd: 'switch_off' }]);
+  // Amp off: nothing is sent.
   a.set({ online: false });
-  await h.until('onoff', 'AMP OFF');
   await h.until('operate', 'AMP OFF');
   await h.press('operate');
+  await h.press('level');
   await sleep(100);
   assert.equal(h.alerts('operate'), 2);
-  assert.equal(a.got.length, 0);
-  h.down('onoff');
-  await h.until('onoff', 'POWER ON HOLD');
-  await h.until('onoff', 'AMP STARTING');
-  h.up('onoff');
-  a.set({ connecting: true });
-  await sleep(100);
-  assert.equal(h.text('onoff'), 'AMP STARTING');
-  a.set({ online: true, connecting: false });
-  await h.until('onoff', 'AMP ON');
-  assert.deepEqual(a.got.splice(0), [{ cmd: 'power_on' }]);
-
-  // The amp goes off by itself while the key is held: a stale "off" must not become "on".
-  h.down('onoff');
-  await sleep(300);
-  a.set({ online: false });
-  await sleep(1000);
-  h.up('onoff');
+  assert.equal(h.alerts('level'), 1);
   assert.equal(a.got.length, 0);
   a.set({ link: false });
   await h.until('operate', 'AMP NO LINK');

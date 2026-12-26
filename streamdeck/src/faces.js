@@ -38,12 +38,3 @@ export function levelFace(s) {
   const word = WORDS[(s.levelText || '').toUpperCase()] || LEVEL[s.level] || '?';
   return { head: 'POWER', word, bar: BARS[word] };
 }
-
-/** `phase`: null, "hold" (being held), "on" or "off" (asked, not there yet). */
-export function onOffFace(s, phase) {
-  const no = away(s);
-  if (no && no !== 'OFF' && phase !== 'on') return { head: 'AMP', word: no, color: GREY };
-  if (phase === 'hold') return { head: s.online ? 'SWITCH OFF' : 'POWER ON', word: 'HOLD', color: AMBER, bar: AMBER };
-  if (phase) return { head: 'AMP', word: phase === 'on' ? 'STARTING' : 'STOPPING', color: AMBER, bar: AMBER };
-  return no ? { head: 'AMP', word: 'OFF', color: GREY } : { head: 'AMP', word: 'ON', bar: '#30b158' };
-}

@@ -59,22 +59,6 @@
           "Image": "imgs/key"
         }
       ]
-    },
-    {
-      "Name": "Power On / Off",
-      "UUID": "com.danweecc.spedash.onoff",
-      "Icon": "imgs/onoff",
-      "Tooltip": "Shows whether the amp is on. Hold for a second to switch it on or off",
-      "Controllers": [
-        "Keypad"
-      ],
-      "UserTitleEnabled": false,
-      "SupportedInMultiActions": false,
-      "States": [
-        {
-          "Image": "imgs/key"
-        }
-      ]
     }
   ]
 }

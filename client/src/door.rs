@@ -4,7 +4,7 @@
 //!
 //! Out: {"type":"status", "link", "online", "portOpen", "connecting", "tx", "operate", "level",
 //!       "levelText", "model"} on every change, and {"type":"error","error"} when a key fails.
-//! In:  {"cmd":"operate"|"power"|"power_on"|"switch_off"}; "operate" may carry "want": true
+//! In:  {"cmd":"operate"|"power"}; "operate" may carry "want": true
 //!      (OPERATE) or false (STANDBY), refused when the amp is there already: the key is a toggle.
 
 use crate::net::{vstr, Net, Shared};
@@ -97,17 +97,14 @@ fn view(sh: &Shared) -> Value {
 /// Why a key can't be pressed now; the rules of the app's own buttons.
 fn refusal(v: &Value, req: &Value) -> Option<String> {
     let cmd = req["cmd"].as_str().unwrap_or("");
-    if !["operate", "power", "power_on", "switch_off"].contains(&cmd) {
+    if !["operate", "power"].contains(&cmd) {
         return Some(format!("unknown command {cmd}"));
     }
-    let on = v["online"] == true;
     let why = if v["link"] != true {
         "SPE Dash isn't connected to its server"
     } else if v["portOpen"] != true {
         "the amp's port isn't open"
-    } else if cmd == "power_on" && on {
-        "the amp is already on"
-    } else if cmd != "power_on" && !on {
+    } else if v["online"] != true {
         "the amp isn't on"
     } else if cmd == "operate" && req["want"].is_boolean() && req["want"] == v["operate"] {
         "the amp is there already"
@@ -207,7 +204,7 @@ mod tests {
         let v = ask(None);
         assert_eq!((&v["online"], &v["operate"], &v["level"]), (&json!(true), &json!(false), &json!("L")));
         assert_eq!(ask(Some("{\"cmd\":\"operate\",\"want\":false}"))["type"], "error");
-        assert_eq!(ask(Some("{\"cmd\":\"power_on\"}"))["type"], "error");
+        assert_eq!(ask(Some("{\"cmd\":\"switch_off\"}"))["type"], "error");
         assert_eq!(ask(Some("{\"cmd\":\"set\"}"))["type"], "error");
         assert!(keys.lock().unwrap().is_empty());
         shared.lock().unwrap().key_fail = (1, "OPERATE refused".into());

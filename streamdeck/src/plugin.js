@@ -1,15 +1,12 @@
-// The Stream Deck plugin for SPE Dash: OPERATE/STANDBY, power level and power on/off, shown and
-// pressed through the app running on the same computer.
+// The Stream Deck plugin for SPE Dash: OPERATE/STANDBY and power level, shown and pressed
+// through the app running on the same computer.
 import streamDeck, { SingletonAction } from '@elgato/streamdeck';
 import { Link } from './link.js';
-import { svg, operateFace, levelFace, onOffFace } from './faces.js';
+import { svg, operateFace, levelFace } from './faces.js';
 
 const UUID = 'com.danweecc.spedash';
 /** The app needs up to 2.5 s to find the amp ignoring OPERATE, then tries once more. */
 const OPERATE_MS = 7000;
-const HOLD_MS = 1000;
-/** The amp answers 1-3 s after POWER ON; the app tries another way after 9 s. */
-const POWER_MS = { on: 20000, off: 8000 };
 
 const link = new Link();
 
@@ -89,42 +86,7 @@ class Level extends AmpKey {
   }
 }
 
-class OnOff extends AmpKey {
-  manifestId = `${UUID}.onoff`;
-  #hold;
-  #phase = null;
-
-  face() { return onOffFace(link.state, this.#hold ? 'hold' : this.waiting ? this.#phase : null); }
-  settled() { return !link.state?.link || link.state.online === (this.#phase === 'on'); }
-  // Held for a second, so that a stray touch can't switch the amp.
-  onKeyDown() {
-    if (this.waiting || this.#hold) return;
-    const s = link.state;
-    if (!s?.link || !s.portOpen || (s.connecting && !s.online)) return this.alert();
-    const on = !s.online;
-    this.#hold = setTimeout(() => {
-      this.#hold = undefined;
-      // Changed while the key was held: not what the user meant any more.
-      if (!link.state || on === link.state.online || !link.send({ cmd: on ? 'power_on' : 'switch_off' })) return this.fail();
-      this.#phase = on ? 'on' : 'off';
-      this.wait(POWER_MS[this.#phase]);
-      this.draw();
-    }, HOLD_MS);
-    this.draw();
-  }
-  onKeyUp() { this.release(); }
-  onWillDisappear(ev) {
-    super.onWillDisappear(ev);
-    this.release();
-  }
-  release() {
-    clearTimeout(this.#hold);
-    this.#hold = undefined;
-    this.draw();
-  }
-}
-
-const keys = [new Operate(), new Level(), new OnOff()];
+const keys = [new Operate(), new Level()];
 for (const k of keys) streamDeck.actions.registerAction(k);
 link.on('status', () => keys.forEach((k) => k.update()));
 link.on('refused', (why) => {
