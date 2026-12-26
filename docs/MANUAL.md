@@ -756,6 +756,9 @@ The app renders with wgpu (Direct3D on Windows, Metal on the Mac, Vulkan or Open
 A plugin for Elgato's Stream Deck puts two keys on the deck. They work while SPE Dash is in the
 background or minimised, and show the amp's state all the time.
 
+**Experimental:** tested with simulated amps only, not yet on a real Stream Deck. Please
+[tell us how it works for you](https://github.com/danweecc/SPE-dash/issues/new).
+
 ![Stream Deck keys](images/stream-deck-keys.png)
 
 | Key | Press |
@@ -764,7 +767,7 @@ background or minimised, and show the amp's state all the time.
 | **Power Level** | the next level: LOW, MID, HIGH (HALF and FULL on a 1K-FA) |
 
 **Setting up:** install the Stream Deck software 7.1 or newer (Windows 10 or macOS 12 and up), open
-`com.danweecc.spedash.streamDeckPlugin`, and drag the keys from the **SPE Dash** group onto the deck.
+`com.danweecc.spedash.streamDeckPlugin` (on the [release page](https://github.com/danweecc/SPE-dash/releases/latest)), and drag the keys from the **SPE Dash** group onto the deck.
 There is nothing to set. The plugin talks to the SPE Dash app on the same computer, and the app
 passes the keys on over its own connection: to a server here or elsewhere, or in local mode straight
 to the amp. So the app has to be running; the web page can't do this.
@@ -773,7 +776,7 @@ A yellow triangle means the key did nothing. Words other than the amp's state:
 
 | Shown | Meaning |
 | --- | --- |
-| NO APP | SPE Dash isn't running, or is a version without Stream Deck support |
+| NO APP | SPE Dash isn't running, or is older than 0.5.16 |
 | NO LINK | the app can't reach its server |
 | NO PORT | the amp's serial port isn't open |
 | WAIT | connecting to the amp |
