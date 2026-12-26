@@ -1,0 +1,182 @@
+[
+ {
+  "key": "enter",
+  "L": 64,
+  "C": 512,
+  "bus": [
+   64,
+   512
+  ],
+  "writes": 0,
+  "lcd": [
+   "~~~~~~~ MANUAL TUNE ON BANK \"A\" ~~~~~~~~",
+   " CAT:   0.000 MHz           SUB-BAND: 77",
+   " [~L]~~~~~~~~~~~~~~~~~[L~]   3.20 ~H    ",
+   " [~C]~~~~~~~~~~~~~~~~~[C~] 1320.0 pF(Lo)",
+   " [TUNE]:TUNING      SWR ANT:  -.--      ",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP",
+   " 1 ~ 40m~ 1 ~ A ~ICOM ~ FULL~ -.--~  0~C"
+  ]
+ },
+ {
+  "key": "POWER + C+",
+  "L": 64,
+  "C": 562,
+  "bus": [
+   64,
+   562
+  ],
+  "writes": 0,
+  "lcd": [
+   "~~~~~~~ MANUAL TUNE ON BANK \"A\" ~~~~~~~~",
+   " CAT:   0.000 MHz           SUB-BAND: 77",
+   " [~L]~~~~~~~~~~~~~~~~~[L~]   3.20 ~H    ",
+   " [~C]~~~~~~~~~~~~~~~~~[C~] 1445.0 pF(Lo)",
+   " [TUNE]:TUNING      SWR ANT:  -.--      ",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP",
+   " 1 ~ 40m~ 1 ~ A ~ICOM ~ FULL~ -.--~  0~C"
+  ]
+ },
+ {
+  "key": "POWER + C\u2212",
+  "L": 64,
+  "C": 512,
+  "bus": [
+   64,
+   512
+  ],
+  "writes": 0,
+  "lcd": [
+   "~~~~~~~ MANUAL TUNE ON BANK \"A\" ~~~~~~~~",
+   " CAT:   0.000 MHz           SUB-BAND: 77",
+   " [~L]~~~~~~~~~~~~~~~~~[L~]   3.20 ~H    ",
+   " [~C]~~~~~~~~~~~~~~~~~[C~] 1320.0 pF(Lo)",
+   " [TUNE]:TUNING      SWR ANT:  -.--      ",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP",
+   " 1 ~ 40m~ 1 ~ A ~ICOM ~ FULL~ -.--~  0~C"
+  ]
+ },
+ {
+  "key": "POWER + L+",
+  "L": 74,
+  "C": 512,
+  "bus": [
+   74,
+   512
+  ],
+  "writes": 0,
+  "lcd": [
+   "~~~~~~~ MANUAL TUNE ON BANK \"A\" ~~~~~~~~",
+   " CAT:   0.000 MHz           SUB-BAND: 77",
+   " [~L]~~~~~~~~~~~~~~~~~[L~]   3.70 ~H    ",
+   " [~C]~~~~~~~~~~~~~~~~~[C~] 1320.0 pF(Lo)",
+   " [TUNE]:TUNING      SWR ANT:  -.--      ",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP",
+   " 1 ~ 40m~ 1 ~ A ~ICOM ~ FULL~ -.--~  0~C"
+  ]
+ },
+ {
+  "key": "POWER + L\u2212",
+  "L": 64,
+  "C": 512,
+  "bus": [
+   64,
+   512
+  ],
+  "writes": 0,
+  "lcd": [
+   "~~~~~~~ MANUAL TUNE ON BANK \"A\" ~~~~~~~~",
+   " CAT:   0.000 MHz           SUB-BAND: 77",
+   " [~L]~~~~~~~~~~~~~~~~~[L~]   3.20 ~H    ",
+   " [~C]~~~~~~~~~~~~~~~~~[C~] 1320.0 pF(Lo)",
+   " [TUNE]:TUNING      SWR ANT:  -.--      ",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP",
+   " 1 ~ 40m~ 1 ~ A ~ICOM ~ FULL~ -.--~  0~C"
+  ]
+ },
+ {
+  "key": "CAT + C+",
+  "L": 64,
+  "C": 522,
+  "bus": [
+   64,
+   522
+  ],
+  "writes": 0,
+  "lcd": [
+   "~~~~~~~ MANUAL TUNE ON BANK \"A\" ~~~~~~~~",
+   " CAT:   0.000 MHz           SUB-BAND: 77",
+   " [~L]~~~~~~~~~~~~~~~~~[L~]   3.20 ~H    ",
+   " [~C]~~~~~~~~~~~~~~~~~[C~] 1345.0 pF(Lo)",
+   " [TUNE]:TUNING      SWR ANT:  -.--      ",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP",
+   " 1 ~ 40m~ 1 ~ A ~ICOM ~ FULL~ -.--~  0~C"
+  ]
+ },
+ {
+  "key": "CAT + C\u2212",
+  "L": 64,
+  "C": 512,
+  "bus": [
+   64,
+   512
+  ],
+  "writes": 0,
+  "lcd": [
+   "~~~~~~~ MANUAL TUNE ON BANK \"A\" ~~~~~~~~",
+   " CAT:   0.000 MHz           SUB-BAND: 77",
+   " [~L]~~~~~~~~~~~~~~~~~[L~]   3.20 ~H    ",
+   " [~C]~~~~~~~~~~~~~~~~~[C~] 1320.0 pF(Lo)",
+   " [TUNE]:TUNING      SWR ANT:  -.--      ",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP",
+   " 1 ~ 40m~ 1 ~ A ~ICOM ~ FULL~ -.--~  0~C"
+  ]
+ },
+ {
+  "key": "CAT + L+",
+  "L": 69,
+  "C": 512,
+  "bus": [
+   69,
+   512
+  ],
+  "writes": 0,
+  "lcd": [
+   "~~~~~~~ MANUAL TUNE ON BANK \"A\" ~~~~~~~~",
+   " CAT:   0.000 MHz           SUB-BAND: 77",
+   " [~L]~~~~~~~~~~~~~~~~~[L~]   3.45 ~H    ",
+   " [~C]~~~~~~~~~~~~~~~~~[C~] 1320.0 pF(Lo)",
+   " [TUNE]:TUNING      SWR ANT:  -.--      ",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP",
+   " 1 ~ 40m~ 1 ~ A ~ICOM ~ FULL~ -.--~  0~C"
+  ]
+ },
+ {
+  "key": "CAT + L\u2212",
+  "L": 64,
+  "C": 512,
+  "bus": [
+   64,
+   512
+  ],
+  "writes": 0,
+  "lcd": [
+   "~~~~~~~ MANUAL TUNE ON BANK \"A\" ~~~~~~~~",
+   " CAT:   0.000 MHz           SUB-BAND: 77",
+   " [~L]~~~~~~~~~~~~~~~~~[L~]   3.20 ~H    ",
+   " [~C]~~~~~~~~~~~~~~~~~[C~] 1320.0 pF(Lo)",
+   " [TUNE]:TUNING      SWR ANT:  -.--      ",
+   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+   "IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP",
+   " 1 ~ 40m~ 1 ~ A ~ICOM ~ FULL~ -.--~  0~C"
+  ]
+ }
+]
