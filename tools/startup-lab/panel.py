@@ -150,6 +150,7 @@ class Panel:
         self.stat = label(w, "", TEAL, 10, True)
         self.filter = pick(w, ["Changes", "Nonzero", "All"], 9)
         self.link = btn(w, "Cut link", self.cut)
+        self.remote_line = label(row(f), "", SUB, 9, True)
         btn(w, "Export CSV", self.export)
         label(
             row(f),
@@ -579,18 +580,26 @@ class Panel:
                 fg=SUB if not r.board.live or m.led & mask or not m.writes else GOLD
             )
         self.stat.config(text=f"{r.n:7d} words   unread {r.lost:4d}   LED {m.led:02X}")
-        for i, t, a, b, *_ in list(reversed(list(self.tail()))):
+        pin, report, age, ram = r.remote_status()
+        received = "none" if report is None else f"{report} ({age:.1f} ticks ago)"
+        self.remote_line.config(
+            text=(f"Remote hold   /RG15 {pin}   last RX 07 {received}   CPU1 RAM {ram if ram is not None else '?'}"
+                  if r.board.live else "Remote hold   board off"),
+            fg=GOLD if not r.link or report is None or pin != ram else TEAL,
+        )
+        for i, t, a, b, _, _, _, _, main_rx, peer_rx in reversed(list(self.tail())):
             for d, v in [("M → P", a), ("P → M", b)]:
+                accepted = peer_rx if d == "M → P" else main_rx
                 key = (d, v >> 26)
-                changed = self.previous.get(key) != v
-                self.previous[key] = v
+                changed = self.previous.get(key) != (v, accepted)
+                self.previous[key] = (v, accepted)
                 if (
                     self.filter.current() == 2
                     or v
                     and (changed or self.filter.current())
                 ):
                     self.lines.append(
-                        f"{t:8.1f}   {d}    {v:08X}    {v>>26:02X}    {decode(v)}"
+                        f"{t:8.1f}   {d}    {v:08X}    {v>>26:02X}    {decode(v) if accepted else 'DROPPED'}"
                     )
         self.last = r.n
         for box, data in [(self.log, "\n".join(self.lines)), (self.output, self.tx())]:

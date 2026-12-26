@@ -1,5 +1,7 @@
 # SPI2 between the two PIC32 applications
 
+[REMOTE ON during SPI2 loss and recovery across 25 builds](SPI-LOSS.md)
+
 Scope is the June 2026 V3 PK2 file identified in the README. Evidence combines the compiled receive and transmit routines with eight offline experiments. Offsets are hex relative to 0x9D000000 on the stated processor. M is the LCD and host processor. P is the smaller image, the CAT and SPI clock processor. This is an application protocol study. The cold boot path, exact chip variants and connector labels are unverified.
 
 ## Framing and scheduling
