@@ -1,0 +1,201 @@
+CPU,package_pin,pad,2K_2011_signal,June_TRIS_seen,PORT_read_sites_whole_register,sheet
+M,1,RG15,RTC reset,unknown,,18
+M,2,VDD,VDD,unknown,,18
+M,3,PMD5_RE5,PMD5,unknown,,18
+M,4,PMD6_RE6,PMD6,unknown,,18
+M,5,PMD7_RE7,PMD7,unknown,,18
+M,6,T2CK_RC1,unassigned,out,,18
+M,7,T3CK_RC2,unassigned,out,,18
+M,8,T4CK_RC3,FREQ,in,,18
+M,9,T5CK_RC4,unassigned,out,,18
+M,10,PMA5_SCK2_CN8_RG6,SCK_F,in in in in in in in,,18
+M,11,PMA4_SDI2_CN9_RG7,SDI_F,in in in in in in in,,18
+M,12,PMA3_SDO2_CN10_RG8,SDO_F,out out out out out out,,18
+M,13,/MCLR,/MCLR,unknown,,18
+M,14,PMA2_/SS2_CN11_RG9,/SS_F,in in in in in in in,,18
+M,15,VSS,VSS,unknown,,18
+M,16,VDD,VDD,unknown,,18
+M,17,TMS_RA0,unassigned,out,0x30e8 0x3208,18
+M,18,INT1_RE8,unassigned,out,,18
+M,19,INT2_RE9,unassigned,out,,18
+M,20,C1IN+_AN5_CN7_RB5_,TEMP1,unknown,0x48e8,18
+M,21,C1IN-_AN4_CN6_RB4,PW_IN_PEP,unknown,0x48e8,18
+M,22,C2IN+_AN3_CN5_RB3,PR2,unknown,0x48e8,18
+M,23,C2IN-_AN2_/SS1_CN4_RB2,PD2,unknown,0x48e8,18
+M,24,PGC1_EMUC1_AN1_CN3_RB1,PR1,unknown,0x48e8,18
+M,25,PGD1_EMUD1_AN0_CN2_RB0,PD1,unknown,0x48e8,18
+M,26,PGC2_EMUC2_AN6_OCFA_RB6,PGC2,unknown,0x48e8,18
+M,27,PGD2_EMU2_AN7_RB7,PGD2,unknown,0x48e8,18
+M,28,PMA7_Vref-_CVref-_RA9,unassigned,out,0x30e8 0x3208,18
+M,29,PMA6_Vref+_CVref+_RA10,unassigned,out,0x30e8 0x3208,18
+M,30,AVDD,AVDD,unknown,,18
+M,31,AVSS,AVSS,unknown,,18
+M,32,C1OUT_AN8_RB8,PD1_PEP,unknown,0x48e8,18
+M,33,C2OUT_AN9_RB9,unassigned,out,0x48e8,18
+M,34,CVrefout_PMA13_AN10_RB10,/R0,in,0x48e8,18
+M,35,PMA12_AN11_RB11,/R1,in,0x48e8,18
+M,36,VSS,VSS,unknown,,18
+M,37,VDD,VDD,unknown,,18
+M,38,TCK_RA1,unassigned,out,0x30e8 0x3208,18
+M,39,/U2RTS_BCLK2_RF13,unassigned,out,,18
+M,40,/U2CTS_RF12,unassigned,out,,18
+M,41,PMA11_AN12_RB12,/R2,in,0x48e8,18
+M,42,PMA10_AN13_RB13,/R3,in,0x48e8,18
+M,43,PMALH_PMA1_AN14_RB14,/R4,in,0x48e8,18
+M,44,PMALL_PMA0_AN15_OCFB_CN12_RB15,/PMALL,unknown,0x48e8,18
+M,45,VSS,VSS,unknown,,18
+M,46,VDD,VDD,unknown,,18
+M,47,CN20_/U1CTS_RD14,/PORT_CTS,out,,18
+M,48,/U1RTS_BCLK1_CN21_RD15,/PORT_RTS,out,,18
+M,49,PMA9_U2RX_CN17_RF4,USB_232_RX,unknown,,18
+M,50,PMA8_U2TX_CN18_RF5,USB_232_TX,unknown,,18
+M,51,U1TX_RF3,PORT_TX,unknown,,18
+M,52,U1RX_RF2,PORT_RX,unknown,,18
+M,53,SDO1_RF8,SDO1,out,,18
+M,54,SDI1_RF7,SDI1,in,,18
+M,55,SCK1_INT0_RF6,SCK1,out,,18
+M,56,SDA1_RG3,SDA1,unknown,,18
+M,57,SCL1_RG2,SCL1,unknown,,18
+M,58,SCL2_RA2,SCL2 EEPROM,unknown,0x30e8 0x3208,18
+M,59,SDA2_RA3,SDA2 EEPROM,unknown,0x30e8 0x3208,18
+M,60,TDI_RA4,unassigned,in out,0x30e8 0x3208,18
+M,61,TDO_RA5,unassigned,out,0x30e8 0x3208,18
+M,62,VDD,VDD,unknown,,18
+M,63,OSC1_CLK1_RC12,XTAL,unknown,,18
+M,64,OSC2_CLK0_RC15,XTAL,unknown,,18
+M,65,VSS,VSS,unknown,,18
+M,66,INT3_RA14,/PW_IN_PROT,in,0x30e8 0x3208,18
+M,67,INT4_RA15,/SWR1_PROT,in,0x30e8 0x3208,18
+M,68,IC1_RTCC_RD8,FREQ,unknown,,18
+M,69,IC2_RD9,FAN5_SPIN,unknown,,18
+M,70,IC3_PMCS2_PMA15_RD10,/C0,out,,18
+M,71,IC4_PMCS1_PMA14_RD11,/C1,out,,18
+M,72,OC1_RD0,/GATE,out,,18
+M,73,SOSCI_CN1_RC13,unassigned,out,,18
+M,74,SOSCO_T1CK_CN0_RC14,unassigned,out,,18
+M,75,VSS,VSS,unknown,,18
+M,76,OC2_RD1,/CONTR,unknown,,18
+M,77,OC3_RD2,/ILL,unknown,,18
+M,78,OC4_RD3,Buzzer Q8,unknown,,18
+M,79,PMD12_IC5_RD12,/C2,out,,18
+M,80,PMD13_CN19_RD13,/C3,out,,18
+M,81,PMWR_OC5_CN13_RD4,/PMWR,unknown,,18
+M,82,PMRD_CN14_RD5,/PMRD,unknown,,18
+M,83,PMD14_CN15_RD6,KIN,out,,18
+M,84,PMD15_CN16_RD7,/IN1_2,out,,18
+M,85,Vcap_VDDcore,Vcap_VDDcore,unknown,,18
+M,86,ENVREG,ENVREG,unknown,,18
+M,87,PMD11_RF0,unassigned,out,,18
+M,88,PMD10_RF1,/BIAS,out,,18
+M,89,PMD9_RG1,/ALC2,out,,18
+M,90,PMD8_RG0,/ALC1,out,,18
+M,91,TRCLK_RA6,unassigned,out,0x30e8 0x3208,18
+M,92,TRD3_RA7,unassigned,out,0x30e8 0x3208,18
+M,93,PMD0_RE0,PMD0,unknown,,18
+M,94,PMD1_RE1,PMD1,unknown,,18
+M,95,TRD2_RG14,unassigned,out,,18
+M,96,TRD1_RG12,/CS,out,,18
+M,97,TRD0_RG13,unassigned,out,,18
+M,98,PMD2_RE2,PMD2,unknown,,18
+M,99,PMD3_RE3,PMD3,unknown,,18
+M,100,PMD4_RE4,PMD4,unknown,,18
+P,1,RG15,Remote sense via Q10 / U18,in,0x612c,26
+P,2,VDD,VDD,unknown,,26
+P,3,PMD5_RE5,BD_B_2,in,,26
+P,4,PMD6_RE6,BD_C_2,in,,26
+P,5,PMD7_RE7,BD_D_2,in,,26
+P,6,T2CK_RC1,unassigned,out,,26
+P,7,T3CK_RC2,unassigned,out,,26
+P,8,T4CK_RC3,unassigned,out,,26
+P,9,T5CK_RC4,unassigned,out,,26
+P,10,PMA5_SCK2_CN8_RG6,SCK_F,out,0x612c,26
+P,11,PMA4_SDI2_CN9_RG7,SDI_F,in,0x612c,26
+P,12,PMA3_SDO2_CN10_RG8,SDO_F,out,0x612c,26
+P,13,/MCLR,/MCLR,unknown,,26
+P,14,PMA2_/SS2_CN11_RG9,/SS_F,out,0x612c,26
+P,15,VSS,VSS,unknown,,26
+P,16,VDD,VDD,unknown,,26
+P,17,TMS_RA0,unassigned,out,,26
+P,18,INT1_RE8,INV1,out,,26
+P,19,INT2_RE9,unassigned,out,,26
+P,20,C1IN+_AN5_CN7_RB5_,V+5,out,,26
+P,21,C1IN-_AN4_CN6_RB4,V-12,out,,26
+P,22,C2IN+_AN3_CN5_RB3,V+12,out,,26
+P,23,C2IN-_AN2_/SS1_CN4_RB2,IPA,unknown,,26
+P,24,PGC1_EMUC1_AN1_CN3_RB1,VPA,unknown,,26
+P,25,PGD1_EMUD1_AN0_CN2_RB0,TMP2,unknown,,26
+P,26,PGC2_EMUC2_AN6_OCFA_RB6,PGC2,unknown,,26
+P,27,PGD2_EMU2_AN7_RB7,PGD2,unknown,,26
+P,28,PMA7_Vref-_CVref-_RA9,unassigned,out,,26
+P,29,PMA6_Vref+_CVref+_RA10,unassigned,out,,26
+P,30,AVDD,AVDD,unknown,,26
+P,31,AVSS,AVSS,unknown,,26
+P,32,C1OUT_AN8_RB8,TMP3,unknown,,26
+P,33,C2OUT_AN9_RB9,unassigned,out,,26
+P,34,CVrefout_PMA13_AN10_RB10,unassigned,out,,26
+P,35,PMA12_AN11_RB11,unassigned,out,,26
+P,36,VSS,VSS,unknown,,26
+P,37,VDD,VDD,unknown,,26
+P,38,TCK_RA1,unassigned,out,,26
+P,39,/U2RTS_BCLK2_RF13,INV2,out,0x612c,26
+P,40,/U2CTS_RF12,RELAY_1 via U18,in,0x612c,26
+P,41,PMA11_AN12_RB12,unassigned,out,,26
+P,42,PMA10_AN13_RB13,unassigned,out,,26
+P,43,PMALH_PMA1_AN14_RB14,INH_1,out,,26
+P,44,PMALL_PMA0_AN15_OCFB_CN12_RB15,INH_2,out,,26
+P,45,VSS,VSS,unknown,,26
+P,46,VDD,VDD,unknown,,26
+P,47,CN20_/U1CTS_RD14,RELAY_2 via U18,in,0x612c,26
+P,48,/U1RTS_BCLK1_CN21_RD15,unassigned,out,0x612c,26
+P,49,PMA9_U2RX_CN17_RF4,RXD2,unknown,0x612c,26
+P,50,PMA8_U2TX_CN18_RF5,TXD2,unknown,0x612c,26
+P,51,U1TX_RF3,TXD1,unknown,0x612c,26
+P,52,U1RX_RF2,RXD1,unknown,0x612c,26
+P,53,SDO1_RF8,unassigned,out,0x612c,26
+P,54,SDI1_RF7,unassigned,out,0x612c,26
+P,55,SCK1_INT0_RF6,unassigned,out,0x612c,26
+P,56,SDA1_RG3,SDA1,unknown,0x612c,26
+P,57,SCL1_RG2,SCL1,unknown,0x612c,26
+P,58,SCL2_RA2,unassigned,out,,26
+P,59,SDA2_RA3,unassigned,out,,26
+P,60,TDI_RA4,unassigned,out,,26
+P,61,TDO_RA5,unassigned,out,,26
+P,62,VDD,VDD,unknown,,26
+P,63,OSC1_CLK1_RC12,XTAL,unknown,,26
+P,64,OSC2_CLK0_RC15,XTAL,unknown,,26
+P,65,VSS,VSS,unknown,,26
+P,66,INT3_RA14,AL_3KW,unknown,,26
+P,67,INT4_RA15,unassigned,unknown,,26
+P,68,IC1_RTCC_RD8,FAN1_SPIN,unknown,0x612c,26
+P,69,IC2_RD9,FAN2_SPIN,unknown,0x612c,26
+P,70,IC3_PMCS2_PMA15_RD10,FAN3_SPIN,unknown,0x612c,26
+P,71,IC4_PMCS1_PMA14_RD11,FAN4_SPIN,unknown,0x612c,26
+P,72,OC1_RD0,FANS_PWM,out,0x612c,26
+P,73,SOSCI_CN1_RC13,unassigned,out,,26
+P,74,SOSCO_T1CK_CN0_RC14,unassigned,out,,26
+P,75,VSS,VSS,unknown,,26
+P,76,OC2_RD1,unassigned,unknown,0x612c,26
+P,77,OC3_RD2,unassigned,out,0x612c,26
+P,78,OC4_RD3,unassigned,out,0x612c,26
+P,79,PMD12_IC5_RD12,unassigned,unknown,0x612c,26
+P,80,PMD13_CN19_RD13,unassigned,out,0x612c,26
+P,81,PMWR_OC5_CN13_RD4,unassigned,out,0x612c,26
+P,82,PMRD_CN14_RD5,unassigned,out,0x612c,26
+P,83,PMD14_CN15_RD6,unassigned,out,0x612c,26
+P,84,PMD15_CN16_RD7,unassigned,out,0x612c,26
+P,85,Vcap_VDDcore,Vcap_VDDcore,unknown,,26
+P,86,ENVREG,ENVREG,unknown,,26
+P,87,PMD11_RF0,ON_3KW,out,0x612c,26
+P,88,PMD10_RF1,unassigned,out,0x612c,26
+P,89,PMD9_RG1,SEL_VPA2,out,0x612c,26
+P,90,PMD8_RG0,SEL_VPA1,out,0x612c,26
+P,91,TRCLK_RA6,unassigned,out,,26
+P,92,TRD3_RA7,unassigned,out,,26
+P,93,PMD0_RE0,BD_A_1,in,,26
+P,94,PMD1_RE1,BD_B_1,in,,26
+P,95,TRD2_RG14,unassigned,out,0x612c,26
+P,96,TRD1_RG12,unassigned,out,0x612c,26
+P,97,TRD0_RG13,unassigned,out,0x612c,26
+P,98,PMD2_RE2,BD_C_1,in,,26
+P,99,PMD3_RE3,BD_D_1,in,,26
+P,100,PMD4_RE4,BD_A_2,in,,26

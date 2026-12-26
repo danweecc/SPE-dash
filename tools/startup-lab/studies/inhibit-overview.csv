@@ -1,0 +1,26 @@
+id,file,reverse_match,reverse_RF1,unkey_match,unkey_RF1,no_spi_match,no_spi_RF1,no_i2c_match,no_i2c_RF1,recover_match,recover_RF1,CPU1_RA7_sites,CPU2_RA7_edges
+0,09_11_21_B_V3.pk2,True,0,True,1,True,0,False,1,True,0,,0
+1,15_04_26_A_V3.pk2,True,0,True,1,True,0,False,0,True,0,0x2ba4 0x2c70 0x2dd4 0x2e5c 0x2f10 0x2fb4 0xafb4,0
+2,24_01_24_A_V3.pk3,True,0,True,0,True,0,False,0,True,0,0x2bb0 0x2ca0 0x2e04 0x2e8c 0x2f40 0x2fe4 0xb1c0,0
+3,13_05_21_A.pk3,True,0,True,1,True,0,False,0,True,0,,0
+4,13_08_20_D.pk1,True,0,True,1,True,0,False,1,True,0,,0
+5,08_06_26_A.pk1,True,0,True,1,True,0,False,1,True,0,,0
+6,08_06_26_A_T.pk4,True,0,True,1,True,0,False,0,True,0,0x16834 0x2ba4 0x2c70 0x2de0 0x2e8c 0x2f40 0xaf78,0
+7,08_06_26_A_V3.pk2,True,0,True,1,True,0,False,0,True,0,0x2ba4 0x2c70 0x2dd4 0x2e5c 0x2f10 0x2fb4 0xafb4,0
+8,08_06_26_A_V3.pk3,True,0,True,1,True,0,False,0,True,0,0x2ba4 0x2c70 0x2dd4 0x2e5c 0x2f10 0x2fb4 0xafb4,0
+9,31_07_18_C_15s.pk2,True,0,True,1,True,0,False,1,False,0,,0
+10,13_08_20_A.pk1,True,0,True,1,True,0,False,1,True,0,,0
+11,14_10_15_A_15s.pk2,True,0,True,1,True,0,False,1,False,0,,0
+12,30_09_20_D.pk2,True,0,True,1,True,0,False,0,True,0,,0
+13,02_12_20_C.pk2,True,0,True,1,True,0,False,0,True,0,,0
+14,09_03_21_A.pk2,True,0,True,1,True,0,False,0,True,0,,0
+15,09_11_21_C_V3.pk2,True,0,True,1,True,0,False,1,True,0,,0
+16,21_09_22_A_V3.pk2,True,0,True,1,True,0,False,0,True,0,0x2c34 0x2d08 0x2e64 0x2ef0 0x2f94 0x3044 0xb008,0
+17,19_09_23_A_V3.pk2,True,0,True,0,True,0,False,0,True,0,0x2bb0 0x2ca0 0x2e04 0x2e8c 0x2f40 0x2fe4 0xb14c,0
+18,26_07_24_A_V3.pk2,True,0,True,0,True,0,False,0,True,0,0x2bb0 0x2ca0 0x2e04 0x2e8c 0x2f40 0x2fe4 0xb1d4,0
+19,22_10_24_A_V3.pk2,True,0,True,0,True,0,False,0,True,0,0x2bb0 0x2ca0 0x2e04 0x2e8c 0x2f40 0x2fe4 0xb1d4,0
+20,29_07_19_A.pk3,True,1,True,1,True,1,False,1,False,0,,0
+21,01_07_21_A.pk3,True,0,True,1,True,0,False,0,True,0,,0
+22,28_09_21_A_V3.pk3,True,0,True,1,True,0,False,0,False,0,,0
+23,18_10_21_B_V3.pk3,True,0,True,1,True,0,False,1,False,0,,0
+24,17_05_11_A.pk1,True,0,True,1,True,0,False,0,True,0,,0

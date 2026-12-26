@@ -1,0 +1,90 @@
+[
+ [
+  0.0,
+  "2K wake circuit on"
+ ],
+ [
+  0.0,
+  "Bench cutoff"
+ ],
+ [
+  0.0,
+  "Remote bus 1"
+ ],
+ [
+  0.0,
+  "USB optocoupler"
+ ],
+ [
+  25.0,
+  "Main app reset"
+ ],
+ [
+  25.0,
+  "Peer app reset"
+ ],
+ [
+  25.0,
+  "Logic stable, application pair released"
+ ],
+ [
+  1000.0,
+  "Remote bus 0"
+ ],
+ [
+  1271.5,
+  "ON_ALIM 1"
+ ],
+ [
+  3300.0,
+  "Remote bus 1"
+ ],
+ [
+  5750.0,
+  "Remote bus 0"
+ ],
+ [
+  9208.0,
+  "ON_ALIM 0"
+ ],
+ [
+  9208.0,
+  "ON_ALIM released"
+ ],
+ [
+  9600.0,
+  "Remote bus 1"
+ ],
+ [
+  9600.0,
+  "Remote bus"
+ ],
+ [
+  9625.0,
+  "Main app reset"
+ ],
+ [
+  9625.0,
+  "Peer app reset"
+ ],
+ [
+  9625.0,
+  "Logic stable, application pair released"
+ ],
+ [
+  9640.0,
+  "Remote bus 0"
+ ],
+ [
+  9640.0,
+  "AC absent"
+ ],
+ [
+  9641.5,
+  "Remote bus 1"
+ ],
+ [
+  9641.5,
+  "Remote bus"
+ ]
+]

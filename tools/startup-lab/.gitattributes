@@ -1,0 +1,2 @@
+# LCD captures include significant final-column spaces.
+*.csv -whitespace

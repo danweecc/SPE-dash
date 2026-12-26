@@ -1,0 +1,6 @@
+peer,cat_message,band20,start_id,edge0,tx0,edge1,tx1,edge2,tx2,edge3,tx3,temp58,peer_temp_offset_25d,last_line
+7,True,True,41,True,1,True,0,True,1,True,0,True,58, 2 ~ 40m~ 1b~ A ~ICOM ~ LOW ~--.--~ 58~C
+0,False,False,41,True,1,True,0,True,1,True,0,True,0, 2 ~ 40m~ 1b~ A ~ICOM ~ LOW ~--.--~ 58~C
+5,False,False,41,True,1,True,0,True,1,True,0,True,17, 2 ~ 40m~ 1b~ A ~ICOM ~ LOW ~--.--~ 58~C
+6,True,True,41,True,1,True,0,True,1,True,0,True,0, 2 ~ 40m~ 1b~ A ~ICOM ~ LOW ~--.--~ 58~C
+24,False,False,41,True,1,True,0,True,1,True,0,True,0, 2 ~ 40m~ 1b~ A ~ICOM ~ LOW ~--.--~ 58~C

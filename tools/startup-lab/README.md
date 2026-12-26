@@ -1,0 +1,117 @@
+# SPE Startup Lab 0.14.0
+
+> [!WARNING]
+> [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
+
+**[Start here](GUIDE.md)** · [Switching and protection](SWITCHING.md) · [Catalog](placement.csv) · [Research index](GUIDE.md#research-index) · [Change history](#change-history)
+
+Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and compare simulated feedback. No amplifier connection is required. Supply your own supported package for the panel. Run **python module_lab.py** for an independent MIPS32 exercise without a package.
+
+> [!WARNING]
+> Offline experiments only. Supplied as is without warranty. Real equipment involves hazardous voltages and RF. Service actions, calibration changes, forced alarms and interrupted updates can damage hardware or destroy settings. See the [owner guidance](GUIDE.md#what-owners-can-compare-on-their-own-amplifier) and [recovery limits](RECOVERY.md). The panel cannot flash a real amplifier.
+
+![Live applications and bus trace](live.png)
+
+## Change history
+
+**0.14.0** adds optional radio feedback to RF & I/O, AN4 detector input, [isolated function tests](module_lab.py), [RG14 and warning timing experiments](SWITCHING.md) and a [guided tour](GUIDE.md). Legacy drive remains the default. The full radio source is limited to profiles 1, 7 and 8. Historical screenshots below show earlier versions.
+
+**0.13.0** adds the [RF clock and gate audit](RF-COUNTER.md), [25-build trace](rf-clocks.csv) and [paired frequency trials](rf-trials.csv). Enable TMR4 + IC1 for gate timing with signed trim. Effective /8 is inferred for functional testing. Pin 7 /4 retains the drawing for comparison. Direct injection now follows each firmware multiplier. Buzzer timing follows the observed peripheral divider.
+
+**0.12.0** adds the [hidden key study](KEYS.md), [per-build comparison](keys-builds.csv) and [searchable screen and EEPROM index](keys-index.csv). The 25-package sweep covers all simultaneous front-panel contact subsets. Several combinations enable immediate calibration edits or erase records. Use only disposable virtual boards. The new tests are scripts, with no changes to physical interfaces.
+
+**0.11.1** documents [what clears the service marker](CALIBRATION.md#what-clears-the-service-marker) and compares the [two ALARMS LOG operations](cal-clearing.csv) using virtual front-panel keys. The hidden action writes calibration as well as history. The inspector remains read only.
+
+**0.11.0** adds **Memory → Calibration inspector (read only)**. Compare the stored bytes, predicted loader result and live CPU1 RAM, inspect a separate virtual EEPROM copy, review the PA and timer gates or export a new JSON report. [Calibration and hidden settings](CALIBRATION.md) covers the service warning, saved marker, manual timer editor and fallback rules. [Builds](cal-builds.csv) · [Field map](cal-fields.csv) · [Service flags](cal-gates.csv). Use only disposable emulator copies for service experiments.
+
+**0.10.0** adds a [factory reset and service study](SERVICE.md), [per-build erase maps](service-reset.csv), [editor keys and persistence](service-access.csv) and [LCD captures](service-steps.csv). The virtual keyboard supports simultaneous contacts in scripted trials. Under **RF & I/O → Heat / monitor**, enable the optional four-node thermal simulation or run the passive protection comparison independently. [Compare fault timing](observer-edges.csv). The monitor only observes and reports. No supplied values are real amplifier setpoints. Firmware and physical interfaces are excluded from this download.
+
+**0.9.0** adds a configurable PA supply and current sensor model for 25 paired firmware builds. Open **RF & I/O > PA rails**, review the example parameters and choose **Apply simulation**. The model follows the digital potentiometer or relay commands, models voltage rise, sag and discharge and drives CPU2 AN1/AN2. The legacy input controls remain the default. The 2015 and 2018 1.3K RD9 input now starts inactive. The 2011 2K simulator handles two I2C delay-slot stores during alarms.
+
+[Offline comparison page](PA-comparison.html) | [Protection and calibration report](PROTECTION.md) | [25-build matrix](guard-builds.csv) | [Fault and recovery trials](guard-outcomes.csv) | [Voltage study](RAILS.md)
+
+Open the comparison page directly in a browser. It uses embedded observations and requires no firmware. To execute the amplifier applications supply your own supported packages. Voltage presets and current sensor scaling are research fixtures. No connection to physical equipment is required.
+
+**0.8.0** — [25-build PA and calibration study](PA.md) · [Recovery prerequisites and virtual EEPROM editing](RECOVERY.md). New 256 KiB snapshots and automatic pre-install and pre-edit checkpoints. Earlier results below predate bank correction.
+
+**New in 0.7.0** — [Power, GPIO, independent frequency counting, filters, fans, bias, ALC and analog protection](MOTHERBOARD.md). Use RF & I/O to explore the optional circuits. Legacy controls remain the default.
+
+Offline research panel and SPI2 analyzer for 25 catalogued SPE application pairs. This is separate from SPE-dash and Menu Lab. The package contains no vendor firmware or hardware flasher. The 2 KiB spe-font.bin display table and raster layout come from the SPE-dash Menu Lab renderer. They supply the 6×8 characters on the 240×64 LCD.
+
+**New in 0.6.0** — [RF source, six antenna sockets, USB, DTR, RTS, REMOTE ON and GPIO controls](BENCH.md). Open RF & I/O on the toolbar.
+
+**Start with [Virtual updates and wrong-version tests](FLASH.md).** Use Flash → Install virtual package to replace both simulated applications while retaining the virtual EEPROM. The simulator assumes delivery and skips the missing loader. A successful startup cannot establish hardware compatibility or recovery.
+
+![Running the simulated SET menu](front.png)
+
+[NanoVNA-F, antenna loads and heat](MODELS.md) · [Interprocessor protocol and evidence](SPI2.md) · [Standby LCD](standby.png) · [SET LCD](setup.png)
+
+## Run on Windows
+
+Use Python 3.12 with Tcl/Tk. Extract the ZIP into a writable folder, open a terminal in that folder and install the dependencies once.
+
+```powershell
+python -m pip install -r requirements.txt
+python panel.py
+```
+
+Select your own 08_06_26_A_V3.pk2. Alternatively double-click Start.cmd or drop the file on it. An explicit path works too.
+
+```powershell
+python panel.py "D:/downloads/08_06_26_A_V3.pk2"
+```
+
+The panel recognizes the files in [placement.csv](placement.csv) by digest. The walkthrough below uses the June V3 PK2. Other builds have experimental peripheral and keypad support. The file is read into memory. No changes are made to the input file. Wait for Standby, typically near 1,750 model ticks. Fast means unrestricted execution, which still runs slower than real time on the test machine. Leave Fast selected for normal use.
+
+## Try it
+
+1. Press SET. The firmware scans the emulated switch matrix. The highlighted CONFIG line and MENU lamp should appear. Try the arrows, then DISPLAY. Allow time for each 125-tick press and repaint. OFF uses a 1,150-tick press because the firmware requires 1,000 stable scans. It can save virtual settings. Restart gives fresh processors with the current virtual EEPROM. Closing discards unsaved EEPROM state.
+2. Select Inputs and send 14250 kHz on Input 1 with the startup ICOM profile. Watch for 140037AA on SPI2 and 20 m on the LCD. Switch to Input 2 in the stimulus selector to address the other CAT receiver. Use the INPUT key to change the amplifier's selected input.
+3. With PTT released, select Input 1 or Input 2 from the PTT control and then release it. Look for 40000001, 40000002 and 40000000. This changes simulated inputs exclusively. Load and thermal feedback are optional.
+4. In Inputs, select Main ADC channel 5 and enter 100, then 180. Allow about 550 ticks per change. In the startup fixture 32 and 58 °C appear. Enable IC1–4 to synthesize periodic capture interrupts. Peer ADC channels 1 and 2 feed the type 02 word. Toggle peer RG15 to observe type 07 bit 4.
+5. Use Pause and Step to advance both CPUs by one scheduling quantum, half a nominal tick. This is a peripheral-level step, not one MIPS instruction. The three slower settings throttle host execution approximately. The clock records 36,000 modeled Count increments per nominal tick.
+6. Export LCD saves the last rendered view as PNG. The Memory tab reads RAM and the virtual 256 KiB EEPROM at hex offsets. Pause to write bytes in hex. Save copy writes a raw EEPROM image. Load EEPROM restarts both CPUs with that image. Restart clears trace history and disconnects the optional bridge. Export first.
+
+## Observe SPI2
+
+Changes shows the last six changes by direction and type. Nonzero shows repeated active transfers. All includes idle words. M is the main LCD processor. P is the peer clock source. The monitor shows hexadecimal types. Export CSV retains up to 120,000 recent transfers including idle words and writes a companion .events.csv with stimulus times. A full capture contains both words per clock, relative store PCs, writes per slice and modeled receiver delivery. Cut link drops both deliveries while continuing to observe attempted transfers. Unread counts overwritten receive slots. The LED legend uses the five active-low bits from the LCD address latch. MENU and OPERATE were checked during the scenario runs. TX and ALARM are provisional functional labels.
+
+## Virtual serial
+
+The Virtual serial tab accepts 1–32 hex bytes at a time. The default request on Main UART2 retrieves the remote LCD. The output shows the most recent 371 bytes. Peer UART2 and UART1 represent CAT1 and CAT2 respectively. The peer UARTs only process input when enabled by the firmware.
+
+Enable TCP 17332 starts an optional single-client virtual UART on 127.0.0.1. It is off by default. It relays raw bytes to the main application UART2, without line endings, COM device access, FTDI control or USB enumeration. It has no authentication, so leave it off on shared systems. Use a local TCP client and generous timeouts. The example below runs in a second terminal after the panel reaches Standby.
+
+```python
+import socket
+with socket.create_connection(("127.0.0.1", 17332), timeout=30) as s:
+    s.sendall(bytes.fromhex("55 55 55 55 55 01 80 80"))
+    packet = s.makefile("rb").read(371)
+    assert len(packet) == 371 and packet[:3] == b"\xaa"*3
+    print(packet.hex())
+```
+
+The bridge is a byte-stream test interface. Stock SPE-dash opens serial ports and cannot open this TCP endpoint directly. A virtual serial adapter or a simulator transport in SPE-dash would be needed. No device drivers were installed or real ports opened. The GPIO matrix and raw UART are independent, so a button can be pressed during a simulated host session.
+
+## Reproduce the evidence
+
+The bundled results can be checked without firmware with `python verify.py`. The following commands rerun the experiments and overwrite the local evidence files. Disable the panel bridge before the GUI test.
+
+```powershell
+$fw = "D:/downloads/08_06_26_A_V3.pk2"
+python study.py $fw
+python capture.py $fw
+python thermal.py $fw
+python frequency.py $fw
+python verify.py
+python keys_test.py $fw
+python test_panel.py $fw
+```
+
+The first four scripts produce eight paired SPI captures with input logs and JSON summaries. The GUI test uses an actual local loopback connection and checks SET echo, LCD bytes, LED mask, checksum and memory editing. The separate panel trial checks all 40 reverse-video bytes against LCD attribute memory in addition to the 320 text cells. Study scripts use multiple Python processes. The original continuous.py runner is retained for headless startup experiments. Run panel.py for the added instrumentation.
+
+## Limits
+
+Both applications execute from +1000 after the missing cold-boot stage. The simulator substitutes CP0 operations in RAM-backed execution copies, restores interrupted CPU contexts, and models selected vectors without nesting. The execution engine moves interrupt-controller stores ahead of JAL on both chips and a main LATG store ahead of JR at +7130 to work around a Unicorn memory-hook delay-slot exception. Foreground logic, keypad scanning, event handling and SPI payload construction run from the supplied applications.
+
+Timing budgets are approximate. The SPI model holds one pending peer clock and one main transmit latch per slice. UART baud timing, physical EEPROM capacity, full I²C expander behavior, calibration, watchdog expiry and RF protection have not been validated. With Load & heat disabled, ADC defaults are zero and EEPROM starts at FF. Invalid synthetic memory can halt the guest. Flash and reset requests stop execution. No bootloader recovery guarantee follows from a successful startup. Use only as an offline simulator.

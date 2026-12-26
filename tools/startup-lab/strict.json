@@ -1,0 +1,38 @@
+[
+ [
+  0.0,
+  "2K wake circuit on"
+ ],
+ [
+  0.0,
+  "Bench cutoff"
+ ],
+ [
+  0.0,
+  "Remote bus 1"
+ ],
+ [
+  0.0,
+  "USB optocoupler"
+ ],
+ [
+  25.0,
+  "Main app reset"
+ ],
+ [
+  25.0,
+  "Peer app reset"
+ ],
+ [
+  25.0,
+  "Logic stable, application pair released"
+ ],
+ [
+  1000.0,
+  "Remote bus 0"
+ ],
+ [
+  1000.0,
+  "Startup grace expired"
+ ]
+]

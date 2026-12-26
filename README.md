@@ -1,5 +1,7 @@
 # SPE Expert Dashboard
 
+[Explore the offline dual PIC32 emulator](#dual-pic32-firmware-emulator) · [Explore Menu Lab](#offline-menu-emulator)
+
 A fast, modern remote dashboard for the **SPE Expert 1.3K-FA** linear amplifier. Watch output
 power, SWR, voltage, current and temperature live, and press the amp's keys (OPERATE, TUNE,
 band, antenna, power level, power on/off) from any PC, Mac, Linux box or phone on your network.
@@ -280,6 +282,28 @@ backup on the original amplifier before changing any settings.
 writes in 55 simulated configurations. A full backup can save the bank selection.
 On a 2K-FA, reaching input 2 may require permission to switch COMBINER off briefly.
 The backup excludes power tables and ATU tuning memories.
+
+## Dual PIC32 firmware emulator
+
+**[SPE Startup Lab v0.14.0](tools/startup-lab/)** runs both amplifier applications together on a virtual board. [Start here](tools/startup-lab/GUIDE.md) for installation, a CAT-to-LCD walkthrough and a comparison of radio feedback with a connected, missing or slow ALC response. The existing [Menu Lab](#offline-menu-emulator) is still available for menu and settings work.
+
+![Startup Lab with simulated front panel and interprocessor trace](tools/startup-lab/live.png)
+
+* Follow keys, LCD, LEDs, EEPROM and the SPI2 traffic between processors. Explore virtual power, faults, fans, frequency counting, antenna sweeps and heat. The catalog covers 25 packages across 1.3K-FA, 1.5K-FA, Taurus and 2K-FA. Peripheral coverage varies. The full RF bench uses selected 2026 V3 builds.
+* [Explore the switching and protection findings](tools/startup-lab/SWITCHING.md), [ATU hysteresis](tools/startup-lab/studies/BANDS.md) and [calibration](tools/startup-lab/CALIBRATION.md). Try [a standalone MIPS routine](tools/startup-lab/GUIDE.md#build-and-test-your-own-logic) without SPE firmware.
+* Download the repository via **Code → Download ZIP**. Extract it, open **tools/startup-lab**, install the Python dependencies and run **panel.py**. Supply your own [matching package](tools/startup-lab/placement.csv). Firmware is excluded.
+
+![Simulated radio feedback and antenna connections](tools/startup-lab/radio.png)
+
+> [!WARNING]
+> Startup Lab is independent experimental software provided without warranty. Keep fault, switching and firmware experiments offline. The real bootloaders are missing and the analog models are uncalibrated. A successful simulation gives no assurance of safe RF operation, flashing or recovery. [Limits and guidance for owners](tools/startup-lab/GUIDE.md#what-owners-can-compare-on-their-own-amplifier).
+
+## Undocumented functions and hidden menus
+
+> [!WARNING]
+> On 23 of 25 tested firmware packages, confirming **YES → SAVE** at the hidden settings warning recorded a persistent service flag before any adjustment. Some editors write calibration immediately and may skip the warning. A factory reset can erase ATU memories while leaving the flag and calibration intact.
+
+[Recognize the warning, standby star and hidden screens](tools/startup-lab/UNDOCUMENTED.md). The guide explains which actions change EEPROM, why clearing history can have different effects and how to inspect the recorded screens without experimenting on a real amplifier.
 
 ## Offline menu emulator
 

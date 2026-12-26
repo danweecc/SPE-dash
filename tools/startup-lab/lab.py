@@ -1,0 +1,305 @@
+"""Local dual PIC32 front panel and instrumented SPI2 bus."""
+
+from connectors import Connectors
+from continuous import Chip, IO, PC, BASE, UC_MEM_READ, package
+from unicorn import UC_HOOK_CODE, UC_MEM_WRITE
+from unicorn.mips_const import UC_MIPS_REG_T6, UC_MIPS_REG_A1
+from pathlib import Path
+from collections import deque, Counter
+import csv
+
+KEYS = "INPUT BAND− BAND+ ANT L− L+ C− C+ TUNE OFF POWER DISPLAY OPERATE CAT ◀ ▶ SET".split()
+font = Path(__file__).with_name("spe-font.bin").read_bytes()
+pixels = [
+    b"".join(
+        bytes.fromhex("112e29" if n >> i & 1 else "cbe6c3") for i in range(5, -1, -1)
+    )
+    for n in range(64)
+]
+
+
+def picture(m):
+    return b"P6\n240 64\n255\n" + b"".join(
+        pixels[(font[m.lcd[3200 + j] * 8 + y] ^ (63 if m.lcd[j] == 5 else 0)) & 63]
+        for row in range(8)
+        for y in range(8)
+        for j in range(row * 40, row * 40 + 40)
+    )
+
+
+def decode(w):
+    t = w >> 26
+    v = w & 0x3FFFFFF
+    if not w:
+        return "idle"
+    if t in (1, 2, 3):
+        return f"pair {t}   {v&1023} / {v>>16&1023}"
+    if t in (5, 6):
+        return f"CAT {t-4}   {v&0xffffff} kHz"
+    if t == 7:
+        return f"IC {v&15:04b}   /G15 {v>>4&1}"
+    if t == 16:
+        return ["release", "PTT 1", "PTT 2", "reserved"][v & 3]
+    if t in (33, 34):
+        return f"input {t-32}    {v&255:02X}  {v>>8&127:02X}  {v>>16&255:02X}  b15={v>>15&1}"
+    if t == 35:
+        return f"IN{1+(v&1)}  P{v>>4&3} OP{v>>6&1}  B{v>>8&15}/{v>>12&15}  {v>>16&255}C"
+    if t == 50:
+        return f"table    {v&255} / {v>>8&255}"
+    return {4: "scalar", 48: "GPIO request", 53: "service"}.get(
+        t, "unknown"
+    ) + f" {v:X}"
+
+
+class Device(Chip):
+    def __init__(self, b, i):
+        self.key = None
+        self.origin = 0
+        self.count = 0
+        self.adcounts = Counter()
+        self.pots = [None, None]
+        self.spi1 = deque(maxlen=256)
+        super().__init__(b, i)
+        if not i:
+            from unicorn.mips_const import UC_MIPS_REG_T2
+
+            slot = self.spec["lat"][0]
+            assert int.from_bytes(b[slot - 4 : slot], "little") == 0x03E00008
+            w = int.from_bytes(b[slot : slot + 4], "little")
+            assert w & 0xFFE0FFFF == 0xACA061A0
+            self.latreg = {10: UC_MIPS_REG_T2, 14: UC_MIPS_REG_T6}[(w >> 16) & 31]
+            # Apply LATG store immediately before JR to avoid Unicorn MMIO delay-slot bug.
+            self.u.mem_write(0x1D000000 + slot, bytes(4))
+            self.u.hook_add(
+                UC_HOOK_CODE, self.latg, begin=BASE + slot - 4, end=BASE + slot - 4
+            )
+
+    def latg(self, u, *args):
+        a = (u.reg_read(UC_MIPS_REG_A1) + 0x61A0) & 0x1FFFFFFF
+        assert a == IO + 0x861A0
+        v = u.reg_read(self.latreg)
+        self.io(u, UC_MEM_WRITE, a, 4, v, None)
+        self.c.put(a, v)
+
+    def io(self, u, op, a, size, value, data):
+        k = a - IO
+        if k == 0x86050 and op == UC_MEM_READ and self.key:
+            rows = self.key if isinstance(self.key, list) else [self.key]
+            self.port[1] = 0x7C00
+            for row, mask in rows:
+                if self.c.get(IO + 0x860E0) & 0x3C00 == 0x3C00 ^ (0x400 << row):
+                    self.port[1] &= mask << 10
+        if op != UC_MEM_READ:
+            if k == 0x5820 and not self.peer:
+                self.spi1.append(
+                    (self.now / 36000, u.reg_read(PC) - BASE, value & 65535)
+                )
+                if value >> 12 == 1:
+                    for j in range(2):
+                        if value & (256 << j):
+                            self.pots[j] = value & 255
+            if k == 0x5A20:
+                self.origin = u.reg_read(PC) - BASE
+                self.count += 1
+            if k == 0x9008 and value & 2:
+                self.adcounts[self.c.get(IO + 0x9040) >> 16 & 15] += 1
+        super().io(u, op, a, size, value, data)
+
+
+class Rig:
+    def __init__(self, path, ee=None, delta=18000):
+        a, b = path if isinstance(path, tuple) else package(path)
+        keybase = a.index(bytes.fromhex("00380034002c001c")) + 104
+        self.m, self.p = Device(a, 0), Device(b, 1)
+        self.keys = {
+            a[keybase - 32 * j + i] & 31: (j, i)
+            for j in range(4)
+            for i in range(32)
+            if a[keybase - 32 * j + i]
+        }
+        self.full_matrix = set(self.keys) == set(range(1, 18))
+        self.delta = delta
+        if ee is not None:
+            if len(ee) not in (65536, 262144):
+                raise ValueError("Expected 64 or 256 KiB EEPROM")
+            self.m.ee[:len(ee)] = ee
+        self.release = 0
+        self.observer = self.heat = None
+        self.plant = None
+        self.link = True
+        self.trace = deque(maxlen=120000)
+        self.notes = []
+        self.stats = Counter()
+        self.lost = 0
+        self.ptt = 0
+        self.io = Connectors(self)
+        from motherboard import Motherboard
+
+        self.board = Motherboard(self)
+        self.images = (a, b)
+        self.flash = None
+        self.elapsed = 0
+        from buzzer import Buzzer
+
+        self.buzzer = Buzzer()
+        self.n = 0
+
+    def reset_cpu(self, i):
+        if self.observer:self.observer.reset()
+        old = (self.m, self.p)[i]
+        chip = Device(self.images[i], i)
+        if self.flash:
+            from flash import PF
+
+            chip.u.mem_map(PF + 0x40000, 0x40000)
+            n = len(self.images[i])
+            chip.u.mem_write(PF + n, bytes(self.flash.chips[i].pf[n:]))
+            chip.u.mem_protect(PF, 0x80000, 5)
+        chip.adc[:] = old.adc
+        if i:
+            self.p = chip
+            self.setptt(self.ptt)
+        else:
+            chip.ee[:] = old.ee
+            self.m = chip
+        self.io.refresh()
+        self.board.record(("Main", "Peer")[i] + " app reset")
+
+    @property
+    def time(self):
+        return self.elapsed / 36000
+
+    def note(self, text):
+        self.notes.append((self.time, text))
+
+    def press(self, k):
+        if not self.board.live:
+            return
+        if self.m.key:
+            raise ValueError("Key still pressed")
+        self.m.key = self.keys[k]
+        self.release = self.time + (1150 if k == 10 else 125)
+        self.note("matrix " + KEYS[k - 1])
+
+    def send(self, packet, ch=1, peer=False):
+        if not self.board.live:
+            return
+        if not peer and ch == 1 and not self.io.online:
+            self.note("USB blocked")
+            return
+        c = self.p if peer else self.m
+        c.rx[ch].extend(packet)
+        c.flag(0x81040 if ch else 0x81030, 512 if ch else 1 << 27)
+        self.note(("peer" if peer else "main") + f" UART{ch+1} " + packet.hex())
+
+    def command(self, k):
+        self.send(b"\x55" * 5 + bytes([1, k, k]))
+
+    def setptt(self, v):
+        self.ptt = v
+        for port, bit, mask in [(5, 4096, 1), (3, 16384, 2)]:
+            old = self.p.port.get(port, 0)
+            self.p.port[port] = old & ~bit if v & mask else old | bit
+        self.note(f"PTT {v}")
+
+    def step(self):
+        # A negative calibration can put two Compare events in a 18000-count
+        # slice. Split only at the possible collision, before gate integration.
+        delta = self.delta
+        if delta == 18000 and any(
+            0 < ((c.cp[11, 0] - c.cp[9, 0]) & 0xffffffff) <= 20
+            for c in (self.m, self.p)
+        ):
+            self.delta = 9000
+            try:
+                self._slice()
+                self._slice()
+            finally:
+                self.delta = delta
+        else:
+            self._slice()
+
+    def _slice(self):
+        if self.io.timers or self.io.sequence:
+            self.io.tick()
+        if not self.board.step():
+            self.buzzer.sample(self)
+            self.elapsed += self.delta
+            return
+        m, p = self.m, self.p
+        if m.key and self.time >= self.release:
+            m.key = None
+            m.port[1] = 0x7C00
+        if self.plant:
+            self.plant.update(self)
+        else:
+            m.mirror_gate = m.ic1_after = False
+            if self.board.pa_model:
+                self.board.pa_model.inject(self.board)
+        if self.heat:self.heat.inject(self)
+        m.step(self.delta)
+        p.step(self.delta)
+        self.elapsed += self.delta
+        self.buzzer.sample(self)
+        if self.observer:self.observer.sample(self)
+        if p.pending is not None:
+            self.n += 1
+            a, b = m.latch, p.pending
+            if a >> 26 == 35 and self.link:
+                self.board.power_index = (a >> 4) & 3
+            enabled = [self.link and bool(c.c.get(IO + 0x5A00) & 32768) for c in (m, p)]
+            self.trace.append(
+                (
+                    self.n,
+                    self.time,
+                    a,
+                    b,
+                    m.origin,
+                    p.origin,
+                    m.count,
+                    p.count,
+                    *enabled,
+                )
+            )
+            for c, v, on in zip((m, p), (b, a), enabled):
+                if on:
+                    self.stats[c.peer, v >> 26] += 1
+                    if c.spi:
+                        self.lost += 1
+                    c.spi.clear()
+                    c.spi.append(v)
+                    c.flag(0x81040, 128)
+            m.count = p.count = 0
+            p.pending = None
+
+    def advance(self, until):
+        while self.time < until:
+            self.step()
+
+    def export(self, path):
+        with open(path, "w", newline="", encoding="utf8") as f:
+            w = csv.writer(f)
+            w.writerow(
+                "seq time main_tx peer_tx main_pc peer_pc main_loads peer_loads main_RX peer_RX main_type peer_type main_meaning peer_meaning".split()
+            )
+            for i, t, a, b, x, y, l, q, r, s in self.trace:
+                w.writerow(
+                    [
+                        i,
+                        t,
+                        f"{a:08X}",
+                        f"{b:08X}",
+                        hex(x),
+                        hex(y),
+                        l,
+                        q,
+                        int(r),
+                        int(s),
+                        a >> 26,
+                        b >> 26,
+                        decode(a),
+                        decode(b),
+                    ]
+                )
+        with open(str(path) + ".events.csv", "w", newline="", encoding="utf8") as f:
+            csv.writer(f).writerows([["time", "input"], *self.notes])

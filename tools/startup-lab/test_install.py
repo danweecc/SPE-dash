@@ -1,0 +1,28 @@
+from panel import Panel, tk, sys, Path
+
+root = tk.Tk()
+root.withdraw()
+ui = Panel(root, sys.argv[1])
+ui.setrun(False)
+ui.r.advance(1900)
+ui.draw()
+assert "Standby" in ui.r.m.screen()[4]
+ui.auto.set(1)
+ui.sync()
+ui.r.advance(1950)
+ui.draw()
+ui.install(sys.argv[2], True)
+ui.setrun(False)
+ui.r.advance(2100)
+ui.draw()
+print(ui.r.m.screen(), ui.flashinfo.cget("text"))
+assert "Wrong Firmware" in "".join(ui.r.m.screen())
+ui.img.write("wrong.png", format="png")
+ui.install(sys.argv[1], True)
+ui.setrun(False)
+ui.r.advance(1900)
+ui.r.press(17)
+ui.r.advance(2250)
+ui.draw()
+assert "SETUP OPTIONS" in ui.r.m.screen()[0]
+ui.close()
