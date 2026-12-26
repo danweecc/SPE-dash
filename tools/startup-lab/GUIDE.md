@@ -1,5 +1,7 @@
 # Startup Lab field guide
 
+[Simulated dual firmware uploads, interrupted writes and recovery trials](UPLOAD.md)
+
 [Relay feedback, ADC sample timing and the ATU busy flag](RELAY-TIMING.md)
 
 [Switching guards, tuning samples across 25 builds and reference controller](SWITCH-CONTROL.md)

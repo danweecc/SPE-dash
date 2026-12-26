@@ -1,0 +1,11 @@
+case,profile,split_peer,initial_id,final_id,clock,main_irq,peer_irq,spi,main_active,peer_active,LCD,SET,wrong,writes,fault,healthy,ee_changed_bytes
+normal,08_06_26_A_V3.pk2,False,41,41,2670.0,5253,5339,3837,56,144,True,True,False,0,,True,0
+both-changed,08_06_26_A_V3.pk2,False,41,41,2670.0,5253,5339,3837,56,144,True,True,False,0,,True,0
+peer-cut,08_06_26_A_V3.pk2,False,41,41,2670.0,5253,5339,3837,56,144,True,True,False,0,,True,0
+mixed-cut,08_06_26_A_V3.pk2,False,41,41,2670.0,5253,5339,3837,56,144,True,True,False,0,,True,0
+main-cut,08_06_26_A_V3.pk2,False,41,41,2670.0,5253,5339,3837,56,144,True,True,False,0,,True,0
+rollback,22_10_24_A_V3.pk2,False,41,41,2670.0,5253,5339,3837,56,144,True,True,False,0,,True,0
+wrong-build,09_11_21_B_V3.pk2,False,41,41,2670.0,5253,5339,3837,56,144,True,False,True,0,,False,0
+wrong-build-restored,08_06_26_A_V3.pk2,False,41,41,2670.0,5253,5339,3837,56,144,True,True,False,0,,True,0
+link-loss,08_06_26_A_V3.pk2,False,41,41,2670.0,5253,5339,3837,0,0,True,True,False,0,,False,0
+link-loss-restored,22_10_24_A_V3.pk2,False,41,41,2670.0,5253,5339,3837,56,144,True,True,False,0,,True,0

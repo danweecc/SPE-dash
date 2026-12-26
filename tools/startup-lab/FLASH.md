@@ -1,5 +1,7 @@
 # Virtual update and wrong-version tests
 
+[Simulated dual firmware uploads, interrupted writes and recovery trials](UPLOAD.md)
+
 **0.8.0** — [25-build PA and calibration study](PA.md) · [Recovery prerequisites and virtual EEPROM editing](RECOVERY.md). New 256 KiB snapshots and automatic pre-install and pre-edit checkpoints. Earlier results below predate bank correction.
 
 [Power sequencing and CPU resets](MOTHERBOARD.md) in 0.7.0 exercise application startup only. Bootloader recovery is still unverified.
