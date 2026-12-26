@@ -1,5 +1,6 @@
 """Paired simulation-only near-match regression, fixed seeds and synthetic loads."""
 
+import argparse
 import csv
 from concurrent.futures import ProcessPoolExecutor
 
@@ -26,6 +27,9 @@ def paired(t):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", nargs="?", default="near-local.csv")
+    args = parser.parse_args()
     build()
     tasks = [
         ("small", f, z, p, 11 + i, False, False)
@@ -45,7 +49,7 @@ if __name__ == "__main__":
         for p in PROFILES
     ]
     tasks.sort(key=lambda t: t[2].real == 50)
-    with ProcessPoolExecutor(6) as pool, open("near.csv", "x", newline="") as out:
+    with ProcessPoolExecutor(6) as pool, open(args.output, "x", newline="") as out:
         for i, row in enumerate(pool.map(paired, tasks)):
             if not i:
                 w = csv.DictWriter(out, fieldnames=list(row), lineterminator="\n")

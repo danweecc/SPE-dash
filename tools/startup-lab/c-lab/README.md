@@ -6,6 +6,14 @@
 
 This is an offline development target for Startup Lab. Both programs are original, freestanding little-endian MIPS32r2 code. No SPE image is needed. Only the software model supplies their startup contract, synthetic registers and interrupt context. These programs are incomplete and unsuitable for an amplifier. Do not program them onto a board. Nothing here opens a COM device, creates an SPE update package or tests a real bootloader.
 
+## New experiments in 0.18.0
+
+After the installs below, run these commands from this directory. Use a fresh output filename each time.
+
+- `python near.py near-local.csv` runs 216 paired tuning cases without SPE firmware. Compare the output with [the recorded trials](near.csv).
+- `python -m unittest test_virtual_config` exercises interrupted updates and checksum failures in the separate in-memory configuration store.
+- `python watch_pair.py "path/to/private-library" watch-local.csv` requires all 31 matching packages and the native helper built with `python fast_blocks.py` from the parent directory. A stock pair supplies CAT settings before a replacement CPU1 tests both inputs with an original CPU2. The PA stays inhibited. See [results and limitations](../EXPERIMENTS-31.md).
+
 ## Run
 
 Use Python 3.12 from this directory. The compiler and ELF reader can be installed locally. The commands below assume a fresh checkout. Skip both installs on the prepared workstation.

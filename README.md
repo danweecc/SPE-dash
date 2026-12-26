@@ -310,25 +310,29 @@ The backup excludes power tables and ATU tuning memories.
 
 **Firmware research** · [29-build CAT and EEPROM guide](tools/startup-lab/CAT-29.md) · [Upgrade and rollback outcomes](tools/startup-lab/MIGRATION-29.md) · [Recovery LCD](tools/startup-lab/CAT-29.md#spe-recovery-primer) · [Package hashes and sources](tools/startup-lab/firmware-index-29.csv)
 
-The source checkout includes a read-only virtual EEPROM decoder and a persistent update simulator. A successful simulated restore cannot establish recovery on hardware. Use private copies offline. Startup Lab v0.17.0 includes these tools.
+The source checkout includes a read-only virtual EEPROM decoder and a persistent update simulator. A successful simulated restore cannot establish recovery on hardware. Use private copies offline. Startup Lab v0.18.0 includes these tools.
 
-**[Download SPE Startup Lab v0.17.0 (firmware-free ZIP)](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.17.0/SPE-Startup-Lab-v0.17.0.zip)**
-· [Release notes](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.17.0)
-· [SHA-256 checksum](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.17.0/SPE-Startup-Lab-v0.17.0.zip.sha256)
+**[Download SPE Startup Lab v0.18.0 (firmware-free ZIP)](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.18.0/SPE-Startup-Lab-v0.18.0.zip)**
+· [Release notes](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.18.0)
+· [SHA-256 checksum](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.18.0/SPE-Startup-Lab-v0.18.0.zip.sha256)
 
-**[SPE Startup Lab v0.17.0](tools/startup-lab/)** runs both amplifier applications together on a virtual board. [Start here](tools/startup-lab/GUIDE.md) for installation, a CAT-to-LCD walkthrough and a comparison of radio feedback with a connected, missing or slow ALC response. The existing [Menu Lab](#offline-menu-emulator) is still available for menu and settings work.
+**[SPE Startup Lab v0.18.0](tools/startup-lab/)** runs both amplifier applications together on a virtual board. [Start here](tools/startup-lab/GUIDE.md) for installation, a CAT-to-LCD walkthrough and a comparison of radio feedback with a connected, missing or slow ALC response. The existing [Menu Lab](#offline-menu-emulator) is still available for menu and settings work.
 
-**Testing SPE-dash without an amplifier** — [Connect the graphical dashboard to Startup Lab](tools/startup-lab/DASH-CHECK.md) using the LAB port in this source tree. The guide covers USB serial, DTR and RTS, CAT inputs, settings tests and a firmware-free C example. Use Startup Lab v0.17.0 and build spe-server from this source tree. The packaged SPE Dash 0.5.13 predates LAB. [Native acceleration and benchmarks](tools/startup-lab/PERFORMANCE.md) cover the optional helper and 28-build comparison.
+**Testing SPE-dash without an amplifier** — [Connect the graphical dashboard to Startup Lab](tools/startup-lab/DASH-CHECK.md) using the LAB port in this source tree. The guide covers USB serial, DTR and RTS, CAT inputs, settings tests and a firmware-free C example. Use Startup Lab v0.18.0 and build spe-server from this source tree. The packaged SPE Dash 0.5.13 predates LAB. [Native acceleration and benchmarks](tools/startup-lab/PERFORMANCE.md) cover the optional helper and 28-build comparison.
 
-**New in Startup Lab 0.17.0** · [Native display and processor benchmarks, distributed trials and ATU experiments](tools/startup-lab/LCD-FLEET.md) · [CAT and EEPROM findings across 29 builds](tools/startup-lab/CAT-29.md) · [Hardware and upgrade compatibility](tools/startup-lab/HARDWARE-CYCLES.md). Rebuild the optional native helper after upgrading. Supply your own firmware locally. The early-stop ATU study uses recorded traces and leaves the amplifier applications unchanged.
+**New in Startup Lab 0.18.0** — [All 31 firmware packages](tools/startup-lab/FIRMWARE-REGISTER.md) are now recognized, including [two additional 1.5K-FA releases](tools/startup-lab/PK3-31.md). The catalogue covers 13 standard 1.3K-FA, nine standard 1.5K-FA, two 1.5K-FA Taurus, six 2K-FA and one 1K Taurus package. The original 1K-FA has no image in this collection. [Dashboard settings coverage](tools/startup-lab/FIRMWARE-REGISTER.md) varies by release.
+
+* [Try the experimental C tuner](tools/startup-lab/EXPERIMENTS-31.md) without vendor firmware. Compare 216 paired trials across nine frequencies and three detector noise profiles. The optional early exit can shorten searches at the cost of a slightly higher final SWR.
+* [Test a replacement CPU1 with the original CPU2](tools/startup-lab/c-lab/README.md). Both simulated CAT inputs reported the expected frequencies across all 31 packages with the PA inhibited. The test uses a separate virtual configuration store and leaves the amplifier EEPROM image alone.
+* [Explore the hardware compatibility matrix](tools/startup-lab/HARDWARE-CYCLES.md) covering 155 simulated cold starts and 478 upgrade, downgrade and restart paths. [Compare dashboard performance](tools/startup-lab/DASHBOARD-TIMING.md) and [run distributed trials](tools/startup-lab/LCD-FLEET.md). Rebuild the optional native helper after upgrading.
 
 ![Startup Lab with simulated front panel and interprocessor trace](tools/startup-lab/live.png)
 
 * **Asterisk on the standby LCD?** [See what the star means](docs/MANUAL.md#standby-asterisk), [compare undocumented functions by model](tools/startup-lab/UNDOCUMENTED.md#find-your-amplifier) and [check startup fault behaviour](tools/startup-lab/STARTUP-FAULTS.md).
 * **SPI2 monitor** shows the virtual REMOTE ON input, the last report received by CPU1, its age and the value in CPU1 RAM. Dropped transfers are marked **DROPPED**. [Across 100 simulated outages on 25 builds](tools/startup-lab/SPI-LOSS.md), CPU1 kept using the last reported state. A stale hold blocked OFF. A stale release allowed shutdown and EEPROM writes. Restoring communication after release could start shutdown without another key press.
-* Follow keys, LCD, LEDs, EEPROM and the SPI2 traffic between processors. Explore virtual power, faults, fans, frequency counting, antenna sweeps and heat. The catalog covers 25 packages across 1.3K-FA, 1.5K-FA, Taurus and 2K-FA. Peripheral coverage varies. The full RF bench uses selected 2026 V3 builds.
+* Follow keys, LCD, LEDs, EEPROM and the SPI2 traffic between processors. Explore virtual power, faults, fans, frequency counting, antenna sweeps and heat. Peripheral coverage varies. The full RF bench uses selected 2026 V3 builds.
 * [Explore the switching and protection findings](tools/startup-lab/SWITCHING.md), [ATU hysteresis](tools/startup-lab/studies/BANDS.md) and [calibration](tools/startup-lab/CALIBRATION.md). Try [a standalone MIPS routine](tools/startup-lab/GUIDE.md#build-and-test-your-own-logic) without SPE firmware.
-* Extract the standalone ZIP, open **SPE-Startup-Lab**, install the Python dependencies and run **panel.py**. Supply your own [matching package](tools/startup-lab/placement.csv). Firmware is excluded.
+* Extract the standalone ZIP, open **SPE-Startup-Lab-v0.18.0**, install the Python dependencies and run **panel.py**. Supply your own [matching package](tools/startup-lab/firmware-index-31.csv). Firmware is excluded.
 
 ![Simulated radio feedback and antenna connections](tools/startup-lab/radio.png)
 
