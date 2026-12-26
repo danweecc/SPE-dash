@@ -306,6 +306,11 @@ class Rig:
             self._slice()
 
     def _slice(self):
+        self._execute_slice()
+        if getattr(self, "scope", None):
+            self.scope.sample(self)
+
+    def _execute_slice(self):
         if self.io.timers or self.io.sequence:
             self.io.tick()
         if not self.board.step():

@@ -11,6 +11,11 @@ def profile(sha):
     info=profiles()[sha]
     name=info['files'][0]
     root=Path(__file__).parent
+    extra=json.loads((root/'extra-profiles.json').read_text()).get(sha)
+    if extra:
+        data=extra['protection']
+        data['limits']=tuple(data['limits'])
+        return dict(info,**data)
     with (root/'guard-builds.csv').open(encoding='utf-8-sig') as f:
         row=next(x for x in csv.DictReader(f) if x['file']==name)
     with (root/'guard-map.jsonl').open() as f:
@@ -41,7 +46,7 @@ class Reference:
         predicates={'heat':self.hot,'drive':s.ptt and s.drive,
                     'swr':s.ptt and s.swr and forward>0,
                     'low RF':s.ptt and amps>=120 and forward==0 and
-                       not self.info['files'][0].startswith(('17_05_11','14_10_15'))}
+                       not self.info['files'][0].startswith(('17_05_11','14_10_15','16_03_16'))}
         if self.info['two']:
             predicates['combiner']=c*.322>=(135 if trip==77 else 140)
         for k,on in predicates.items():
@@ -69,7 +74,7 @@ class Observer:
         a=m.pins(0)
         s=Inputs(r.time,bool(r.ptt),not a&16384,not a&32768,(m.adc[5],p.adc[0],p.adc[8],m.adc[0],p.adc[1],p.adc[2]))
         def read(k,n=1):return int.from_bytes(m.u.mem_read(self.info[k],n),'little')
-        self.observe(s,bool(m.i2c.chips[33].word&128),not m.lines.get(5,2)&2,
+        self.observe(s,bool(m.i2c.word(33)&128),not m.lines.get(5,2)&2,
                      bool(read('op')),bool(read('tx')),read('fault',4),r.board.power_index)
     def observe(self,s,k7,bias,op,tx,mask,level):
         due,cap=self.ref.evaluate(s)

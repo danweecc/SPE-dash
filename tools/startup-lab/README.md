@@ -12,6 +12,8 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ![Live applications and bus trace](live.png)
 
+**Source build** · [28-build PA and RX experiments, oscilloscope and original guest firmware](INSTRUMENTS.md) · [Results by package](instruments-28.csv)
+
 ## Change history
 
 **0.15.0** adds a [REMOTE ON readout and SPI2 outage study](SPI-LOSS.md). Compare CPU2 input, received value, report age and CPU1 memory. The trace flags dropped transfers. Includes [100 link trials](spi-loss.csv), [startup fault tests](STARTUP-FAULTS.md) and [undocumented functions by model](UNDOCUMENTED.md#find-your-amplifier). This ZIP also includes the 0.14.1 alarm fix.

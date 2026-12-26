@@ -26,6 +26,10 @@ def profiles():
             out[sha]=dict(file=label,files=files,two=two,taurus=n.endswith('pk4'),codes=knots,
                 volts=(30.,35.,48.) if two else (32.,38.,48.),
                 gain=d['mul_ram']/100,tx=m['tx'],op=m['operate'],temperature=m['temp'])
+    for sha,row in json.loads((root/'extra-profiles.json').read_text()).items():
+        data=row['supply']
+        for key in ('files','codes','volts'):data[key]=tuple(data[key])
+        out[sha]=data
     return out
 
 @dataclass(frozen=True)

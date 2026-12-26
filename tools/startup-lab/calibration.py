@@ -20,6 +20,8 @@ def profiles():
         marker=a['marker']
         out[sha]=dict(names=[t['file']],t=t,timer_gate=timers[t['file']],cold=120-min(drive[t['file']]['values']['120']),gate=a['gate'] if a['gate'] is not None else 0x2c2,
           marker=int(marker,16) if marker else None,mirror=a['reads'][marker][0] if marker else None)
+    for sha,row in json.loads((ROOT/'extra-profiles.json').read_text()).items():
+        out[sha]=row['calibration']
     return out
 
 def limits(field):
@@ -74,7 +76,7 @@ def inspect(sha,ee,ram=None,changes=()):
         if key.startswith('P0 LOW'):low[int(key.split()[-1])]=v
         if two and key.endswith(' 10'):
             reason='extra alias / review';v=None
-        elif not two and key.endswith(' 10') and t['file'].endswith('pk4'):
+        elif not two and key.endswith(' 10') and t['file'].endswith(('pk4','pk5')):
             reason+=' / check active band count'
         if lo<0 and raw==-1 and reason=='accepted':reason='FF accepted as -1'
         add(k,key,dest,raw,v,reason,rule,w,lo<0,x['site'])

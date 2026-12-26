@@ -150,6 +150,8 @@ class Panel:
         self.stat = label(w, "", TEAL, 10, True)
         self.filter = pick(w, ["Changes", "Nonzero", "All"], 9)
         self.link = btn(w, "Cut link", self.cut)
+        import scope
+        btn(w, "Scope", lambda: scope.show(self))
         self.remote_line = label(row(f), "", SUB, 9, True)
         self.restart_line = label(row(f), "", SUB, 9, True)
         btn(w, "Export CSV", self.export)
@@ -486,6 +488,8 @@ class Panel:
         for v in [self.follow, self.auto, *self.stalls]:
             v.set(0)
         self.r = Rig(self.images, ee)
+        if getattr(self, 'scope_win', None):
+            self.scope_win.attach()
         if fixture and ee is None and "fixture_identity" in self.spec:
             self.r.m.ee[156] = self.spec["fixture_identity"]
         self.r.flash = self.pair

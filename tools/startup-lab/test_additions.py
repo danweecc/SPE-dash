@@ -23,7 +23,20 @@ def check(paths):
             ui.setrun(False)
             r = ui.r
             assert r.images == load(path)
+            import scope
+            from observer import Observer, Heat
+            from calibration import inspect
+            win = scope.show(ui)
+            win.withdraw()
+            r.heat = Heat(r)
+            r.observer = Observer(r)
             r.advance(1950)
+            assert r.observer.last and r.m.adc[5] > 0
+            assert inspect(r.m.spec['sha'], r.m.ee)['rows']
+            assert r.scope.rows and any(x[14] for x in r.scope.rows)
+            root.update()
+            win.tk.call(win.protocol('WM_DELETE_WINDOW'))
+            assert r.scope is None
             ui.draw()
             assert "Standby" in r.m.screen()[4]
             assert ui.log_controls()[0] == (i == 25)
@@ -32,6 +45,8 @@ def check(paths):
 
             ui.bench = Bench(ui)
             ui.bench.draw()
+            assert ui.bench.pa and ui.bench.observer
+            assert ui.bench.pa.labels['MID'].cget('text') == ('FULL' if i == 25 else 'MID')
             at = 0x200 if i == 27 else 0x1F8
             initial = r.m.c.get(at)
             r.advance(2950)
@@ -49,6 +64,8 @@ def check(paths):
                 assert ui.r.m.ee[156] == 41
             print("PASS", path.name, flush=True)
         finally:
+            for token in root.tk.call("after", "info"):
+                root.after_cancel(token)
             root.destroy()
 
 

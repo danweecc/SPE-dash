@@ -6,6 +6,7 @@ def run(job):
     name=t['file']
     r=Rig((a,b));m=r.m;p=r.p
     if name.endswith('pk4'):m.ee[156]=61
+    if name.endswith('pk5'):m.ee[156]=100
     seen={};fields={}
     for x in t['rows']:
         key=x['field']
@@ -27,7 +28,7 @@ def run(job):
     for addr in fields:
         m.u.hook_add(UC_HOOK_MEM_READ,read,begin=addr,end=addr)
     r.press(13);r.advance(2500)
-    p.adc[1]=500;p.adc[2]=580 if name.endswith('pk4') else 68
+    p.adc[1]=500;p.adc[2]=580 if name.endswith(('pk4','pk5')) else 68
     samples=[]
     for i in range(3):
         if i:r.press(11);r.advance(r.time+550)

@@ -18,7 +18,8 @@ class CPU:
         u.mem_map(0x1D000000, 0x40000)
         u.mem_write(0x1D000000, buf)
         u.mem_map(0x1F800000, 0x100000)
-        u.reg_write(UC_MIPS_REG_GP, 0xA0010000 + addr(z[0x102C]))
+        if z is not None:
+            u.reg_write(UC_MIPS_REG_GP, 0xA0010000 + addr(z[0x102C]))
         u.reg_write(UC_MIPS_REG_SP, 0xA0007000)
 
     def run(self, start, end):
