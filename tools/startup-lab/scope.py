@@ -193,7 +193,7 @@ def show(ui):
                     text=f"{left + j * int(span.get()) / 10:g}",
                     fill="#aac0cd",
                 )
-            two = ui.r.m.spec.get("sha") in two_hashes
+            two = getattr(ui.r, "model", None) == "2k" or ui.r.m.spec.get("sha") in two_hashes
             for j in range(1, 15):
                 idx = NAMES.index("M21_index") if j == 5 and two else j
                 scale = 7 if idx != j else SCALE[j]

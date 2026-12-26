@@ -1,0 +1,2 @@
+ziglang==0.14.1
+pyelftools==0.32

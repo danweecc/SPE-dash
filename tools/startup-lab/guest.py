@@ -161,7 +161,7 @@ def upload(pair, interrupt=False):
 class Guest(Chip):
     """Fixed guest images only. Share Chip.step, CP0 semantics and IRQ dispatch."""
 
-    def __init__(self, buf, side):
+    def __init__(self, buf, side, *, startup_budget=500):
         Board.__init__(self, CPU(buf, None))
         self.u = self.c.u
         self.peer = side
@@ -180,7 +180,7 @@ class Guest(Chip):
                     UC_HOOK_CODE, self.special, (op, word), BASE + off, BASE + off
                 )
         self.c.put(0x100, 0xDEADBEEF)
-        self.execute(500)
+        self.execute(startup_budget)
         require(
             self.c.get(0x100) == 0 and self.u.reg_read(PC) == BASE + IDLE,
             "startup failed",
