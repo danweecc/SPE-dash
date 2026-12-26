@@ -30,15 +30,9 @@ The validator distinguishes four situations.
 
 In the paired trial the amplifier was in OPERATE receive with PTT released. DISPLAY and C+ were held together for 1,180 simulated ticks. The June standard V3 scanner recognizes 95 hex, emits event 115 hex and dispatches key 15 hex. The meaning depends on the active page. The hold used in the test is not a measured physical minimum. The first operating panel opens the power and current editor. Pressing DISPLAY once before the chord selects the second operating panel on the tested later images.
 
-~~~text
-   BY ENTERING IN THE HIDDEN SETTINGS
-       YOU WILL LOSE THE WARRANTY
-         DO YOU WANT TO PROCEED?
+![Hidden settings LCD warning of warranty loss with NO checked and EXIT WITHOUT CHANGES displayed](hidden-warning.png)
 
-         NO [■]    YES [ ]
-               SAVE
-        EXIT WITHOUT CHANGES
-~~~
+*Startup Lab LCD capture from 08_06_26_A_V3.pk2 with NO selected. Opening the prompt produced [no EEPROM writes](service-steps.csv) in this trial.*
 
 In 23 builds with a blank marker, the prompt itself caused no EEPROM write. From NO, right then SET selected YES, still without writing. Right then SET again selected and executed SAVE. At that point the application wrote one byte, 01, **before any numeric adjustment**. To decline from the initial default, left wrapped to SAVE and SET exited with NO still selected on the four separately tested packages. [Decline trials](cal-no.jsonl).
 

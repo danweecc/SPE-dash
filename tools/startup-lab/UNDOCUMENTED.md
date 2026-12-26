@@ -9,17 +9,11 @@ These observations come from paired PIC32 application tests in Startup Lab. They
 
 ## Recognizing the service warning
 
-The same key combination can have different effects depending on the active screen. In the June 2026 1.3K V3 trial, DISPLAY + C+ on the main OPERATE screen showed this prompt. The selection marks below are normalized from the [LCD and write log](service-steps.csv).
+The same key combination can have different effects depending on the active screen. In the June 2026 1.3K V3 trial, DISPLAY + C+ on the main OPERATE screen showed this prompt.
 
-~~~text
-BY ENTERING IN THE HIDDEN SETTINGS
-YOU WILL LOSE THE WARRANTY
-DO YOU WANT TO PROCEED?
+![Hidden settings LCD warning of warranty loss with NO checked and EXIT WITHOUT CHANGES displayed](hidden-warning.png)
 
-NO [X]    YES [ ]
-SAVE
-EXIT WITHOUT CHANGES
-~~~
+*Startup Lab LCD capture from 08_06_26_A_V3.pk2 with NO selected. Opening the prompt produced [no EEPROM writes](service-steps.csv) in this trial.*
 
 | What happened in the virtual trial | Persistent effect |
 |---|---|
