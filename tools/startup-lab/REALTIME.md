@@ -36,7 +36,9 @@ The default scenario in [full_load.py](full_load.py) uses synthetic tuner memory
 
 The scripted trial sends STATUS every 100 simulated ms and LCD every 300 ms with a 50 ms offset. To use actual dashboard traffic, stop other bridge listeners, start **python full_load.py $fw --dashboard --save dashboard.json** and connect the web dashboard with the [dedicated LAB command](DASH-CHECK.md#2-start-spe-dash-in-a-second-terminal). The test waits for LAB2, allows 1.5 simulated seconds for polling and then starts. Leave the controls alone for comparable results. The finite trial closes its socket at the end. A server reconnect message is expected. Replay the saved file offline without a server.
 
-### Measurements
+### Initial measurements before the RF optimization
+
+See [active RF performance](RF-PERFORMANCE.md) for current timing, checkpoints and cross-build comparisons.
 
 This Windows workstation uses a Ryzen 7 9700X. Rates are guest seconds divided by host seconds. The five-second scenario uses 09_11_21_B_V3.pk2. The RF test uses 08_06_26_A_V3.pk2. These workloads exercise different firmware paths.
 
@@ -52,7 +54,7 @@ This Windows workstation uses a Ryzen 7 9700X. Rates are guest seconds divided b
 
 ## How the acceleration works
 
-[The C hook](block_hook.c) services the frequently polled I²C control and status registers, selected interrupt aliases, static ADC accesses and other registers with simple side effects. CPU2 input ports D and F are sampled after board updates at the start of each CPU step, including input overrides. The model changes those external pins between steps. Each guest read still takes place. Dynamic ADC conversion, keypad scanning, UART, SPI data and EEPROM operations retain their Python handlers. C tracks the ten most recent I/O operations in order. Simple diagnostic visits are counted in C after their first Python observation. The register-dependent event probe remains in Python.
+[The C hook](block_hook.c) services the frequently polled I²C control and status registers, selected interrupt aliases, static ADC accesses and other registers with simple side effects. CPU2 input ports D and F are sampled after board updates at the start of each CPU step, including input overrides. The model changes those external pins between steps. Each guest read still takes place. The [RF acceleration update](RF-PERFORMANCE.md) handles plain-list ADC conversions and single-word SPI receive queues in C. Custom ADC providers, multiword queues, keypad scanning, UART, SPI delivery and EEPROM operations retain Python handlers. C tracks the ten most recent I/O operations in order. Simple diagnostic visits are counted in C after their first Python observation. The register-dependent event probe remains in Python.
 
 During 450 simulated ms of standby, the number of calls to Device.io fell from 163,513 to 36,405. Python profiler calls fell from 1,433,856 to 719,280. Both profiles recorded 5,400 Unicorn executions. The firmware instruction budgets, interrupt boundaries and model timebase are unchanged. Use SPE_FAST=hybrid to keep native block tracking with the older Python peripheral callbacks, or SPE_FAST=python for the full reference path.
 

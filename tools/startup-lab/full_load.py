@@ -7,7 +7,7 @@ from scope import Capture
 from flash import profile
 
 
-def run(path, save=None, bridge=None):
+def run(path, save=None, bridge=None, stats=None):
     if profile(path.read_bytes())["id"] != 7:
         raise ValueError("Use 08_06_26_A_V3.pk2")
     r = fresh(path, {"tuner": True})
@@ -38,6 +38,10 @@ def run(path, save=None, bridge=None):
     start = r.time
     n = r.n
     length = len(r.m.tx[1])
+    if stats:
+        import cProfile
+        profiler = cProfile.Profile()
+        profiler.enable()
     t = time.perf_counter()
     while r.time < start + 4000:
         ms = r.time - start
@@ -57,6 +61,10 @@ def run(path, save=None, bridge=None):
         if ms < 3000:
             tuning.add(r.plant.lc)
     wall = time.perf_counter() - t
+    if stats:
+        profiler.disable()
+        profiler.dump_stats(str(stats))
+        print("Profiled run, ignore throughput")
     print(r.m.screen())
     print(
         "host",
@@ -108,14 +116,17 @@ if __name__ == "__main__":
         action="store_true",
         help="wait for a real LAB2 client instead of scripted serial polls",
     )
+    p.add_argument("--profile", type=Path, help="write cProfile data for the four-second RF interval")
     a = p.parse_args()
+    if a.profile and a.profile.exists():
+        p.error("Choose a new profile filename")
     if a.dashboard:
         from bridge import Bridge
 
         bridge = Bridge(17332)
         try:
-            run(a.package, a.save, bridge)
+            run(a.package, a.save, bridge, a.profile)
         finally:
             bridge.close()
     else:
-        run(a.package, a.save)
+        run(a.package, a.save, stats=a.profile)

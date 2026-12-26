@@ -69,6 +69,11 @@ class MappedCPU(CPU):
             raise RuntimeError("Requires little endian host")
         u = self.u
         u.mem_unmap(IO, 0x100000)
+        # CPU.__init__ leaves RAM zeroed. Share it for unaligned sensor reads.
+        u.mem_unmap(0, 65536)
+        u._spe_ram = mmap.mmap(-1, 65536)
+        u.mem_map_ptr(0, 65536, UC_PROT_ALL, ct.addressof(ct.c_char.from_buffer(u._spe_ram)))
+        self.ram = u._spe_ram
         # Retain the buffer for as long as the Unicorn engine can access it.
         u._spe_io = mmap.mmap(-1, 0x100000)
         self.words = memoryview(u._spe_io).cast("I")
@@ -79,6 +84,8 @@ class MappedCPU(CPU):
     def get(self, a):
         if IO <= a < IO + 0x100000 and not a & 3:
             return self.words[(a - IO) >> 2]
+        if 0 <= a <= 65532:
+            return int.from_bytes(self.ram[a:a+4], "little")
         return super().get(a)
 
     def put(self, a, v, n=4):
@@ -101,6 +108,15 @@ class Registers(ct.Structure):
         ("peer", ct.c_uint32),
         ("port_d", ct.c_uint32),
         ("port_f", ct.c_uint32),
+        ("adc_enabled", ct.c_uint32),
+        ("adc", ct.c_uint32 * 16),
+        ("samples", ct.c_uint32 * 16),
+        ("changed", ct.c_uint32),
+        ("spi_mode", ct.c_uint32),
+        ("spi_word", ct.c_uint32),
+        ("consumed", ct.c_uint32),
+        ("panel", ct.c_uint32),
+        ("control", ct.c_uint32),
     ]
 
     def __iter__(self):
@@ -154,6 +170,52 @@ def attach_io(u, callback):
     u._spe_registers = regs
     u._spe_fallback = fallback
     return regs
+
+
+class Shadow(ct.Structure):
+    _fields_ = [
+        ("read", ct.c_void_p), ("write", ct.c_void_p), ("stop", ct.c_void_p),
+        ("active", ct.c_uint32), ("returned", ct.c_uint32), ("error", ct.c_uint32),
+        ("cp", ct.c_uint32 * 3),
+    ]
+
+
+class Instruction(ct.Structure):
+    _fields_ = [
+        ("state", ct.POINTER(Shadow)), ("fallback", ct.c_void_p),
+        ("op", ct.c_uint32), ("reg", ct.c_uint32), ("index", ct.c_uint32),
+    ]
+
+
+def attach_special(u, pc, callback, args):
+    from unicorn.unicorn_py3.unicorn import uclib, uccallback, HOOK_CODE_CFUNC
+    from unicorn import UC_HOOK_CODE
+    from unicorn.mips_const import UC_MIPS_REG_0
+
+    op, w = args
+    if op == ".byte":  # Chip.special also ignores these shadow GPR operations
+        return True
+    index = ((w >> 11) & 31) - 12 if op in ("mtc0", "mfc0") else 0
+    if not 0 <= index < 3 or (op in ("mtc0", "mfc0") and w & 7):
+        return False
+    if not hasattr(u, "_spe_shadow"):
+        u._spe_shadow = Shadow(*(ct.cast(fn, ct.c_void_p) for fn in
+                                 (uclib.uc_reg_read, uclib.uc_reg_write, uclib.uc_emu_stop)))
+        u._spe_instructions = []
+
+    @uccallback(u, HOOK_CODE_CFUNC)
+    def fallback(cpu, addr, size, _):
+        callback(cpu, addr, size, args)
+
+    inst = Instruction(ct.pointer(u._spe_shadow), ct.cast(fallback, ct.c_void_p),
+                       ("mtc0", "mfc0", "di", "ei", "eret").index(op),
+                       UC_MIPS_REG_0 + ((w >> 16) & 31), index)
+    handle = ct.c_size_t()
+    if uclib.uc_hook_add(u._uch, ct.byref(handle), UC_HOOK_CODE, library().special,
+                         ct.byref(inst), pc, pc):
+        raise RuntimeError("Failed to install CP0 hook")
+    u._spe_instructions.append((inst, fallback))
+    return True
 
 
 class Visit(ct.Structure):

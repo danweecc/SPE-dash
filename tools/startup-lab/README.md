@@ -16,6 +16,8 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ### Development version after 0.16.0
 
+[Active RF performance and simulator checkpoints](RF-PERFORMANCE.md) covers the 1.62× live dashboard trial, snapshot and restore API, and 28-build test suite.
+
 [Real-time execution and deterministic replay](REALTIME.md) covers the new C peripheral callbacks, panel 1Ã— mode, headless recording, virtual RF and ATU stress test and reference comparisons. Rebuild the optional helper before using this checkout. The v0.16.0 release uses the earlier tracker.
 
 ## Change history

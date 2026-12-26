@@ -116,6 +116,43 @@ class Device(Chip):
                 UC_HOOK_CODE, self.latg, begin=BASE + slot - 4, end=BASE + slot - 4
             )
 
+    def step(self, delta):
+        if self.backend != "native":
+            return super().step(delta)
+        # The paired scheduler delivers SPI words and sets ADC inputs only
+        # between steps. Preserve Python hooks for custom ADC providers, linked
+        # boards and multiword queues. Sync diagnostics even on a failed step.
+        s = self.recent
+        if type(self.adc) is list and len(self.adc) == 16:
+            s.adc[:] = self.adc
+            s.adc_enabled = 1
+        if self.partner is None and len(self.spi) <= 1:
+            s.spi_mode = 1 + bool(self.spi)
+            if self.spi:
+                s.spi_word = self.spi[0]
+        s.control = self.pm | self.led
+        s.panel = 1
+        try:
+            super().step(delta)
+        finally:
+            self.pm, self.led = s.control & 7, s.control & 248
+            s.panel = s.spi_mode = s.adc_enabled = 0
+            if s.consumed:
+                word = self.spi.popleft()
+                if not self.peer and word >> 26 == 7:
+                    self.read_remote = self.last_remote
+                s.consumed = 0
+            mask = s.changed
+            if mask:
+                counts = s.samples
+                while mask:
+                    ch = mask.bit_length() - 1
+                    self.adcounts[ch] += counts[ch]
+                    self.samples += counts[ch]
+                    counts[ch] = 0
+                    mask ^= 1 << ch
+                s.changed = 0
+
     def latg(self, u, *args):
         a = (u.reg_read(UC_MIPS_REG_A1) + 0x61A0) & 0x1FFFFFFF
         assert a == IO + 0x861A0
@@ -159,6 +196,26 @@ class Device(Chip):
                     words[0x9000 >> 2] = 0x8001
                 else:
                     words[0x9000 >> 2] |= value & 0xffffffff
+                return
+        if data is True and op == UC_MEM_WRITE:
+            if k == 0x7040 and self.recent.panel:
+                self.pm = self.recent.control & 7
+                if self.pm == 4:
+                    self.args.append(value & 255)
+                    return
+            if k == 0x5050:
+                self.bus[0].append(value)
+                self.i2c.write(self.now, self.bus[0])
+                return
+            if k == 0x5008:
+                words[0x5000 >> 2] |= value & 0xffffffff
+                if value & 7:
+                    self.bus[0] = []
+                return
+            if k in (0x860e0, 0x86050, 0x860d0):
+                self.lines[(k - 0x86000) >> 6] = value & 65535
+                if k == 0x860d0 and self.mirror_gate:
+                    words[0x860e0 >> 2] = value & 65535
                 return
         # Inspect SPI2BUF before the peripheral consumes the queued word.
         if (k == 0x5A20 and op == UC_MEM_READ and not self.peer

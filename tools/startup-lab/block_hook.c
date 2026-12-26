@@ -36,7 +36,7 @@ EXPORT void track(void *uc, uint64_t pc, uint32_t size, Tracker *s) {
 }
 
 // UC_HOOK_MEM_READ/WRITE, Unicorn 2.1.4. A register with dynamic Python
-// behaviour always goes through the original handler, including ADC sampling.
+// behaviour uses the original handler unless its inputs are stable for a slice.
 typedef struct {
     void (*fallback)(void *, int, uint64_t, int, int64_t, void *);
     uint32_t *words;
@@ -45,6 +45,9 @@ typedef struct {
     int64_t values[10];
     uint32_t pos, count;
     uint32_t peer, port_d, port_f;
+    uint32_t adc_enabled, adc[16], samples[16], changed;
+    uint32_t spi_mode, spi_word, consumed;
+    uint32_t panel, control;
 } Registers;
 
 EXPORT uint32_t registers_size(void) {return sizeof(Registers);}
@@ -71,6 +74,16 @@ EXPORT void access_sfr(void *uc, int op, uint64_t address, int size, int64_t val
         case 0x5010: case 0x9000: case 0x9070: case 0x81040:
         case 0x81030: case 0x860e0:
             break;
+        case 0x5a10:
+            if (!r->spi_mode) goto delegate;
+            w[k/4] = 8 | (r->spi_mode == 2);
+            break;
+        case 0x5a20:
+            if (!r->spi_mode) goto delegate;
+            w[k/4] = r->spi_mode == 2 ? r->spi_word : 0;
+            r->consumed |= r->spi_mode == 2;
+            r->spi_mode = 1;
+            break;
         case 0x7010: w[k/4] = 0; break;
         case 0x7040: w[k/4] = 3; break;
         default: goto delegate;
@@ -79,9 +92,25 @@ EXPORT void access_sfr(void *uc, int op, uint64_t address, int size, int64_t val
         switch(k) {
         case 0x9004: w[0x9000/4] = 0; break;
         case 0x9008:
-            if (value & 2) goto delegate;
+            if (value & 2) {
+                if (!r->adc_enabled) goto delegate;
+                uint32_t ch = (w[0x9040/4] >> 16) & 15;
+                w[0x9070/4] = r->adc[ch];
+                w[0x9000/4] = 0x8001;
+                r->samples[ch]++;
+                r->changed |= 1u << ch;
+                break;
+            }
             w[0x9000/4] |= (uint32_t)value;
             break;
+        case 0x7020:
+            if (!r->panel) goto delegate;
+            r->control = value & 255;
+            break;
+        case 0x86184: w[0x86180/4] &= ~(uint32_t)value; break;
+        case 0x86188: w[0x86180/4] |= (uint32_t)value; break;
+        case 0x5a14: w[0x5a10/4] &= ~(uint32_t)value; break;
+        case 0x5a30: case 0x5a00:
         case 0x9040: break; // Unicorn performs the actual store after this hook.
         case 0x81034: case 0x81044: case 0x81074: case 0x81104: case 0x5a04:
             w[k/4-1] &= ~(uint32_t)value;
@@ -107,4 +136,35 @@ typedef struct {
 
 EXPORT void visit(void *uc, uint64_t pc, uint32_t size, Visit *point) {
     if (++point->count == 1) point->first(uc, pc, size, 0);
+}
+
+// Fast paths for the simulated CP0 shadow registers during an interrupt.
+// Outside an ISR, the Python Counter remains authoritative.
+typedef struct {
+    int (*read)(void *,int,void *);
+    int (*write)(void *,int,const void *);
+    int (*stop)(void *);
+    uint32_t active, returned, error, cp[3];
+} Shadow;
+typedef struct {
+    Shadow *state;
+    void (*fallback)(void *,uint64_t,uint32_t,void *);
+    uint32_t op, reg, index;
+} Instruction;
+
+EXPORT void special(void *uc, uint64_t pc, uint32_t size, Instruction *i) {
+    Shadow *s = i->state;
+    if (!s->active) { i->fallback(uc,pc,size,0); return; }
+    uint32_t *v = &s->cp[i->index];
+    if (i->op == 4) {
+        s->returned = 1;
+        s->stop(uc);
+        return;
+    }
+    if (i->op == 0) s->error = s->read(uc,i->reg,v);
+    else {
+        s->error = s->write(uc,i->reg,v);
+        if (i->op >= 2) *v = (*v & ~1u) | (i->op - 2);
+    }
+    if (s->error) s->stop(uc);
 }

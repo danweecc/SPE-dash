@@ -19,7 +19,7 @@ def jobs():
         yield s["id"], s["name"], *load(extra[s["name"]])
 
 
-def fixture(job, cat=False):
+def fixture(job, cat=False, tuner=False):
     i, n, a, b = job
     r = Rig((a, b))
     m = r.m
@@ -46,6 +46,11 @@ def fixture(job, cat=False):
     m.ee[0x8029] = 0 if i in (3, 9, 11, 12, 13, 14, 20, 21) else 7
     if cat:
         m.ee[0x8029] = 255
+    if tuner:
+        # Same synthetic single-antenna configuration as tune_windows.py.
+        m.ee[base:base + 40] = bytes([1, 0]) * 20
+        m.ee[0x80DF] = m.ee[0x80D9] = 0
+        m.ee[0x104B4:0x104BA] = bytes([4, 22, 0, 12, 90, 0])
     r.advance(1950)
     if any("CAT NONE" in s for s in m.screen()):
         r.advance(9000)
