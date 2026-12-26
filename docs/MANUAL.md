@@ -932,6 +932,12 @@ from SPE's firmware by emulating it. These firmware versions are known:
 | 1.5K-FA Taurus | 08_06_26_A_T |
 | 2K-FA | 17_05_11_A, 13_08_20_A, 13_08_20_D, 08_06_26_A |
 
+The [downloadable list](../core/menu-libs/cleared.json) also records two 1.5K-FA menu checks.
+SPE-dash 0.5.16 surveyed seven pages in Startup Lab with synthetic identity values 15 and 25.
+Both matched with no CPU1 EEPROM writes during the survey. The 17_04_20_E menus matched
+29_07_19_A and 09_04_21_B matched 13_05_21_A. These checks cover the active bank and input.
+They do not establish firmware installation compatibility or verify restore writes.
+
 Other versions work too. When the listed versions just before and after yours have the same menus,
 yours is taken to have them as well (17_04_20_E on the 1.5K-FA, for example). Otherwise the
 dashboard uses the menus of the nearest version for the same model and says so next to the firmware

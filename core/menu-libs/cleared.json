@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "model": "1.5K-FA",
+    "firmware": "17_04_20_E",
+    "menus": "29_07_19_A",
+    "safe": true
+  },
+  {
+    "model": "1.5K-FA",
+    "firmware": "09_04_21_B",
+    "menus": "13_05_21_A",
+    "safe": true
+  }
+]
