@@ -751,6 +751,38 @@ Command-line options:
 
 The app renders with wgpu (Direct3D on Windows, Metal on the Mac, Vulkan or OpenGL on Linux).
 
+### Stream Deck keys
+
+A plugin for Elgato's Stream Deck puts three keys on the deck. They work while SPE Dash is in the
+background or minimised, and show the amp's state all the time.
+
+![Stream Deck keys](images/stream-deck-keys.png)
+
+| Key | Press |
+| --- | --- |
+| **Operate / Standby** | switches between OPERATE and STANDBY. Shows **…** until the amp has switched; a second press in that time is ignored, since it would switch back |
+| **Power Level** | the next level: LOW, MID, HIGH (HALF and FULL on a 1K-FA) |
+| **Power On / Off** | hold for a second, so that a stray touch does nothing |
+
+**Setting up:** install the Stream Deck software 7.1 or newer (Windows 10 or macOS 12 and up), open
+`com.danweecc.spedash.streamDeckPlugin`, and drag the keys from the **SPE Dash** group onto the deck.
+There is nothing to set. The plugin talks to the SPE Dash app on the same computer, and the app
+passes the keys on over its own connection: to a server here or elsewhere, or in local mode straight
+to the amp. So the app has to be running; the web page can't do this.
+
+A yellow triangle means the key did nothing. Words other than the amp's state:
+
+| Shown | Meaning |
+| --- | --- |
+| NO APP | SPE Dash isn't running, or is a version without Stream Deck support |
+| NO LINK | the app can't reach its server |
+| NO PORT | the amp's serial port isn't open |
+| WAIT | connecting to the amp |
+| OFF | the amp is off |
+
+The app listens for the plugin on 127.0.0.1 port 18080. Other computers can't reach it, and
+connections from web pages are refused. With two copies of SPE Dash open, the first has the keys.
+
 ## 10. Browser launchers
 
 These scripts open the web dashboard in its own Chrome app window (no address bar), with a
@@ -1078,6 +1110,7 @@ You need Rust from [rustup.rs](https://rustup.rs) for the server and the app.
 | Windows installers | `installers\windows\build-windows.cmd` | needs Rust, the VS C++ tools and Inno Setup 6 |
 | Linux installers | `bash installers/linux/build-linux.sh` | on Ubuntu or WSL; run `setup-build-tools.sh` once. Makes the four .deb files, named `…_linux-pc_amd64.deb` and `…_raspberry-pi_arm64.deb` |
 | Mac installers | `bash installers/mac/build-mac-installers.sh` | makes the .pkg and the .dmg |
+| Stream Deck plugin | in `streamdeck/`: `npm install`, `npm test`, `npm run pack` | needs Node.js 24; one file in `streamdeck/dist` for Windows and Mac |
 
 The build scripts keep the build folders outside the project folder, and strip local paths
 from the binaries. Versions come from `server/Cargo.toml` and `client/Cargo.toml`; the app

@@ -14,6 +14,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod amp_settings;
+mod door;
 mod drive;
 mod finetune;
 #[cfg(target_os = "macos")]
@@ -316,6 +317,7 @@ impl App {
         let settings = Arc::new(Settings::new(prefs.sound, prefs.swr_thr));
         let snd = sound::start();
         let net = Net::start(prefs.target(), settings.clone(), snd.clone(), cc.egui_ctx.clone());
+        door::start(&net);
         if let Some(e) = port_err {
             net.shared.lock().unwrap().flash = Some((format!("local port not saved: {e}"), Instant::now()));
         }
