@@ -224,13 +224,16 @@ commands use a different handler on `09_11_21_B_V3` and do not produce that echo
 | `0A` | `switch_off` | OFF | yes |
 | `0B` | `power` | POWER level L / M / H (cycles) | yes |
 | `0C` | `display` | DISPLAY | yes (keys menu); also pressed by the server's OPERATE failsafe |
-| `0D` | `operate` | OPERATE (toggles OPERATE / STANDBY) | yes |
+| `0D` | `operate` | OPERATE (context-sensitive, see warning below) | yes |
 | `0E` | `cat` | CAT | **refused by the server** (menus not supported) |
 | `0F` | `left` | ◀ | yes (keys menu) |
 | `10` | `right` | ▶ | yes (keys menu) |
 | `11` | `set` | SET | **refused by the server** (menus not supported) |
 | `82` | `backlight_on` | LCD backlight on | yes (keys menu) |
 | `83` | `backlight_off` | LCD backlight off | yes (keys menu) |
+
+> [!WARNING]
+> **Check the LCD before sending OPERATE.** On the normal operating screen `0D` toggles OPERATE / STANDBY. On DISPLAY SETTINGS, one virtual USB command saved the current LCD levels as the new defaults on all 21 tested 1.3K, 1.5K and Taurus packages. A physical key requires a hold there. The four 2K packages ignored the command on that page. [Emulator evidence and EEPROM effects](../tools/startup-lab/LONG-PRESSES.md)
 
 `power_on` is also accepted from clients, but it isn't a serial command: see
 [Power ON](#power-on-control-lines-no-command).

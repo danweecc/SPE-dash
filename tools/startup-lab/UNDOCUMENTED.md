@@ -9,7 +9,7 @@ These observations come from paired PIC32 application tests in Startup Lab. They
 
 **Reading the screenshots.** Each image comes from the emulated 240 × 64 LCD, enlarged 3× by Startup Lab’s display renderer. Select an image to see it at full size. The numbers come from disposable virtual EEPROMs and simulated inputs. **Never use them as calibration targets.** The [capture index](hidden-lcd/README.md) identifies the exact packages and virtual times.
 
-[Service marker](#what-the-star-means) · [Calibration](#power-current-and-voltage-calibration) · [Detector and timer](#detector-and-timer-shortcuts) · [Log and sound](#technical-log-and-sound-controls) · [Reset and maintenance](#destructive-and-page-dependent-combinations)
+[Service marker](#what-the-star-means) · [Calibration](#power-current-and-voltage-calibration) · [Detector and timer](#detector-and-timer-shortcuts) · [Long presses](#long-presses) · [Log and sound](#technical-log-and-sound-controls) · [Reset and maintenance](#destructive-and-page-dependent-combinations)
 
 ## Recognizing the service warning
 
@@ -200,6 +200,25 @@ On a separate virtual board with an active tuning memory, POWER + C+ changed the
 | ![1.3K V3 · Before coarse step](hidden-lcd/07-lc.png) | ![1.3K V3 · After coarse step](hidden-lcd/07-coarse.png) |
 
 </details>
+
+### Long presses
+
+> [!WARNING]
+> **OPERATE can replace the values labelled FACTORY DEFAULTS.** On DISPLAY SETTINGS, all 21 tested 1.3K-FA, 1.5K-FA and Taurus packages saved the current contrast and backlight without confirmation. A single remote OPERATE command also did this. Never use OPERATE as a generic escape key.
+
+On a **disposable virtual board**, open SET → DISPLAY SETTINGS in standby. The June 2026 1.3K screen lists INPUT and SET. There is no OPERATE legend. A short panel tap did nothing. Holding OPERATE displayed the message below and returned to the editor.
+
+![June 1.3K display settings before holding OPERATE](hidden-lcd/07-idle-lcd.png)
+
+![June 1.3K storing the two LCD defaults](hidden-lcd/07-action-lcd.png)
+
+On all four 2K-FA packages the editor ignored OPERATE. The June 2026 2K screen at the same time in the hold illustrates why the appearance of the page alone cannot identify this function.
+
+![June 2K display settings during the same hold](hidden-lcd/05-action-lcd.png)
+
+The two stores affect future LCD resets through INPUT and DISPLAY + INPUT. No service marker write appeared in those OPERATE trials. Changing the sliders already writes the active settings. Keep an independent record of both pairs of values before any experiment.
+
+See the [25-build long-press study](LONG-PRESSES.md) for the EEPROM addresses, additional DISPLAY delays in SET, the ICOM screens and the 2015 voltage-page SET exception.
 
 ### Technical log and sound controls
 
