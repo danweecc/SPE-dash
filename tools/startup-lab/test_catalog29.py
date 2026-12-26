@@ -26,7 +26,7 @@ class CatalogTests(unittest.TestCase):
                     x[k], str(y.get("baud" if k == "rate" else k) or ""), (x, y)
                 )
             seen.add((i, side))
-        self.assertEqual(len(seen), 58)
+        self.assertEqual(len(seen), 62)
 
     def test_addresses(self):
         for x in rows("cat-addresses.csv"):
@@ -35,7 +35,7 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(cat(int(x["id"]), e, int(x["input"]))["civ"], x["display"])
 
     def test_layout(self):
-        for i in range(29):
+        for i in range(31):
             d = decode(i, bytes([255]) * 262144)
             slots = d["atu"]
             self.assertEqual(len(slots), 12 * {24: 134, 25: 171}.get(i, 154))

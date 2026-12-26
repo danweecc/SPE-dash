@@ -11,7 +11,7 @@ def combine(dirs, dest):
     rows = []
     profiles = []
     addresses = []
-    for i in range(29):
+    for i in range(31):
         choices = []
         for side, d in enumerate(dirs, 1):
             with (d / f"{i}.csv").open() as f:

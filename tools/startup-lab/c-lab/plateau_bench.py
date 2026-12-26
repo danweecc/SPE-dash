@@ -15,12 +15,13 @@ from sweep import Sweep
 
 
 def guest(args):
-    model, f, z, profile, seed, loss, full = args
+    model, f, z, profile, seed, loss, full, *near = args
     b = Bench(model)
     b.scope = None
     b.freq(f)
     b.m.c.put(SIM + 28, 2)
     b.m.c.put(SIM + 92, int(full))
+    b.m.c.put(SIM + 96, int(bool(near and near[0])))
     b.setptt(True)
     detector = Detector(seed, *PROFILES[profile])
     last = None
@@ -54,6 +55,7 @@ def guest(args):
         raise RuntimeError("no start")
     return {
         "board": model,
+        "confirmed": b.m.c.get(SIM + 100),
         "guest_ms": (i - start) * 0.5,
         "guest_moves": moves,
         "guest_fault": b.m.report()["fault"],

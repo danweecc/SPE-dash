@@ -1,5 +1,9 @@
 # SPE Startup Lab 0.17.0
 
+[All 31 firmware packages](FIRMWARE-REGISTER.md) · [April PK3 comparison and simulator tests](PK3-31.md)
+
+The two additional PK3 profiles require the current source tree. The packaged 0.17.0 release predates them.
+
 [Development experiments with the C tuner, distributed RF tests and receive-only CPU1](C-ATU.md) · [Dashboard speed comparison](DASHBOARD-TIMING.md)
 
 [Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
@@ -14,7 +18,7 @@ This release includes a read-only virtual EEPROM decoder and a persistent update
 
 [EEPROM migration, OFF saves and recovery across 29 builds](MIGRATION-29.md) · [Per-pair results](migration-summary.csv)
 
-[29-build hardware compatibility and re-upgrade study](HARDWARE-CYCLES.md) · [Offline interactive matrix](hardware-view.html)
+[31-build hardware compatibility and re-upgrade study](HARDWARE-CYCLES.md) · [Offline interactive matrix](hardware-view.html)
 
 > [!WARNING]
 > [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
@@ -74,7 +78,7 @@ Open the comparison page directly in a browser. It uses embedded observations an
 
 **New in 0.7.0** â€” [Power, GPIO, independent frequency counting, filters, fans, bias, ALC and analog protection](MOTHERBOARD.md). Use RF & I/O to explore the optional circuits. Legacy controls remain the default.
 
-Offline research panel and SPI2 analyzer for 29 catalogued SPE application pairs. This is separate from SPE-dash and Menu Lab. The package contains no vendor firmware or hardware flasher. The 2 KiB spe-font.bin display table and raster layout come from the SPE-dash Menu Lab renderer. They supply the 6Ã—8 characters on the 240Ã—64 LCD.
+Offline research panel and SPI2 analyzer for 31 catalogued SPE application pairs. This is separate from SPE-dash and Menu Lab. The package contains no vendor firmware or hardware flasher. The 2 KiB spe-font.bin display table and raster layout come from the SPE-dash Menu Lab renderer. They supply the 6Ã—8 characters on the 240Ã—64 LCD.
 
 **New in 0.6.0** â€” [RF source, six antenna sockets, USB, DTR, RTS, REMOTE ON and GPIO controls](BENCH.md). Open RF & I/O on the toolbar.
 
@@ -99,7 +103,7 @@ Select your own 08_06_26_A_V3.pk2. Alternatively double-click Start.cmd or drop 
 python panel.py "D:/downloads/08_06_26_A_V3.pk2"
 ```
 
-The source panel recognizes [29 package labels](builds-lab.json) by SHA-256. See [the three additional profiles](EARLY2K.md#startup-lab-integration) for model identity and coverage. The [earlier placement study](placement.csv) covers 25. The walkthrough below uses the June V3 PK2. Other builds have experimental peripheral and keypad support. The file is read into memory. No changes are made to the input file. Wait for Standby, typically near 1,750 model ticks. Fast means unrestricted execution. See [Profiling and native acceleration](PERFORMANCE.md) for the optional compiled helper, measured speed and comparison with the Python model. Leave Fast selected for normal use.
+The source panel recognizes [31 package labels](builds-lab.json) by SHA-256. See [the three additional profiles](EARLY2K.md#startup-lab-integration) for model identity and coverage. The [earlier placement study](placement.csv) covers 25. The walkthrough below uses the June V3 PK2. Other builds have experimental peripheral and keypad support. The file is read into memory. No changes are made to the input file. Wait for Standby, typically near 1,750 model ticks. Fast means unrestricted execution. See [Profiling and native acceleration](PERFORMANCE.md) for the optional compiled helper, measured speed and comparison with the Python model. Leave Fast selected for normal use.
 
 ## Try it
 

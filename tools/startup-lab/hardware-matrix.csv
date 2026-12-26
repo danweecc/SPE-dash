@@ -78,6 +78,8 @@ model,series,format,id,file,code,info,status,ram_series,writes,net,spi,lcd,ident
 1.3K,3,later,1,15_04_26_A_V3.pk2,45,SYSTEM INFO / EXPERT 1.3K-FA / 15_04_26_A_V3 / Third Series,Standby,3,8,7,2697,EXPERT 1.3K-FA / Solid State / Fully Automatic / Standby,False
 1.3K,3,later,7,08_06_26_A_V3.pk2,45,SYSTEM INFO / EXPERT 1.3K-FA / 08_06_26_A_V3 / Third Series,Standby,3,8,7,2697,EXPERT 1.3K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,1,early,20,29_07_19_A.pk3,15,SYSTEM INFO / EXPERT 1.5K-FA / Rel.29_07_19_A/15s,Standby,,10,5,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
+1.5K,1,early,29,17_04_20_E.pk3,15,SYSTEM INFO / EXPERT 1.5K-FA / Rel.17_04_20_E/15s,Standby,,12,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
+1.5K,1,early,30,09_04_21_B.pk3,15,SYSTEM INFO / EXPERT 1.5K-FA / Rel.09_04_21_B/15s,Standby,,12,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,1,early,3,13_05_21_A.pk3,15,SYSTEM INFO / EXPERT 1.5K-FA / Rel.13_05_21_A/15s / IP ADDR: 0.0.0.0,Standby,,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,1,early,21,01_07_21_A.pk3,15,SYSTEM INFO / EXPERT 1.5K-FA / Rel.01_07_21_A/15s / IP ADDR: 0.0.0.0,Standby,,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,1,early,22,28_09_21_A_V3.pk3,15,SYSTEM INFO / EXPERT 1.5K-FA / 28_09_21_A_V3 / First Series / IP ADDR: 0.0.0.0,Standby,,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
@@ -85,6 +87,8 @@ model,series,format,id,file,code,info,status,ram_series,writes,net,spi,lcd,ident
 1.5K,1,early,2,24_01_24_A_V3.pk3,15,SYSTEM INFO / EXPERT 1.5K-FA / 24_01_24_A_V3 / First Series / IP ADDR: 0.0.0.0,Standby,1,9,8,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,True
 1.5K,1,early,8,08_06_26_A_V3.pk3,15,SYSTEM INFO / EXPERT 1.5K-FA / 08_06_26_A_V3 / First Series,Standby,1,9,8,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,True
 1.5K,2,early,20,29_07_19_A.pk3,25,SYSTEM INFO / EXPERT 1.5K-FA / Rel.29_07_19_A/8m / Second Series,Standby,,10,5,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
+1.5K,2,early,29,17_04_20_E.pk3,25,SYSTEM INFO / EXPERT 1.5K-FA / Rel.17_04_20_E/8m / Second Series,Standby,,12,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
+1.5K,2,early,30,09_04_21_B.pk3,25,SYSTEM INFO / EXPERT 1.5K-FA / Rel.09_04_21_B/8m / Second Series,Standby,,12,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,2,early,3,13_05_21_A.pk3,25,SYSTEM INFO / EXPERT 1.5K-FA / Rel.13_05_21_A/8m / Second Series / IP ADDR: 0.0.0.0,Standby,,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,2,early,21,01_07_21_A.pk3,25,SYSTEM INFO / EXPERT 1.5K-FA / Rel.01_07_21_A/8m / Second Series / IP ADDR: 0.0.0.0,Standby,,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,2,early,22,28_09_21_A_V3.pk3,25,SYSTEM INFO / EXPERT 1.5K-FA / 28_09_21_A_V3 / Second Series / IP ADDR: 0.0.0.0,Standby,,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
@@ -92,6 +96,8 @@ model,series,format,id,file,code,info,status,ram_series,writes,net,spi,lcd,ident
 1.5K,2,early,2,24_01_24_A_V3.pk3,25,SYSTEM INFO / EXPERT 1.5K-FA / 24_01_24_A_V3 / Second Series / IP ADDR: 0.0.0.0,Standby,2,9,8,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,True
 1.5K,2,early,8,08_06_26_A_V3.pk3,25,SYSTEM INFO / EXPERT 1.5K-FA / 08_06_26_A_V3 / Second Series,Standby,2,9,8,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,True
 1.5K,3,early,20,29_07_19_A.pk3,35,,Wrong Firmware,,10,5,2697,Solid State / Fully Automatic / Wrong Firmware,False
+1.5K,3,early,29,17_04_20_E.pk3,35,,Wrong Firmware,,12,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
+1.5K,3,early,30,09_04_21_B.pk3,35,,Wrong Firmware,,12,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,3,early,3,13_05_21_A.pk3,35,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,3,early,21,01_07_21_A.pk3,35,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,3,early,22,28_09_21_A_V3.pk3,35,SYSTEM INFO / EXPERT 1.5K-FA / 28_09_21_A_V3 / Third Series / IP ADDR: 0.0.0.0,Standby,,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
@@ -99,6 +105,8 @@ model,series,format,id,file,code,info,status,ram_series,writes,net,spi,lcd,ident
 1.5K,3,early,2,24_01_24_A_V3.pk3,35,SYSTEM INFO / EXPERT 1.5K-FA / 24_01_24_A_V3 / Third Series / IP ADDR: 0.0.0.0,Standby,3,9,8,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,True
 1.5K,3,early,8,08_06_26_A_V3.pk3,35,SYSTEM INFO / EXPERT 1.5K-FA / 08_06_26_A_V3 / Third Series,Standby,3,9,8,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,True
 1.5K,1,later,20,29_07_19_A.pk3,42,,Wrong Firmware,,10,5,2697,Solid State / Fully Automatic / Wrong Firmware,False
+1.5K,1,later,29,17_04_20_E.pk3,42,,Wrong Firmware,,12,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
+1.5K,1,later,30,09_04_21_B.pk3,42,,Wrong Firmware,,12,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,1,later,3,13_05_21_A.pk3,42,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,1,later,21,01_07_21_A.pk3,42,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,1,later,22,28_09_21_A_V3.pk3,42,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
@@ -106,6 +114,8 @@ model,series,format,id,file,code,info,status,ram_series,writes,net,spi,lcd,ident
 1.5K,1,later,2,24_01_24_A_V3.pk3,42,SYSTEM INFO / EXPERT 1.5K-FA / 24_01_24_A_V3 / First Series / IP ADDR: 0.0.0.0,Standby,1,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,1,later,8,08_06_26_A_V3.pk3,42,SYSTEM INFO / EXPERT 1.5K-FA / 08_06_26_A_V3 / First Series,Standby,1,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,2,later,20,29_07_19_A.pk3,44,,Wrong Firmware,,10,5,2697,Solid State / Fully Automatic / Wrong Firmware,False
+1.5K,2,later,29,17_04_20_E.pk3,44,,Wrong Firmware,,12,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
+1.5K,2,later,30,09_04_21_B.pk3,44,,Wrong Firmware,,12,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,2,later,3,13_05_21_A.pk3,44,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,2,later,21,01_07_21_A.pk3,44,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,2,later,22,28_09_21_A_V3.pk3,44,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
@@ -113,6 +123,8 @@ model,series,format,id,file,code,info,status,ram_series,writes,net,spi,lcd,ident
 1.5K,2,later,2,24_01_24_A_V3.pk3,44,SYSTEM INFO / EXPERT 1.5K-FA / 24_01_24_A_V3 / Second Series / IP ADDR: 0.0.0.0,Standby,2,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,2,later,8,08_06_26_A_V3.pk3,44,SYSTEM INFO / EXPERT 1.5K-FA / 08_06_26_A_V3 / Second Series,Standby,2,8,7,2697,EXPERT 1.5K-FA / Solid State / Fully Automatic / Standby,False
 1.5K,3,later,20,29_07_19_A.pk3,46,,Wrong Firmware,,10,5,2697,Solid State / Fully Automatic / Wrong Firmware,False
+1.5K,3,later,29,17_04_20_E.pk3,46,,Wrong Firmware,,12,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
+1.5K,3,later,30,09_04_21_B.pk3,46,,Wrong Firmware,,12,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,3,later,3,13_05_21_A.pk3,46,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,3,later,21,01_07_21_A.pk3,46,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False
 1.5K,3,later,22,28_09_21_A_V3.pk3,46,,Wrong Firmware,,8,7,2697,Solid State / Fully Automatic / Wrong Firmware,False

@@ -1,4 +1,4 @@
-"""Offline startup, catalogue and panel smoke checks for IDs 25-28."""
+"""Offline startup, catalogue and panel smoke checks for IDs 25-30."""
 
 import sys
 from pathlib import Path
@@ -10,12 +10,12 @@ from panel import Panel, tk
 
 
 def check(paths):
-    assert [x["id"] for x in catalog()] == list(range(29))
-    assert sorted(profile(p.read_bytes())["id"] for p in paths) in ([25, 26, 27], [28], [25, 26, 27, 28])
+    assert [x["id"] for x in catalog()] == list(range(31))
+    assert sorted(profile(p.read_bytes())["id"] for p in paths) in ([25, 26, 27], [28], [25, 26, 27, 28], [29,30],list(range(25,31)))
     for path in paths:
         spec = profile(path.read_bytes())
         i = spec["id"]
-        assert i in (25, 26, 27, 28)
+        assert i in range(25,31)
         root = tk.Tk()
         root.withdraw()
         try:

@@ -7,7 +7,7 @@ typedef struct {
 } Point;
 static Point center, best, probe, start, winner, previous;
 static int frequency, phase, age, forward, reverse, index_in_round;
-static int side_best;
+static int side_best, near_count, near_last;
 static int scale, rounds, last_swr, stable, samples;
 static const int dl[] = {1, -1, 0, 0, 1, 1, -1, -1};
 static const int dc[] = {0, 0, 1, -1, 1, -1, 1, -1};
@@ -99,13 +99,27 @@ void plateau_tick(u32 flags) {
     fail(INVALID);
     return;
   }
-  if (phase == BASELINE && probe.side) {
+  if (phase == BASELINE && probe.side && !near_count) {
     start = probe;
     if (probe.swr >= 3500) {
       fail(PROTECT);
       return;
     }
   }
+  /* Three independent dwell windows on one unchanged network. If a
+   * confirmation misses, process the latest sample in the original phase. */
+  if (sim_read(24) && phase != VERIFY_BEST && probe.swr <= 1030 &&
+      probe.swr <= start.swr + 10 &&
+      (!near_count || (probe.swr <= near_last + 10 && near_last <= probe.swr + 10))) {
+    near_last = probe.swr;
+    if (++near_count < 3) {
+      age = forward = reverse = 0;
+      return;
+    }
+    sim_out(25, 1);
+    phase = VERIFY_BEST;
+  }
+  near_count = 0;
   if (phase == VERIFY_BEST) {
     if (probe.swr > start.swr + 10) {
       fail(PROTECT);

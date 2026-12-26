@@ -1,5 +1,5 @@
 /* Receive-only virtual CPU1. No TX grants, relay commands or persistent writes.
- * CPU2 owns SPI clocks. Unused return slots are all zero in the bench. */
+ * CPU2 clocks the link. The only return commands configure receive CAT. */
 #include "lab.h"
 volatile struct report status __attribute__((section(".report")));
 static u32 last_report, half, page;
@@ -37,6 +37,18 @@ void on_timer(void) {
   if (sim_read(V_ENABLE))
     latch(INVALID);
   u32 word = spi_read(), type = word >> 26;
+  if (word && !status.fault && sim_read(38) == 1) {
+    /* Only the tested receive-only ICOM fixture is allowed. */
+    u32 slot = status.sent % 3;
+    u32 config = sim_read(39 + (slot == 1));
+    if (config == 0x0380ff || config == 0x0300ff || config == 0x0301ff) {
+      /* Standby only, no OPERATE or power bits. */
+      spi_send(slot == 2 ? 0x8c002202u | (sim_read(41) & 1)
+                         : ((33u + slot) << 26) | config);
+      ++status.sent;
+    } else
+      latch(INVALID);
+  }
   if (word)
     status.received = word;
   if (type == 7) {

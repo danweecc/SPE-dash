@@ -51,4 +51,7 @@ if __name__ == "__main__":
                 int(y[k]) for k in ("selector", "first_kHz", "last_kHz")
             ), (x, y)
             x["status"] = "verified"
-    write(Path(sys.argv[6]) / "atu-ranges-29.csv", data)
+    write(Path(sys.argv[6]) / "atu-ranges-29.csv", [r for r in data if r["id"] < 29])
+    extra=[r for r in data if r["id"]>=29]
+    if extra:
+        write(Path(sys.argv[6]) / "atu-ranges-extra.csv", extra)
