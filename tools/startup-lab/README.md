@@ -16,7 +16,9 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ### Development version after 0.16.0
 
-[Active RF performance and simulator checkpoints](RF-PERFORMANCE.md) covers the 1.62� live dashboard trial, snapshot and restore API, and 28-build test suite.
+[RF feedback across 28 builds, named states and automated tuning](PAIRED-ATU.md) explains how to resume an offline experiment, test a NanoVNA-F sweep and compare EEPROM results. Open the [interactive ATU load map](atu-load-map.html) locally to inspect 400 synthetic trials. The [2011 2K-FA test](PAIRED-ATU.md#why-the-2011-2k-fa-looked-idle) shows why key order matters.
+
+[Active RF performance and simulator checkpoints](RF-PERFORMANCE.md) covers the 1.62× live dashboard trial, snapshot and restore API, and 28-build test suite.
 
 [Real-time execution and deterministic replay](REALTIME.md) covers the new C peripheral callbacks, panel 1× mode, headless recording, virtual RF and ATU stress test and reference comparisons. Rebuild the optional helper before using this checkout. The v0.16.0 release uses the earlier tracker.
 

@@ -1,0 +1,515 @@
+{
+ "2adf86e81f57353d5e836ba10afe3963408f82fe457f54bfa14a1f9d92a96388": {
+  "tx": 927,
+  "op": 921,
+  "lc": 1936,
+  "bypass": 420,
+  "input": 1192,
+  "freq": [
+   1220,
+   1176
+  ],
+  "band": 5659,
+  "stride": 20,
+  "table": 3828,
+  "bank": 1206,
+  "bands": 12,
+  "state": 720,
+  "enable": 920,
+  "ptt_first": false
+ },
+ "6e6bf55ad3918a5d47611280d5453bc28bd2b528e8bf0f9cdfbbedbc3279f460": {
+  "tx": 952,
+  "op": 946,
+  "lc": 1968,
+  "bypass": 420,
+  "input": 1224,
+  "freq": [
+   1252,
+   1204
+  ],
+  "band": 5692,
+  "stride": 22,
+  "table": 3860,
+  "bank": 1238,
+  "bands": 12,
+  "state": 728,
+  "enable": 945,
+  "ptt_first": false
+ },
+ "e6179fb61d9e4bc37356fca76d0db6c9090701127d87aaec8e9814433d60a6d4": {
+  "tx": 948,
+  "op": 942,
+  "lc": 1956,
+  "bypass": 420,
+  "input": 1212,
+  "freq": [
+   1240,
+   1196
+  ],
+  "band": 5679,
+  "stride": 20,
+  "table": 3848,
+  "bank": 1226,
+  "bands": 12,
+  "state": 728,
+  "enable": 941,
+  "ptt_first": false
+ },
+ "e3935e2a6b742d1f109589be9b1c89f91a099f36958dbbf1bcb7e94ae87411ce": {
+  "tx": 897,
+  "op": 892,
+  "lc": 1864,
+  "bypass": 420,
+  "input": 1132,
+  "freq": [
+   1152,
+   1116
+  ],
+  "band": 5586,
+  "stride": 20,
+  "table": 3756,
+  "bank": 1142,
+  "bands": 12,
+  "state": 692,
+  "enable": 891,
+  "ptt_first": false
+ },
+ "27b2488e78d8da5897e71065e327f3aa8dbfb0a1f47cfe8dce488ec3c703c753": {
+  "tx": 831,
+  "op": 829,
+  "lc": 1748,
+  "bypass": 407,
+  "input": 1044,
+  "freq": [
+   1060,
+   1060
+  ],
+  "band": 5370,
+  "stride": 20,
+  "table": 3584,
+  "bank": null,
+  "bands": 11,
+  "state": 659,
+  "enable": 828,
+  "ptt_first": false
+ },
+ "fe97d5d71adad748f00100c6aca873ac39b4b5d70a2cfe52223fbdea364164df": {
+  "tx": 831,
+  "op": 829,
+  "lc": 1752,
+  "bypass": 408,
+  "input": 1048,
+  "freq": [
+   1064,
+   1064
+  ],
+  "band": 5386,
+  "stride": 20,
+  "table": 3588,
+  "bank": null,
+  "bands": 11,
+  "state": 659,
+  "enable": 828,
+  "ptt_first": false
+ },
+ "f73a146fafe5b4c42cbc90e2bdd149cc26e91d547bf18412f1609d69486b5dca": {
+  "tx": 966,
+  "op": 960,
+  "lc": 1976,
+  "bypass": 424,
+  "input": 1232,
+  "freq": [
+   1260,
+   1212
+  ],
+  "band": 5700,
+  "stride": 22,
+  "table": 3868,
+  "bank": 1246,
+  "bands": 12,
+  "state": 736,
+  "enable": 959,
+  "ptt_first": false
+ },
+ "8fea4595fe7f5b632ed0fab131da3df68a043f7c105ce341b2236abc99ced662": {
+  "tx": 952,
+  "op": 946,
+  "lc": 1968,
+  "bypass": 420,
+  "input": 1224,
+  "freq": [
+   1252,
+   1204
+  ],
+  "band": 5692,
+  "stride": 22,
+  "table": 3860,
+  "bank": 1238,
+  "bands": 12,
+  "state": 728,
+  "enable": 945,
+  "ptt_first": false
+ },
+ "0428d0e39b9ad0e6795042231ef18eec565f2cefd222c53b8a52f27c2e0e3c5c": {
+  "tx": 841,
+  "op": 837,
+  "lc": 1776,
+  "bypass": 402,
+  "input": 1056,
+  "freq": [
+   1076,
+   1076
+  ],
+  "band": 5446,
+  "stride": 20,
+  "table": 3628,
+  "bank": 1066,
+  "bands": 12,
+  "state": 663,
+  "enable": 836,
+  "ptt_first": false
+ },
+ "8585db5e8b98ab7f0280709709ce03ef550190904d57963ceb6a5f4a8db3be19": {
+  "tx": 831,
+  "op": 829,
+  "lc": 1748,
+  "bypass": 407,
+  "input": 1044,
+  "freq": [
+   1060,
+   1060
+  ],
+  "band": 5370,
+  "stride": 20,
+  "table": 3584,
+  "bank": null,
+  "bands": 11,
+  "state": 659,
+  "enable": 828,
+  "ptt_first": false
+ },
+ "ed438d0d6dd81cf2c70cf0fc7c8c1e408605542030a01ea23e7f74a29b679c2d": {
+  "tx": 819,
+  "op": 815,
+  "lc": 1732,
+  "bypass": 401,
+  "input": 1028,
+  "freq": [
+   1044,
+   1044
+  ],
+  "band": 5326,
+  "stride": 20,
+  "table": 3584,
+  "bank": 1033,
+  "bands": 12,
+  "state": 655,
+  "enable": 814,
+  "ptt_first": false
+ },
+ "817359bfe139332c56f38e686ac78ef39254a21c8ab026011814342d86631c05": {
+  "tx": 892,
+  "op": 887,
+  "lc": 1852,
+  "bypass": 420,
+  "input": 1124,
+  "freq": [
+   1144,
+   1108
+  ],
+  "band": 5522,
+  "stride": 20,
+  "table": 3704,
+  "bank": 1134,
+  "bands": 12,
+  "state": 691,
+  "enable": 886,
+  "ptt_first": false
+ },
+ "f6e4c4ca9e7d02e3cf74a56d2fe4fad945b6ebe710d3e34b7ed306eec2c26cfe": {
+  "tx": 896,
+  "op": 891,
+  "lc": 1860,
+  "bypass": 420,
+  "input": 1132,
+  "freq": [
+   1152,
+   1116
+  ],
+  "band": 5530,
+  "stride": 20,
+  "table": 3712,
+  "bank": 1142,
+  "bands": 12,
+  "state": 693,
+  "enable": 890,
+  "ptt_first": false
+ },
+ "1f315a3a00f136a7c48670a4328f7eb3bf127654cb03854994dad531d4d10a2a": {
+  "tx": 897,
+  "op": 892,
+  "lc": 1868,
+  "bypass": 420,
+  "input": 1132,
+  "freq": [
+   1152,
+   1116
+  ],
+  "band": 5578,
+  "stride": 20,
+  "table": 3760,
+  "bank": 1142,
+  "bands": 12,
+  "state": 693,
+  "enable": 891,
+  "ptt_first": false
+ },
+ "02005126b058a47302b56c64768bb752e832d143282a5a7734ab6fe726a4b0b1": {
+  "tx": 931,
+  "op": 925,
+  "lc": 1940,
+  "bypass": 420,
+  "input": 1196,
+  "freq": [
+   1224,
+   1180
+  ],
+  "band": 5663,
+  "stride": 20,
+  "table": 3832,
+  "bank": 1210,
+  "bands": 12,
+  "state": 720,
+  "enable": 924,
+  "ptt_first": false
+ },
+ "906fd07836771ccdb3c623822cc563db8568c71b68c397eb25536ba2f39d7320": {
+  "tx": 936,
+  "op": 930,
+  "lc": 1944,
+  "bypass": 420,
+  "input": 1200,
+  "freq": [
+   1228,
+   1184
+  ],
+  "band": 5667,
+  "stride": 20,
+  "table": 3836,
+  "bank": 1214,
+  "bands": 12,
+  "state": 720,
+  "enable": 929,
+  "ptt_first": false
+ },
+ "2db7c2bf76a6a7a76db152ff0fb33143074652ce3408124430797023929f7751": {
+  "tx": 948,
+  "op": 942,
+  "lc": 1956,
+  "bypass": 420,
+  "input": 1212,
+  "freq": [
+   1240,
+   1196
+  ],
+  "band": 5679,
+  "stride": 20,
+  "table": 3848,
+  "bank": 1226,
+  "bands": 12,
+  "state": 728,
+  "enable": 941,
+  "ptt_first": false
+ },
+ "c6f6fb929520e7ab85885ec5b2148ac87237c1fa3eed338d868b3a8be33bc80f": {
+  "tx": 948,
+  "op": 942,
+  "lc": 1960,
+  "bypass": 420,
+  "input": 1216,
+  "freq": [
+   1244,
+   1200
+  ],
+  "band": 5683,
+  "stride": 20,
+  "table": 3852,
+  "bank": 1230,
+  "bands": 12,
+  "state": 728,
+  "enable": 941,
+  "ptt_first": false
+ },
+ "28d82cce8804e1e42053fd64b124929961ecbca480f97ec9f33c6047a0500ee2": {
+  "tx": 948,
+  "op": 942,
+  "lc": 1960,
+  "bypass": 420,
+  "input": 1216,
+  "freq": [
+   1244,
+   1200
+  ],
+  "band": 5683,
+  "stride": 20,
+  "table": 3852,
+  "bank": 1230,
+  "bands": 12,
+  "state": 728,
+  "enable": 941,
+  "ptt_first": false
+ },
+ "b00af00f717008e8db02c4db515ce7978c607431d9d5bdfcfea0761771b5ddb1": {
+  "tx": 890,
+  "op": 886,
+  "lc": 1836,
+  "bypass": 420,
+  "input": 1116,
+  "freq": [
+   1136,
+   1100
+  ],
+  "band": 5506,
+  "stride": 20,
+  "table": 3688,
+  "bank": 1126,
+  "bands": 12,
+  "state": 687,
+  "enable": 885,
+  "ptt_first": false
+ },
+ "41d974a3190561ba5fab3c551f61d41e476574d453c40f7f7a06f8a58df68005": {
+  "tx": 906,
+  "op": 900,
+  "lc": 1876,
+  "bypass": 420,
+  "input": 1140,
+  "freq": [
+   1164,
+   1124
+  ],
+  "band": 5598,
+  "stride": 20,
+  "table": 3768,
+  "bank": 1150,
+  "bands": 12,
+  "state": 700,
+  "enable": 899,
+  "ptt_first": false
+ },
+ "e4e3e6994d1fdbf394e7b3a1c840e8aad8beb5d1efbe9154c7d23099ce0fddfd": {
+  "tx": 923,
+  "op": 917,
+  "lc": 1916,
+  "bypass": 420,
+  "input": 1172,
+  "freq": [
+   1200,
+   1156
+  ],
+  "band": 5639,
+  "stride": 20,
+  "table": 3808,
+  "bank": 1186,
+  "bands": 12,
+  "state": 716,
+  "enable": 916,
+  "ptt_first": false
+ },
+ "e16f28342f3186296bb3902a179281810f5fb9b64ac62db2a3244495799ca67b": {
+  "tx": 923,
+  "op": 917,
+  "lc": 1924,
+  "bypass": 420,
+  "input": 1180,
+  "freq": [
+   1208,
+   1164
+  ],
+  "band": 5647,
+  "stride": 20,
+  "table": 3816,
+  "bank": 1194,
+  "bands": 12,
+  "state": 716,
+  "enable": 916,
+  "ptt_first": false
+ },
+ "074c2e9935ae996b585c62c3bda8d15875bd10ffe79756bd1de209fa56f2de55": {
+  "tx": 713,
+  "op": 711,
+  "lc": 1588,
+  "bypass": 402,
+  "input": 888,
+  "freq": [
+   904,
+   904
+  ],
+  "band": 3510,
+  "stride": 16,
+  "table": 3408,
+  "bank": null,
+  "bands": 10,
+  "state": 575,
+  "enable": 710,
+  "ptt_first": true
+ },
+ "61477bc92f5b466bec844049db8c0294d2ca837a44cc64371560fe11f4fecd9e": {
+  "tx": 966,
+  "op": 960,
+  "lc": 1980,
+  "bypass": 424,
+  "input": 1236,
+  "freq": [
+   1264,
+   1216
+  ],
+  "band": 5704,
+  "stride": 22,
+  "table": 3872,
+  "bank": 1250,
+  "bands": 12,
+  "state": 736,
+  "enable": 959,
+  "ptt_first": false
+ },
+ "c100b4fd4494456c23ed52818899a3d466a40f3eb384755faae6a32ece9d96bc": {
+  "tx": 803,
+  "op": 801,
+  "lc": 1708,
+  "bypass": 405,
+  "input": 1008,
+  "freq": [
+   1024,
+   1024
+  ],
+  "band": 5266,
+  "stride": 20,
+  "table": 3544,
+  "bank": null,
+  "bands": 11,
+  "state": 647,
+  "enable": 800,
+  "ptt_first": false
+ },
+ "e1efe49868b666fb70130f1515f6edf5982c414a785c4b21b603dae5138a83b4": {
+  "tx": 827,
+  "op": 825,
+  "lc": 1744,
+  "bypass": 407,
+  "input": 1040,
+  "freq": [
+   1056,
+   1056
+  ],
+  "band": 5366,
+  "stride": 20,
+  "table": 3580,
+  "bank": null,
+  "bands": 11,
+  "state": 659,
+  "enable": 824,
+  "ptt_first": false
+ }
+}

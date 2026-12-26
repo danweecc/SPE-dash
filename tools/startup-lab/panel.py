@@ -1,4 +1,4 @@
-"""SPE Startup Lab. Run with a local June V3 package or choose it at launch."""
+"""SPE Startup Lab. Run with a supported local package or choose it at launch."""
 
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
@@ -99,6 +99,8 @@ class Panel:
         label(h, "Dual PIC32 Lab", INK, 14)
         self.build_label = label(h, "", SUB, 10, True)
         self.clock = label(h, "", TEAL, 11, True)
+        btn(h, "Save state", self.save_state)
+        btn(h, "Load state", self.load_state)
         b = row(outer, BG)
         self.play = btn(b, "Pause", self.toggle, "#156558")
         btn(b, "Step  ½ tick", self.step)
@@ -350,6 +352,14 @@ class Panel:
             from bench import Bench
 
             self.bench = Bench(self)
+            q = self.r.plant
+            if q and q.drive:
+                b = self.bench
+                b.port.current(q.drive.port-1)
+                b.alc.set(q.radio.mode if q.radio else "Legacy")
+                for field, value in ((b.freq,q.drive.khz), (b.gain,q.drive.gain), (b.power,q.drive.power)):
+                    field.delete(0, "end")
+                    field.insert(0, str(value))
         self.bench.win.deiconify()
         self.bench.win.lift()
         self.bench.draw()
@@ -434,10 +444,6 @@ class Panel:
         self.enable_model()
 
     def enable_model(self):
-        require(
-            self.spec["id"] in (1, 7, 8),
-            "Feedback RAM layout is verified for April/June V3 only.",
-        )
         r = self.r
         vals = [float(x.get()) for x in self.params]
         if self.sweep:
@@ -475,6 +481,75 @@ class Panel:
             self.bridge.close()
         self.root.destroy()
 
+    def save_state(self):
+        from rig_state import save
+
+        self.setrun(False)
+        require(not self.bridge and not self.failed, "Disable TCP and use a healthy paused rig.")
+        path = filedialog.asksaveasfilename(
+            title="New named simulator state (includes EEPROM)",
+            defaultextension=".sperig", filetypes=[("Simulator state", "*.sperig")],
+            initialfile=f"{Path(self.path).stem}-{int(self.r.time)}.sperig")
+        if not path:
+            return
+        controls = dict(caps=[x.get() for x in self.caps], params=[x.get() for x in self.params],
+                        side=self.side.current(), saved=getattr(self, "saved", None),
+                        sweep=self.sweep, profiles=self.profiles)
+        save(self.r, path, controls)
+        self.backup_label.config(text=f"Saved simulator state   {Path(path).name}")
+
+    def load_state(self):
+        from rig_state import load
+
+        self.setrun(False)
+        require(not self.bridge, "Disable TCP before restoring a state.")
+        path = filedialog.askopenfilename(
+            title="Restore simulator state", filetypes=[("Simulator state", "*.sperig")])
+        if not path:
+            return
+        candidate, controls = load(self.images, path)
+        require(controls is not None, "Select a state saved by the graphical panel.")
+        if not messagebox.askyesno("Load simulator state",
+                f"Replace the current simulation and virtual EEPROM with {Path(path).name}? "
+                f"Restores {candidate.time:g} ms and PTT mask {candidate.ptt}. Execution stays paused."):
+            return
+        self.attach_flash(candidate)
+        self.r.buzzer.stop()
+        if self.bench:
+            self.bench.win.destroy()
+            self.bench = None
+        self.r = candidate
+        self.saved = controls["saved"]
+        self.profiles = controls["profiles"]
+        self.sweep = controls["sweep"]
+        for var, value in zip(self.caps, controls["caps"]):
+            var.set(value)
+        for entry, value in zip(self.params, controls["params"]):
+            entry.delete(0, "end")
+            entry.insert(0, value)
+        self.side.current(controls["side"])
+        q = candidate.plant
+        self.follow.set(int(bool(q and q.loads.follow)))
+        self.auto.set(int(bool(q and q.fans)))
+        for i, var in enumerate(self.stalls):
+            var.set(int(bool(q and q.fans and i in q.fans.failed)))
+        self.ptt.current(candidate.ptt)
+        self.link.config(text="Cut link" if candidate.link else "Reconnect")
+        self.previous, self.lines = {}, deque(maxlen=6)
+        self.last = candidate.n
+        self.failed = False
+        self.setrun(False)
+        self.origin = time.monotonic()
+        self.backup_label.config(text=f"Loaded simulator state   {Path(path).name}")
+        self.draw()
+
+    def attach_flash(self, rig):
+        rig.flash = self.pair
+        for chip, flash, b in zip((rig.m, rig.p), self.pair.chips, self.images):
+            chip.u.mem_map(PF + 0x40000, 0x40000)
+            chip.u.mem_write(PF + len(b), bytes(flash.pf[len(b) :]))
+            chip.u.mem_protect(PF, 0x80000, 5)
+
     def reset(self, ee, fixture=False):
         if self.r:
             self.r.buzzer.stop()
@@ -492,11 +567,7 @@ class Panel:
             self.scope_win.attach()
         if fixture and ee is None and "fixture_identity" in self.spec:
             self.r.m.ee[156] = self.spec["fixture_identity"]
-        self.r.flash = self.pair
-        for chip, flash, b in zip((self.r.m, self.r.p), self.pair.chips, self.images):
-            chip.u.mem_map(PF + 0x40000, 0x40000)
-            chip.u.mem_write(PF + len(b), bytes(flash.pf[len(b) :]))
-            chip.u.mem_protect(PF, 0x80000, 5)
+        self.attach_flash(self.r)
         self.ptt.current(0)
         self.running = True
         self.failed = False

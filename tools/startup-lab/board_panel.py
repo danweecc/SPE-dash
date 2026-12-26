@@ -63,7 +63,7 @@ class BoardPanel:
         self.ps = label(row(parent), "", TEAL, 10, True)
         section("03    Fans and faults")
         w = row(parent)
-        self.fan = pick(w, ["Legacy", "Shared", "Dual"], 9)
+        self.fan = pick(w, ["Auto", "Shared", "Dual"], 9)
         self.fan.bind("<<ComboboxSelected>>", self.fans)
         check(w, "FAN5 edges", "fan5")
         check(w, "PSU fan", "PSU fan")
@@ -191,7 +191,7 @@ class BoardPanel:
             self.grace.insert(0, "1500")
             self.jam.current(0)
             self.model.current(0)
-            self.fan.current(0)
+            self.fan.set(b.pwm or "Auto")
             self.preset(None)
         rack = b.contacts
         if rack:

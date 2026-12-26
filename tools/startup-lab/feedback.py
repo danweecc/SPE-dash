@@ -1,6 +1,42 @@
-"""Optional synthetic fan tachometers and six S11 loads for the June/April V3 layout."""
+"""Optional synthetic fan tachometers and six S11 loads for catalogued CPU1 layouts."""
 
 from math import exp
+from rf_layout import reference, route
+
+
+def fan_source(z, sha):
+    """Find the two repeated halfword loads in the four capture handlers."""
+    from flash import catalog
+    from collections import Counter
+
+    gp = 65536 + int(z[0x102c].split()[-1], 0)
+    loads = Counter(
+        gp + int(s.split(", ")[1].split("(")[0], 0)
+        for pc, s in z.items()
+        if 0x1800 < pc < 0x1d00 and s.startswith("lhu ") and s.endswith("($gp)")
+    )
+    controls = tuple(sorted(k for k,v in loads.items() if v == 2 and k >= 0x200))
+    if len(controls) == 2:
+        return controls
+    name = next(x["name"] for x in catalog() if x["images"][1]["sha"] == sha)
+    if name.endswith(".pk1"):
+        return "Shared"
+    if name == "14_10_15_A_15s.pk2":
+        return "OC3"
+    return "Dual"
+
+
+def demands(p, override=False):
+    source = override or getattr(p, "fan_source", (0x254, 0x25A))
+    if isinstance(source, tuple):
+        return [min(1, (p.c.get(a) & 65535) / 98) for a in source]
+    period = max(1, p.c.get(0x1F800A20) & 65535)
+    oc = [min(1, (p.c.get(a) & 65535) / period) for a in (0x1F803020, 0x1F803220)]
+    if source == "Shared":
+        return [oc[0]] * 2
+    if source == "OC3":
+        return [oc[1]] * 2
+    return oc
 
 
 class Fans:
@@ -13,18 +49,12 @@ class Fans:
 
     def step(self, p, dt, temp, accel, pwm=False):
         # Two command groups, two fans each. Absolute RPM is an illustrative fixture.
-        demands = [min(1, (p.c.get(a) & 65535) / 98) for a in (0x254, 0x25A)]
-        if pwm:
-            oc = [
-                min(1, (p.c.get(a) & 65535) / max(1, (p.c.get(0x1F800A20) & 65535) + 1))
-                for a in (0x1F803020, 0x1F803220)
-            ]
-            demands = [oc[0]] * 2 if pwm == "Shared" else oc
+        levels = demands(p, pwm)
         if self.sensor is None:
             self.sensor = temp
         self.sensor += (temp - self.sensor) * (1 - exp(-dt * accel / 2.5))
         for j, rpm in enumerate(self.rpm):
-            drive = demands[j // 2]
+            drive = levels[j // 2]
             target = 0 if j in self.failed or drive < 0.06 else 500 + 3500 * drive
             self.rpm[j] += (target - rpm) * (1 - exp(-dt / 0.35))
             self.phase[j] += dt * self.rpm[j] * 2 / 60
@@ -47,17 +77,14 @@ class Loads:
         if not self.follow:
             return True
         m = r.m
-        for i, a in enumerate((0x4E4, 0x4B4)):
+        layout = getattr(m, "rf", reference)
+        inp, bank, ant = route(m, layout)
+        for i, a in enumerate(layout["freq"]):
+            if i != inp and layout["freq"][0] == layout["freq"][1]:
+                continue
             v = m.c.get(a)
             if 1000 <= v <= 60000:
                 self.freq[i] = v
-        inp = m.c.get(0x4C8) & 1
-        bank = m.c.get(0x4D6) & 1
-        band = m.c.get(0x163C + inp * 22) & 255
-        ant = 0
-        if band < 12:
-            x = m.c.get(0xF14 + 2 * (bank * 12 + band)) & 65535
-            ant = x >> (4 * min(1, x >> 12 & 3)) & 7
         if r.board.contacts:
             ant = r.board.contacts.antenna
         self.route = (inp + 1, bank, ant)
@@ -76,3 +103,10 @@ class Loads:
                 self.status += "  no sample • RF off"
             r.note(self.status)
         return self.valid
+
+
+class Dummy:
+    name = "50 Ω termination"
+
+    def impedance(self, f):
+        return 50 + 0j

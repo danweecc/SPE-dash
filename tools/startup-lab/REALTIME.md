@@ -2,6 +2,8 @@
 
 This is development work after [Startup Lab 0.16.0](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.16.0). Rebuild the optional native helper in this checkout. The older ZIP does not contain these updates. All examples use a simulated board. Keep the dashboard on LAB, with a separate configuration. No physical amplifier, USB driver or firmware upload is involved.
 
+For newer paired RF experiments and persistent simulator states, see [the current guide](PAIRED-ATU.md).
+
 ## Quick start
 
 Start in tools/startup-lab with Python 3.12, 64-bit Unicorn 2.1.4 and GCC as described in [the build guide](PERFORMANCE.md). Stop any process using the old helper before rebuilding.

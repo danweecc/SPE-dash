@@ -17,13 +17,7 @@ from panel import (
     Sweep,
 )
 from plant import Drive, Plant, swr, gamma
-
-
-class Dummy:
-    name = "50 Ω termination"
-
-    def impedance(self, f):
-        return 50 + 0j
+from feedback import Dummy
 
 
 class Bench:
@@ -156,8 +150,6 @@ class Bench:
             float(self.power.get()),
             float(self.gain.get()),
         )
-        if u.spec["id"] not in (1, 7, 8):
-            raise ValueError("RF bench requires April or June 2026 V3")
         q = u.r.plant
         if not q:
             q = Plant(
@@ -253,8 +245,6 @@ class Bench:
             self.status.config(
                 text=(
                     "Bench idle   •   Apply source to start"
-                    if u.spec["id"] in (1, 7, 8)
-                    else "RF bench unavailable for this build"
                 )
             )
             self.monitor.config(
@@ -269,8 +259,9 @@ class Bench:
             return
         inp, bank, ant = route
         valid = q.loads.valid
-        cat = r.m.c.get(0x4E4 if d.port == 1 else 0x4B4)
-        line = f"IN{inp}  Bank {'AB'[bank]}  ANT{ant}   CAT {cat} kHz   {q.state}"
+        cat = q.loads.freq[inp - 1]
+        group = f"Bank {'AB'[bank]}  " if r.m.rf["bank"] is not None else ""
+        line = f"IN{inp}  {group}ANT{ant}   CAT {cat} kHz   {q.state}"
         load = (
             f"Load {q.load.real:.2f} {q.load.imag:+.2f}j Ω   SWR {swr(q.load):.2f}   ATU SWR {swr(q.z):.2f}"
             if valid

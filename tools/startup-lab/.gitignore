@@ -13,3 +13,5 @@ checkpoints/
 private/
 .venv/
 .native/
+*.sperig
+*.prof

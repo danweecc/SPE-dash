@@ -1,6 +1,7 @@
 """Synthetic RF and single-node heat model. No host hardware."""
 
-from feedback import Fans, Loads
+from feedback import Fans, Loads, demands
+from rf_layout import reference
 from math import pi, exp, sqrt, isfinite
 from dataclasses import dataclass
 
@@ -37,7 +38,9 @@ def counts(z, watts):
     return f, round(f * gamma(z))
 
 
-def codes(m, base=0x7B0):
+def codes(m, base=None):
+    if base is None:
+        base = getattr(m, "rf", reference)["lc"]
     b = m.c.u.mem_read(base, 9)
     return b[2], int.from_bytes(b[6:8], "little"), b[8]
 
@@ -120,7 +123,8 @@ class Plant:
         m, p = r.m, r.p
         valid = self.loads.select(r, self)
         l, c, s = codes(m)
-        bypass = bool(m.c.get(0x1A4) & 255)
+        layout = getattr(m, "rf", reference)
+        bypass = bool(m.c.get(layout["bypass"]) & 255)
         contacts = r.board.contacts
         if contacts is not None:
             l, c, s = contacts.network
@@ -137,8 +141,8 @@ class Plant:
             if l <= 127 and c <= 1023 and s <= 1 and not bypass
             else self.load
         )
-        tx = bool(m.c.get(0x3B8) & 255)
-        operate = bool(m.c.get(0x3B2) & 255)
+        tx = bool(m.c.get(layout["tx"]) & 255)
+        operate = bool(m.c.get(layout["op"]) & 255)
         watts = self.watts if tx and valid else 0
         if self.drive:
             watts, self.state = self.drive.output(
@@ -187,13 +191,13 @@ class Plant:
         # Antenna detector, normal path multiplies reverse counts by 1.08/1.11.
         f, rho = counts(self.load, watts)
         m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))
-        self.cooling = min(
-            1, ((p.c.get(0x254) & 65535) + (p.c.get(0x25A) & 65535)) / 196
-        )
+        pwm = getattr(r.board, "pwm", False)
         if self.fans:
             self.cooling = self.fans.step(
-                p, r.delta / 36000000, self.temp, self.speed, r.board.pwm
+                p, r.delta / 36000000, self.temp, self.speed, pwm
             )
+        else:
+            self.cooling = sum(demands(p, pwm)) / 2
         self.heat(
             r.delta / 36000000,
             4 + (operate and r.board.pa) * (12 + watts * (1 / r.board.eff - 1)),

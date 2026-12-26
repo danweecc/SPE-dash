@@ -1,4 +1,4 @@
-"""Offline June V3 two-processor application simulator."""
+"""Offline paired PIC32 application simulator."""
 
 from peripherals import Board, CPU, dis, UC_MEM_READ, BASE
 from unicorn import UC_HOOK_CODE, UC_HOOK_BLOCK, UC_MEM_WRITE
@@ -26,6 +26,11 @@ class Chip(Board):
         if not peer:
             from meter import profile
             self.rf_profile=profile(buf,z)
+            from rf_layout import layout
+            self.rf = layout(spec["sha"])
+        else:
+            from feedback import fan_source
+            self.fan_source = fan_source(z, spec["sha"])
         self.backend = os.environ.get("SPE_FAST", "python")
         if self.backend in ("native", "mapped", "hybrid"):
             from fast_blocks import MappedCPU
