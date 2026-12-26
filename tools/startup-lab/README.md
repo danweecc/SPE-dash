@@ -4,7 +4,7 @@
 
 The two additional PK3 profiles require the current source tree. The packaged 0.17.0 release predates them.
 
-[Development experiments with the C tuner, distributed RF tests and receive-only CPU1](C-ATU.md) · [Dashboard speed comparison](DASHBOARD-TIMING.md)
+[Replacement firmware experiments across 31 packages](EXPERIMENTS-31.md) · [Development experiments with the C tuner, distributed RF tests and receive-only CPU1](C-ATU.md) · [Dashboard speed comparison](DASHBOARD-TIMING.md)
 
 [Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
 
