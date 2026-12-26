@@ -4,7 +4,7 @@ from peripherals import Board, CPU, dis, UC_MEM_READ, BASE
 from unicorn import UC_HOOK_CODE, UC_HOOK_BLOCK, UC_MEM_WRITE
 from unicorn.mips_const import *
 from collections import Counter, deque
-import sys, json, hashlib
+import sys, json, hashlib, os
 from pathlib import Path
 
 IO = 0x1F800000
@@ -26,7 +26,13 @@ class Chip(Board):
         if not peer:
             from meter import profile
             self.rf_profile=profile(buf,z)
-        super().__init__(CPU(buf, z))
+        self.backend = os.environ.get("SPE_FAST", "python")
+        if self.backend in ("native", "mapped"):
+            from fast_blocks import MappedCPU
+            cpu = MappedCPU(buf, z)
+        else:
+            cpu = CPU(buf, z)
+        super().__init__(cpu)
         self.peer = peer
         if not peer:
             self.port.update({0: 0xC000, 1: 0x7C00})
@@ -133,7 +139,15 @@ class Chip(Board):
             self.wait = -1
         for j in marks + [0x1000, 0x1800]:
             u.hook_add(UC_HOOK_CODE, self.mark, j, BASE + j, BASE + j)
-        u.hook_add(UC_HOOK_BLOCK, self.block)
+        self.io_words = getattr(self.c, "words", None)
+        self.tracker = None
+        if self.backend in ("blocks", "native"):
+            from fast_blocks import attach
+            self.tracker = attach(u)
+        elif self.backend in ("python", "mapped"):
+            u.hook_add(UC_HOOK_BLOCK, self.block)
+        else:
+            raise ValueError("Unknown SPE_FAST backend")
 
     def mark(self, u, pc, size, j):
         if not self.visits[j]:
@@ -244,7 +258,21 @@ class Chip(Board):
 
     def execute(self, budget):
         self.budget = self.slice_limit = budget
-        self.u.emu_start(self.u.reg_read(PC), BASE + 0x3FFFC)
+        tracker = self.tracker
+        if tracker is None:
+            self.u.emu_start(self.u.reg_read(PC), BASE + 0x3FFFC)
+            return
+        tracker.remaining = tracker.limit = budget
+        tracker.wait = 0 if self.active else BASE + self.wait
+        try:
+            self.u.emu_start(self.u.reg_read(PC), BASE + 0x3FFFC)
+        finally:
+            self.budget, self.last = tracker.remaining, tracker.last
+            if tracker.used:
+                self.seen.update(tracker.added[:tracker.used])
+                tracker.used = 0
+        if tracker.outside:
+            raise RuntimeError("Block outside application flash")
 
     def step(self, delta):
         self.now += delta

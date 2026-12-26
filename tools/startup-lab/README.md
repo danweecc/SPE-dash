@@ -67,7 +67,7 @@ Select your own 08_06_26_A_V3.pk2. Alternatively double-click Start.cmd or drop 
 python panel.py "D:/downloads/08_06_26_A_V3.pk2"
 ```
 
-The source panel recognizes [28 labels](startup-28.csv) by [package digest](builds-lab.json). See [the three additional profiles](EARLY2K.md#startup-lab-integration) for model identity and coverage. The [earlier placement study](placement.csv) covers 25. The walkthrough below uses the June V3 PK2. Other builds have experimental peripheral and keypad support. The file is read into memory. No changes are made to the input file. Wait for Standby, typically near 1,750 model ticks. Fast means unrestricted execution, which still runs slower than real time on the test machine. Leave Fast selected for normal use.
+The source panel recognizes [28 labels](startup-28.csv) by [package digest](builds-lab.json). See [the three additional profiles](EARLY2K.md#startup-lab-integration) for model identity and coverage. The [earlier placement study](placement.csv) covers 25. The walkthrough below uses the June V3 PK2. Other builds have experimental peripheral and keypad support. The file is read into memory. No changes are made to the input file. Wait for Standby, typically near 1,750 model ticks. Fast means unrestricted execution. See [Profiling and native acceleration](PERFORMANCE.md) for the optional compiled helper, measured speed and comparison with the Python model. Leave Fast selected for normal use.
 
 ## Try it
 

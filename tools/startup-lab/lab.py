@@ -125,6 +125,40 @@ class Device(Chip):
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
+        # Mapped SFR hot paths. These are the same single-access effects as
+        # Chip.io + Board.io. Keep diagnostic ordering and never batch polls.
+        words = self.io_words
+        if words is not None:
+            if op == UC_MEM_READ:
+                if k == 0x5000:
+                    self.recent.append(("0x5000", "R"))
+                    words[0x5000 >> 2] &= 0xffffffe0
+                    return
+                if k == 0x5010:
+                    self.recent.append(("0x5010", "R"))
+                    return
+                if k in (0x9000, 0x9070, 0x81040, 0x81030, 0x860e0):
+                    self.recent.append((hex(k), "R"))
+                    return
+            elif k in (0x81034, 0x81044, 0x81074, 0x81104, 0x5a04):
+                self.recent.append((hex(k), hex(value)))
+                words[(k-4) >> 2] &= ~value
+                return
+            elif k == 0x9004:
+                self.recent.append(("0x9004", hex(value)))
+                words[0x9000 >> 2] = 0
+                return
+            elif k == 0x9008:
+                self.recent.append(("0x9008", hex(value)))
+                if value & 2:
+                    channel = (words[0x9040 >> 2] >> 16) & 15
+                    self.adcounts[channel] += 1
+                    self.samples += 1
+                    words[0x9070 >> 2] = self.adc[channel] & 0xffffffff
+                    words[0x9000 >> 2] = 0x8001
+                else:
+                    words[0x9000 >> 2] |= value & 0xffffffff
+                return
         # Inspect SPI2BUF before the peripheral consumes the queued word.
         if (k == 0x5A20 and op == UC_MEM_READ and not self.peer
                 and self.spi and self.spi[0] >> 26 == 7):

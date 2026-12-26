@@ -12,3 +12,4 @@ firmware/
 checkpoints/
 private/
 .venv/
+.native/

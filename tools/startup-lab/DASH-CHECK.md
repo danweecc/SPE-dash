@@ -58,13 +58,15 @@ Open [the local dashboard](http://127.0.0.1:18652/). Check **LAB (Startup Lab, l
 | Live status | Compare the model, standby, band and antenna with the simulated panel. Switch between the full and compact views. |
 | Key and readback | On the 2021 example in standby, press BAND + once and wait for 30 m. Press BAND - once to return to 40 m. Check the actual result before retrying. Both keys worked even though the server logged missing acknowledgements. |
 | LCD and identification | Open MENU, INFO, READ FIRMWARE. This navigates the guest LCD. The example reported 09_11_21_B_V3, First Series, in 8.9 seconds. This identifies the fixture. |
-| Settings | Open [Settings](http://127.0.0.1:18652/settings.html) and let the initial read finish. A pre-clock run of readAll took 286.7 seconds on this computer. Allow several minutes. This is a historical measurement, not a LAB2 benchmark. Keep the page open to use SAVE BACKUP. Save lab files separately from real backups. |
+| Settings | Open [Settings](http://127.0.0.1:18652/settings.html) and let the initial read finish. On this computer a [native LAB2 run](PERFORMANCE.md#graphical-dashboard-under-load) took 72.7 seconds. A historical pre-clock Python run took 286.7 seconds. Allow several minutes. Keep the page open to use SAVE BACKUP. Save lab files separately from real backups. |
 | Restore experiment | Use a disposable SPE fixture. Save a baseline, change one visible setting such as keyboard beep, apply, read again and confirm the change. Choose RESTORE A BACKUP, review the proposed changes, apply and read again. Compare both inputs, banks, CAT and antenna assignments where available. A matching screen alone cannot establish that EEPROM stayed untouched. |
 | Firmware-free keys and alarm | With the C example press ANT twice, waiting for 1 to 2 to 1. The server received both ACKs. Stop the C process with Ctrl+C and run **python run.py --serve --spi-loss**. After reconnect the browser showed **ALARM: AMPLIFIER PROTECTION**. Restart without the flag to clear the simulated fault. |
 
-The original times above came from a headless simulated run before clock synchronisation. The browser check covered the web UI, identification and settings read on one SPE package. It did not complete a graphical restore on every package. The C example has synthetic meter fields and a small command subset. Its alarm is a deliberate test signal.
+The original identification time above came from a headless simulated run before clock synchronisation. The browser check covered the web UI, identification and settings read on one SPE package. It did not complete a graphical restore on every package. The C example has synthetic meter fields and a small command subset. Its alarm is a deliberate test signal.
 
 ## How fast does the simulator run?
+
+The figures below are for the Python backend. For the optional compiled helper see [native acceleration and accuracy tests](PERFORMANCE.md). After building the helper, add **--native** to the headless command.
 
 Add **--timing** to the headless command to see host seconds per simulated second. A reading of 6 means each simulated second took six real seconds. At that rate an uncorrected one-second host pulse would span only about 167 ms of guest time. LAB2 instead waits for the simulated clock to advance. The rate varies with CPU load, firmware activity, tracing and panel rendering.
 

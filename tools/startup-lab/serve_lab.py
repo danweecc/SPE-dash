@@ -1,6 +1,7 @@
 """Run a single loopback-only Startup Lab target without Tk."""
 
 import argparse
+import os
 import time
 from pathlib import Path
 from bridge import Bridge
@@ -34,7 +35,14 @@ def main():
         action="store_true",
         help="report elapsed host time per simulated second while powered",
     )
+    parser.add_argument(
+        "--native",
+        action="store_true",
+        help="use the optional locally compiled block hook and mapped registers",
+    )
     args = parser.parse_args()
+    if args.native:
+        os.environ["SPE_FAST"] = "native"
     r = Rig(args.package)
     spec = profile(args.package.read_bytes())
     if spec is None:
