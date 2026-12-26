@@ -1,5 +1,7 @@
 # Startup Lab 0.7.0 | Power, protection and board signals
 
+[RF, filter, antenna and ATU switching times](SWITCH-TIMING.md) · [Offline timeline](switch-timeline.html)
+
 [Independent application resets and SPI2 recovery](SPI-RESET.md)
 
 **0.8.0** — [25-build PA and calibration study](PA.md) · [Recovery prerequisites and virtual EEPROM editing](RECOVERY.md). New 256 KiB snapshots and automatic pre-install and pre-edit checkpoints. Earlier results below predate bank correction.

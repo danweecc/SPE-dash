@@ -1,5 +1,7 @@
 # RG14, bias requests and warning timing
 
+[RF, filter, antenna and ATU switching times](SWITCH-TIMING.md) · [Offline timeline](switch-timeline.html)
+
 **Scope** — 25 packages, 50 application images. These are firmware writes and offline observations. A pin change cannot establish RF suppression, contact position or drain current. The 2K reference drawings identify CPU1 RF1 as active-low /BIAS. Its interpretation on smaller units is a working hypothesis. Keep real amplifier tests within the [owner guidance](GUIDE.md#what-owners-can-compare-on-their-own-amplifier).
 
 ## RG14 has several roles

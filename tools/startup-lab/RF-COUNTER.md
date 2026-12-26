@@ -1,5 +1,7 @@
 # RF counter and clock audit
 
+[RF, filter, antenna and ATU switching times](SWITCH-TIMING.md) · [Offline timeline](switch-timeline.html)
+
 Startup Lab 0.13.0 · 25 application pairs · no amplifier, CAT stimulus or physical RF
 
 [Clock sites by build](rf-clocks.csv) · [Paired execution](rf-trials.csv) · [Signed timer tests](rf-trim.csv) · [Earlier nominal trials](counter.csv)
