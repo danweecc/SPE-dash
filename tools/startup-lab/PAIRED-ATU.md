@@ -159,3 +159,33 @@ On the same Windows host as the [speed trials](RF-PERFORMANCE.md), the native Ju
 With the local Rust server and Chromium, all 894 browser checks before shutdown showed ONLINE and 159 also showed TX. The server reported 60 tuning completions and 60 no-power warnings. The only serial EOF and offline sample followed the programmed close at 30 minutes. The run used the existing June profile before the expanded firmware lookup was applied. It tests sustained 1× operation on one package. The 1.62× figure is from separate short unpaced trials.
 
 A separate 60-second browser repeat using the expanded lookup matched the first two rows for UART bytes, SPI slots, RF duration, distinct L/C counts and temperature extremes. The largest sampled delay in that repeat was 2.52 ms.
+
+## TR0003 across nine HF bands
+
+[130 trials](tr0003-bands.csv) · [Extended 14,050 kHz test](tr0003-14050.csv)
+
+The 501-point sweep spans 1–30 MHz at 58 kHz intervals. The runner selects passive, whole-kHz measured points in the nine HF windows listed in [multiband_atu.py](multiband_atu.py). No interpolation between samples or inference about the rest of a band is needed. The windows are simulator coverage choices. At 160 m the reflection magnitude approaches unity, so small measurement errors have a large effect on calculated SWR.
+
+~~~powershell
+$sweep = "D:/downloads/TR0003.S1P"
+python multiband_atu.py $fw $sweep bands.csv --workers 8
+python multiband_atu.py $fw $sweep longer.csv --khz 14050 --limit 120000
+~~~
+
+Each point starts on a freshly seeded virtual 1.3K-FA running 08_06_26_A_V3.pk2. The test sends virtual CI-V and checks CPU1 frequency, band, input 1, bank A, ANT1 and bypass before taking a checkpoint. Both capacitor hypotheses start from that checkpoint with 10 W of simulated drive. Replacing a load invalidates the cached antenna selection, and the runner checks actual model impedance and frequency at first RF. At all five 40 m frequencies both hypotheses reproduced the earlier final SWR, relay codes and EEPROM offsets. The extra CI-V setup shifted measured search durations by 8 ms.
+
+| Band | Points | Bare SWR | Saved by 30 s | State 12 | Still active |
+|---|---:|---:|---:|---:|---:|
+| 160 m | 4 | 68.12–241.26 | 0 | 4 | 0 |
+| 80 m | 8 | 3.72–5.88 | 0 | 8 | 0 |
+| 40 m | 5 | 1.48–2.96 | 5 | 0 | 0 |
+| 30 m | 1 | 3.28 | 1 | 0 | 0 |
+| 20 m | 6 | 1.92–3.23 | 5 | 0 | 1 |
+| 17 m | 2 | 6.15–6.63 | 0 | 2 | 0 |
+| 15 m | 8 | 2.81–4.71 | 4 | 4 | 0 |
+| 12 m | 2 | 2.82–2.94 | 2 | 0 | 0 |
+| 10 m | 29 | 4.38–7.90 | 0 | 29 | 0 |
+
+The two hypotheses agreed on outcome category at all 65 points. Each state 9 result issued three virtual EEPROM writes. A save does not guarantee low SWR. At 10,106 kHz both runs saved a modeled 2.395 match. All 94 state 12 trials exited at 504 ms without a write. The 30 s and 120 s limits belong to the test harness. For rows marked limit the SWR and relay readings are instantaneous, taken before the harness releases PTT.
+
+At **14,050 kHz** the measured load was 82.8145 + j27.4115 Ω. Both runs were in state 5 after 30 s with 598 changes of relay code. With the longer budget both finished in state 9 at **31.358 s** after PTT, after 625 transitions among 55 distinct codes. Both saved L=0, C=8, side=0 at virtual offsets 0x104DE–0x104E0. Modeled SWR fell from 1.9209 to 1.8597. The lowest instantaneous model value was 1.8378, which need not coincide with a settled firmware measurement. This is a reproducible long finite search. It provides a simulator regression case for investigating repeated relay settings. Physical contact movement and timing have not been measured.

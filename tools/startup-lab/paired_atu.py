@@ -29,6 +29,7 @@ def run(saved, khz, z, limit=16000, order="auto", power=10, side0="source", loss
         order = "ptt-first" if cfg["ptt_first"] else "tune-first"
     load = q.loads.profiles[1]
     load.values = [(z-50)/(z+50)] * 2
+    q.loads.last = None  # A restored rig may have cached another load at this frequency.
     q.drive.khz, q.drive.power = khz, power
     q.drive.__post_init__()
     m.changes.clear()
@@ -59,6 +60,8 @@ def run(saved, khz, z, limit=16000, order="auto", power=10, side0="source", loss
         d = m.i2c.decode()
         current = d["L"], d["C"], d["C_IN"], d["C_OUT"]
         if q.forward:
+            if not peak and (q.khz != khz or abs(q.load-z) > 1e-8 * abs(z)):
+                raise RuntimeError("RF stimulus differs from requested impedance or frequency")
             peak = max(peak, q.forward)
             states.add(current)
             if prev and current != prev:
