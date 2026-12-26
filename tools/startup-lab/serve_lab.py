@@ -71,6 +71,14 @@ def main():
 
     if args.trace:
         r.send = send
+        note = r.note
+
+        def traced_note(message):
+            if message.startswith(("DTR ", "RTS ")):
+                print(r.time, message, flush=True)
+            note(message)
+
+        r.note = traced_note
     bridge = Bridge(17332)
     print("Startup Lab at 127.0.0.1:17332", r.m.screen()[-1], flush=True)
     start = time.perf_counter()

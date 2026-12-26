@@ -187,6 +187,7 @@ struct Amp {
     /// The amp's temperature unit ('C'/'F') guessed from the first reading since it came online.
     temp_guess: Option<char>,
     /// Opens the serial port (a simulated amp in the tests).
+    clock: crate::lab::Clock,
     opener: Opener,
     /// After a dashboard OPERATE from STANDBY: see check_operate.
     operate_watch: Option<OperateWatch>,
@@ -311,10 +312,10 @@ struct TuneRun {
     swr: (f64, f64),
 }
 
-type Opener = fn(&str, u32) -> serialport::Result<Box<dyn serialport::SerialPort>>;
+type Opener = fn(&str, u32, &mut crate::lab::Clock) -> serialport::Result<Box<dyn serialport::SerialPort>>;
 
-fn open_serial(path: &str, baud: u32) -> serialport::Result<Box<dyn serialport::SerialPort>> {
-    if path == "LAB" { return crate::lab::open(baud); }
+fn open_serial(path: &str, baud: u32, clock: &mut crate::lab::Clock) -> serialport::Result<Box<dyn serialport::SerialPort>> {
+    if path == "LAB" { return crate::lab::open(baud, clock); }
     if crate::simamp::is_sim(path) {
         return crate::simamp::open(path);
     }
@@ -396,6 +397,7 @@ impl Amp {
             power_retrying: false,
             auto_logged: [false; 2],
             temp_guess: None,
+            clock: Default::default(),
             opener: open_serial,
             operate_watch: None,
             operate_wait: Duration::from_millis(2500),
@@ -517,7 +519,8 @@ impl Amp {
 
     fn open_port(&mut self) {
         let path = self.cfg.serial_port.clone();
-        match (self.opener)(&path, self.baud()) {
+        self.clock = Default::default();
+        match (self.opener)(&path, self.baud(), &mut self.clock) {
             Err(e) => {
                 // Retried every 3 s: logged once per new error, not on every retry.
                 if e.description != self.port_error {
@@ -552,6 +555,11 @@ impl Amp {
 
     fn closed(&mut self) {
         log!("serial closed");
+        if self.clock.active() {
+            // A replacement rig starts a different timeline. Never replay old keys or edges.
+            self.close_port();
+            self.clock = Default::default();
+        }
         self.port = None;
         self.dtr_held = false;
         self.write_fail_run = None;
@@ -708,7 +716,7 @@ impl Amp {
         if !self.port_open {
             return self.port_error.is_empty();
         }
-        self.opened_at.is_some_and(|t| t.elapsed() < CONNECT_WAIT) || self.power_on_until.is_some_and(|t| Instant::now() < t)
+        self.opened_at.is_some_and(|t| t.elapsed() < CONNECT_WAIT) || self.power_on_until.is_some_and(|t| self.clock.now() < t)
     }
 
     /// Why the port isn't open, for a refused key.
@@ -749,7 +757,7 @@ impl Amp {
     fn interval(&self) -> u64 {
         let p = &self.cfg.poll_ms;
         match &self.status {
-            _ if !self.online && self.power_on_until.is_some_and(|t| Instant::now() < t) => POWER_ON_POLL_MS.min(p.offline),
+            _ if !self.online && self.power_on_until.is_some_and(|t| self.clock.now() < t) => POWER_ON_POLL_MS.min(p.offline),
             // Twice per interval: every second request also tries the other protocol.
             _ if !self.online => (p.offline / 2).max(1),
             _ if self.trip_until.is_some() => p.tx,
@@ -761,7 +769,7 @@ impl Amp {
 
     fn schedule_poll(&mut self, ms: Option<u64>) {
         let ms = ms.unwrap_or_else(|| self.interval());
-        self.poll_at = Some(Instant::now() + Duration::from_millis(ms));
+        self.poll_at = Some(self.clock.now() + Duration::from_millis(ms));
     }
 
     /// Send the next request: queued keys take priority over STATUS polls.
@@ -770,7 +778,7 @@ impl Amp {
         if !self.port_open || self.pending.is_some() {
             return;
         }
-        if self.last_seen_at.is_some_and(|t| t.elapsed() > Duration::from_millis(crate::lab::offline_after(&self.cfg.serial_port, self.cfg.offline_after_ms))) {
+        if self.last_seen_at.is_some_and(|t| self.clock.now().saturating_duration_since(t) > Duration::from_millis(crate::lab::offline_after(&self.cfg.serial_port, self.cfg.offline_after_ms))) {
             self.set_offline();
         }
         // Keys are for the home protocol: they wait for a try on the other one to end.
@@ -788,7 +796,7 @@ impl Amp {
         req.sent_at = Instant::now();
         let t = if req.kind == Kind::Cmd { self.cfg.cmd_ack_timeout_ms } else { self.cfg.response_timeout_ms };
         let t = crate::lab::timeout(&self.cfg.serial_port, t, req.kind == Kind::Cmd);
-        req.deadline = req.sent_at + Duration::from_millis(t);
+        req.deadline = self.clock.at(req.sent_at) + Duration::from_millis(t);
         if self.one_k && req.kind == Kind::Cmd {
             self.write(&proto1k::key_packet(req.code));
         } else {
@@ -823,7 +831,7 @@ impl Amp {
                 self.switch_protocol();
                 return self.schedule_poll(if self.queue.is_empty() { None } else { Some(0) });
             }
-            let starting = self.known.is_some() && !self.power_retrying && self.power_on_until.is_some_and(|t| Instant::now() < t);
+            let starting = (self.clock.active() || self.known.is_some()) && !self.power_retrying && self.power_on_until.is_some_and(|t| self.clock.now() < t);
             self.tried_other = !self.tried_other && !starting && !self.lines_busy();
             if self.tried_other {
                 self.switch_protocol();
@@ -916,13 +924,12 @@ impl Amp {
         // Both Startup Lab targets use FA. Slow guest startup can exceed the
         // physical retry deadline, so don't pulse the legacy 1K lines in LAB.
         let lab = self.cfg.serial_port == "LAB";
-        let wait = if lab { Duration::from_secs(45) } else { POWER_ON_WAIT };
-        self.power_on_until = Some(Instant::now() + wait);
+        self.power_on_until = Some(self.clock.now() + POWER_ON_WAIT);
         if self.pending.is_none() {
             self.schedule_poll(None);
         }
         let t = Instant::now();
-        self.power_steps.extend(power_on_steps(self.home(), self.first_series(), t));
+        self.power_steps.extend(power_on_steps(self.home(), self.first_series(), self.clock.at(t)));
         self.power_retry = (!lab).then_some(t + POWER_RETRY_AFTER);
         self.power_retrying = false;
         Ok(())
@@ -1081,16 +1088,16 @@ impl Amp {
         if self.one_k {
             return; // the 1K-FA's STATUS carries the TUNE flag itself
         }
-        let until = Instant::now() + Duration::from_millis(ms);
+        let until = self.clock.now() + Duration::from_millis(ms);
         self.lcd_until = Some(self.lcd_until.map_or(until, |u| u.max(until)));
         if self.lcd_at.is_none() {
-            self.lcd_at = Some(Instant::now());
+            self.lcd_at = Some(self.clock.now());
         }
     }
 
     fn lcd_tick(&mut self) {
         self.lcd_at = None;
-        let now = Instant::now();
+        let now = self.clock.now();
         if !self.port_open || !self.online || self.lcd_until.is_none_or(|u| now > u) {
             let drive = self.drive_limit.take().is_some();
             if self.tune_led.take().is_some() || drive {
@@ -1211,7 +1218,7 @@ impl Amp {
                 if tune_led {
                     self.watch_lcd(5000); // keep watching while armed or tuning
                 }
-                let watching = self.lcd_until.is_some_and(|u| Instant::now() < u);
+                let watching = self.lcd_until.is_some_and(|u| self.clock.now() < u);
                 if watching && self.tune_led != Some(tune_led) {
                     self.tune_led = Some(tune_led);
                     self.tune_changed(tune_led);
@@ -1231,7 +1238,7 @@ impl Amp {
     fn on_status(&mut self, st: Status) {
         self.stats.frames += 1;
         self.last_seen = epoch_ms();
-        self.last_seen_at = Some(Instant::now());
+        self.last_seen_at = Some(self.clock.now());
         if self.pending.as_ref().is_some_and(|p| p.kind == Kind::Status) {
             self.pending = None;
         } else if self.one_k && self.pending.as_ref().is_some_and(|p| p.kind == Kind::Cmd) {
@@ -1315,7 +1322,8 @@ impl Amp {
     }
 
     fn timers(&mut self, now: Instant) {
-        while self.power_steps.front().is_some_and(|s| now >= s.0) {
+        let device_now = self.clock.at(now);
+        while self.power_steps.front().is_some_and(|s| device_now >= s.0) {
             let (_, dtr, rts) = self.power_steps.pop_front().unwrap();
             if let Some(p) = self.port.as_mut() {
                 if let Err(e) = p.write_data_terminal_ready(dtr).and_then(|_| p.write_request_to_send(rts)) {
@@ -1327,8 +1335,8 @@ impl Amp {
                 self.schedule_poll(Some(0));
             }
         }
-        if self.dtr_held && !self.online && self.power_retry.is_none() && self.power_on_until.is_none_or(|t| now >= t)
-            && self.last_seen_at.is_none_or(|t| now.saturating_duration_since(t) >= HOLD_SILENT)
+        if self.dtr_held && !self.online && self.power_retry.is_none() && self.power_on_until.is_none_or(|t| self.clock.at(now) >= t)
+            && self.last_seen_at.is_none_or(|t| device_now.saturating_duration_since(t) >= HOLD_SILENT)
         {
             log!("no answer from the amp: releasing DTR");
             self.release_lines();
@@ -1336,13 +1344,13 @@ impl Amp {
         if self.power_retry.is_some_and(|t| now >= t) {
             self.power_on_other(now);
         }
-        if self.pending.as_ref().is_some_and(|p| now >= p.deadline) {
+        if self.pending.as_ref().is_some_and(|p| device_now >= p.deadline) {
             self.timed_out();
         }
-        if self.poll_at.is_some_and(|t| now >= t) {
+        if self.poll_at.is_some_and(|t| device_now >= t) {
             self.next();
         }
-        if self.lcd_at.is_some_and(|t| now >= t) {
+        if self.lcd_at.is_some_and(|t| device_now >= t) {
             self.lcd_tick();
         }
         self.check_operate(now);
@@ -1351,7 +1359,7 @@ impl Amp {
         if self.trip_until.is_some_and(|t| now >= t) {
             if !self.online {
                 self.switched_off();
-            } else if self.last_seen_at.is_some_and(|t| t.elapsed() < Duration::from_millis(500)) {
+            } else if self.last_seen_at.is_some_and(|t| self.clock.now().saturating_duration_since(t) < Duration::from_millis(500)) {
                 self.trip_done();
             }
         }
@@ -1361,7 +1369,7 @@ impl Amp {
         // Offline watchdog, independent of polling.
         if now >= self.next_watchdog {
             self.next_watchdog = now + Duration::from_secs(1);
-            if self.online && self.last_seen_at.is_some_and(|t| t.elapsed() > Duration::from_millis(crate::lab::offline_after(&self.cfg.serial_port, self.cfg.offline_after_ms))) {
+            if self.online && self.last_seen_at.is_some_and(|t| self.clock.now().saturating_duration_since(t) > Duration::from_millis(crate::lab::offline_after(&self.cfg.serial_port, self.cfg.offline_after_ms))) {
                 self.set_offline();
             }
             if self.last_broadcast.elapsed() >= REFRESH {
@@ -1592,6 +1600,9 @@ impl Amp {
         if self.port.is_none() || !self.online {
             return fail("the amp is not connected");
         }
+        if self.clock.active() && !self.power_steps.is_empty() {
+            return fail("wait for the simulated power-on sequence to finish");
+        }
         if self.one_k && req["action"] != "identify" {
             return fail("reading settings through the menus is not available for the 1K-FA yet");
         }
@@ -1641,7 +1652,7 @@ impl Amp {
         self.send_all(json!({ "type": "settingsProgress", "done": 1, "total": 1, "finished": true }));
         // The job stopped because nothing answered (power cut, cable pulled): show the amp offline
         // now instead of after the watchdog's delay, so a new job is refused at once.
-        if v["ok"] != true && self.last_seen_at.is_some_and(|t| t.elapsed() > Duration::from_millis(1000)) {
+        if v["ok"] != true && self.last_seen_at.is_some_and(|t| self.clock.now().saturating_duration_since(t) > Duration::from_millis(1000)) {
             self.set_offline();
             v["error"] = json!("the amp stopped answering (power or cable?)");
         }
@@ -1676,10 +1687,20 @@ struct AmpDev<'a> {
 }
 
 impl AmpDev<'_> {
+    fn delay(&mut self, ms: u64) -> crate::menu::Result<()> {
+        if self.amp.clock.active() {
+            // Keep receiving clock ticks while waiting for the guest to redraw.
+            self.wait(ms, |_| false)?;
+        } else {
+            std::thread::sleep(Duration::from_millis(ms));
+        }
+        Ok(())
+    }
+
     fn wait(&mut self, ms: u64, want: impl Fn(&Frame) -> bool) -> crate::menu::Result<Option<Frame>> {
-        let until = Instant::now() + Duration::from_millis(ms);
+        let until = self.amp.clock.now() + Duration::from_millis(ms);
         let mut buf = [0u8; 1024];
-        while Instant::now() < until {
+        while self.amp.clock.now() < until {
             let Some(port) = self.amp.port.as_mut() else {
                 return Err(crate::menu::MenuError::Abort("serial port closed".into()));
             };
@@ -1691,7 +1712,7 @@ impl AmpDev<'_> {
                     if !frames.is_empty() {
                         // The amp is answering: keep it online through a long settings job.
                         self.amp.last_seen = epoch_ms();
-                        self.amp.last_seen_at = Some(Instant::now());
+                        self.amp.last_seen_at = Some(self.amp.clock.now());
                     }
                     for f in frames {
                         if want(&f) {
@@ -1712,15 +1733,15 @@ impl AmpDev<'_> {
     /// the reply to the job's own request, it put every screen one step behind ("CAT showed HOME,
     /// not the CAT report"; "expected SYSTEM INFO, got CAT SETTING REPORT").
     fn drain(&mut self) {
-        let start = Instant::now();
+        let start = self.amp.clock.now();
         let mut last = start;
         let mut buf = [0u8; 1024];
-        while last.elapsed() < Duration::from_millis(60) && start.elapsed() < Duration::from_millis(600) {
+        while self.amp.clock.now().duration_since(last) < Duration::from_millis(60) && self.amp.clock.now().duration_since(start) < Duration::from_millis(600) {
             let Some(port) = self.amp.port.as_mut() else { return };
             match port.read(&mut buf) {
                 Ok(n) if n > 0 => {
                     self.amp.stats.rx_bytes += n as u64;
-                    last = Instant::now();
+                    last = self.amp.clock.now();
                 }
                 Ok(_) => std::thread::sleep(Duration::from_millis(5)),
                 Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {}
@@ -1750,9 +1771,9 @@ impl AmpDev<'_> {
     }
 
     fn settle(&mut self) -> crate::menu::Result<Vec<u8>> {
-        let until = Instant::now() + Duration::from_millis(4000);
+        let until = self.amp.clock.now() + Duration::from_millis(4000);
         let mut a = self.poll()?;
-        while Instant::now() < until {
+        while self.amp.clock.now() < until {
             let b = self.poll()?;
             if a == b {
                 self.frame = b;
@@ -1942,9 +1963,9 @@ impl crate::menu::Device for AmpDev<'_> {
         // was seen to change only after two steady frames of the old one. So when nothing seems to
         // have changed, look again for a while before taking that as the answer. The key is never
         // sent again: a late first press would then act twice.
-        let until = Instant::now() + Duration::from_millis(KEY_REDRAW_MS);
-        while !before.is_empty() && !screen_changed(&before, &f) && Instant::now() < until {
-            std::thread::sleep(Duration::from_millis(50));
+        let until = self.amp.clock.now() + Duration::from_millis(KEY_REDRAW_MS);
+        while !before.is_empty() && !screen_changed(&before, &f) && self.amp.clock.now() < until {
+            self.delay(50)?;
             f = self.settle()?;
         }
         Ok(f)
@@ -1959,7 +1980,7 @@ impl crate::menu::Device for AmpDev<'_> {
 
     fn after_store(&mut self) -> crate::menu::Result<Vec<u8>> {
         for _ in 0..75 {
-            std::thread::sleep(Duration::from_millis(200));
+            self.delay(200)?;
             let f = self.poll()?;
             if !crate::menu::screen::rows(&f).concat().contains("STORING DATA") {
                 return self.settle();
@@ -2138,7 +2159,7 @@ mod tests {
         fn clear_break(&self) -> serialport::Result<()> { Ok(()) }
     }
 
-    fn open_sim(_: &str, baud: u32) -> serialport::Result<Box<dyn SerialPort>> {
+    fn open_sim(_: &str, baud: u32, _: &mut crate::lab::Clock) -> serialport::Result<Box<dyn SerialPort>> {
         let mut g = SIM.lock().unwrap();
         let s = g.as_mut().unwrap();
         (s.baud, s.opens) = (baud, s.opens + 1);
@@ -2173,6 +2194,43 @@ mod tests {
         let mut cfg = Config::default();
         cfg.amp_protocol = "fa".into();
         Amp::new(cfg, dir.join("config.json"), out, host)
+    }
+
+    #[test]
+    fn lab_uses_guest_time_for_power_and_keys() {
+        use std::sync::atomic::Ordering;
+        let mut amp = test_amp("clock");
+        let (clock, ticks) = crate::lab::Clock::controlled();
+        amp.clock = clock;
+        amp.cfg.serial_port = "LAB".into();
+        amp.port_open = true;
+        amp.port = Some(crate::simamp::open("SIM:lab-clock").unwrap());
+        amp.power_on().unwrap();
+        let later = Instant::now() + Duration::from_secs(30);
+        amp.timers(later);
+        assert_eq!(amp.power_steps.len(), 2);
+        ticks.store(999_999, Ordering::Relaxed);
+        amp.timers(later);
+        assert_eq!(amp.power_steps.len(), 2);
+        ticks.store(1_000_000, Ordering::Relaxed);
+        amp.timers(later);
+        assert_eq!(amp.power_steps.len(), 1);
+        ticks.store(3_000_000, Ordering::Relaxed);
+        amp.timers(later);
+        assert!(amp.power_steps.is_empty());
+        amp.pending = None;
+        amp.queue.push_back((4, "antenna".into()));
+        amp.schedule_poll(Some(60));
+        amp.timers(later);
+        assert!(amp.pending.is_none());
+        ticks.store(3_060_000, Ordering::Relaxed);
+        amp.timers(later);
+        assert_eq!(amp.pending.as_ref().unwrap().code, 4);
+        amp.on_frame(Frame::Ack(4));
+        assert_eq!(amp.poll_at.unwrap(), amp.clock.now() + Duration::from_millis(amp.cfg.after_cmd_ms));
+        amp.closed();
+        assert!(!amp.clock.active());
+        assert!(amp.poll_at.is_none());
     }
 
     fn st13(op: &str, warn: &str, alarm: &str) -> Status {
@@ -2937,7 +2995,7 @@ mod lab_tests {
         fn set_break(&self) -> serialport::Result<()> { Ok(()) }
         fn clear_break(&self) -> serialport::Result<()> { Ok(()) }
     }
-    fn open_lab(_: &str, _: u32) -> serialport::Result<Box<dyn SerialPort>> {
+    fn open_lab(_: &str, _: u32, _: &mut crate::lab::Clock) -> serialport::Result<Box<dyn SerialPort>> {
         Ok(Box::new(LabPort))
     }
 

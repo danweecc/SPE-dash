@@ -2,7 +2,7 @@
 
 Use the **LAB (Startup Lab, localhost)** port to run the graphical dashboard against a simulated amplifier on the same computer. You can test the complete path from a browser button to the guest firmware and back to the display. You need neither an amplifier nor a virtual COM driver.
 
-Use a checkout containing both [the Rust LAB port](../../core/src/lab.rs) and [the matching bridge](bridge.py). The v0.15.0 Startup Lab ZIP predates this handshake. The commands below use PowerShell, Python 3.12 and Rust with Cargo. Start each terminal in the **SPE-dash repository root**.
+Use a checkout containing both [the Rust LAB port](../../core/src/lab.rs) and [the matching bridge](bridge.py). Build both sides together. The dashboard requires the LAB2 clock handshake. The v0.15.0 Startup Lab ZIP and LAB1-only bridges predate it. The commands below use PowerShell, Python 3.12 and Rust with Cargo. Start each terminal in the **SPE-dash repository root**.
 
 > **Keep the test isolated.** Use a separate server configuration and pass --serial LAB every time. Check the selected port before sending keys. Avoid AUTO and all physical COM, USB ID and D2XX entries. The port list may show attached hardware. Selecting a physical port could operate a real amplifier. Keep both services on loopback. The bridge accepts one local client and has no authentication.
 
@@ -58,19 +58,32 @@ Open [the local dashboard](http://127.0.0.1:18652/). Check **LAB (Startup Lab, l
 | Live status | Compare the model, standby, band and antenna with the simulated panel. Switch between the full and compact views. |
 | Key and readback | On the 2021 example in standby, press BAND + once and wait for 30 m. Press BAND - once to return to 40 m. Check the actual result before retrying. Both keys worked even though the server logged missing acknowledgements. |
 | LCD and identification | Open MENU, INFO, READ FIRMWARE. This navigates the guest LCD. The example reported 09_11_21_B_V3, First Series, in 8.9 seconds. This identifies the fixture. |
-| Settings | Open [Settings](http://127.0.0.1:18652/settings.html) and let the initial read finish. The server recorded a successful readAll in 286.7 seconds on this computer. Keep the page open to use SAVE BACKUP. Save lab files separately from real backups. |
+| Settings | Open [Settings](http://127.0.0.1:18652/settings.html) and let the initial read finish. A pre-clock run of readAll took 286.7 seconds on this computer. Allow several minutes. This is a historical measurement, not a LAB2 benchmark. Keep the page open to use SAVE BACKUP. Save lab files separately from real backups. |
 | Restore experiment | Use a disposable SPE fixture. Save a baseline, change one visible setting such as keyboard beep, apply, read again and confirm the change. Choose RESTORE A BACKUP, review the proposed changes, apply and read again. Compare both inputs, banks, CAT and antenna assignments where available. A matching screen alone cannot establish that EEPROM stayed untouched. |
 | Firmware-free keys and alarm | With the C example press ANT twice, waiting for 1 to 2 to 1. The server received both ACKs. Stop the C process with Ctrl+C and run **python run.py --serve --spi-loss**. After reconnect the browser showed **ALARM: AMPLIFIER PROTECTION**. Restart without the flag to clear the simulated fault. |
 
-The measured times come from a headless simulated run. The browser check covered the web UI, identification and settings read on one SPE package. It did not complete a graphical restore on every package. The C example has synthetic meter fields and a small command subset. Its alarm is a deliberate test signal.
+The original times above came from a headless simulated run before clock synchronisation. The browser check covered the web UI, identification and settings read on one SPE package. It did not complete a graphical restore on every package. The C example has synthetic meter fields and a small command subset. Its alarm is a deliberate test signal.
 
 ## How fast does the simulator run?
 
-Add **--timing** to the headless command to see host seconds per simulated second. A reading of 6 means each simulated second took six real seconds. During that interval a one-second host pulse spans about 167 ms of guest time. The rate varies with CPU load, firmware activity, tracing and panel rendering.
+Add **--timing** to the headless command to see host seconds per simulated second. A reading of 6 means each simulated second took six real seconds. At that rate an uncorrected one-second host pulse would span only about 167 ms of guest time. LAB2 instead waits for the simulated clock to advance. The rate varies with CPU load, firmware activity, tracing and panel rendering.
 
 On 09_11_21_B_V3 the first 2.1 simulated seconds took 5.26 host seconds. Four subsequent one-second standby samples took 4.41, 4.53, 4.47 and 4.44 seconds, averaging **4.46 times slower than real time**. During the separate dashboard settings read, the first CAT request and final standby LCD reads bracketed about 60 simulated seconds in 286.7 host seconds, roughly **4.8 host seconds per simulated second**. These are local measurements against the simulator clock. No physical amplifier was timed.
 
 Use simulated timestamps to compare firmware behaviour. Use host time for browser latency, retries and control-line pulses. Dividing a complete settings job by a fixed factor will give a poor estimate of hardware performance because parts of the job wait on host timers.
+
+### What follows simulated time
+
+The dashboard reads the guest clock directly. There is no speed multiplier to set. The clock starts afresh on each connection. It continues while the virtual USB adapter is connected and the board is off so that a power-on pulse can start the CPUs.
+
+| Measured in | Examples |
+|---|---|
+| Simulated time | DTR and RTS transitions, power-on polling window, STATUS and LCD polling, response and ACK deadlines, post-command delay, menu redraw and storage waits, offline threshold |
+| Host time | TCP connection and reconnect, stalled-clock detection, web UI refresh, logged ACK latency and total settings job duration |
+
+A remote key is still one serial command. The guest firmware determines how long the key acts. LAB does not synthesize a physical key hold. The dashboard waits for an ACK or timeout and checks the resulting state. After an ACK the configured afterCmdMs delay now counts simulated milliseconds. The bridge does not accelerate the emulator.
+
+For a timing trace append **--trace --timing**. Each incoming request and control-line change starts with the board time in milliseconds. Subtract those timestamps to measure spacing at the board. Compare against the server's host timestamps to see how much wall time passed. A software trace has scheduling jitter and does not establish exact electrical timing.
 
 ## How USB and serial fit together
 
@@ -105,13 +118,15 @@ For routine dashboard work, start with the board already powered. To test wake f
 python serve_lab.py "D:/downloads/09_11_21_B_V3.pk2" --cat-none --start-off --timing
 ~~~
 
-Start the server as above, wait for **AMP OFF** with LAB selected and press **POWER ON** once. The browser test reached ONLINE 3.2 seconds after the command in one run. An earlier run took 23 seconds under load and triggered an unnecessary legacy retry. LAB now allows 45 seconds on the selected protocol and skips that retry. The physical serial defaults are unchanged.
+Start the server as above, wait for **AMP OFF** with LAB selected and press **POWER ON** once. Allow the line sequence to finish before reading settings. LAB uses a 10-second simulated polling window and skips the legacy retry during wake. Physical serial defaults are unchanged.
+
+In a LAB2 browser run with 09_11_21_B_V3 the first DTR transition occurred at 3938.5 simulated ms. The next two timed transitions occurred at 4933.5 and 6937.5 ms, giving offsets of **995 ms and 2999 ms**. The dashboard reported ONLINE after 4.0 host seconds. BAND + and BAND - returned the display to 40 m via 30 m, despite both missing ACKs. READ FIRMWARE succeeded in 10.1 host seconds.
 
 On the panel enable the schematic wake model, cut simulated board power while leaving mains and logic available, keep both USB switches on and release REMOTE ON and other wake sources. Watch the board events for the optocoupler, startup and ON_ALIM hold. The headless **--power** option enables the same circuit with the guest already powered.
 
 The newer FA dashboard sequence uses logical asserted states. The first two steps are issued together.
 
-| Elapsed host time | DTR | RTS |
+| Elapsed simulated time in LAB2 | DTR | RTS |
 |---|---|---|
 | Start | asserted | clear |
 | Immediately after | clear | asserted |
@@ -140,13 +155,22 @@ with socket.create_connection(("127.0.0.1", 17332), timeout=5) as sock:
     print(len(frame), "bytes, LCD checksum OK")
 ~~~
 
-Raw clients send SPE bytes directly with no line endings or modem controls. The dashboard instead sends ASCII **SPELAB1** followed by LF and waits for **LAB1**. After that each host message is a one-byte tag, one-byte payload length and payload. Tag 1 carries serial bytes, tag 2 DTR and tag 3 RTS. Each line payload is one byte, 0 or 1. Replies after the handshake are raw UART bytes. These tags belong only to the local bridge. Never send the handshake to an amplifier.
+Raw clients send SPE bytes directly with no line endings or modem controls. The bridge also accepts old **SPELAB1** clients with raw UART replies. The current dashboard requires **SPELAB2** followed by LF, then **LAB2** and an initial clock frame from the bridge. Each subsequent frame in either direction has a one-byte tag, one-byte payload length and payload.
+
+| Tag | Direction | Payload |
+|---|---|---|
+| 1 | Both | Up to 255 UART bytes. Reassemble the stream across frames. |
+| 2 and 3 | Host to bridge | One byte, 0 or 1, for DTR or RTS respectively |
+| 4 | Bridge to host | Eight-byte unsigned little-endian simulated microseconds. Sent at connection, approximately every 5 simulated ms and with returning UART data. |
+
+The Rust adapter removes clock frames before the SPE parser sees any bytes. These tags belong only to the local bridge. Never send the handshake to an amplifier.
 
 ## Results and troubleshooting
 
 * **No LAB option** — build the server and web assets from this checkout. A previous binary may only support hardware and SIM.
 * **Connecting or offline** — confirm one listener on 17332, one client, an advancing guest, both USB switches and a matching bridge version. Close any raw test client. The browser connects to 18652. Switching targets may require a fresh dashboard session and a new firmware read.
-* **Slow or lost keys** — LAB raises the minimum response deadline to 3 seconds, command ACK to 1.8 seconds and offline interval to 8 seconds. Watch --trace and read back state before repeating a toggle.
+* **Slow or lost keys** — The minimum LAB2 response deadline is 500 simulated ms, command ACK 300 simulated ms and offline interval 2 simulated seconds. Larger configured values still apply. Watch --trace and read back state before repeating a toggle.
+* **Paused or reset board** — if clock updates stop for 15 host seconds with no incoming data, the client closes the link and retries. A backward clock disconnects the session. Resume the simulator and check the actual LCD before starting another operation.
 * **EEPROM evidence** — [Menu Lab trials](../menu-settings/lab-roundtrip.json) compared initial and restored settings after changing beep on 25 supported builds. All matched. The initial read recorded writes on 21 builds. Each pair counts byte writes and value changes, including temporary changes. These are separate Python menu tests. The [paired-board test](restore28.py) returned ANT 1 to 2 to 1 on 40 m on [all 28 builds](restore-28.jsonl). Every restore wrote EEPROM. No bytes differed from the pre-test image at the end. Neither test establishes a complete dashboard restore across 28 builds.
 * **Shutdown** — stop the server with Ctrl+C first. Disable TCP in the panel or stop the simulator with Ctrl+C. Keep the lab configuration and backups separate.
 

@@ -45,6 +45,40 @@ class Tests(unittest.TestCase):
         self.bridge.drop()
         self.assertEqual(self.r.io.level[2:4], [False, False])
 
+    def test_clock(self):
+        self.r.time = 100.5
+        self.feed(b"SPELAB2")
+        self.feed(b"\n")
+
+        def receive(size):
+            data = bytearray()
+            while len(data) < size:
+                part = self.client.recv(size - len(data))
+                self.assertTrue(part)
+                data.extend(part)
+            return bytes(data)
+
+        def stamp(us):
+            return bytes([4, 8]) + us.to_bytes(8, "little")
+
+        self.assertEqual(receive(14), b"LAB2" + stamp(100500))
+        self.r.time = 105.5
+        self.r.board.live = False
+        self.feed(bytes([3, 1, 1]))
+        self.assertTrue(self.r.io.effective(3))
+        self.assertEqual(receive(10), stamp(105500))
+        self.r.board.live = True
+        self.r.time = 106
+        payload = bytes(range(256))
+        self.r.m.tx[1].extend(payload)
+        self.bridge.poll(self.r)
+        expected = stamp(106000) + bytes([1, 255]) + payload[:255] + bytes([1, 1, 255])
+        self.assertEqual(receive(len(expected)), expected)
+        self.r.time = 0
+        self.bridge.poll(self.r)
+        self.assertIsNone(self.bridge.client)
+        self.assertFalse(self.r.io.effective(3))
+
     def test_raw(self):
         self.feed(bytes.fromhex("555555019090"))
         self.assertEqual(bytes(self.r.m.rx[1]), bytes.fromhex("555555019090"))
