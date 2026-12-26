@@ -402,6 +402,13 @@ class Rig:
         if getattr(self, "scope", None):
             self.scope.sample(self)
 
+    _parallel = None
+
+    def parallel(self):
+        """Opt in for the lifetime of a with block on the owning thread."""
+        from parallel_pair import parallel
+        return parallel(self)
+
     def _execute_slice(self):
         if self.io.timers or self.io.sequence:
             self.io.tick()
@@ -422,8 +429,11 @@ class Rig:
             if self.board.pa_model:
                 self.board.pa_model.inject(self.board)
         if self.heat:self.heat.inject(self)
-        m.step(self.delta)
-        p.step(self.delta)
+        if self._parallel is None:
+            m.step(self.delta)
+            p.step(self.delta)
+        else:
+            self._parallel(self.delta)
         self.elapsed += self.delta
         self.buzzer.sample(self)
         if self.observer:self.observer.sample(self)

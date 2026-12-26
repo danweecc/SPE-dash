@@ -8,7 +8,9 @@ from matrix import CPU
 from unicorn import UC_PROT_ALL
 
 HERE = Path(__file__).resolve().parent
-LIB = HERE / ".native" / ("block.dll" if sys.platform == "win32" else "block.so")
+LIB = HERE / ".native" / {"win32": "block.dll", "darwin": "block.dylib"}.get(
+    sys.platform, "block.so"
+)
 
 
 class Tracker(ct.Structure):
@@ -31,9 +33,9 @@ def library():
 
     if unicorn.__version__ != "2.1.4" or ct.sizeof(ct.c_void_p) != 8:
         raise RuntimeError("Use 64-bit Unicorn 2.1.4 or disable SPE_FAST")
-    if (
-        not LIB.exists()
-        or LIB.stat().st_mtime_ns < (HERE / "block_hook.c").stat().st_mtime_ns
+    if not LIB.exists() or any(
+        LIB.stat().st_mtime_ns < (HERE / src).stat().st_mtime_ns
+        for src in ("block_hook.c", "pair_worker.c")
     ):
         raise RuntimeError("Run python fast_blocks.py to build the native hook first")
     return ct.CDLL(str(LIB))
@@ -247,10 +249,12 @@ if __name__ == "__main__":
     LIB.parent.mkdir(exist_ok=True)
     subprocess.run(
         [
-            os.environ.get("CC", "gcc"),
+            os.environ.get("CC", "clang" if sys.platform == "darwin" else "gcc"),
             "-O3",
             "-std=c11",
-            "-shared",
+            "-dynamiclib" if sys.platform == "darwin" else "-shared",
+            *([] if sys.platform == "win32" else ["-pthread"]),
+            str(HERE / "pair_worker.c"),
             "-fPIC",
             str(HERE / "block_hook.c"),
             "-o",

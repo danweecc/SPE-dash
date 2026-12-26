@@ -4,6 +4,8 @@ This is development work after [Startup Lab 0.16.0](https://github.com/danweecc/
 
 For newer paired RF experiments and persistent simulator states, see [the current guide](PAIRED-ATU.md).
 
+[Parallel CPU execution](PARALLEL.md) covers the optional two-thread scheduler, native builds on Windows, macOS and Linux, and accuracy and timing comparisons across 29 firmware builds. Sequential execution remains the default.
+
 ## Quick start
 
 Start in tools/startup-lab with Python 3.12, 64-bit Unicorn 2.1.4 and GCC as described in [the build guide](PERFORMANCE.md). Stop any process using the old helper before rebuilding.

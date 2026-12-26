@@ -19,7 +19,7 @@ def jobs():
         yield s["id"], s["name"], *load(extra[s["name"]])
 
 
-def fixture(job, cat=False, tuner=False, *, identity=None):
+def configured(job, cat=False, tuner=False, *, identity=None):
     i, n, a, b = job
     r = Rig((a, b))
     m = r.m
@@ -53,8 +53,13 @@ def fixture(job, cat=False, tuner=False, *, identity=None):
         m.ee[base:base + 40] = bytes([1, 0]) * 20
         m.ee[0x80DF] = m.ee[0x80D9] = 0
         m.ee[0x104B4:0x104BA] = bytes([4, 22, 0, 12, 90, 0])
+    return r
+
+
+def fixture(job, cat=False, tuner=False, *, identity=None):
+    r = configured(job, cat, tuner, identity=identity)
     r.advance(1950)
-    if any("CAT NONE" in s for s in m.screen()):
+    if any("CAT NONE" in s for s in r.m.screen()):
         r.advance(9000)
     return r
 

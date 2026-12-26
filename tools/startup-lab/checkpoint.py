@@ -38,6 +38,8 @@ class Checkpoint:
         r = self.rig
         if (r.m, r.p) != self.chips or r.images is not self.images:
             raise ValueError("CPU reset or package change invalidated checkpoint")
+        if getattr(r, "_parallel", None) is not None:
+            raise ValueError("Enter parallel mode after saving or restoring a checkpoint")
         if r.flash or r.observer or "send" in vars(r) or "set" in vars(r.io):
             raise ValueError("Use an offline rig without recorder, flash or observer")
         if any(c.active or getattr(c.tracker, "used", 0) for c in self.chips):
