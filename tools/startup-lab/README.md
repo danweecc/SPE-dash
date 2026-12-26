@@ -1,5 +1,7 @@
 # SPE Startup Lab 0.17.0
 
+[Development experiments with the C tuner, distributed RF tests and receive-only CPU1](C-ATU.md) · [Dashboard speed comparison](DASHBOARD-TIMING.md)
+
 [Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
 
 [Native I/O and worker benchmarks, the 2011 ATU round limit and alarm controls](IO-AND-TUNING.md)

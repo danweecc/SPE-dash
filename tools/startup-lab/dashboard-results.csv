@@ -1,0 +1,19 @@
+cpu,mode,wall_seconds,uart_bytes,spi_exchanges
+Apple M2 Pro,serial,1.40063,6020,12000
+Apple M2 Pro,dual,1.09061,6089,12000
+Apple M2 Pro,dual,1.12953,5927,12000
+Apple M2 Pro,serial,1.38236,6182,12000
+Apple M2 Pro,serial,1.3801,5934,12000
+Apple M2 Pro,dual,1.11892,6099,12000
+Ryzen 7 9700X,serial,1.86993,6019,12000
+Ryzen 7 9700X,dual,2.11205,6090,12000
+Ryzen 7 9700X,dual,2.22007,5926,12000
+Ryzen 7 9700X,serial,1.86582,6183,12000
+Ryzen 7 9700X,serial,1.87933,5933,12000
+Ryzen 7 9700X,dual,2.11454,6100,12000
+Ryzen AI 9 HX 470,serial,2.24515,6020,12000
+Ryzen AI 9 HX 470,dual,2.4661,6089,12000
+Ryzen AI 9 HX 470,dual,2.49854,5927,12000
+Ryzen AI 9 HX 470,serial,2.14366,6182,12000
+Ryzen AI 9 HX 470,serial,2.25014,5934,12000
+Ryzen AI 9 HX 470,dual,2.51422,6099,12000

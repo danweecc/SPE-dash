@@ -1,5 +1,7 @@
 # Dual PIC32 C lab
 
+[Development experiments with the C tuner, distributed RF tests and receive-only CPU1](../C-ATU.md) · [Dashboard speed comparison](../DASHBOARD-TIMING.md)
+
 [Dashboard connection check](../DASH-CHECK.md) · [Timing comparison](comparison.csv) · [Reference experiment](../TIMER-SWITCHING.md)
 
 This is an offline development target for Startup Lab. Both programs are original, freestanding little-endian MIPS32r2 code. No SPE image is needed. Only the software model supplies their startup contract, synthetic registers and interrupt context. These programs are incomplete and unsuitable for an amplifier. Do not program them onto a board. Nothing here opens a COM device, creates an SPE update package or tests a real bootloader.

@@ -68,9 +68,11 @@ void app_step(u32 flags) {
   static u32 tuning;
   if (sim_read(V_TUNE) || tuning) {
     if (!tuning && (target.band || status.permit)) { fail(INVALID); return; }
-    tuning=1;
+    if (!tuning) tuning=sim_read(V_TUNE);
     inhibit();
-    tune_tick(flags);
+    if (tuning==2) plateau_tick(flags);
+    else if (tuning==1) tune_tick(flags);
+    else fail(INVALID);
     return;
   }
   u32 f = sim_read(V_KHZ);

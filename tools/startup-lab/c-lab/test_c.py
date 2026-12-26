@@ -9,11 +9,12 @@ sys.path.insert(1, str(Path(__file__).resolve().parent.parent))
 
 from scope import NAMES
 
-from run import MODELS, SIM, Bench, Pair, build, install, readback
+from run import MODELS, SIM, Bench, Core, Pair, build, install, readback
 
 
 def setUpModule():
     build()
+    build(watch=True)
 
 
 class Tests(unittest.TestCase):
@@ -134,11 +135,38 @@ class Tests(unittest.TestCase):
             self.assertFalse(b.m.changes)
 
     def test_scalar_stops(self):
+        self.check_stops(1)
+
+    def test_watch_faults(self):
+        for kind, expected in (("enable", 16), ("thermal", 4), ("pin", 8)):
+            with self.subTest(kind=kind):
+                c = Core(readback("1watch"), 0, 0)
+                if kind == "enable":
+                    c.c.put(SIM + 16, 1)
+                elif kind == "thermal":
+                    c.adc[5] = 255
+                else:
+                    c.port[0] &= ~0x4000
+                c.step(18000)
+                c.c.put(SIM + 16, 0)
+                c.adc[5] = 75
+                c.port[0] |= 0xC000
+                for _ in range(3):
+                    c.spi.append(7 << 26)
+                    c.step(18000)
+                self.assertEqual(c.report()["fault"], expected)
+                self.assertEqual(c.report()["permit"], 0)
+                self.assertFalse(c.changes)
+
+    def test_plateau_stops(self):
+        self.check_stops(2)
+
+    def check_stops(self, mode):
         for event in ("signal", "ptt", "frequency", "spi", "drive", "hot"):
             with self.subTest(event=event):
                 b = Bench()
                 b.scope = None
-                b.m.c.put(SIM + 28, 1)
+                b.m.c.put(SIM + 28, mode)
                 b.freq(14050)
                 b.setptt(True)
                 b.m.adc[0], b.m.adc[1] = 158, 50

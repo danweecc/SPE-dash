@@ -40,6 +40,7 @@ void boot(void);
 void on_timer(void);
 void app_init(void);
 void tune_tick(u32 flags);
+void plateau_tick(u32 flags);
 void bench_write(u32 addr, u8 value);
 u32 app_flags(void);
 void app_step(u32 flags);
