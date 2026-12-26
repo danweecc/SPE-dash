@@ -38,21 +38,63 @@ A standby title such as **EXPERT 1.3K-FA *** can indicate a stored service marke
 
 **A star does not prove that a coefficient changed. A missing star does not prove that calibration is original.** In four additional virtual trials even 0x00 produced the marked state. On three later 2K builds, a standby shortcut armed the editor in RAM and subsequent adjustments wrote calibration while leaving the marker unchanged. See the [per-build gates](cal-gates.csv), [cold-start observations](CALIBRATION.md#entry-confirmation-and-exit) and [2K trials](keys-two.jsonl).
 
-## Which functions can change stored data?
+## Key sequences and access conditions
 
-| Virtual screen and shortcut | Observed behavior | Risk |
+> [!CAUTION]
+> These are **offline emulator trials**. Start each case with a fresh virtual board and PTT released unless the row specifies otherwise. A previously accepted warning or an armed service mode can take you straight into an editor. Stop at the warning if you only want to recognize it.
+
+Read **→** as release the previous key, wait for the screen to settle, then continue. **+** between two key names means hold both virtual contacts together. **C+** and **L+** are individual panel keys. A menu name means select that label with the arrows and press SET. Use labels because menu positions vary. The [paired test scripts](keys_trials.py) apply simultaneous contacts directly to the simulated key matrix. Two successive clicks do not reproduce a simultaneous press.
+
+### Power, current and voltage calibration
+
+| Starting condition | Virtual key sequence | Expected result |
 |---|---|---|
-| OPERATE main or voltage page, DISPLAY + C+ | Opens power, current or voltage calibration where supported | **Persistent.** Acceptance can mark the unit. Adjustments can alter drive or measurement scaling immediately. |
-| STANDBY, DISPLAY + C+ | Arms the band-specific XCTR_MUL input detector editor on smaller models, or service access on three later 2K builds | **Immediate edits.** Returning to the displayed starting number may replace an erased byte with an explicit default. |
-| SET → MANUAL TUNE, DISPLAY + C+ | Shows signed timer correction on all 25 packages | **Persistent and independent of the service marker.** Arrow presses wrote 0x80D9. This affects frequency measurement. |
-| MANUAL TUNE, POWER or CAT with L± or C± | Coarse steps in working L/C codes | No EEPROM requests in 200 isolated edits. A later tuning save can overwrite the selected memory. |
-| ALARMS LOG, technical views | Can expose operating time, MAX carrier history or improper band-switch records | Model-dependent. A forced count can show empty slots as apparent events. Do not interpret them as ten confirmed faults. |
-| SYSTEM INFO, build-specific sound shortcuts | Selects a buzzer sequence | No dedicated EEPROM write observed in the tested handler. Identical keys on another page may edit calibration. |
-| DISPLAY + INPUT | Restores LCD parameters | **Writes EEPROM** on all 25 builds, even though it concerns the display. |
-| OFF + ANT | Depends on the page and revision | **High risk.** Can rewrite calibration, reset operating time or temporarily inhibit frequency processing. |
-| STANDBY, OFF + INPUT | Restores factory defaults | **Destructive.** Erased upper ATU memory on 24 packages and selected settings on all 25. |
+| Fresh STANDBY, receive only | OPERATE → **DISPLAY + C+** | Main power and current setup. With an erased marker on a prompted build, the warranty warning appears first. |
+| Fresh STANDBY, receive only | OPERATE → DISPLAY once → confirm the voltage page → **DISPLAY + C+** | Voltage setup where supported. The 2011 2K voltage page has no matching editor. |
+| Main editor already active on a smaller unit | DISPLAY | Changes to the current offset and multiplier view. L± or arrow keys in these editors may write immediately. |
+| Active editor in the tested trials | OPERATE | Returns to standby and closes live editing. Earlier writes and the acceptance marker survive. |
 
-### Why reset and history clearing cannot undo a service change
+The virtual warning trial held **DISPLAY + C+** for 1,180 simulator ticks. This was a successful test interval, not a measured minimum for a physical switch. See the [recorded trial sequence](cal_pair.py).
+
+**At the warning, starting from the initial NO selection**
+
+* **Decline** with LEFT → SET only if the screen still shows NO and LEFT highlights SAVE with EXIT WITHOUT CHANGES. This exit was verified on [four packages](cal-no.jsonl) only, namely July 2018 1.3K and June 2026 1.3K V3, Taurus and 2K. If the screen differs, stop the virtual trial and discard the copy.
+* **Acceptance test on a disposable copy only.** RIGHT → SET selects YES. RIGHT → SET again confirms SAVE. **That last SET writes the marker**, even if you leave every number untouched. The two oldest direct-entry builds and already marked boards can skip this prompt. Never send this sequence blindly.
+
+### Other meanings of DISPLAY + C+
+
+| Starting condition | Virtual sequence | Result and risk |
+|---|---|---|
+| STANDBY, 21 smaller packages including Taurus | **DISPLAY + C+** → assert simulated PTT 1 | The standby meter shows XCTR_MUL. LEFT or RIGHT writes the band-specific coefficient. Release simulated PTT after observing the screen. |
+| STANDBY, August 2020 A/D or June 2026 2K | **DISPLAY + C+** → OPERATE | Opens POWER_IN SETUP through a RAM flag. **Edits can persist without the warning or a marker change.** The 2011 2K lacked this shortcut. |
+| STANDBY, same three later 2K builds | OPERATE → DISPLAY → DISPLAY → verify MEASUREMENTS REPORT → **DISPLAY + C+** | Changes a service flag and output mask. No EEPROM write in the report trial. Electrical consequences remain unknown. |
+| STANDBY, all 25 packages | SET → MANUAL TUNE → **DISPLAY + C+** | Reveals a signed timer trim such as [+003]. Both arrows write immediately. DISPLAY exited the tested editor. |
+| MANUAL TUNE, active ATU with a usable working network | Hold POWER with C± or L±, or CAT with C± or L± | POWER changes C by 50 or L by 10. CAT changes C by 10 or L by 5. These are working codes. BYPASS can prevent the change. |
+
+### Technical log and sound controls
+
+1. Check **log_detail** for the exact filename in the [build table](keys-builds.csv). On the 13 rows marked **POWER + C- first**, hold **POWER + C−** in STANDBY to arm a temporary flag. Ten builds allow direct access. The 2011 2K and 2015 1.3K lack the extensions.
+2. From STANDBY use SET → ALARMS LOG. DISPLAY toggles technical details. From the ordinary log view CAT toggles CARRIERS IN MAX on 20 builds. OPERATE toggles a band-switch counter on 18. Turn off a previous heading if it obscures another. Check **log_CAT** and **log_OPERATE** for the actual labels.
+3. On extended log pages **DISPLAY + L+** forces the displayed count to ten in RAM. The extra entries can be empty. **Avoid the reset combinations below.**
+4. For sound selection start separately in STANDBY and use CAT → CAT. Confirm SYSTEM INFO or its marked title before interpreting any shortcut. The **system_info_audio** column lists the recognized pairs for each build. June standard V3 uses **DISPLAY + L−**. Other builds use **DISPLAY + C+**, **OFF + C−**, both alternatives or neither. The LCD can remain unchanged.
+
+### Destructive and page-dependent combinations
+
+> [!WARNING]
+> These combinations identify the causes of recorded changes. There may be no confirmation. The temporary log-detail flag is **not required** for the hidden maintenance operation in the [paired maintenance tests](cal_log.py).
+
+| Screen required | Virtual contacts | Observed effect |
+|---|---|---|
+| ALARMS LOG | TUNE + OPERATE | Ordinary CLEAR HISTORY. Preserves the tested marker but writes history and housekeeping. |
+| Extended ALARMS LOG | OFF + ANT | **Rewrites calibration**, clears history fields and removes the service marker on 23 builds. |
+| SET → CONFIG on 19 builds, SET → BANK on July 2018 1.3K, or SET → FAN NOISE on the three later 2K builds | OFF + ANT | Clears operating time. Confirm the **time_reset_menu** column for that firmware. |
+| OPERATE → DISPLAY voltage page on July 2018 1.3K or July 2019 1.5K | OFF + ANT | Toggles a volatile frequency-processing inhibit. No persistent write observed. |
+| STANDBY | OFF + INPUT | Factory reset. Can erase tuning memories. |
+| STANDBY on July 2018 1.3K only | OFF + C− | Resets 33 power calibration cells despite the familiar factory-defaults message. |
+| Normal key input accepted, including outside display setup | DISPLAY + INPUT | Writes the active LCD parameters to EEPROM. |
+
+
+## Why reset and history clearing cannot undo a service change
 
 * **Factory defaults** preserved the tested calibration and service marker. They can erase antenna assignments and tuning memories without restoring factory calibration.
 * **Ordinary CLEAR HISTORY** wrote history and housekeeping data. It preserved the service marker on all 23 marked builds.
