@@ -1,0 +1,26 @@
+file,timer_gate,timer_editor,after_DISPLAY,marker,marker_RAM,gate_RAM,entry,gate_values,banner,lcd
+09_11_21_B_V3.pk2,0x38e,0x10518,standby,0xb1,0x3f2,0x391,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 095       MUL: 0.97
+15_04_26_A_V3.pk2,0x3a7,0x108f0,standby,0xb1,0x413,0x3aa,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 053       MUL: 0.98
+24_01_24_A_V3.pk3,0x3a3,0x1077c,standby,0xb1,0x40b,0x3a6,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 053       MUL: 0.98
+13_05_21_A.pk3,0x371,0xf3b4,standby,0xb1,0x3c9,0x374,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 096       MUL: 0.97
+13_08_20_D.pk1,0x332,0xe150,manual,0xad,0x1c8,0x333,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 2K-FA *,POWER_IN SETUP: 078       MUL: 1.02
+08_06_26_A.pk1,0x332,0xf0d0,manual,0xb0,0x1c8,0x333,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 2K-FA *,POWER_IN SETUP: 078       MUL: 1.02
+08_06_26_A_T.pk4,0x3b3,0x10664,standby,0xb1,0x41b,0x3b6,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.5K TAURUS*,POWER_IN SETUP: 068       MUL: 0.99
+08_06_26_A_V3.pk2,0x3a7,0x108f0,standby,0xb1,0x413,0x3aa,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 053       MUL: 0.98
+08_06_26_A_V3.pk3,0x3a7,0x108f0,standby,0xb1,0x413,0x3aa,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 053       MUL: 0.98
+31_07_18_C_15s.pk2,0x33d,0xe108,manual,0xb1,0x38d,0x33f,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 109       MUL: 0.86
+13_08_20_A.pk1,0x332,0xe150,manual,0xad,0x1c8,0x333,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 2K-FA *,POWER_IN SETUP: 078       MUL: 1.02
+14_10_15_A_15s.pk2,0x327,0xd184,manual,,,0x329,direct,0 0 1 0,EXPERT 1.3K-FA,POWER_IN SETUP: 060       MUL: 0.97
+30_09_20_D.pk2,0x36d,0xf394,standby,0xb1,0x3c1,0x370,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 096       MUL: 0.97
+02_12_20_C.pk2,0x371,0xf444,standby,0xb1,0x3c5,0x374,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 096       MUL: 0.97
+09_03_21_A.pk2,0x371,0xf68c,standby,0xb1,0x3c5,0x374,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 096       MUL: 0.97
+09_11_21_C_V3.pk2,0x392,0x10518,standby,0xb1,0x3f6,0x395,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 095       MUL: 0.97
+21_09_22_A_V3.pk2,0x397,0x105b0,standby,0xb1,0x3fe,0x39a,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 053       MUL: 0.98
+19_09_23_A_V3.pk2,0x3a3,0x10708,standby,0xb1,0x40b,0x3a6,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 053       MUL: 0.98
+26_07_24_A_V3.pk2,0x3a3,0x10808,standby,0xb1,0x40f,0x3a6,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 053       MUL: 0.98
+22_10_24_A_V3.pk2,0x3a3,0x10808,standby,0xb1,0x40f,0x3a6,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 053       MUL: 0.98
+29_07_19_A.pk3,0x36d,0xf070,manual,0xb1,0x3bd,0x370,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 068       MUL: 0.77
+01_07_21_A.pk3,0x379,0xf550,standby,0xb1,0x3d1,0x37c,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 096       MUL: 0.97
+28_09_21_A_V3.pk3,0x38a,0x10200,standby,0xb1,0x3e5,0x38d,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 095       MUL: 0.97
+18_10_21_B_V3.pk3,0x38a,0x102a4,standby,0xb1,0x3e9,0x38d,prompt,0 0 0 0 0 0 1 0 0 0 1,EXPERT 1.3K-FA *,POWER_IN SETUP: 095       MUL: 0.97
+17_05_11_A.pk1,0x2c1,0xb3b4,manual,,,0x2c2,direct,0 0 1 0,EXPERT 2K-FA,POWER_IN SETUP: 090       MUL: 1.10

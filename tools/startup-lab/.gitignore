@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pk[1-9]
+*.PK[1-9]
+*.zip
+*.bin
+!spe-font.bin
+*.eep
+*.hex
+*.elf
+firmware/
+checkpoints/
+private/
+.venv/

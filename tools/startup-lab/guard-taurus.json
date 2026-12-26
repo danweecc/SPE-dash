@@ -1,0 +1,103 @@
+[
+  {
+    "path": "rapid",
+    "swr": 210,
+    "current": 91,
+    "flags": [
+      0,
+      0,
+      0
+    ],
+    "arm": 0,
+    "fault": "0x0"
+  },
+  {
+    "path": "rapid",
+    "swr": 211,
+    "current": 90,
+    "flags": [
+      0,
+      0,
+      0
+    ],
+    "arm": 0,
+    "fault": "0x0"
+  },
+  {
+    "path": "rapid",
+    "swr": 211,
+    "current": 91,
+    "flags": [
+      0,
+      0,
+      1
+    ],
+    "arm": 500,
+    "fault": "0x400"
+  },
+  {
+    "path": "rapid",
+    "swr": 549,
+    "current": 91,
+    "flags": [
+      0,
+      0,
+      1
+    ],
+    "arm": 500,
+    "fault": "0x400"
+  },
+  {
+    "path": "rapid",
+    "swr": 550,
+    "current": 91,
+    "flags": [
+      0,
+      0,
+      0
+    ],
+    "arm": 0,
+    "fault": "0x0"
+  },
+  {
+    "path": "absolute",
+    "swr": 499,
+    "current": 51,
+    "flags": [
+      0,
+      0,
+      0
+    ],
+    "arm": 0,
+    "fault": "0x0"
+  },
+  {
+    "path": "absolute",
+    "swr": 500,
+    "current": 50,
+    "flags": [
+      0,
+      0,
+      0
+    ],
+    "arm": 0,
+    "fault": "0x0"
+  },
+  {
+    "path": "absolute",
+    "swr": 500,
+    "current": 51,
+    "flags": [
+      0,
+      0,
+      1
+    ],
+    "arm": 500,
+    "fault": "0x800"
+  },
+  {
+    "path": "rapid retained delta",
+    "delta": 61,
+    "flag": 1
+  }
+]

@@ -1,0 +1,6 @@
+time,input
+1900.0,peer AN0=111
+2300.0,peer AN1=222
+2700.0,peer AN2=333
+3100.0,peer AN8=444
+3500.0,"ADC zero, RG15 high"

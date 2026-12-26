@@ -1,0 +1,63 @@
+{
+  "unit": "",
+  "board_revision": "",
+  "memory_map_source": "",
+  "cpu1_part": "",
+  "cpu2_part": "",
+  "regions": {
+    "cpu1.boot": {
+      "size_bytes": null,
+      "address_or_source": "",
+      "read1": "cpu1.boot.1.bin",
+      "read2": "cpu1.boot.2.bin"
+    },
+    "cpu1.configuration": {
+      "size_bytes": null,
+      "address_or_source": "",
+      "read1": "cpu1.configuration.1.bin",
+      "read2": "cpu1.configuration.2.bin"
+    },
+    "cpu1.identity": {
+      "size_bytes": null,
+      "address_or_source": "",
+      "read1": "cpu1.identity.1.bin",
+      "read2": "cpu1.identity.2.bin"
+    },
+    "cpu1.program": {
+      "size_bytes": null,
+      "address_or_source": "",
+      "read1": "cpu1.program.1.bin",
+      "read2": "cpu1.program.2.bin"
+    },
+    "cpu2.boot": {
+      "size_bytes": null,
+      "address_or_source": "",
+      "read1": "cpu2.boot.1.bin",
+      "read2": "cpu2.boot.2.bin"
+    },
+    "cpu2.configuration": {
+      "size_bytes": null,
+      "address_or_source": "",
+      "read1": "cpu2.configuration.1.bin",
+      "read2": "cpu2.configuration.2.bin"
+    },
+    "cpu2.identity": {
+      "size_bytes": null,
+      "address_or_source": "",
+      "read1": "cpu2.identity.1.bin",
+      "read2": "cpu2.identity.2.bin"
+    },
+    "cpu2.program": {
+      "size_bytes": null,
+      "address_or_source": "",
+      "read1": "cpu2.program.1.bin",
+      "read2": "cpu2.program.2.bin"
+    },
+    "external.eeprom": {
+      "size_bytes": null,
+      "address_or_source": "",
+      "read1": "external.eeprom.1.bin",
+      "read2": "external.eeprom.2.bin"
+    }
+  }
+}

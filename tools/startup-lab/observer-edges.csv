@@ -1,0 +1,26 @@
+file,reference_drive,mask,K7_low,bias_release,operate_clear,bias_after_K7,flags
+09_11_21_B_V3.pk2,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+15_04_26_A_V3.pk2,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+24_01_24_A_V3.pk3,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+13_05_21_A.pk3,100.5,101.0,101.0,112.0,112.0,11.0,bias without K7
+13_08_20_D.pk1,1000.5,1001.0,1001.0,1001.5,1001.0,0.5,bias outside OPERATE / bias without K7
+08_06_26_A.pk1,1000.5,1000.5,1000.5,1001.0,1000.5,0.5,bias outside OPERATE / bias without K7
+08_06_26_A_T.pk4,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+08_06_26_A_V3.pk2,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+08_06_26_A_V3.pk3,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+31_07_18_C_15s.pk2,1000.5,1000.5,1000.5,1001.0,1000.5,0.5,bias outside OPERATE / bias without K7
+13_08_20_A.pk1,1000.5,1001.0,1001.0,1001.5,1001.0,0.5,bias outside OPERATE / bias without K7
+14_10_15_A_15s.pk2,1000.5,1000.5,1000.5,1001.0,1000.5,0.5,bias outside OPERATE / bias without K7
+30_09_20_D.pk2,80.5,81.0,87.5,98.0,327.5,10.5,bias without K7
+02_12_20_C.pk2,80.5,81.0,87.5,98.0,327.5,10.5,bias without K7
+09_03_21_A.pk2,100.5,100.5,100.5,111.5,111.5,11.0,bias without K7
+09_11_21_C_V3.pk2,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+21_09_22_A_V3.pk2,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+19_09_23_A_V3.pk2,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+26_07_24_A_V3.pk2,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+22_10_24_A_V3.pk2,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+29_07_19_A.pk3,80.5,80.5,87.0,87.5,87.0,0.5,bias outside OPERATE / bias without K7
+01_07_21_A.pk3,100.5,101.0,101.0,112.0,112.0,11.0,bias without K7
+28_09_21_A_V3.pk3,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+18_10_21_B_V3.pk3,100.5,100.5,100.5,109.5,109.5,9.0,bias without K7
+17_05_11_A.pk1,1000.5,1000.5,,1029.0,1028.5,,bias outside OPERATE

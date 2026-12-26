@@ -1,0 +1,104 @@
+[
+  [
+    1,
+    "INPUT",
+    "Counter({('0x101', 0): 1})",
+    true
+  ],
+  [
+    2,
+    "BAND\u2212",
+    "Counter({('0x102', 0): 1})",
+    true
+  ],
+  [
+    3,
+    "BAND+",
+    "Counter({('0x103', 0): 1})",
+    true
+  ],
+  [
+    4,
+    "ANT",
+    "Counter({('0x104', 0): 1})",
+    true
+  ],
+  [
+    11,
+    "POWER",
+    "Counter({('0x10b', 0): 1})",
+    true
+  ],
+  [
+    13,
+    "OPERATE",
+    "Counter({('0x10d', 0): 1})",
+    true
+  ],
+  [
+    5,
+    "L\u2212",
+    "Counter({('0x105', 0): 1})",
+    true
+  ],
+  [
+    6,
+    "L+",
+    "Counter({('0x106', 0): 1})",
+    true
+  ],
+  [
+    7,
+    "C\u2212",
+    "Counter({('0x107', 0): 1})",
+    true
+  ],
+  [
+    8,
+    "C+",
+    "Counter({('0x108', 0): 1})",
+    true
+  ],
+  [
+    9,
+    "TUNE",
+    "Counter({('0x109', 0): 1})",
+    true
+  ],
+  [
+    14,
+    "CAT",
+    "Counter({('0x10e', 0): 1})",
+    true
+  ],
+  [
+    12,
+    "DISPLAY",
+    "Counter({('0x10c', 16): 1})",
+    true
+  ],
+  [
+    17,
+    "SET",
+    "Counter({('0x111', 0): 1})",
+    true
+  ],
+  [
+    15,
+    "\u25c0",
+    "Counter({('0x10f', 2): 1})",
+    true
+  ],
+  [
+    16,
+    "\u25b6",
+    "Counter({('0x110', 2): 1})",
+    true
+  ],
+  [
+    10,
+    "OFF",
+    "Counter({('0x10a', 0): 1})",
+    true
+  ]
+]

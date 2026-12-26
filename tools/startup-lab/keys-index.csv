@@ -1,0 +1,549 @@
+file,pair,raw_hex,event_hex,page_hex,screen,action,direct_EEPROM_hex,follow_up_or_limit
+09_11_21_B_V3.pk2,TUNE + OPERATE,52,112,12,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+09_11_21_B_V3.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+09_11_21_B_V3.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+09_11_21_B_V3.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+09_11_21_B_V3.pk2,DISPLAY + C+,95,115,0A,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+09_11_21_B_V3.pk2,DISPLAY + C+,95,115,14,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+09_11_21_B_V3.pk2,DISPLAY + C+,95,115,15,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+09_11_21_B_V3.pk2,DISPLAY + L-,96,116,10,SYSTEM INFO,queue buzzer pattern,none,
+09_11_21_B_V3.pk2,DISPLAY + L+,97,117,12,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+09_11_21_B_V3.pk2,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+09_11_21_B_V3.pk2,POWER + C-,D8,118,0A,MANUAL TUNE,C -50,none,"working code only, separate save"
+09_11_21_B_V3.pk2,POWER + C+,D9,119,0A,MANUAL TUNE,C +50,none,"working code only, separate save"
+09_11_21_B_V3.pk2,CAT + C-,DA,11A,0A,MANUAL TUNE,C -10,none,"working code only, separate save"
+09_11_21_B_V3.pk2,CAT + C+,DB,11B,0A,MANUAL TUNE,C +10,none,"working code only, separate save"
+09_11_21_B_V3.pk2,POWER + L-,DC,11C,0A,MANUAL TUNE,L -10,none,"working code only, separate save"
+09_11_21_B_V3.pk2,POWER + L+,DD,11D,0A,MANUAL TUNE,L +10,none,"working code only, separate save"
+09_11_21_B_V3.pk2,CAT + L-,DE,11E,0A,MANUAL TUNE,L -5,none,"working code only, separate save"
+09_11_21_B_V3.pk2,CAT + L+,DF,11F,0A,MANUAL TUNE,L +5,none,"working code only, separate save"
+09_11_21_B_V3.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+09_11_21_B_V3.pk2,OFF + C-,A1,121,,-,no distinct handler found,none,
+09_11_21_B_V3.pk2,OFF + ANT,A2,122,12,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+09_11_21_B_V3.pk2,OFF + ANT,A2,122,1C,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+15_04_26_A_V3.pk2,TUNE + OPERATE,52,112,13,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+15_04_26_A_V3.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+15_04_26_A_V3.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+15_04_26_A_V3.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+15_04_26_A_V3.pk2,DISPLAY + C+,95,115,0B,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+15_04_26_A_V3.pk2,DISPLAY + C+,95,115,15,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+15_04_26_A_V3.pk2,DISPLAY + C+,95,115,16,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+15_04_26_A_V3.pk2,DISPLAY + L-,96,116,11,SYSTEM INFO,queue buzzer pattern,none,
+15_04_26_A_V3.pk2,DISPLAY + L+,97,117,13,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+15_04_26_A_V3.pk2,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+15_04_26_A_V3.pk2,POWER + C-,D8,118,0B,MANUAL TUNE,C -50,none,"working code only, separate save"
+15_04_26_A_V3.pk2,POWER + C+,D9,119,0B,MANUAL TUNE,C +50,none,"working code only, separate save"
+15_04_26_A_V3.pk2,CAT + C-,DA,11A,0B,MANUAL TUNE,C -10,none,"working code only, separate save"
+15_04_26_A_V3.pk2,CAT + C+,DB,11B,0B,MANUAL TUNE,C +10,none,"working code only, separate save"
+15_04_26_A_V3.pk2,POWER + L-,DC,11C,0B,MANUAL TUNE,L -10,none,"working code only, separate save"
+15_04_26_A_V3.pk2,POWER + L+,DD,11D,0B,MANUAL TUNE,L +10,none,"working code only, separate save"
+15_04_26_A_V3.pk2,CAT + L-,DE,11E,0B,MANUAL TUNE,L -5,none,"working code only, separate save"
+15_04_26_A_V3.pk2,CAT + L+,DF,11F,0B,MANUAL TUNE,L +5,none,"working code only, separate save"
+15_04_26_A_V3.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+15_04_26_A_V3.pk2,OFF + C-,A1,121,,-,no distinct handler found,none,
+15_04_26_A_V3.pk2,OFF + ANT,A2,122,13,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+15_04_26_A_V3.pk2,OFF + ANT,A2,122,1D,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+24_01_24_A_V3.pk3,TUNE + OPERATE,52,112,12,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+24_01_24_A_V3.pk3,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+24_01_24_A_V3.pk3,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+24_01_24_A_V3.pk3,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+24_01_24_A_V3.pk3,DISPLAY + C+,95,115,0A,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+24_01_24_A_V3.pk3,DISPLAY + C+,95,115,14,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+24_01_24_A_V3.pk3,DISPLAY + C+,95,115,15,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+24_01_24_A_V3.pk3,DISPLAY + L-,96,116,10,SYSTEM INFO,queue buzzer pattern,none,
+24_01_24_A_V3.pk3,DISPLAY + L+,97,117,12,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+24_01_24_A_V3.pk3,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+24_01_24_A_V3.pk3,POWER + C-,D8,118,0A,MANUAL TUNE,C -50,none,"working code only, separate save"
+24_01_24_A_V3.pk3,POWER + C+,D9,119,0A,MANUAL TUNE,C +50,none,"working code only, separate save"
+24_01_24_A_V3.pk3,CAT + C-,DA,11A,0A,MANUAL TUNE,C -10,none,"working code only, separate save"
+24_01_24_A_V3.pk3,CAT + C+,DB,11B,0A,MANUAL TUNE,C +10,none,"working code only, separate save"
+24_01_24_A_V3.pk3,POWER + L-,DC,11C,0A,MANUAL TUNE,L -10,none,"working code only, separate save"
+24_01_24_A_V3.pk3,POWER + L+,DD,11D,0A,MANUAL TUNE,L +10,none,"working code only, separate save"
+24_01_24_A_V3.pk3,CAT + L-,DE,11E,0A,MANUAL TUNE,L -5,none,"working code only, separate save"
+24_01_24_A_V3.pk3,CAT + L+,DF,11F,0A,MANUAL TUNE,L +5,none,"working code only, separate save"
+24_01_24_A_V3.pk3,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+24_01_24_A_V3.pk3,OFF + C-,A1,121,,-,no distinct handler found,none,
+24_01_24_A_V3.pk3,OFF + ANT,A2,122,12,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+24_01_24_A_V3.pk3,OFF + ANT,A2,122,1C,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+13_05_21_A.pk3,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+13_05_21_A.pk3,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+13_05_21_A.pk3,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+13_05_21_A.pk3,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+13_05_21_A.pk3,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+13_05_21_A.pk3,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+13_05_21_A.pk3,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+13_05_21_A.pk3,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+13_05_21_A.pk3,DISPLAY + L+,97,117,10,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+13_05_21_A.pk3,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+13_05_21_A.pk3,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+13_05_21_A.pk3,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+13_05_21_A.pk3,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+13_05_21_A.pk3,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+13_05_21_A.pk3,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+13_05_21_A.pk3,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+13_05_21_A.pk3,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+13_05_21_A.pk3,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E3 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+13_05_21_A.pk3,OFF + C-,A1,121,0E,SYSTEM INFO,queue buzzer pattern,none,
+13_05_21_A.pk3,OFF + ANT,A2,122,10,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+13_05_21_A.pk3,OFF + ANT,A2,122,1A,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+13_08_20_D.pk1,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B 004C-00AC,
+13_08_20_D.pk1,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+13_08_20_D.pk1,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+13_08_20_D.pk1,DISPLAY + C+,95,115,00,STANDBY,arm PA setup,none,OPERATE then C+ and RIGHT wrote 806B and 8089
+13_08_20_D.pk1,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+13_08_20_D.pk1,DISPLAY + C+,95,115,0E,SYSTEM INFO,queue buzzer pattern,none,
+13_08_20_D.pk1,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,accept 01 at 0xad
+13_08_20_D.pk1,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xad
+13_08_20_D.pk1,DISPLAY + C+,95,115,14,MEASUREMENTS REPORT,set service flag and refresh output,none,no stores on tested keys
+13_08_20_D.pk1,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+13_08_20_D.pk1,DISPLAY + L+,97,117,10,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+13_08_20_D.pk1,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+13_08_20_D.pk1,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+13_08_20_D.pk1,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+13_08_20_D.pk1,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+13_08_20_D.pk1,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+13_08_20_D.pk1,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+13_08_20_D.pk1,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+13_08_20_D.pk1,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+13_08_20_D.pk1,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 003E 0040 0042 0044 00AE-00AF 8029 802D 8040-8044 8048 805B-805E 809D-80A7 80DA-80DC 8100-812B 10000-1FFFF,FF including ATU banks from 2015
+13_08_20_D.pk1,OFF + C-,A1,121,0E,SYSTEM INFO,queue buzzer pattern,none,
+13_08_20_D.pk1,OFF + ANT,A2,122,10,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-00AD 805F-809A,includes calibration
+13_08_20_D.pk1,OFF + ANT,A2,122,19,FAN NOISE,erase operating time,0048-004B,see keys-time or keys-config
+08_06_26_A.pk1,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B 004C-00AF,
+08_06_26_A.pk1,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+08_06_26_A.pk1,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+08_06_26_A.pk1,DISPLAY + C+,95,115,00,STANDBY,arm PA setup,none,OPERATE then C+ and RIGHT wrote 806B and 8089
+08_06_26_A.pk1,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+08_06_26_A.pk1,DISPLAY + C+,95,115,0E,SYSTEM INFO,queue buzzer pattern,none,
+08_06_26_A.pk1,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,accept 01 at 0xb0
+08_06_26_A.pk1,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb0
+08_06_26_A.pk1,DISPLAY + C+,95,115,14,MEASUREMENTS REPORT,set service flag and refresh output,none,no stores on tested keys
+08_06_26_A.pk1,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+08_06_26_A.pk1,DISPLAY + L+,97,117,10,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+08_06_26_A.pk1,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+08_06_26_A.pk1,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+08_06_26_A.pk1,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+08_06_26_A.pk1,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+08_06_26_A.pk1,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+08_06_26_A.pk1,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+08_06_26_A.pk1,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+08_06_26_A.pk1,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+08_06_26_A.pk1,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 003E 0040 0042 0044 00B1-00B2 8029 802D 8040-8044 8048 805B-805E 809D-80A7 80DA-80DC 8100-812B 10000-1FFFF,FF including ATU banks from 2015
+08_06_26_A.pk1,OFF + C-,A1,121,0E,SYSTEM INFO,queue buzzer pattern,none,
+08_06_26_A.pk1,OFF + ANT,A2,122,10,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-00B0 805F-809A,includes calibration
+08_06_26_A.pk1,OFF + ANT,A2,122,19,FAN NOISE,erase operating time,0048-004B,see keys-time or keys-config
+08_06_26_A_T.pk4,TUNE + OPERATE,52,112,13,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+08_06_26_A_T.pk4,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+08_06_26_A_T.pk4,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+08_06_26_A_T.pk4,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+08_06_26_A_T.pk4,DISPLAY + C+,95,115,0B,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+08_06_26_A_T.pk4,DISPLAY + C+,95,115,15,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+08_06_26_A_T.pk4,DISPLAY + C+,95,115,16,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+08_06_26_A_T.pk4,DISPLAY + L-,96,116,11,SYSTEM INFO,queue buzzer pattern,none,
+08_06_26_A_T.pk4,DISPLAY + L+,97,117,13,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+08_06_26_A_T.pk4,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+08_06_26_A_T.pk4,POWER + C-,D8,118,0B,MANUAL TUNE,C -50,none,"working code only, separate save"
+08_06_26_A_T.pk4,POWER + C+,D9,119,0B,MANUAL TUNE,C +50,none,"working code only, separate save"
+08_06_26_A_T.pk4,CAT + C-,DA,11A,0B,MANUAL TUNE,C -10,none,"working code only, separate save"
+08_06_26_A_T.pk4,CAT + C+,DB,11B,0B,MANUAL TUNE,C +10,none,"working code only, separate save"
+08_06_26_A_T.pk4,POWER + L-,DC,11C,0B,MANUAL TUNE,L -10,none,"working code only, separate save"
+08_06_26_A_T.pk4,POWER + L+,DD,11D,0B,MANUAL TUNE,L +10,none,"working code only, separate save"
+08_06_26_A_T.pk4,CAT + L-,DE,11E,0B,MANUAL TUNE,L -5,none,"working code only, separate save"
+08_06_26_A_T.pk4,CAT + L+,DF,11F,0B,MANUAL TUNE,L +5,none,"working code only, separate save"
+08_06_26_A_T.pk4,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B0 80DB-80DC 80E2-80E7 8100-8115 8118-812D 10000-1FFFF,FF including ATU banks from 2015
+08_06_26_A_T.pk4,OFF + C-,A1,121,,-,no distinct handler found,none,
+08_06_26_A_T.pk4,OFF + ANT,A2,122,13,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-8068 806A-8073 8075-807E 8080-8089 808B-8094 8096-809F 80A3-80A5,includes calibration
+08_06_26_A_T.pk4,OFF + ANT,A2,122,1D,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+08_06_26_A_V3.pk2,TUNE + OPERATE,52,112,13,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+08_06_26_A_V3.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+08_06_26_A_V3.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+08_06_26_A_V3.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+08_06_26_A_V3.pk2,DISPLAY + C+,95,115,0B,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+08_06_26_A_V3.pk2,DISPLAY + C+,95,115,15,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+08_06_26_A_V3.pk2,DISPLAY + C+,95,115,16,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+08_06_26_A_V3.pk2,DISPLAY + L-,96,116,11,SYSTEM INFO,queue buzzer pattern,none,
+08_06_26_A_V3.pk2,DISPLAY + L+,97,117,13,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+08_06_26_A_V3.pk2,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+08_06_26_A_V3.pk2,POWER + C-,D8,118,0B,MANUAL TUNE,C -50,none,"working code only, separate save"
+08_06_26_A_V3.pk2,POWER + C+,D9,119,0B,MANUAL TUNE,C +50,none,"working code only, separate save"
+08_06_26_A_V3.pk2,CAT + C-,DA,11A,0B,MANUAL TUNE,C -10,none,"working code only, separate save"
+08_06_26_A_V3.pk2,CAT + C+,DB,11B,0B,MANUAL TUNE,C +10,none,"working code only, separate save"
+08_06_26_A_V3.pk2,POWER + L-,DC,11C,0B,MANUAL TUNE,L -10,none,"working code only, separate save"
+08_06_26_A_V3.pk2,POWER + L+,DD,11D,0B,MANUAL TUNE,L +10,none,"working code only, separate save"
+08_06_26_A_V3.pk2,CAT + L-,DE,11E,0B,MANUAL TUNE,L -5,none,"working code only, separate save"
+08_06_26_A_V3.pk2,CAT + L+,DF,11F,0B,MANUAL TUNE,L +5,none,"working code only, separate save"
+08_06_26_A_V3.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+08_06_26_A_V3.pk2,OFF + C-,A1,121,,-,no distinct handler found,none,
+08_06_26_A_V3.pk2,OFF + ANT,A2,122,13,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+08_06_26_A_V3.pk2,OFF + ANT,A2,122,1D,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+08_06_26_A_V3.pk3,TUNE + OPERATE,52,112,13,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+08_06_26_A_V3.pk3,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+08_06_26_A_V3.pk3,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+08_06_26_A_V3.pk3,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+08_06_26_A_V3.pk3,DISPLAY + C+,95,115,0B,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+08_06_26_A_V3.pk3,DISPLAY + C+,95,115,15,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+08_06_26_A_V3.pk3,DISPLAY + C+,95,115,16,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+08_06_26_A_V3.pk3,DISPLAY + L-,96,116,11,SYSTEM INFO,queue buzzer pattern,none,
+08_06_26_A_V3.pk3,DISPLAY + L+,97,117,13,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+08_06_26_A_V3.pk3,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+08_06_26_A_V3.pk3,POWER + C-,D8,118,0B,MANUAL TUNE,C -50,none,"working code only, separate save"
+08_06_26_A_V3.pk3,POWER + C+,D9,119,0B,MANUAL TUNE,C +50,none,"working code only, separate save"
+08_06_26_A_V3.pk3,CAT + C-,DA,11A,0B,MANUAL TUNE,C -10,none,"working code only, separate save"
+08_06_26_A_V3.pk3,CAT + C+,DB,11B,0B,MANUAL TUNE,C +10,none,"working code only, separate save"
+08_06_26_A_V3.pk3,POWER + L-,DC,11C,0B,MANUAL TUNE,L -10,none,"working code only, separate save"
+08_06_26_A_V3.pk3,POWER + L+,DD,11D,0B,MANUAL TUNE,L +10,none,"working code only, separate save"
+08_06_26_A_V3.pk3,CAT + L-,DE,11E,0B,MANUAL TUNE,L -5,none,"working code only, separate save"
+08_06_26_A_V3.pk3,CAT + L+,DF,11F,0B,MANUAL TUNE,L +5,none,"working code only, separate save"
+08_06_26_A_V3.pk3,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+08_06_26_A_V3.pk3,OFF + C-,A1,121,,-,no distinct handler found,none,
+08_06_26_A_V3.pk3,OFF + ANT,A2,122,13,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+08_06_26_A_V3.pk3,OFF + ANT,A2,122,1D,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+31_07_18_C_15s.pk2,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B 004C-009B 009D-00B0 00B4-00BD,
+31_07_18_C_15s.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+31_07_18_C_15s.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+31_07_18_C_15s.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+31_07_18_C_15s.pk2,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+31_07_18_C_15s.pk2,DISPLAY + C+,95,115,0E,SYSTEM INFO,queue buzzer pattern,none,
+31_07_18_C_15s.pk2,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+31_07_18_C_15s.pk2,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+31_07_18_C_15s.pk2,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+31_07_18_C_15s.pk2,DISPLAY + L+,97,117,10,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+31_07_18_C_15s.pk2,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+31_07_18_C_15s.pk2,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+31_07_18_C_15s.pk2,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+31_07_18_C_15s.pk2,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+31_07_18_C_15s.pk2,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+31_07_18_C_15s.pk2,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+31_07_18_C_15s.pk2,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+31_07_18_C_15s.pk2,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+31_07_18_C_15s.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 0046 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E3 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+31_07_18_C_15s.pk2,OFF + C-,A1,121,00,STANDBY,erase power codes,805F-807F,
+31_07_18_C_15s.pk2,OFF + ANT,A2,122,10,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 805F-80A0,includes calibration
+31_07_18_C_15s.pk2,OFF + ANT,A2,122,13,OPERATE voltage,toggle counter processing inhibit,none,RAM only
+31_07_18_C_15s.pk2,OFF + ANT,A2,122,1A,BANK,erase operating time,0048-004B 00C0-00C3,see keys-time or keys-config
+13_08_20_A.pk1,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B 004C-00AC,
+13_08_20_A.pk1,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+13_08_20_A.pk1,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+13_08_20_A.pk1,DISPLAY + C+,95,115,00,STANDBY,arm PA setup,none,OPERATE then C+ and RIGHT wrote 806B and 8089
+13_08_20_A.pk1,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+13_08_20_A.pk1,DISPLAY + C+,95,115,0E,SYSTEM INFO,queue buzzer pattern,none,
+13_08_20_A.pk1,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,accept 01 at 0xad
+13_08_20_A.pk1,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xad
+13_08_20_A.pk1,DISPLAY + C+,95,115,14,MEASUREMENTS REPORT,set service flag and refresh output,none,no stores on tested keys
+13_08_20_A.pk1,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+13_08_20_A.pk1,DISPLAY + L+,97,117,10,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+13_08_20_A.pk1,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+13_08_20_A.pk1,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+13_08_20_A.pk1,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+13_08_20_A.pk1,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+13_08_20_A.pk1,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+13_08_20_A.pk1,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+13_08_20_A.pk1,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+13_08_20_A.pk1,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+13_08_20_A.pk1,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 003E 0040 0042 0044 00AE-00AF 8029 802D 8040-8044 8048 805B-805E 809D-80A7 80DA-80DC 8100-812B 10000-1FFFF,FF including ATU banks from 2015
+13_08_20_A.pk1,OFF + C-,A1,121,0E,SYSTEM INFO,queue buzzer pattern,none,
+13_08_20_A.pk1,OFF + ANT,A2,122,10,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-00AD 805F-809A,includes calibration
+13_08_20_A.pk1,OFF + ANT,A2,122,19,FAN NOISE,erase operating time,0048-004B,see keys-time or keys-config
+14_10_15_A_15s.pk2,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B,
+14_10_15_A_15s.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+14_10_15_A_15s.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+14_10_15_A_15s.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+14_10_15_A_15s.pk2,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+14_10_15_A_15s.pk2,DISPLAY + C+,95,115,0E,SYSTEM INFO,queue buzzer pattern,none,
+14_10_15_A_15s.pk2,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,direct editor
+14_10_15_A_15s.pk2,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,direct editor
+14_10_15_A_15s.pk2,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+14_10_15_A_15s.pk2,DISPLAY + L+,97,117,,-,no distinct handler found,none,
+14_10_15_A_15s.pk2,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+14_10_15_A_15s.pk2,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+14_10_15_A_15s.pk2,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+14_10_15_A_15s.pk2,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+14_10_15_A_15s.pk2,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+14_10_15_A_15s.pk2,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+14_10_15_A_15s.pk2,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+14_10_15_A_15s.pk2,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+14_10_15_A_15s.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 8029 802D 8040-8044 8048 805B-805E 80DA-80DC 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+14_10_15_A_15s.pk2,OFF + C-,A1,121,0E,SYSTEM INFO,queue buzzer pattern,none,
+14_10_15_A_15s.pk2,OFF + ANT,,122,,-,not decoded,none,
+30_09_20_D.pk2,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00C0-00C3,
+30_09_20_D.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+30_09_20_D.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+30_09_20_D.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+30_09_20_D.pk2,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+30_09_20_D.pk2,DISPLAY + C+,95,115,0E,SYSTEM INFO,queue buzzer pattern,none,
+30_09_20_D.pk2,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+30_09_20_D.pk2,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+30_09_20_D.pk2,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+30_09_20_D.pk2,DISPLAY + L+,97,117,10,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+30_09_20_D.pk2,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+30_09_20_D.pk2,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+30_09_20_D.pk2,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+30_09_20_D.pk2,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+30_09_20_D.pk2,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+30_09_20_D.pk2,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+30_09_20_D.pk2,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+30_09_20_D.pk2,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+30_09_20_D.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E3 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+30_09_20_D.pk2,OFF + C-,A1,121,0E,SYSTEM INFO,queue buzzer pattern,none,
+30_09_20_D.pk2,OFF + ANT,A2,122,10,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 805F-80A0 80A3-80A5,includes calibration
+30_09_20_D.pk2,OFF + ANT,A2,122,1A,CONFIG,erase operating time,0048-004B 00C0-00C3,see keys-time or keys-config
+02_12_20_C.pk2,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00C0-00C3,
+02_12_20_C.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+02_12_20_C.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+02_12_20_C.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+02_12_20_C.pk2,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+02_12_20_C.pk2,DISPLAY + C+,95,115,0E,SYSTEM INFO,queue buzzer pattern,none,
+02_12_20_C.pk2,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+02_12_20_C.pk2,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+02_12_20_C.pk2,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+02_12_20_C.pk2,DISPLAY + L+,97,117,10,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+02_12_20_C.pk2,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+02_12_20_C.pk2,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+02_12_20_C.pk2,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+02_12_20_C.pk2,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+02_12_20_C.pk2,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+02_12_20_C.pk2,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+02_12_20_C.pk2,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+02_12_20_C.pk2,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+02_12_20_C.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E3 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+02_12_20_C.pk2,OFF + C-,A1,121,0E,SYSTEM INFO,queue buzzer pattern,none,
+02_12_20_C.pk2,OFF + ANT,A2,122,10,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 805F-80A0 80A3-80A5,includes calibration
+02_12_20_C.pk2,OFF + ANT,A2,122,1A,CONFIG,erase operating time,0048-004B 00C0-00C3,see keys-time or keys-config
+09_03_21_A.pk2,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00C0-00C3 00CD-00F4,
+09_03_21_A.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+09_03_21_A.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+09_03_21_A.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+09_03_21_A.pk2,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+09_03_21_A.pk2,DISPLAY + C+,95,115,0E,SYSTEM INFO,queue buzzer pattern,none,
+09_03_21_A.pk2,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+09_03_21_A.pk2,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+09_03_21_A.pk2,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+09_03_21_A.pk2,DISPLAY + L+,97,117,10,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+09_03_21_A.pk2,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+09_03_21_A.pk2,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+09_03_21_A.pk2,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+09_03_21_A.pk2,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+09_03_21_A.pk2,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+09_03_21_A.pk2,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+09_03_21_A.pk2,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+09_03_21_A.pk2,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+09_03_21_A.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E3 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+09_03_21_A.pk2,OFF + C-,A1,121,0E,SYSTEM INFO,queue buzzer pattern,none,
+09_03_21_A.pk2,OFF + ANT,A2,122,10,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+09_03_21_A.pk2,OFF + ANT,A2,122,1A,CONFIG,erase operating time,0048-004B 00C0-00C3,see keys-time or keys-config
+09_11_21_C_V3.pk2,TUNE + OPERATE,52,112,12,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+09_11_21_C_V3.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+09_11_21_C_V3.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+09_11_21_C_V3.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+09_11_21_C_V3.pk2,DISPLAY + C+,95,115,0A,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+09_11_21_C_V3.pk2,DISPLAY + C+,95,115,14,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+09_11_21_C_V3.pk2,DISPLAY + C+,95,115,15,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+09_11_21_C_V3.pk2,DISPLAY + L-,96,116,10,SYSTEM INFO,queue buzzer pattern,none,
+09_11_21_C_V3.pk2,DISPLAY + L+,97,117,12,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+09_11_21_C_V3.pk2,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+09_11_21_C_V3.pk2,POWER + C-,D8,118,0A,MANUAL TUNE,C -50,none,"working code only, separate save"
+09_11_21_C_V3.pk2,POWER + C+,D9,119,0A,MANUAL TUNE,C +50,none,"working code only, separate save"
+09_11_21_C_V3.pk2,CAT + C-,DA,11A,0A,MANUAL TUNE,C -10,none,"working code only, separate save"
+09_11_21_C_V3.pk2,CAT + C+,DB,11B,0A,MANUAL TUNE,C +10,none,"working code only, separate save"
+09_11_21_C_V3.pk2,POWER + L-,DC,11C,0A,MANUAL TUNE,L -10,none,"working code only, separate save"
+09_11_21_C_V3.pk2,POWER + L+,DD,11D,0A,MANUAL TUNE,L +10,none,"working code only, separate save"
+09_11_21_C_V3.pk2,CAT + L-,DE,11E,0A,MANUAL TUNE,L -5,none,"working code only, separate save"
+09_11_21_C_V3.pk2,CAT + L+,DF,11F,0A,MANUAL TUNE,L +5,none,"working code only, separate save"
+09_11_21_C_V3.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+09_11_21_C_V3.pk2,OFF + C-,A1,121,,-,no distinct handler found,none,
+09_11_21_C_V3.pk2,OFF + ANT,A2,122,12,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+09_11_21_C_V3.pk2,OFF + ANT,A2,122,1C,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+21_09_22_A_V3.pk2,TUNE + OPERATE,52,112,12,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+21_09_22_A_V3.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+21_09_22_A_V3.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+21_09_22_A_V3.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+21_09_22_A_V3.pk2,DISPLAY + C+,95,115,0A,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+21_09_22_A_V3.pk2,DISPLAY + C+,95,115,14,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+21_09_22_A_V3.pk2,DISPLAY + C+,95,115,15,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+21_09_22_A_V3.pk2,DISPLAY + L-,96,116,10,SYSTEM INFO,queue buzzer pattern,none,
+21_09_22_A_V3.pk2,DISPLAY + L+,97,117,12,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+21_09_22_A_V3.pk2,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+21_09_22_A_V3.pk2,POWER + C-,D8,118,0A,MANUAL TUNE,C -50,none,"working code only, separate save"
+21_09_22_A_V3.pk2,POWER + C+,D9,119,0A,MANUAL TUNE,C +50,none,"working code only, separate save"
+21_09_22_A_V3.pk2,CAT + C-,DA,11A,0A,MANUAL TUNE,C -10,none,"working code only, separate save"
+21_09_22_A_V3.pk2,CAT + C+,DB,11B,0A,MANUAL TUNE,C +10,none,"working code only, separate save"
+21_09_22_A_V3.pk2,POWER + L-,DC,11C,0A,MANUAL TUNE,L -10,none,"working code only, separate save"
+21_09_22_A_V3.pk2,POWER + L+,DD,11D,0A,MANUAL TUNE,L +10,none,"working code only, separate save"
+21_09_22_A_V3.pk2,CAT + L-,DE,11E,0A,MANUAL TUNE,L -5,none,"working code only, separate save"
+21_09_22_A_V3.pk2,CAT + L+,DF,11F,0A,MANUAL TUNE,L +5,none,"working code only, separate save"
+21_09_22_A_V3.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+21_09_22_A_V3.pk2,OFF + C-,A1,121,,-,no distinct handler found,none,
+21_09_22_A_V3.pk2,OFF + ANT,A2,122,12,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+21_09_22_A_V3.pk2,OFF + ANT,A2,122,1C,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+19_09_23_A_V3.pk2,TUNE + OPERATE,52,112,12,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+19_09_23_A_V3.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+19_09_23_A_V3.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+19_09_23_A_V3.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+19_09_23_A_V3.pk2,DISPLAY + C+,95,115,0A,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+19_09_23_A_V3.pk2,DISPLAY + C+,95,115,14,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+19_09_23_A_V3.pk2,DISPLAY + C+,95,115,15,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+19_09_23_A_V3.pk2,DISPLAY + L-,96,116,10,SYSTEM INFO,queue buzzer pattern,none,
+19_09_23_A_V3.pk2,DISPLAY + L+,97,117,12,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+19_09_23_A_V3.pk2,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+19_09_23_A_V3.pk2,POWER + C-,D8,118,0A,MANUAL TUNE,C -50,none,"working code only, separate save"
+19_09_23_A_V3.pk2,POWER + C+,D9,119,0A,MANUAL TUNE,C +50,none,"working code only, separate save"
+19_09_23_A_V3.pk2,CAT + C-,DA,11A,0A,MANUAL TUNE,C -10,none,"working code only, separate save"
+19_09_23_A_V3.pk2,CAT + C+,DB,11B,0A,MANUAL TUNE,C +10,none,"working code only, separate save"
+19_09_23_A_V3.pk2,POWER + L-,DC,11C,0A,MANUAL TUNE,L -10,none,"working code only, separate save"
+19_09_23_A_V3.pk2,POWER + L+,DD,11D,0A,MANUAL TUNE,L +10,none,"working code only, separate save"
+19_09_23_A_V3.pk2,CAT + L-,DE,11E,0A,MANUAL TUNE,L -5,none,"working code only, separate save"
+19_09_23_A_V3.pk2,CAT + L+,DF,11F,0A,MANUAL TUNE,L +5,none,"working code only, separate save"
+19_09_23_A_V3.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+19_09_23_A_V3.pk2,OFF + C-,A1,121,,-,no distinct handler found,none,
+19_09_23_A_V3.pk2,OFF + ANT,A2,122,12,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+19_09_23_A_V3.pk2,OFF + ANT,A2,122,1C,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+26_07_24_A_V3.pk2,TUNE + OPERATE,52,112,12,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+26_07_24_A_V3.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+26_07_24_A_V3.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+26_07_24_A_V3.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+26_07_24_A_V3.pk2,DISPLAY + C+,95,115,0A,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+26_07_24_A_V3.pk2,DISPLAY + C+,95,115,14,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+26_07_24_A_V3.pk2,DISPLAY + C+,95,115,15,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+26_07_24_A_V3.pk2,DISPLAY + L-,96,116,10,SYSTEM INFO,queue buzzer pattern,none,
+26_07_24_A_V3.pk2,DISPLAY + L+,97,117,12,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+26_07_24_A_V3.pk2,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+26_07_24_A_V3.pk2,POWER + C-,D8,118,0A,MANUAL TUNE,C -50,none,"working code only, separate save"
+26_07_24_A_V3.pk2,POWER + C+,D9,119,0A,MANUAL TUNE,C +50,none,"working code only, separate save"
+26_07_24_A_V3.pk2,CAT + C-,DA,11A,0A,MANUAL TUNE,C -10,none,"working code only, separate save"
+26_07_24_A_V3.pk2,CAT + C+,DB,11B,0A,MANUAL TUNE,C +10,none,"working code only, separate save"
+26_07_24_A_V3.pk2,POWER + L-,DC,11C,0A,MANUAL TUNE,L -10,none,"working code only, separate save"
+26_07_24_A_V3.pk2,POWER + L+,DD,11D,0A,MANUAL TUNE,L +10,none,"working code only, separate save"
+26_07_24_A_V3.pk2,CAT + L-,DE,11E,0A,MANUAL TUNE,L -5,none,"working code only, separate save"
+26_07_24_A_V3.pk2,CAT + L+,DF,11F,0A,MANUAL TUNE,L +5,none,"working code only, separate save"
+26_07_24_A_V3.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+26_07_24_A_V3.pk2,OFF + C-,A1,121,,-,no distinct handler found,none,
+26_07_24_A_V3.pk2,OFF + ANT,A2,122,12,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+26_07_24_A_V3.pk2,OFF + ANT,A2,122,1C,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+22_10_24_A_V3.pk2,TUNE + OPERATE,52,112,12,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+22_10_24_A_V3.pk2,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+22_10_24_A_V3.pk2,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+22_10_24_A_V3.pk2,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+22_10_24_A_V3.pk2,DISPLAY + C+,95,115,0A,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+22_10_24_A_V3.pk2,DISPLAY + C+,95,115,14,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+22_10_24_A_V3.pk2,DISPLAY + C+,95,115,15,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+22_10_24_A_V3.pk2,DISPLAY + L-,96,116,10,SYSTEM INFO,queue buzzer pattern,none,
+22_10_24_A_V3.pk2,DISPLAY + L+,97,117,12,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+22_10_24_A_V3.pk2,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+22_10_24_A_V3.pk2,POWER + C-,D8,118,0A,MANUAL TUNE,C -50,none,"working code only, separate save"
+22_10_24_A_V3.pk2,POWER + C+,D9,119,0A,MANUAL TUNE,C +50,none,"working code only, separate save"
+22_10_24_A_V3.pk2,CAT + C-,DA,11A,0A,MANUAL TUNE,C -10,none,"working code only, separate save"
+22_10_24_A_V3.pk2,CAT + C+,DB,11B,0A,MANUAL TUNE,C +10,none,"working code only, separate save"
+22_10_24_A_V3.pk2,POWER + L-,DC,11C,0A,MANUAL TUNE,L -10,none,"working code only, separate save"
+22_10_24_A_V3.pk2,POWER + L+,DD,11D,0A,MANUAL TUNE,L +10,none,"working code only, separate save"
+22_10_24_A_V3.pk2,CAT + L-,DE,11E,0A,MANUAL TUNE,L -5,none,"working code only, separate save"
+22_10_24_A_V3.pk2,CAT + L+,DF,11F,0A,MANUAL TUNE,L +5,none,"working code only, separate save"
+22_10_24_A_V3.pk2,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+22_10_24_A_V3.pk2,OFF + C-,A1,121,,-,no distinct handler found,none,
+22_10_24_A_V3.pk2,OFF + ANT,A2,122,12,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+22_10_24_A_V3.pk2,OFF + ANT,A2,122,1C,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+29_07_19_A.pk3,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00C0-00C3,
+29_07_19_A.pk3,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+29_07_19_A.pk3,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+29_07_19_A.pk3,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+29_07_19_A.pk3,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+29_07_19_A.pk3,DISPLAY + C+,95,115,0E,SYSTEM INFO,queue buzzer pattern,none,
+29_07_19_A.pk3,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+29_07_19_A.pk3,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+29_07_19_A.pk3,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+29_07_19_A.pk3,DISPLAY + L+,97,117,10,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+29_07_19_A.pk3,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+29_07_19_A.pk3,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+29_07_19_A.pk3,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+29_07_19_A.pk3,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+29_07_19_A.pk3,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+29_07_19_A.pk3,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+29_07_19_A.pk3,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+29_07_19_A.pk3,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+29_07_19_A.pk3,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E3 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+29_07_19_A.pk3,OFF + C-,A1,121,0E,SYSTEM INFO,queue buzzer pattern,none,
+29_07_19_A.pk3,OFF + ANT,A2,122,10,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 805F-80A0 80A3-80A5,includes calibration
+29_07_19_A.pk3,OFF + ANT,A2,122,13,OPERATE voltage,toggle counter processing inhibit,none,RAM only
+29_07_19_A.pk3,OFF + ANT,A2,122,1A,CONFIG,erase operating time,0048-004B 00C0-00C3,see keys-time or keys-config
+01_07_21_A.pk3,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+01_07_21_A.pk3,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+01_07_21_A.pk3,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+01_07_21_A.pk3,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+01_07_21_A.pk3,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+01_07_21_A.pk3,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+01_07_21_A.pk3,DISPLAY + C+,95,115,13,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+01_07_21_A.pk3,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+01_07_21_A.pk3,DISPLAY + L+,97,117,10,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+01_07_21_A.pk3,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+01_07_21_A.pk3,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+01_07_21_A.pk3,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+01_07_21_A.pk3,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+01_07_21_A.pk3,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+01_07_21_A.pk3,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+01_07_21_A.pk3,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+01_07_21_A.pk3,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+01_07_21_A.pk3,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E3 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+01_07_21_A.pk3,OFF + C-,A1,121,0E,SYSTEM INFO,queue buzzer pattern,none,
+01_07_21_A.pk3,OFF + ANT,A2,122,10,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+01_07_21_A.pk3,OFF + ANT,A2,122,1A,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+28_09_21_A_V3.pk3,TUNE + OPERATE,52,112,12,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+28_09_21_A_V3.pk3,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+28_09_21_A_V3.pk3,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+28_09_21_A_V3.pk3,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+28_09_21_A_V3.pk3,DISPLAY + C+,95,115,0A,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+28_09_21_A_V3.pk3,DISPLAY + C+,95,115,14,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+28_09_21_A_V3.pk3,DISPLAY + C+,95,115,15,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+28_09_21_A_V3.pk3,DISPLAY + L-,96,116,10,SYSTEM INFO,queue buzzer pattern,none,
+28_09_21_A_V3.pk3,DISPLAY + L+,97,117,12,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+28_09_21_A_V3.pk3,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+28_09_21_A_V3.pk3,POWER + C-,D8,118,0A,MANUAL TUNE,C -50,none,"working code only, separate save"
+28_09_21_A_V3.pk3,POWER + C+,D9,119,0A,MANUAL TUNE,C +50,none,"working code only, separate save"
+28_09_21_A_V3.pk3,CAT + C-,DA,11A,0A,MANUAL TUNE,C -10,none,"working code only, separate save"
+28_09_21_A_V3.pk3,CAT + C+,DB,11B,0A,MANUAL TUNE,C +10,none,"working code only, separate save"
+28_09_21_A_V3.pk3,POWER + L-,DC,11C,0A,MANUAL TUNE,L -10,none,"working code only, separate save"
+28_09_21_A_V3.pk3,POWER + L+,DD,11D,0A,MANUAL TUNE,L +10,none,"working code only, separate save"
+28_09_21_A_V3.pk3,CAT + L-,DE,11E,0A,MANUAL TUNE,L -5,none,"working code only, separate save"
+28_09_21_A_V3.pk3,CAT + L+,DF,11F,0A,MANUAL TUNE,L +5,none,"working code only, separate save"
+28_09_21_A_V3.pk3,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+28_09_21_A_V3.pk3,OFF + C-,A1,121,,-,no distinct handler found,none,
+28_09_21_A_V3.pk3,OFF + ANT,A2,122,12,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+28_09_21_A_V3.pk3,OFF + ANT,A2,122,1C,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+18_10_21_B_V3.pk3,TUNE + OPERATE,52,112,12,ALARMS LOG,clear history,0003-002B 0048-009B 009D-00B0 00B4-00BD 00CD-00F4,
+18_10_21_B_V3.pk3,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+18_10_21_B_V3.pk3,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+18_10_21_B_V3.pk3,DISPLAY + C+,95,115,00,STANDBY,arm XCTR_MUL,none,virtual PTT then arrows wrote 0032 at 40 m
+18_10_21_B_V3.pk3,DISPLAY + C+,95,115,0A,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+18_10_21_B_V3.pk3,DISPLAY + C+,95,115,14,OPERATE main,open service prompt or editor,none,accept 01 at 0xb1
+18_10_21_B_V3.pk3,DISPLAY + C+,95,115,15,OPERATE voltage,open service prompt or editor,none,accept 01 at 0xb1
+18_10_21_B_V3.pk3,DISPLAY + L-,96,116,10,SYSTEM INFO,queue buzzer pattern,none,
+18_10_21_B_V3.pk3,DISPLAY + L+,97,117,12,ALARMS LOG,set RAM history count to ten,none,empty slots may look like faults
+18_10_21_B_V3.pk3,POWER + C-,D8,118,00,STANDBY,enable log detail controls,none,
+18_10_21_B_V3.pk3,POWER + C-,D8,118,0A,MANUAL TUNE,C -50,none,"working code only, separate save"
+18_10_21_B_V3.pk3,POWER + C+,D9,119,0A,MANUAL TUNE,C +50,none,"working code only, separate save"
+18_10_21_B_V3.pk3,CAT + C-,DA,11A,0A,MANUAL TUNE,C -10,none,"working code only, separate save"
+18_10_21_B_V3.pk3,CAT + C+,DB,11B,0A,MANUAL TUNE,C +10,none,"working code only, separate save"
+18_10_21_B_V3.pk3,POWER + L-,DC,11C,0A,MANUAL TUNE,L -10,none,"working code only, separate save"
+18_10_21_B_V3.pk3,POWER + L+,DD,11D,0A,MANUAL TUNE,L +10,none,"working code only, separate save"
+18_10_21_B_V3.pk3,CAT + L-,DE,11E,0A,MANUAL TUNE,L -5,none,"working code only, separate save"
+18_10_21_B_V3.pk3,CAT + L+,DF,11F,0A,MANUAL TUNE,L +5,none,"working code only, separate save"
+18_10_21_B_V3.pk3,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B1 80DB-80DC 80E2-80E7 8100-812F 10000-1FFFF,FF including ATU banks from 2015
+18_10_21_B_V3.pk3,OFF + C-,A1,121,,-,no distinct handler found,none,
+18_10_21_B_V3.pk3,OFF + ANT,A2,122,12,ALARMS LOG,clear marker and serialize live tables,0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-80A0 80A3-80A5,includes calibration
+18_10_21_B_V3.pk3,OFF + ANT,A2,122,1C,CONFIG,erase operating time,0048-004B,see keys-time or keys-config
+17_05_11_A.pk1,TUNE + OPERATE,52,112,10,ALARMS LOG,clear history,0003-002B,
+17_05_11_A.pk1,DISPLAY + INPUT,93,113,all,global,reload LCD settings,7FFF-8000,after key admission
+17_05_11_A.pk1,DISPLAY + C-,94,114,,-,no distinct handler found,none,
+17_05_11_A.pk1,DISPLAY + C+,95,115,08,MANUAL TUNE,timer trim,none,arrows immediately write 80D9
+17_05_11_A.pk1,DISPLAY + C+,95,115,12,OPERATE main,open service prompt or editor,none,direct editor
+17_05_11_A.pk1,DISPLAY + L-,96,116,,-,no distinct handler found,none,
+17_05_11_A.pk1,DISPLAY + L+,97,117,,-,no distinct handler found,none,
+17_05_11_A.pk1,POWER + C-,D8,118,08,MANUAL TUNE,C -50,none,"working code only, separate save"
+17_05_11_A.pk1,POWER + C+,D9,119,08,MANUAL TUNE,C +50,none,"working code only, separate save"
+17_05_11_A.pk1,CAT + C-,DA,11A,08,MANUAL TUNE,C -10,none,"working code only, separate save"
+17_05_11_A.pk1,CAT + C+,DB,11B,08,MANUAL TUNE,C +10,none,"working code only, separate save"
+17_05_11_A.pk1,POWER + L-,DC,11C,08,MANUAL TUNE,L -10,none,"working code only, separate save"
+17_05_11_A.pk1,POWER + L+,DD,11D,08,MANUAL TUNE,L +10,none,"working code only, separate save"
+17_05_11_A.pk1,CAT + L-,DE,11E,08,MANUAL TUNE,L -5,none,"working code only, separate save"
+17_05_11_A.pk1,CAT + L+,DF,11F,08,MANUAL TUNE,L +5,none,"working code only, separate save"
+17_05_11_A.pk1,OFF + INPUT,A0,120,00,STANDBY,factory defaults,0000-0003 8001-8029 802D 8040-8044 8048 805B-805E 80DA-80DC,FF including ATU banks from 2015
+17_05_11_A.pk1,OFF + C-,,121,,-,not decoded,none,
+17_05_11_A.pk1,OFF + ANT,,122,,-,not decoded,none,
