@@ -4,7 +4,7 @@ def sweep(b,t,live):
     d=dis(b)
     k=int(next(v[0] for key,v in live['reads'].items() if key.startswith('P0 MAX')),16)
     direct=d[k+4].startswith('j ')
-    j=k if direct else max(p-4 for p in range(k-64,k,4) if d[p].startswith('sltiu ') and d[p].endswith(', 0x15'))
+    j=k if direct else max(p-4 for p in range(k-96,k,4) if d[p].startswith('sltiu ') and d[p].endswith(', 0x15'))
     end=imm(d[k+4])&0x7ffff if direct else imm(d[imm(d[k+4])])
     u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32)
     u.mem_map(0,0x10000);u.mem_map(0x1d000000,0x80000);u.mem_write(0x1d000000,b)

@@ -26,6 +26,8 @@ The [built-in index](../../core/menu-libs/index.json) contains 25 exact menu lib
 
 ## 1.5K-FA
 
+[Detailed 2019–2021 comparison, including the two April builds](PK3-31.md)
+
 | Date | Package | Lab ID | SPE-dash settings |
 |---|---|---:|---|
 | 2019-07-29 | `29_07_19_A.pk3` | 20 | Built in · 29_07_19_A |

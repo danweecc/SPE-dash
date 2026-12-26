@@ -18,12 +18,12 @@ class Tests(unittest.TestCase):
             self.assertEqual(rows['I offset']['expected'],-1)
             self.assertIn('fallback',rows['I gain']['result'])
             if 'V gain' in rows:self.assertEqual(rows['V gain']['expected'],800)
-            if p['cold']:self.assertIn('wrap',rows['P0 MAX 0']['result'])
+            self.assertEqual('wrap' in rows['P0 MAX 0']['result'],p['cold']>5)
             for code,selectors in p['t']['selector_runs'].items():
                 ram=bytearray(8192);ram[p['t']['selector']]=selectors[0]
                 val=next(x for x in inspect(sha,ee,ram)['rows'] if x['field']=='P1 MAX')
                 self.assertEqual(val['expected'],next(x['fallback'] for x in p['t']['rows'] if x['field']=='P1 MAX'))
-        self.assertEqual(sum(len(p['names']) for p in profiles().values()),29)
+        self.assertEqual(sum(len(p['names']) for p in profiles().values()),31)
         with self.assertRaises(ValueError):inspect(sha,b'')
     def test_ui(self):
         root=tk.Tk();root.withdraw()

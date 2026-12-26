@@ -93,7 +93,7 @@ def study(i,name,b,ref,*,dispatch_only=False):
     assert ram(s+16)==tx
     mode=int(ref['enabled_screens'][1:].split(',')[0].split(']')[0])
     halt=imm(d[s+8])
-    if i==12:halt+=4
+    if i in (12,29):halt+=4
     result=[]
     for sel in [0,1]:
         u.mem_write(0,bytes(0x6000))
