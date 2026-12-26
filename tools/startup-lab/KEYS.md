@@ -17,6 +17,8 @@ The scanner has **17 distinct two-key outputs on 23 packages**, 16 on 14_10_15_A
 
 For single-key actions, see [DISPLAY, OPERATE and SET holds](LONG-PRESSES.md). OPERATE in DISPLAY SETTINGS can replace the two LCD defaults recalled by DISPLAY + INPUT.
 
+[Keys held at startup](POWER-UP-KEYS.md) can reach these same handlers after the contacts have been released.
+
 ### All 17 pairs
 
 | Virtual contacts | Event | Screen and effect | EEPROM consequence |

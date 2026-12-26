@@ -11,6 +11,13 @@ These observations come from paired PIC32 application tests in Startup Lab. They
 
 [Service marker](#what-the-star-means) · [Calibration](#power-current-and-voltage-calibration) · [Detector and timer](#detector-and-timer-shortcuts) · [Long presses](#long-presses) · [Log and sound](#technical-log-and-sound-controls) · [Reset and maintenance](#destructive-and-page-dependent-combinations)
 
+## Held keys during startup
+
+> [!CAUTION]
+> **Start with all contacts released.** Keys held at application reset can queue destructive actions while the splash screen is still visible. Releasing them before standby may be too late. Some combinations arm calibration without changing the standby screen.
+
+The [power-up investigation](POWER-UP-KEYS.md) covers every stable key combination across 25 packages, including factory reset, the July 2018 calibration erase, antenna writes and remote versus local shutdown. It includes [actual LCD captures of the armed functions](POWER-UP-KEYS.md#calibration-can-be-armed-invisibly) and [key-by-key write records](boot-cases.csv).
+
 ## Recognizing the service warning
 
 The same key combination can have different effects depending on the active screen. In the June 2026 1.3K V3 trial, DISPLAY + C+ on the main OPERATE screen showed this prompt.

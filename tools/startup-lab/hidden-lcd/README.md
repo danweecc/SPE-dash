@@ -6,6 +6,9 @@ Startup Lab renders the paired applications’ LCD character and attribute memor
 
 | Capture | Firmware package | Tick or source |
 |---|---|---|
+| [1.3K startup detector](07-gate.png) | `08_06_26_A_V3.pk2` | 2400 |
+| [2K startup power setup](05-gate.png) | `08_06_26_A.pk1` | 2400 |
+| [2011 2K standby meter](24-gate.png) | `17_05_11_A.pk1` | 2400 |
 | [1.3K display settings](07-idle-lcd.png) | `08_06_26_A_V3.pk2` | 5550 |
 | [1.3K storing defaults](07-action-lcd.png) | `08_06_26_A_V3.pk2` | 6450 |
 | [2K unchanged editor](05-action-lcd.png) | `08_06_26_A.pk1` | 6450 |
