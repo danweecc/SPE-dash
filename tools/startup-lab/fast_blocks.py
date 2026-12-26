@@ -35,7 +35,7 @@ def library():
         raise RuntimeError("Use 64-bit Unicorn 2.1.4 or disable SPE_FAST")
     if not LIB.exists() or any(
         LIB.stat().st_mtime_ns < (HERE / src).stat().st_mtime_ns
-        for src in ("block_hook.c", "pair_worker.c")
+        for src in ("block_hook.c", "pair_worker.c", "core_loop.h")
     ):
         raise RuntimeError("Run python fast_blocks.py to build the native hook first")
     return ct.CDLL(str(LIB))

@@ -204,6 +204,14 @@ class Chip(Board):
         op, w = args
         reg = UC_MIPS_REG_0 + ((w >> 16) & 31)
         key = ((w >> 11) & 31, w & 7)
+        # Most ISR CP0 instructions have dedicated native hooks. Synchronize
+        # Count and foreground status accesses at the remaining fallback sites.
+        engine = getattr(self, "_core", None)
+        if engine is not None:
+            if key == (9, 0):
+                self.cp[key] = engine.count
+            if engine.n and not u._spe_shadow.active:
+                self.cp[12, 0], self.cp[13, 0], self.cp[14, 0] = u._spe_shadow.cp
         if op == "eret":
             self.returned = True
             u.emu_stop()
@@ -214,6 +222,12 @@ class Chip(Board):
         elif op in ("di", "ei"):
             u.reg_write(reg, self.cp[12, 0])
             self.cp[12, 0] = (self.cp[12, 0] & ~1) | int(op == "ei")
+
+        if engine is not None:
+            if key == (9, 0):
+                engine.count = self.cp[9, 0]
+            if engine.n and not u._spe_shadow.active:
+                u._spe_shadow.cp[:] = self.cp[12, 0], self.cp[13, 0], self.cp[14, 0]
 
     def flag(self, k, b):
         self.c.put(IO + k, self.c.get(IO + k) | b)

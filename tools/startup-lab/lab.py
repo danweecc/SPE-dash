@@ -119,6 +119,13 @@ class Device(Chip):
     def step(self, delta):
         if self.backend != "native":
             return super().step(delta)
+        self.prepare_io()
+        try:
+            super().step(delta)
+        finally:
+            self.finish_io()
+
+    def prepare_io(self):
         # The paired scheduler delivers SPI words and sets ADC inputs only
         # between steps. Preserve Python hooks for custom ADC providers, linked
         # boards and multiword queues. Sync diagnostics even on a failed step.
@@ -132,26 +139,26 @@ class Device(Chip):
                 s.spi_word = self.spi[0]
         s.control = self.pm | self.led
         s.panel = 1
-        try:
-            super().step(delta)
-        finally:
-            self.pm, self.led = s.control & 7, s.control & 248
-            s.panel = s.spi_mode = s.adc_enabled = 0
-            if s.consumed:
-                word = self.spi.popleft()
-                if not self.peer and word >> 26 == 7:
-                    self.read_remote = self.last_remote
-                s.consumed = 0
-            mask = s.changed
-            if mask:
-                counts = s.samples
-                while mask:
-                    ch = mask.bit_length() - 1
-                    self.adcounts[ch] += counts[ch]
-                    self.samples += counts[ch]
-                    counts[ch] = 0
-                    mask ^= 1 << ch
-                s.changed = 0
+
+    def finish_io(self):
+        s = self.recent
+        self.pm, self.led = s.control & 7, s.control & 248
+        s.panel = s.spi_mode = s.adc_enabled = 0
+        if s.consumed:
+            word = self.spi.popleft()
+            if not self.peer and word >> 26 == 7:
+                self.read_remote = self.last_remote
+            s.consumed = 0
+        mask = s.changed
+        if mask:
+            counts = s.samples
+            while mask:
+                ch = mask.bit_length() - 1
+                self.adcounts[ch] += counts[ch]
+                self.samples += counts[ch]
+                counts[ch] = 0
+                mask ^= 1 << ch
+            s.changed = 0
 
     def latg(self, u, *args):
         a = (u.reg_read(UC_MIPS_REG_A1) + 0x61A0) & 0x1FFFFFFF
@@ -403,6 +410,11 @@ class Rig:
             self.scope.sample(self)
 
     _parallel = None
+
+    def cores(self, parallel=False):
+        """C timer, arbitration, ISR and foreground execution, offline only."""
+        from core_loop import cores
+        return cores(self, parallel)
 
     def parallel(self):
         """Opt in for the lifetime of a with block on the owning thread."""

@@ -14,11 +14,17 @@ from rx28 import configured
 from speed_check import snapshot, digest as state_hash
 
 
+def scheduler(r, mode):
+    if mode in ("serial", "dual"):
+        return r.cores(mode == "dual")
+    return r.parallel() if mode else nullcontext()
+
+
 def trial(job, parallel):
     r = configured(job)
     states = {}
     elapsed = 0
-    with r.parallel() if parallel else nullcontext():
+    with scheduler(r, parallel):
 
         def advance(phase, ms):
             nonlocal elapsed

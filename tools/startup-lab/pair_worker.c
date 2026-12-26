@@ -22,8 +22,10 @@ typedef pthread_cond_t Event;
 #define signal_one(p) pthread_cond_signal(&(p)->cv)
 #endif
 
+extern void core_exec(void *, int);
 typedef void (*Step)(int);
 typedef struct {
+    void *main_core, *peer_core;
     Lock mutex;
     Event cv;
     int delta; // zero idle, positive work, negative shutdown
@@ -53,7 +55,8 @@ API void pair_worker(Pair *p, Step peer) {
         int delta = p->delta;
         if (delta < 0) break;
         unlock(p);
-        peer(delta);
+        if (peer) peer(delta);
+        else core_exec(p->peer_core, delta);
         lock(p);
         p->delta = 0;
         signal_one(p);
@@ -66,7 +69,8 @@ API void pair_run(Pair *p, Step main_step, int delta) {
     p->delta = delta;
     signal_one(p);
     unlock(p);
-    main_step(delta);
+    if (main_step) main_step(delta);
+    else core_exec(p->main_core, delta);
     lock(p);
     while (p->delta) wait_for(p);
     unlock(p);
@@ -86,4 +90,13 @@ API void pair_free(Pair *p) {
     pthread_mutex_destroy(&p->mutex);
 #endif
     free(p);
+}
+
+API void core_worker(Pair *p) { pair_worker(p, NULL); }
+
+API void parallel_cores(Pair *p, void *a, void *b, int delta) {
+    // Previous work has joined. Publish both pointers before waking the peer.
+    p->main_core = a;
+    p->peer_core = b;
+    pair_run(p, NULL, delta);
 }

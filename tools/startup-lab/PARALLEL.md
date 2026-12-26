@@ -1,5 +1,7 @@
 # Running both PIC32s in parallel
 
+[Native PIC32 processor loop](CORE-LOOP.md) covers the faster serial C option, threaded execution, independent amplifier workers, synchronization measurements and full tuning replays.
+
 The normal native scheduler remains the faster choice in the Windows comparison below. The optional parallel scheduler is for offline experiments with two independent Unicorn engines. It uses the same simulated board, firmware and instruction budgets.
 
 ## Timing results

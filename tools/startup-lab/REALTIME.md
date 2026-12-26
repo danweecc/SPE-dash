@@ -1,5 +1,7 @@
 # Real-time execution and repeatable experiments
 
+[Native PIC32 processor loop](CORE-LOOP.md) covers the faster serial C option, threaded execution, independent amplifier workers, synchronization measurements and full tuning replays.
+
 This is development work after [Startup Lab 0.16.0](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.16.0). Rebuild the optional native helper in this checkout. The older ZIP does not contain these updates. All examples use a simulated board. Keep the dashboard on LAB, with a separate configuration. No physical amplifier, USB driver or firmware upload is involved.
 
 For newer paired RF experiments and persistent simulator states, see [the current guide](PAIRED-ATU.md).

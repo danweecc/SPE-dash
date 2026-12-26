@@ -168,3 +168,6 @@ EXPORT void special(void *uc, uint64_t pc, uint32_t size, Instruction *i) {
     }
     if (s->error) s->stop(uc);
 }
+
+#include <stddef.h>
+#include "core_loop.h"

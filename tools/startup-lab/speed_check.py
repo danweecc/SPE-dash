@@ -1,6 +1,7 @@
 """Repeatable two-chip benchmark. No network or hardware. Private package stays local."""
 
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -52,7 +53,7 @@ def snapshot(r):
     return result
 
 
-def run(path, profile_standby=False):
+def run(path, profile_standby=False, cores=None):
     r = Rig(path)
     spec = profile(path.read_bytes())
     if spec and spec["id"] == 0:
@@ -60,6 +61,11 @@ def run(path, profile_standby=False):
     if spec and "fixture_identity" in spec:
         r.m.ee[156] = spec["fixture_identity"]
     print("backend", getattr(r.m, "backend", "python"), flush=True)
+    with r.cores(cores == "parallel") if cores else nullcontext():
+        return measure(r, profile_standby)
+
+
+def measure(r, profile_standby):
     report = {}
     elapsed = 0.0
     for phase, ms, cmd in [
@@ -114,10 +120,14 @@ if __name__ == "__main__":
         action="store_true",
         help="profile the first 450 ms after the boot phase",
     )
+    p.add_argument("--cores", choices=("serial", "parallel"), help="native C processor loop")
     a = p.parse_args()
+    if a.cores:
+        import os
+        os.environ["SPE_FAST"] = "native"
     if a.profile and (a.save or a.compare):
         p.error("Profile and compare in separate runs")
-    actual = run(a.package, a.profile)
+    actual = run(a.package, a.profile, a.cores)
     if a.compare:
         expected = json.loads(a.compare.read_text())
         if actual != expected:
