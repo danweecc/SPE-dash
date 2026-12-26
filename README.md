@@ -488,8 +488,6 @@ This project relies on these documents, programs and projects:
   it is described in [docs/amp-protocol.md](docs/amp-protocol.md).
 - **SPE Term 1.3K (KTerm)**, the reference for how the amp behaves, and whose power-on sequence
   on the USB control lines the dashboard reproduces for the newer models.
-- **VSPE** (Virtual Serial Ports Emulator) by Eterlogic, for sharing the amp's port with KTerm
-  during development.
 - **Rust** and these crates. Server: [axum](https://github.com/tokio-rs/axum),
   [tokio](https://tokio.rs), [serialport](https://github.com/serialport/serialport-rs),
   [serde](https://serde.rs) and serde_json, [include_dir](https://github.com/Michael-F-Bryan/include_dir),
