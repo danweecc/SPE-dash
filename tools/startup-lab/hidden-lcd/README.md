@@ -68,3 +68,7 @@ Startup Lab renders the paired applications’ LCD character and attribute memor
 | [July 2018 1.3K · Voltage page](09-inhibit.png) | `31_07_18_C_15s.pk2` | 4500.0 |
 | [After DISPLAY + INPUT in standby](07-lcd.png) | `08_06_26_A_V3.pk2` | 3320.0 |
 | [Ordinary history clear on an empty log](07-ordinary.png) | `08_06_26_A_V3.pk2` | 6930.0 |
+| [Technical drive alarm](05-paired-long.png) | `08_06_26_A.pk1` | 12600.0 |
+| [Ordinary drive alarm](07-paired-log.png) | `08_06_26_A_V3.pk2` | 10625.0 |
+| [Technical drive alarm](07-paired-long.png) | `08_06_26_A_V3.pk2` | 13025.0 |
+| [Technical drive alarm](12-paired-long.png) | `30_09_20_D.pk2` | 11400.0 |

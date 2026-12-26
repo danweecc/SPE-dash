@@ -204,7 +204,7 @@ On a separate virtual board with an active tuning memory, POWER + C+ changed the
 ### Technical log and sound controls
 
 1. Check **log_detail** for the exact filename in the [build table](keys-builds.csv). On the 13 rows marked **POWER + C- first**, hold **POWER + C−** in STANDBY to arm a temporary flag. Ten builds allow direct access. The 2011 2K and 2015 1.3K lack the extensions.
-2. From STANDBY use SET → ALARMS LOG. The DISPLAY event toggled technical details in Menu Lab. See the paired-run limitation below. From the ordinary log view CAT toggles CARRIERS IN MAX on 20 builds. OPERATE toggles a band-switch counter on 18. Turn off a previous heading if it obscures another. Check **log_CAT** and **log_OPERATE** for the actual labels.
+2. From STANDBY use SET → ALARMS LOG. Press DISPLAY to toggle technical details. Startup Lab 0.14.1 automatically holds the key for the required interval. From the ordinary log view CAT toggles CARRIERS IN MAX on 20 builds. OPERATE toggles a band-switch counter on 18. Turn off a previous heading if it obscures another. Check **log_CAT** and **log_OPERATE** for the actual labels.
 3. On extended log pages **DISPLAY + L+** forces the displayed count to ten in RAM. The extra entries can be empty. **Avoid the reset combinations below.**
 4. For sound selection start separately in STANDBY and use CAT → CAT. Confirm SYSTEM INFO or its marked title before interpreting any shortcut. The **system_info_audio** column lists the recognized pairs for each build. June standard V3 uses **DISPLAY + L−**. Other builds use **DISPLAY + C+**, **OFF + C−**, both alternatives or neither. The LCD can remain unchanged.
 
@@ -228,14 +228,27 @@ The counter headings can appear even when the fault buffer is empty. The Septemb
 
 #### Technical records
 
-These examples use **Menu Lab** to dispatch the log events and render the firmware’s checksummed LCD packets. The paired Startup Lab trial still showed the ordinary rows after DISPLAY in this sequence. The technical view is therefore verified at the menu-handler level. Its presentation depends on the active flags and timing. The fixture uses synthetic slots.
+**Startup Lab 0.14.1 reproduces the technical screen on all 23 builds that support it.** The earlier test released DISPLAY too soon. The firmware changes its key timing on the alarm page. See the [timing analysis and panel instructions](ALARM-LOG.md).
+
+These paired PIC32 captures use a virtual drive fault. The firmware recorded INPUT OVERDRIVING itself. No history count was forced. Each trial started with a zero operating-time counter.
+
+| June 2026 1.3K V3 · Ordinary entry | Same record after DISPLAY |
+|---|---|
+| ![Input overdriving in the ordinary log](hidden-lcd/07-paired-log.png) | ![Technical view with OP Time and encoded record](hidden-lcd/07-paired-long.png) |
+
+| September 2020 1.3K D · Temperature field | June 2026 2K · No temperature field |
+|---|---|
+| ![1.3K AFTER format](hidden-lcd/12-paired-long.png) | ![2K AFTER format](hidden-lcd/05-paired-long.png) |
+
+<details>
+<summary>Earlier Menu Lab packet comparisons and the sound selector</summary>
+
+These earlier Menu Lab captures use synthetic slots and zeroed data. Their field layouts can be compared with the paired examples above. The values come from different test inputs.
 
 | 1.3K · September 2020 · AFTER format | 1.3K V3 · June 2026 · Time ranges |
 |---|---|
 | ![1.3K · September 2020 · AFTER format](hidden-lcd/12-packet.png) | ![1.3K V3 · June 2026 · Time ranges](hidden-lcd/07-packet.png) |
 
-<details>
-<summary>2K technical format and sound selection</summary>
 
 | 2K · June 2026 · AFTER format | 1.3K V3 · SYSTEM INFO after sound shortcut |
 |---|---|

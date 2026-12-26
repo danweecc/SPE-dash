@@ -1,4 +1,4 @@
-# SPE Startup Lab 0.14.0
+# SPE Startup Lab 0.14.1
 
 > [!WARNING]
 > [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
@@ -13,6 +13,8 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 ![Live applications and bus trace](live.png)
 
 ## Change history
+
+**0.14.1** fixes [technical alarm log access](ALARM-LOG.md) by following the firmware’s DISPLAY hold flag. Inputs now includes two virtual contact combinations for exploring the log. Tests cover all 25 builds, including the two with no technical view.
 
 **0.14.0** adds optional radio feedback to RF & I/O, AN4 detector input, [isolated function tests](module_lab.py), [RG14 and warning timing experiments](SWITCHING.md) and a [guided tour](GUIDE.md). Legacy drive remains the default. The full radio source is limited to profiles 1, 7 and 8. Historical screenshots below show earlier versions.
 
@@ -65,7 +67,7 @@ The panel recognizes the files in [placement.csv](placement.csv) by digest. The 
 
 ## Try it
 
-1. Press SET. The firmware scans the emulated switch matrix. The highlighted CONFIG line and MENU lamp should appear. Try the arrows, then DISPLAY. Allow time for each 125-tick press and repaint. OFF uses a 1,150-tick press because the firmware requires 1,000 stable scans. It can save virtual settings. Restart gives fresh processors with the current virtual EEPROM. Closing discards unsaved EEPROM state.
+1. Press SET. The firmware scans the emulated switch matrix. The highlighted CONFIG line and MENU lamp should appear. Try the arrows, then DISPLAY. Allow time for each press and repaint. Most keys use 125 ticks. DISPLAY follows the scanner flag and can take 650 or 1150 ticks. OFF uses a 1,150-tick press because the firmware requires 1,000 stable scans. It can save virtual settings. Restart gives fresh processors with the current virtual EEPROM. Closing discards unsaved EEPROM state.
 2. Select Inputs and send 14250 kHz on Input 1 with the startup ICOM profile. Watch for 140037AA on SPI2 and 20 m on the LCD. Switch to Input 2 in the stimulus selector to address the other CAT receiver. Use the INPUT key to change the amplifier's selected input.
 3. With PTT released, select Input 1 or Input 2 from the PTT control and then release it. Look for 40000001, 40000002 and 40000000. This changes simulated inputs exclusively. Load and thermal feedback are optional.
 4. In Inputs, select Main ADC channel 5 and enter 100, then 180. Allow about 550 ticks per change. In the startup fixture 32 and 58 °C appear. Enable IC1–4 to synthesize periodic capture interrupts. Peer ADC channels 1 and 2 feed the type 02 word. Toggle peer RG15 to observe type 07 bit 4.

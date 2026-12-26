@@ -86,7 +86,7 @@ class Panel:
         self.path = path
         self.bridge = None
         self.r = None
-        root.title("SPE  /  Startup Lab 0.14.0     •     Dual PIC32")
+        root.title("SPE  /  Startup Lab 0.14.1     •     Dual PIC32")
         root.configure(bg=BG)
         root.report_callback_exception = lambda typ, v, tb: messagebox.showerror(
             "Startup Lab", str(v)
@@ -240,6 +240,11 @@ class Panel:
                 ),
             ).pack(side="left")
         self.inputs = label(row(f), "", TEAL, 10, True)
+        w = row(f)
+        label(w, "Alarm log", GOLD)
+        self.arm_log = btn(w, "Arm in standby", lambda: self.log_contacts(True))
+        self.show_slots = btn(w, "Show 10 slots", lambda: self.log_contacts(False))
+        self.log_hint = label(row(f), "", SUB, 9)
         f = tab("Load & heat")
         w = row(f)
         self.params = []
@@ -306,6 +311,35 @@ class Panel:
         self.pair = Pair()
         self.install(path, False)
         self.loop()
+
+    def log_controls(self):
+        r = self.r
+        lines = r.m.screen()
+        build = self.spec["id"]
+        if build in (11, 24):
+            return False, False, "This firmware has no technical log view."
+        if not r.board.live or r.ptt or r.m.key:
+            return False, False, "Wait for the virtual key to release and keep PTT off."
+        armed_build = build in (0, 1, 2, 6, 7, 8, 15, 16, 17, 18, 19, 22, 23)
+        if "ALARMS LOG" in lines[0] and "CLEAR HISTORY" in lines[-1]:
+            return False, True, "Empty slots may show false alarms. Press DISPLAY for technical details."
+        if "OP Time:" in lines[0]:
+            return False, False, "Technical view. Press DISPLAY to return to the normal log."
+        standby = any("Standby" in line for line in lines)
+        if armed_build and standby:
+            return True, False, "Arm once with this button (POWER + C−), then SET → ALARMS LOG → SET → DISPLAY."
+        return False, False, ("Arm in standby first. " if armed_build else "") + "Open SET → ALARMS LOG → SET."
+
+    def log_contacts(self, arm):
+        can_arm, can_show, hint = self.log_controls()
+        if not (can_arm if arm else can_show):
+            self.log_hint.config(text=hint)
+            return
+        if arm:
+            self.r.press_contacts((11, 7), 255)
+        else:
+            self.r.press_contacts((12, 6), 1230)
+        self.draw()
 
     def open_bench(self):
         if not self.bench:
@@ -528,6 +562,10 @@ class Panel:
         p = r.p
         if self.bench and self.bench.win.state() != "withdrawn":
             self.bench.draw()
+        arm, slots, hint = self.log_controls()
+        self.arm_log.config(state="normal" if arm else "disabled")
+        self.show_slots.config(state="normal" if slots else "disabled")
+        self.log_hint.config(text=hint)
         self.clock.config(
             text=f"{r.time:8.1f} ticks   "
             + ("RUN" if self.running else "HALT" if self.failed else "PAUSE")

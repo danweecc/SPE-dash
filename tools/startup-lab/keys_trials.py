@@ -14,7 +14,7 @@ def run(job):
         m.changes.clear()
         if isinstance(k,list):
             m.key=[r.keys[j] for j in k];r.release=r.time+t-170
-        elif k:r.press(k)
+        elif k:r.press(k,hold=125 if k==12 else None)  # Preserve the original short-tap controls.
         r.advance(r.time+t)
         rows.append(dict(key=k,lcd='|'.join(s.strip(' ~') for s in m.screen()),writes=[x[1:] for x in m.changes[:60]],count=len(m.changes),addresses=spans(int(x[1],16) for x in m.changes)))
     short=i in (9,11,24)
