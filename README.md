@@ -517,7 +517,10 @@ or shared them.
   [Third Series](https://rfsolutions.com.au/wp-content/uploads/2017/05/SPE-Expert-Amplifiers-3rd-Series.pdf)
   hardware.
 - The [1K-FA schematics](https://ok1hra.nagano.cz/Expert_Schematic_diagramsII.pdf) hosted by OK1HRA,
-  and the [Toshiba T6963C data sheet](https://www.futurlec.com/Datasheet/LED/T6963C.pdf) for the LCD.
+  which our notes on the original amplifier's boards and memory rely on.
+- Chip data sheets, for reading the firmware and building the emulators: Microchip's PIC32MX (main
+  processor), [Toshiba's T6963C](https://www.futurlec.com/Datasheet/LED/T6963C.pdf) (LCD) and
+  [AMD's Am29F010](https://ardent-tool.com/datasheets/AMD_Am29F010.pdf) (1K-FA program memory).
 
 SPE, Expert and 1.3K-FA are names of SPE s.r.l. This project is independent and is not
 affiliated with or endorsed by SPE. Use it at your own risk: it can switch your amplifier on and
