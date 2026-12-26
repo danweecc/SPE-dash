@@ -1,5 +1,7 @@
 # Startup Lab field guide
 
+[Relay feedback, ADC sample timing and the ATU busy flag](RELAY-TIMING.md)
+
 > [!WARNING]
 > [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
 

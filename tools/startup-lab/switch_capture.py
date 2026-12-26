@@ -11,7 +11,7 @@ from fw import dis, group, images
 from lab import BASE, PC, Rig
 
 
-def trace(job, pulses=False, isolated=None):
+def trace(job, pulses=False, isolated=None, monitor=None):
     i, n, a, b = job
     if isolated is not None:
         from pathlib import Path
@@ -156,6 +156,8 @@ def trace(job, pulses=False, isolated=None):
     initial = [[hex(k), hex(c.word), c.reg[:2]] for k, c in m.i2c.chips.items()]
     phase("key", 0, 160)
     phase("lock", 7140, 420)
+    if monitor:
+        monitor(r, z, s + ix)
     if isolated is not None:
         phase("excursion", 7160, isolated)
         phase("return", 7140, 2000)

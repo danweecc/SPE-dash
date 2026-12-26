@@ -1,5 +1,7 @@
 # Load and temperature experiments
 
+[Relay feedback, ADC sample timing and the ATU busy flag](RELAY-TIMING.md)
+
 In the Load & heat tab enter kHz and press Open sweep for a NanoVNA-F S1P file or a NanoVNA-F Studio CSV. Select a frequency covered by the sweep before opening it. Apply ADC model resamples the selected file at the entered frequency. Use R + jX returns to fixed resistance and reactance. The model is optional and initially off. Disable restores the pre-model ADC inputs. Restart clears the model. Set CAT separately on the Inputs tab if you want the amplifier on the corresponding band. For automatic selection see Feedback below.
 
 The [NanoVNA-F Studio reader and writer](https://github.com/danweecc/nanovna-f-studio/blob/main/src/trace_file.rs) supplied the format reference. Supported data are 50-ohm S11 Touchstone v1 (Hz/kHz/MHz/GHz, RI/MA/DB), Studio frequency_hz,s11_real,s11_imag with optional S21 fields, or frequency_hz,r_ohm,x_ohm. S21-only data and scalar SWR are insufficient. The loader interpolates real and imaginary S11 separately, converts with Z = 50(1+S11)/(1−S11), rejects repeated frequencies, and refuses extrapolation and |S11| ≥ 1 including invalid interpolation neighbors. It does not remove feedline effects. Ideally supply a calibrated sweep looking into the same cable and antenna from the amplifier end.

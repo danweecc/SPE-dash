@@ -1,0 +1,21 @@
+file,state,antenna,field,peer21,lcd
+08_06_26_A.pk1,rx,1,0,0xe61c,1 ~ 40 m ~ 1 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,tx,1,0,0xe63c,1 ~ 40 m ~ 1 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,rx,2,3,0xc65c,1 ~ 40 m ~ 2 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,tx,2,3,0xc67c,1 ~ 40 m ~ 2 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,rx,3,5,0xc61c,1 ~ 40 m ~ 3 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,tx,3,5,0xc63c,1 ~ 40 m ~ 3 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,rx,4,9,0xa65c,1 ~ 40 m ~ 4 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,tx,4,9,0xa67c,1 ~ 40 m ~ 4 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,rx,5,17,0xa61c,1 ~ 40 m ~ 5 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,tx,5,17,0xa63c,1 ~ 40 m ~ 5 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,rx,6,33,0x865c,1 ~ 40 m ~ 6 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A.pk1,tx,6,33,0x867c,1 ~ 40 m ~ 6 ~NONE ~ MID ~--.--~  0~C
+08_06_26_A_V3.pk2,rx,1,0,0xe61c,1 ~ 40m~ 1 ~ A ~NONE ~ LOW ~--.--~  0~C
+08_06_26_A_V3.pk2,tx,1,0,0xe63c,1 ~ 40m~ 1 ~ A ~NONE ~ LOW ~--.--~  0~C
+08_06_26_A_V3.pk2,rx,2,3,0xc65c,1 ~ 40m~ 2 ~ A ~NONE ~ LOW ~--.--~  0~C
+08_06_26_A_V3.pk2,tx,2,3,0xc67c,1 ~ 40m~ 2 ~ A ~NONE ~ LOW ~--.--~  0~C
+08_06_26_A_V3.pk2,rx,3,5,0xc61c,1 ~ 40m~ 3 ~ A ~NONE ~ LOW ~--.--~  0~C
+08_06_26_A_V3.pk2,tx,3,5,0xc63c,1 ~ 40m~ 3 ~ A ~NONE ~ LOW ~--.--~  0~C
+08_06_26_A_V3.pk2,rx,4,9,0xa65c,1 ~ 40m~ 4 ~ A ~NONE ~ LOW ~--.--~  0~C
+08_06_26_A_V3.pk2,tx,4,9,0xa67c,1 ~ 40m~ 4 ~ A ~NONE ~ LOW ~--.--~  0~C

@@ -58,6 +58,8 @@ class Loads:
         if band < 12:
             x = m.c.get(0xF14 + 2 * (bank * 12 + band)) & 65535
             ant = x >> (4 * min(1, x >> 12 & 3)) & 7
+        if r.board.contacts:
+            ant = r.board.contacts.antenna
         self.route = (inp + 1, bank, ant)
         f = plant.drive.khz if plant.drive else self.freq[inp]
         key = (inp, ant, f)

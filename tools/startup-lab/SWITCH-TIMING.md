@@ -1,5 +1,7 @@
 # Switching from a counter reading to an ATU command
 
+[Relay feedback, ADC sample timing and the ATU busy flag](RELAY-TIMING.md)
+
 [Interactive timeline](switch-timeline.html) · [Complete stages](switch-times.csv) · [Excursion summary](switch-recall.csv) · [Fresh starts](switch-isolated.csv) · [Continuous run](switch-pulses.csv)
 
 Open the HTML locally in a browser. It works offline without amplifier firmware. Select a package and a stimulus. Each bar ends at the first occurrence of that event in the selected stage. Expand the log for repeated writes and exact order. All times below are simulated milliseconds under the [effective /8 clock model](RF-COUNTER.md). They describe firmware commands. The physical divider, relay travel, contact bounce, bias current, supply decay and RF suppression remain unverified.
@@ -27,7 +29,7 @@ On the June PK2 pair, time relative to the return step makes the race visible. T
 
 The June PK2 fresh-start sweep reproduced the mismatch at 160, 200 and 240 ms. The 60, 120 and 320 ms runs ended in agreement. These are discrete probes of a timing-sensitive condition. They do not define a guaranteed interval or prove immunity on the remaining builds. In the viewer choose **Fresh run, return after 160 ms** to see both steps on one axis. The continuous run is a separate experiment with 750 ms between pulses.
 
-This looks consistent with a second selection occurring while a previous transaction is in progress. The precise firmware branch responsible remains unconfirmed. No physical relay positions, mismatch or damage were measured. A real load and analog protection could change the outcome.
+[Follow-up instruction traces](RELAY-TIMING.md) confirmed that the busy guard skips rearming and the original timer clears the shared request on all eight affected images. No physical relay positions, mismatch or damage were measured. A real load and analog protection could change the outcome.
 
 ### Replacement firmware acceptance test
 

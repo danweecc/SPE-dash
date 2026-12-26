@@ -309,6 +309,8 @@ class Rig:
         if self.io.timers or self.io.sequence:
             self.io.tick()
         if not self.board.step():
+            if self.board.contacts:
+                self.board.contacts.advance(self.time)
             self.buzzer.sample(self)
             self.elapsed += self.delta
             return
