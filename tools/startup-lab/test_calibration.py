@@ -22,8 +22,8 @@ class Tests(unittest.TestCase):
             for code,selectors in p['t']['selector_runs'].items():
                 ram=bytearray(8192);ram[p['t']['selector']]=selectors[0]
                 val=next(x for x in inspect(sha,ee,ram)['rows'] if x['field']=='P1 MAX')
-                self.assertEqual(val['expected'],int(code))
-        self.assertEqual(sum(len(p['names']) for p in profiles().values()),28)
+                self.assertEqual(val['expected'],next(x['fallback'] for x in p['t']['rows'] if x['field']=='P1 MAX'))
+        self.assertEqual(sum(len(p['names']) for p in profiles().values()),29)
         with self.assertRaises(ValueError):inspect(sha,b'')
     def test_ui(self):
         root=tk.Tk();root.withdraw()

@@ -1,0 +1,6 @@
+package,side0,loss_ms,kHz,R,X,order,peak_W,bare_SWR,first_ms,stop_ms,outcome,exit_state,min_search_SWR,final_SWR,L,C,side,states,transitions,relay_bits,ee_writes,changed_bytes,changed_offsets
+08_06_26_A_V3.pk2,source,,7032,72.1972,7.9028,tune-first,10,1.4765,503.0,14571.0,state-exit,9,1.4614,1.4765,0,0,0,27,253,384,3,3,0x104a8 0x104a9 0x104aa
+08_06_26_A_V3.pk2,source,,7090,81.0483,-14.0591,tune-first,10,1.6976,503.0,6861.0,state-exit,9,1.0173,1.0173,18,68,1,69,129,252,3,3,0x104ae 0x104af 0x104b0
+08_06_26_A_V3.pk2,source,,7148,73.0721,-36.9459,tune-first,10,2.0256,503.0,10810.0,state-exit,9,1.0165,1.0165,20,40,1,58,203,404,3,3,0x104b4 0x104b5 0x104b6
+08_06_26_A_V3.pk2,source,,7206,55.2067,-48.2374,tune-first,10,2.4435,503.0,11046.0,state-exit,9,1.0249,1.0249,21,8,1,40,202,320,3,3,0x104bd 0x104be 0x104bf
+08_06_26_A_V3.pk2,source,,7264,38.6143,-48.746,tune-first,10,2.96,503.0,8978.0,state-exit,9,1.2957,1.2957,21,0,0,29,149,199,3,3,0x104c3 0x104c4 0x104c5

@@ -13,3 +13,10 @@ checkpoints/
 private/
 .venv/
 .native/
+*.sperig
+*.prof
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+results/

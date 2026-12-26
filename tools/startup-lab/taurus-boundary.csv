@@ -1,0 +1,16 @@
+package,identity,boot,series,antenna_x100,state,flags
+02_05_24_A_T.pk4,61,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,1,349,0,0x0
+02_05_24_A_T.pk4,61,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,1,350,12,0x40
+02_05_24_A_T.pk4,61,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,1,499,12,0x40
+02_05_24_A_T.pk4,61,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,1,500,12,0x40
+02_05_24_A_T.pk4,62,Solid State Fully Automatic Wrong Firmware,0,,,
+02_05_24_A_T.pk4,255,Solid State Fully Automatic Wrong Firmware,0,,,
+08_06_26_A_T.pk4,61,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,1,349,0,0x0
+08_06_26_A_T.pk4,61,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,1,350,0,0x0
+08_06_26_A_T.pk4,61,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,1,499,0,0x0
+08_06_26_A_T.pk4,61,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,1,500,12,0x40
+08_06_26_A_T.pk4,62,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,2,349,0,0x0
+08_06_26_A_T.pk4,62,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,2,350,0,0x0
+08_06_26_A_T.pk4,62,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,2,499,0,0x0
+08_06_26_A_T.pk4,62,EXPERT 1.5K TAURUS Solid State Fully Automatic Standby,2,500,12,0x40
+08_06_26_A_T.pk4,255,Solid State Fully Automatic Wrong Firmware,0,,,

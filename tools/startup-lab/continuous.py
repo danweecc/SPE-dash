@@ -1,4 +1,4 @@
-"""Offline June V3 two-processor application simulator."""
+"""Offline paired PIC32 application simulator."""
 
 from peripherals import Board, CPU, dis, UC_MEM_READ, BASE
 from unicorn import UC_HOOK_CODE, UC_HOOK_BLOCK, UC_MEM_WRITE
@@ -26,14 +26,23 @@ class Chip(Board):
         if not peer:
             from meter import profile
             self.rf_profile=profile(buf,z)
+            from rf_layout import layout
+            self.rf = layout(spec["sha"])
+        else:
+            from feedback import fan_source
+            self.fan_source = fan_source(z, spec["sha"])
         self.backend = os.environ.get("SPE_FAST", "python")
-        if self.backend in ("native", "mapped"):
+        if self.backend in ("native", "mapped", "hybrid"):
             from fast_blocks import MappedCPU
             cpu = MappedCPU(buf, z)
+            cpu.native_mmio = self.backend == "native"
         else:
             cpu = CPU(buf, z)
         super().__init__(cpu)
         self.peer = peer
+        self.pin_snapshot = self.recent if peer and self.backend == "native" else None
+        if self.pin_snapshot is not None:
+            self.pin_snapshot.peer = 1
         if not peer:
             self.port.update({0: 0xC000, 1: 0x7C00})
             # These two CPU1 images poll RD9 low during TX. An unconnected
@@ -54,7 +63,8 @@ class Chip(Board):
         self.now = 0
         self.log = []
         self.control = []
-        self.recent = deque(maxlen=10)
+        if self.backend != "native":
+            self.recent = deque(maxlen=10)
         self.pending = None
         self.words = []
         self.latch = 0
@@ -73,7 +83,9 @@ class Chip(Board):
         self.sent = []
         self.ee = bytearray([255]) * 0x40000
         self.seen = set()
-        self.visits = Counter()
+        self._visits = Counter()
+        self.visit_hooks = {}
+        u._spe_visits = self.visit_hooks
         # Substitute CP0 operations only in the execution copy. Model shadow GPRs by saving context.
         for j, s in z.items():
             if j > spec["end"]:
@@ -83,6 +95,11 @@ class Chip(Board):
             ):
                 u.mem_write(0x1D000000 + j, b"\x21\x00\x00\x00")
                 h = j - 4 if z.get(j - 4) == "jr $ra" else j
+                if self.backend == "native":
+                    from fast_blocks import attach_special
+                    args = s.split()[0], int.from_bytes(buf[j:j+4], "little")
+                    if attach_special(u, BASE + h, self.special, args):
+                        continue
                 u.hook_add(
                     UC_HOOK_CODE,
                     self.special,
@@ -138,10 +155,14 @@ class Chip(Board):
         if not z[self.wait].startswith("jal "):
             self.wait = -1
         for j in marks + [0x1000, 0x1800]:
-            u.hook_add(UC_HOOK_CODE, self.mark, j, BASE + j, BASE + j)
+            if self.backend == "native" and j != 0x188D0:
+                from fast_blocks import attach_visit
+                self.visit_hooks[j] = attach_visit(u, BASE + j, self.mark, j)
+            else:
+                u.hook_add(UC_HOOK_CODE, self.mark, j, BASE + j, BASE + j)
         self.io_words = getattr(self.c, "words", None)
         self.tracker = None
-        if self.backend in ("blocks", "native"):
+        if self.backend in ("blocks", "native", "hybrid"):
             from fast_blocks import attach
             self.tracker = attach(u)
         elif self.backend in ("python", "mapped"):
@@ -149,10 +170,17 @@ class Chip(Board):
         else:
             raise ValueError("Unknown SPE_FAST backend")
 
+    @property
+    def visits(self):
+        for offset, point in self.visit_hooks.items():
+            if point.count:
+                self._visits[offset] = point.count
+        return self._visits
+
     def mark(self, u, pc, size, j):
-        if not self.visits[j]:
+        if not self._visits[j]:
             self.log.append((self.now, hex(j)))
-        self.visits[j] += 1
+        self._visits[j] += 1
         if j == 0x188D0 and u.reg_read(UC_MIPS_REG_V0) & 0x300:
             self.events[(hex(u.reg_read(UC_MIPS_REG_V0)), self.c.get(0x4C9) & 255)] += 1
 
@@ -176,6 +204,14 @@ class Chip(Board):
         op, w = args
         reg = UC_MIPS_REG_0 + ((w >> 16) & 31)
         key = ((w >> 11) & 31, w & 7)
+        # Most ISR CP0 instructions have dedicated native hooks. Synchronize
+        # Count and foreground status accesses at the remaining fallback sites.
+        engine = getattr(self, "_core", None)
+        if engine is not None:
+            if key == (9, 0):
+                self.cp[key] = engine.count
+            if engine.n and not u._spe_shadow.active:
+                self.cp[12, 0], self.cp[13, 0], self.cp[14, 0] = u._spe_shadow.cp
         if op == "eret":
             self.returned = True
             u.emu_stop()
@@ -187,13 +223,20 @@ class Chip(Board):
             u.reg_write(reg, self.cp[12, 0])
             self.cp[12, 0] = (self.cp[12, 0] & ~1) | int(op == "ei")
 
+        if engine is not None:
+            if key == (9, 0):
+                engine.count = self.cp[9, 0]
+            if engine.n and not u._spe_shadow.active:
+                u._spe_shadow.cp[:] = self.cp[12, 0], self.cp[13, 0], self.cp[14, 0]
+
     def flag(self, k, b):
         self.c.put(IO + k, self.c.get(IO + k) | b)
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
         read = op == UC_MEM_READ
-        self.recent.append((hex(k), "R" if read else hex(value)))
+        if data is not True:
+            self.recent.append((hex(k), "R" if read else hex(value)))
         if not read and k in (0xf000,0xf004,0xf008,0xf00c):
             self.clock_writes.append((u.reg_read(PC)-BASE,k,value))
         if not read and k % 16 in (4, 8, 12):
@@ -256,7 +299,9 @@ class Chip(Board):
             self.samples += 1
         super().io(u, op, a, size, value, data)
 
-    def execute(self, budget):
+    irq_context = None
+
+    def execute(self, budget, entry=None):
         self.budget = self.slice_limit = budget
         tracker = self.tracker
         if tracker is None:
@@ -265,7 +310,7 @@ class Chip(Board):
         tracker.remaining = tracker.limit = budget
         tracker.wait = 0 if self.active else BASE + self.wait
         try:
-            self.u.emu_start(self.u.reg_read(PC), BASE + 0x3FFFC)
+            self.u.emu_start(self.u.reg_read(PC) if entry is None else entry, BASE + 0x3FFFC)
         finally:
             self.budget, self.last = tracker.remaining, tracker.last
             if tracker.used:
@@ -274,7 +319,12 @@ class Chip(Board):
         if tracker.outside:
             raise RuntimeError("Block outside application flash")
 
+    pin_snapshot = None
+
     def step(self, delta):
+        if self.pin_snapshot is not None:
+            self.pin_snapshot.port_d = self.pins(3)
+            self.pin_snapshot.port_f = self.pins(5)
         self.now += delta
         cp = self.cp
         prev = cp[9, 0]
@@ -295,7 +345,13 @@ class Chip(Board):
         ]:
             if not cp[12, 0] & 1 or cp[12, 0] & 6:
                 break
-            if self.c.get(IO + 0x81030 + ofs) & self.c.get(IO + 0x81060 + ofs) & mask:
+            words = self.io_words
+            if words is not None:
+                index = (0x81030 + ofs) >> 2
+                pending = words[index] & words[index + 12]
+            else:
+                pending = self.c.get(IO + 0x81030 + ofs) & self.c.get(IO + 0x81060 + ofs)
+            if pending & mask:
                 pri = (
                     self.c.get(IO + 0x81090 + 16 * (vec // 4)) >> (8 * (vec % 4) + 2)
                 ) & 7
@@ -303,14 +359,34 @@ class Chip(Board):
                     continue
                 extra_ic1 = vec == 0 and getattr(self, "ic1_after", False)
                 self.irqs[vec] += 1
-                ctx = self.u.context_save()
+                ctx = self.irq_context
+                if ctx is None:
+                    ctx = self.u.context_save()
+                    if self.backend == "native":
+                        self.irq_context = ctx
+                else:
+                    self.u.context_update(ctx)
                 cp[14, 0] = self.u.reg_read(PC)
                 cp[13, 0] = (cp[13, 0] & ~0xFC00) | (pri << 10)
                 cp[12, 0] |= 2
-                self.u.reg_write(PC, cp[15, 1] + 0x200 + 32 * vec)
+                entry = cp[15, 1] + 0x200 + 32 * vec
                 self.active = True
                 self.returned = False
-                self.execute(25000)
+                shadow = getattr(self.u, "_spe_shadow", None)
+                if shadow is None:
+                    self.u.reg_write(PC, entry)
+                    self.execute(25000)
+                else:
+                    shadow.cp[:] = cp[12, 0], cp[13, 0], cp[14, 0]
+                    shadow.active, shadow.returned = 1, 0
+                    try:
+                        self.execute(25000, entry)
+                    finally:
+                        shadow.active = 0
+                        cp[12, 0], cp[13, 0], cp[14, 0] = shadow.cp
+                    if shadow.error:
+                        raise RuntimeError(f"CP0 register error {shadow.error}")
+                    self.returned = bool(shadow.returned)
                 if not self.returned:
                     raise RuntimeError("ISR stall")
                 self.active = False

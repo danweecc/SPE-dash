@@ -1,13 +1,26 @@
 # SPE Expert firmware changelog and hardware guide
 
-Unofficial comparison for owners and SPE-dash developers · 24 December 2026
+Unofficial comparison for owners and SPE-dash developers · 29 application labels and one separate recovery utility
+
+[1.3K](#expert-13k-fa--pk2) · [Standard 1.5K](#expert-15k-fa--standard-pk3) · [Taurus 1.5K](#expert-15k-fa-taurus--pk4) · [2K](#expert-2k-fa--pk1) · [1K families](#1k-families)
+
+[Package names, sources and SHA-256](../startup-lab/firmware-index-29.csv) · [CAT choices](../startup-lab/CAT-29.md) · [Upgrade outcomes by pair](../startup-lab/migration-summary.csv) · [Hardware series](../startup-lab/HARDWARE-CYCLES.md) · [ATU limits](../startup-lab/atu-ranges-29.csv)
+
+### Before comparing releases
+
+1. Record the complete SYSTEM INFO display and the active antenna grids. A missing series label does not establish First Series.
+2. Check the two CAT reports after an update. A preserved Kenwood selection can become Yaesu on both inputs. A correct band display alone does not verify both ports.
+3. Compare the selected antenna and bypass indication before expecting a saved match to load. Some versions use a different grid address or select a different memory at the same frequency.
+4. A successful start does not prove a downgrade is safe. Even a rejected start can write calibration. [Cold-start and shutdown comparisons](../startup-lab/MIGRATION-29.md) describe the tested cases.
+
+The changes below identify the first available sample showing a behavior. There are gaps in the archive. The 29 catalog entries include two identical June binaries under different model names. Where no change was isolated, matching sampled screens or tables do not prove identical firmware.
 
 **Identify the model, full release and hardware series before comparing settings.** Press CAT twice to view SYSTEM INFO on the tested modern models. Record the complete screen. A release date can cover more than one software revision. The series describes the amplifier hardware. The same firmware can display different series on different units.
 
 The dates below use day, month, year. Comparisons use the preceding sample unless a different baseline is named. A feature first observed here may have appeared in an intervening release. These are research notes, not installation instructions. No hardware was flashed or operated.
 
 - **SPE notes** are summaries of documents supplied by the manufacturer.
-- **Replay** means the amplifier code ran against a simulated display, clock, memory or serial input. The emulator does not reproduce the physical amplifier or its full startup.
+- **Replay** means the amplifier code ran against a simulated display, clock, memory or serial input. Startup Lab executes the paired applications. Menu Lab also provides focused instruction and menu tests. Neither establishes physical operation or bootloader admission.
 - **Reference only** means a package was checked but has no Menu Lab profile. A listed package does not establish that a particular amplifier should install it.
 
 ## Hardware series and firmware compatibility
@@ -60,37 +73,37 @@ These are internal paths through the 1.3K images. They do not identify which fil
 
 ### 14 October 2015 · A/15s · build 11
 
-The group places this file and July 2018 C under Series 1 only. The grid has 12 bands. STORAGE MANAGEMENT spells out BANK A/B. The main menu has a temperature unit toggle and the Icom route goes directly to baud. The same six power bytes overlap as in 2018.
+The group places this file and July 2018 C under Series 1 only. The grid has 12 bands. STORAGE MANAGEMENT spells out BANK A/B. The main menu has a temperature unit toggle and the Icom route goes directly to baud. The same six power bytes overlap as in 2018. This is our earliest PK2 baseline. On the tested upgrade to July 2018 the newer code treated eleven erased LOW reduction fields as zero. The first OFF saved those zeros permanently.
 
 ### 31 July 2018 · C/15s · build 9
 
 **SPE notes.** The [release archive](https://www.spetlc.com/images/download/1.3K-FA/31_07_18_C_15s.zip) describes sub-band changes for digital operation, smoothing of power readings, changes to high duty-cycle protection, quieter fan management and a TEMP/FANS setting for demanding conditions.
 
-**Replay.** The tested 12-band layout has a power-setting overlap affecting both the last two slots on input 1 and the first two slots on input 2. Icom goes directly to baud rate. BAND-DATA appears under Yaesu. The timed MAX reduction changes level after 15,000 ticks in the tested case.
+**Replay.** Relative to 2015, 35 nominal ATU intervals and 32 hold intervals differ. On 40 m the raw 7039–7083 kHz entry has a lower hold limit of 7046. The tested 12-band layout has a power-setting overlap affecting both the last two slots on input 1 and the first two slots on input 2. Icom goes directly to baud rate. BAND-DATA appears under Yaesu. The timed MAX reduction changes level after 15,000 ticks in the tested case.
 
 ### 30 September 2020 · D · build 12
 
-The group labels this and December C for Series 1 and 2. OTHER SETTINGS includes a bank selector. BAND DATA is a top-level CAT choice. Enabling REMOTE ANT SWITCH adds ANT5 and ANT6 to the RX-only page in these samples. The 12-band fixture still has a three-byte overlap. The 11-band fixture passed.
+Compared with July 2018, 22 nominal and 22 hold intervals changed. The 40 m hold anomaly is absent. The group labels this and December C for Series 1 and 2. OTHER SETTINGS includes a bank selector. BAND DATA is a top-level CAT choice. Enabling REMOTE ANT SWITCH adds ANT5 and ANT6 to the RX-only page in these samples. The 12-band fixture still has a three-byte overlap. The 11-band fixture passed.
 
 ### 2 December 2020 · C · build 13
 
-All 606 common recorded LCD paths outside SYSTEM INFO matched September D. The same selector-dependent 4 m row and power overlap remain. There is no confirmed new user control in this comparison.
+All 606 common recorded LCD paths outside SYSTEM INFO matched September D. The sampled CAT encodings and raw ATU intervals also agree. The same selector-dependent 4 m row and power overlap remain. There is no confirmed new user control in this comparison.
 
 ### 9 March 2021 · B on screen · build 14
 
-The archive and filename say A, while SYSTEM INFO and the embedded release say B/15s. The settings library matches the displayed B. The 606 common non-identity LCD paths match December C.
+The archive and filename say A, while SYSTEM INFO and the embedded release say B/15s. The settings library matches the displayed B. The 606 common non-identity LCD paths match December C. This is our last PK2 sample where code 2 means Kenwood. Preserve the name of each radio before moving to November V3.
 
 ### 9 November 2021 · B V3 · build 0
 
-Compared with the 2018 sample, SET includes OTHER SETTINGS. BAND DATA is a top-level CAT choice. Yaesu includes FT991/FTDX. Icom has a CI-V address editor. Do not infer two-way operation from the editor alone. The frequency table changes 22 primary ranges. An accessory can announce an IP address using command 94. Some serial-number replies can still be truncated at a zero byte. The 12-band First Series fixture still has one overlapping triplet. The tested 11-band fixtures preserve all active power settings.
+Code 2 now selects Yaesu and Kenwood moved to 1. On Series III the first PTT after a tested 40 m to 20 m move took about 512 ms to request bias. Repeat PTT took 7 ms. Compared with the 2018 sample, SET includes OTHER SETTINGS. BAND DATA is a top-level CAT choice. Yaesu includes FT991/FTDX. Icom has a CI-V address editor. Do not infer two-way operation from the editor alone. The frequency table matches March 2021. The 22 differences relative to 2018 were already present by September 2020. An accessory can announce an IP address using command 94. Some serial-number replies can still be truncated at a zero byte. The 12-band First Series fixture still has one overlapping triplet. The tested 11-band fixtures preserve all active power settings.
 
 ### 9 November 2021 · C V3 · build 15
 
-B and C each have 608 recorded LCD paths. Only SYSTEM INFO changed in the text and highlight comparison. Both have the same CI-V controls, identity classification, power overlap and MAX timer. C changes a countdown load from 1000 to 600 at offset 0x2FAC. A new periodic branch at 0x19CAC checks a 2000-tick interval. With the flag at RAM 0x395 set and the temperature byte at 0x30C at least 44, it calls the same signalling helper twice. An isolated test confirmed the 43/44 boundary. Two requests do not establish the number of audible tones. The exact operating mode and SPE's reason remain unconfirmed. No evidence here ties B versus C to a different series.
+B and C each have 608 recorded LCD paths. Only SYSTEM INFO changed in the text and highlight comparison. Both have the same CI-V controls, identity classification, power overlap and MAX timer. C changes a countdown load from 1000 to 600 at offset 0x2FAC. [The paired trace](../startup-lab/CAT-29.md#bias-after-a-band-change) now ties this to the Series III bias request after a band change. It falls from about 512 to 312 ms. A repeat on the same band takes about 7 ms on both versions. A new periodic branch at 0x19CAC checks a 2000-tick interval. With the flag at RAM 0x395 set and the temperature byte at 0x30C at least 44, it calls the same signalling helper twice. An isolated test confirmed the 43/44 boundary. Two requests do not establish the number of audible tones. The exact operating mode and SPE's reason remain unconfirmed. No evidence here ties B versus C to a different series.
 
 ### 21 September 2022 · A V3 · build 16
 
-Compared with C, choosing CAT NONE introduces a warning and confirmation. The other 607 common non-identity LCD paths match. The MAX timer changed from 15000 to 3000 ticks on the 1.3K fixture. See [timer results](limits.csv).
+Startup converts the tested older hardware codes into a new representation. Returning to November B or C can then show Wrong Firmware. The Series III delay seen in November did not recur in the repeated band test. Compared with C, choosing CAT NONE introduces a warning and confirmation. The other 607 common non-identity LCD paths match. The MAX timer changed from 15000 to 3000 ticks on the 1.3K fixture. See [timer results](limits.csv).
 
 The address editor was already present. Both builds load CI-V from EEPROM 0x80E4 and 0x80E5, with FF meaning DISABLED. Confirming an address writes it before baud selection. In B and C the selected-input check writes a shared enable byte. The September code at 0x18208 writes a flag indexed by input. Both tests used 94h and DISABLED on both inputs. A new test at 0x1709C also checks the Icom address when deciding how to update band state. These observations explain why both CAT profiles matter. They do not establish a complete on-wire radio exchange. See [comparison tests](verify_transition.py) and [EEPROM procedures](procedures.csv).
 
@@ -98,11 +111,11 @@ The SPE bulletin supplied for this project covers standard 1.3K and 1.5K models.
 
 ### 19 September 2023 · A V3 · build 17
 
-The 2022 identity normalization, CI-V address storage, CAT NONE confirmation and series-specific 4 m row remain. The tested CAT selector still has no polling/passive choice.
+Two 160 m intervals changed since September 2022. Frequencies 1837–1839 kHz now select row 5 instead of 6. A prior match may therefore come from a different slot. The 2022 identity normalization, CI-V address storage, CAT NONE confirmation and series-specific 4 m row remain. The tested CAT selector still has no polling/passive choice.
 
 ### 26 July 2024 · A V3 · build 18
 
-The same CAT and band-layout checks passed. No new CAT choice was identified relative to the September 2023 sample. The Icom editor still has an AFh upper bound in the tested route.
+The same CAT and band-layout checks passed. The nominal and hold limits agree with September 2023. No new CAT choice was identified relative to the September 2023 sample. The Icom editor still has an AFh upper bound in the tested route.
 
 ### 22 October 2024 · A V3 · build 19
 
@@ -110,7 +123,7 @@ The group ZIP is labelled June 2025. Its image reports October 2024. Only three 
 
 ### 15 April 2026 · A V3 · build 1
 
-The tested MAX timer now changes level after 3,000 ticks. For applicable Kenwood, Yaesu, Ten-Tec and Elecraft choices the CAT menu offers standard polling or passive Y-mode. Two 160 m boundaries changed. Frequencies 1837–1839 kHz now select row 5 instead of 6. SYSTEM INFO can display the Bluetooth accessory indication. Command 94 still has the binary-length bug.
+The tested MAX timer changes level after 3,000 ticks. For applicable Kenwood, Yaesu, Ten-Tec and Elecraft choices the CAT menu offers standard polling or passive Y-mode. The 160 m change previously attributed to this comparison was already present by September 2023. SYSTEM INFO can display the Bluetooth accessory indication. Command 94 still has the binary-length bug.
 
 ### 8 June 2026 · A V3 · build 7
 
@@ -120,27 +133,27 @@ The confirmed external change is the serial-number reply length. April gave the 
 
 ### 29 July 2019 · A · build 20
 
-This [message attachment](https://speexpertamps.groups.io/g/main/attachment/8824/0/29_07_19_A.pk3) has 11 bands, a separate BAND DATA interface and direct Icom baud selection. The RX-only page expands with the remote switch. OFF overwrites the 60 m power triplet on input 1 with input 2's 160 m triplet. The May 2021 sample passes this test.
+This [message attachment](https://speexpertamps.groups.io/g/main/attachment/8824/0/29_07_19_A.pk3) has 11 bands, a separate BAND DATA interface and direct Icom baud selection. The RX-only page expands with the remote switch. OFF overwrites the 60 m power triplet on input 1 with input 2's 160 m triplet. The May 2021 sample passes this test. Both accepted 2019 series fixtures took 757 ms to request bias when keyed 500 ms after OPERATE, but 7 ms after a 1600 ms settling interval. This is a different effect from the November 2021 PK2 band-change delay.
 
 ### 13 May 2021 · A/15s · build 3
 
-Icom leads to baud rate. The Yaesu list includes FT991. BAND DATA is available separately. Command 94 and the IP display path are present. The normal lab fixture changes from MAX after 15,000 ticks. The timer also has another selector-dependent path described below. Menu Lab 1.2 sets the band count before loading the table. Earlier versions could save zeros because the synthetic startup initialized the count too late.
+The 2019 power-table overlap was absent in the tested layout. Relative to 2019, 22 nominal and hold intervals changed and the 40 m hold anomaly disappeared. Icom leads to baud rate. The Yaesu list includes FT991. BAND DATA is available separately. Command 94 and the IP display path are present. The normal lab fixture changes from MAX after 15,000 ticks. The timer also has another selector-dependent path described below. Menu Lab 1.2 sets the band count before loading the table. Earlier versions could save zeros because the synthetic startup initialized the count too late.
 
 ### 1 July 2021 · A · build 21
 
-The tested second-series configuration displays Second Series and /8m. The first fixture displays /15s without a series label. Icom still opens baud directly.
+The tested second-series configuration displays Second Series and /8m. The first fixture displays /15s without a series label. Icom still opens baud directly. The ATU limits match May. This is the last sampled standard PK3 using code 2 for Kenwood.
 
 ### 28 September 2021 · A V3 · build 22
 
-SYSTEM INFO distinguishes three hardware series and all retain 11 bands. The Icom CI-V editor and FT991/FTDX appear here. CAT NONE saves immediately in this sample.
+SYSTEM INFO distinguishes three hardware series and all retain 11 bands. The Icom CI-V editor and FT991/FTDX appear here. The interface numbers move. The old Kenwood value now selects Yaesu, so both inputs require review. CAT NONE saves immediately in this sample.
 
 ### 18 October 2021 · B V3 · build 23
 
-All 607 non-identity LCD paths matched September A. The hardware decision now derives model and series flags. January 2024 adds a confirmation for CAT NONE relative to these early V3 builds.
+All 607 non-identity LCD paths matched September A. The radio choices, address limits and ATU ranges also matched. The hardware decision now derives model and series flags. January 2024 adds a confirmation for CAT NONE relative to these early V3 builds.
 
 ### 24 January 2024 · A V3 · build 2
 
-The Icom address editor and the FT991/FTDX label are present. The tested MAX timer changes level after 3,000 ticks. As on the 1.3K, 1837–1839 kHz moves from row 6 to 5. The serial reply can still stop at a binary zero. All three simulated series retain separate power-table storage in the tested layouts.
+This is the first available standard PK3 in our later identity format. It can leave October 2021 B unable to identify the unit. The Icom address editor and the FT991/FTDX label are present. The tested MAX timer changes level after 3,000 ticks. As on the 1.3K, 1837–1839 kHz moves from row 6 to 5. The serial reply can still stop at a binary zero. All three simulated series retain separate power-table storage in the tested layouts.
 
 ### 8 June 2026 · A V3 · build 8
 
@@ -148,9 +161,15 @@ Compared with January 2024, the CAT mode screen offers polling or passive operat
 
 ## Expert 1.5K-FA Taurus · PK4
 
+### 2 May 2024 · A T · build 28
+
+This earlier [Taurus comparison](../startup-lab/TAURUS-DIFF.md) provides our PK4 baseline. The first identity fixture reached Standby. The second displayed Wrong Firmware. The Icom editor reaches AFh. Applicable radios proceed without a cable-choice screen. At 14.050 MHz with the TR0003 sweep the simulated search issued 625 relay configurations including repeats.
+
 ### 8 June 2026 · A T · build 6
 
-Only one verified package is available. The CAT cable screen offers standard RTX-only or Y-cable operation. The CI-V editor reaches BF hex in the lab, compared with AF in the standard V3 fixtures. Command 94 uses the corrected reply length. The MAX timer uses 60,000 ticks. The static 2024 Taurus label on SPE's download page was not sufficient to recover a matching earlier package. No version-to-version attribution is possible yet.
+Both simulated series now start. The CAT cable screen offers standard RTX-only or Y-cable operation on applicable radios and the Icom editor extends to BFh. The serial-number reply now preserves binary zeros. The accessory IP display refreshes immediately and a Bluetooth indicator is present. The sampled MAX timer uses 60,000 ticks.
+
+The ATU intervals and 625-transition replay agree with May. Detector scaling and admission of mismatched loads changed. With identical ADC samples the two June series reported SWR 1.40 and 1.19. Use the [corrected detector results](../startup-lab/DETECTOR-29.md) for mismatch comparisons.
 
 ## Expert 2K-FA · PK1
 
@@ -158,19 +177,25 @@ Only one verified package is available. The CAT cable screen offers standard RTX
 
 The oldest sample has ten bands without 60 m, three antenna slots per band, and two input tables starting at 0x8001 and 0x8015. SPE appears in the CAT choices. The SET layout includes POWER-SUPPLY FAN and lacks the later COMBINER menu. Input selection is volatile in the cold-start simulation. The two 30-byte tables at 0x809D and 0x80BB survived the patterned OFF test.
 
-### 11 October 2017 · C/3s · reference only
+### 16 March 2016 · A/3s · build 26
 
-**SPE notes.** The [recovered package](https://www.spetlc.com/images/download/2K-FA/11_10_17_C_3s.zip) describes overcurrent protection and alarm handling improvements. ANT can temporarily suspend an RX-only antenna. SPE cautions about rechecking settings on units coming from very early firmware. No emulator profile has been inferred from the 2020 files.
+**SPE notes.** The supplied notes describe an Elecraft CAT fix, compatibility improvements and minor corrections. The notes header and embedded suffix disagree. See the [2016 and 2017 study](../startup-lab/EARLY2K.md).
+
+**Replay.** The previous 134-selector table is now 154 entries. The older shared boundaries were replaced by separate integer intervals. The 2011 grid at 0x8001 no longer supplies the expected assignments. With ANT2 previously selected, all three tested upgrades showed ANT1 bypass. Recheck both antenna grids. Yaesu slots 12 and 13 change from FT450/950 and FT2000/9000 to FTxxxx 2007+ and FT991.
+
+### 11 October 2017 · C/3s · build 27
+
+**SPE notes.** The [recovered package](https://www.spetlc.com/images/download/2K-FA/11_10_17_C_3s.zip) describes overcurrent protection and alarm handling improvements. ANT can temporarily suspend an RX-only antenna. SPE cautions about rechecking settings on units coming from very early firmware. The sampled CAT labels and ATU ranges agree with 2016. Startup Lab ran the actual 2017 pair. In the service experiment opening the main calibration editor marked the unit without a confirmation.
 
 ### 13 August 2020 · A/3s · build 10
 
 **SPE notes.** The [official archive](https://www.spetlc.com/images/download/2K-FA/13_08_20_A_3s.zip) lists CO1-2 combiner support, the AMB-01 matrix and new Icom antenna-output messages.
 
-**Replay.** The power-table load overlaps input 1 on 60 m with input 2 on 160 m. A separate sample-buffer write can damage input 2 on 60 m. The steady-power routine reduces MAX to MID. The POWER key handler can change levels with TX set.
+**Replay.** Relative to 2017, 45 nominal intervals and 43 hold intervals changed. The 40 m hold anomaly is present. The power-table load overlaps input 1 on 60 m with input 2 on 160 m. A separate sample-buffer write can damage input 2 on 60 m. The steady-power routine reduces MAX to MID. The POWER key handler can change levels with TX set.
 
 ### 13 August 2020 · D/3s · build 4
 
-The firmware separates both power tables and moves the sample buffer. It blocks POWER changes during simulated TX. Sustained high readings can now take MAX to MID and then MID to LOW. The MID display ceiling rises from 10,400 to 12,400 internal units. For example, an injected 11,500 now displays 1.1 kW instead of 1.0 kW. This is a display change, with no evidence of increased rated output.
+The raw nominal and hold limits match the 2017 sample again. The firmware separates both power tables and moves the sample buffer. It blocks POWER changes during simulated TX. Sustained high readings can now take MAX to MID and then MID to LOW. The MID display ceiling rises from 10,400 to 12,400 internal units. For example, an injected 11,500 now displays 1.1 kW instead of 1.0 kW. This is a display change, with no evidence of increased rated output.
 
 The tuner changes 45 records across ten bands. At 7075 kHz the selector changes from 57 to 58. At 4995–4999 kHz the old lookup matched and the new one does not. In total 281 integer kHz values select a different record and five lose a match. Compare intervals before migrating ATU data. The 512 remote parser tests agreed and the SET screens matched. No intermediate B or C image was available to date the individual fixes.
 
@@ -180,7 +205,11 @@ The accessory IP and Bluetooth display paths and a complete binary serial reply 
 
 ## 1K families
 
-See the [original CPU board and program memory notes](SPE-1K-behavior.md#program-memory). The original **1K-FA** remains a behavioral model based on documentation and STATUS samples. No original image was located. The distributor's **1K Taurus** 08_06_26_A_T.pk5 is a separate reference-only package. It contains the 1.0K TAURUS display label. The [separate PK5 study](../../docs/swr-atu/hold/README.md#pk5-reference) tests ATU selection and EEPROM writer calls only. Menu Lab has no firmware-backed 1K profile.
+See the [original CPU board and program memory notes](SPE-1K-behavior.md#program-memory). The original **1K-FA** remains a behavioral model based on documentation and STATUS samples. No original image was located.
+
+### 8 June 2026 · A T · build 25
+
+The distributor's **1K Taurus** 08_06_26_A_T.pk5 runs in Startup Lab. Only one build is available. It has the BFh Icom limit, standard/Y-cable selection and 171 ordinary tuning selectors. At 14.050 MHz the observed selector is 94 instead of 74 on the June standard PK2. Seventeen raw hold intervals require further investigation. See the [PK5 lab results](../startup-lab/TAURUS1.md). It contains the 1.0K TAURUS display label. The [separate PK5 study](../../docs/swr-atu/hold/README.md#pk5-reference) tests ATU selection and EEPROM writer calls only. Menu Lab has no firmware-backed 1K profile.
 
 ## Power-setting reliability
 
@@ -219,4 +248,4 @@ The alternate 2021 intervals come from synthetic branch tests. The November imag
 
 The [firmware index](SPE-firmware-index.csv) identifies the 25 Menu Lab inputs. For the original 11 profiles, the [changes between sampled releases](frequency-changes.csv) list every affected range. The [ATU table](atu-bands.csv) gives the model-specific records. The [EEPROM procedures](procedures.csv) and [DISPLAY tests](SPE-DISPLAY-tests.csv) cover menu behavior. The bundled historical atlas predates the series selector and can show a different band count. Use live simulated screens when series matters. A graph capture can omit unsupported transitions, including INPUT on DISPLAY SETTINGS.
 
-Missing releases include 21_09_22_A_V3 for the standard 1.5K, intermediate 2K revisions and an earlier 1.5K Taurus. The [owners' group](https://speexpertamps.groups.io/g/main/files) requires a signed-in member session. Preserve the original package, model, release shown on SYSTEM INFO, hardware series, source and SHA-256 when contributing evidence. Do not infer installation compatibility from a filename, an archive listing or successful emulation.
+The [29-build index](../startup-lab/firmware-index-29.csv) extends the Menu Lab archive. The [EEPROM recovery primer](../startup-lab/CAT-29.md#spe-recovery-primer) is separate. It reports 06_08_18_A/primer and contains only CPU1 pages. We still lack the normal 21_09_22_A_V3 standard PK3, intermediate 2K revisions and additional Taurus releases. The [owners' group](https://speexpertamps.groups.io/g/main/files) requires a signed-in member session. Preserve the original package, model, release shown on SYSTEM INFO, hardware series, source and SHA-256 when contributing evidence. Do not infer installation compatibility from a filename, an archive listing or successful emulation.

@@ -1,0 +1,2 @@
+package,side0,loss_ms,kHz,R,X,order,peak_W,bare_SWR,first_ms,stop_ms,outcome,exit_state,min_search_SWR,final_SWR,L,C,side,states,transitions,relay_bits,ee_writes,changed_bytes,changed_offsets
+08_06_26_A_V3.pk2,source,2000,7148,73.0721,-36.9459,tune-first,10,2.0256,503.0,5827.0,state-exit,13,1.462,,17,0,0,20,30,59,0,0,

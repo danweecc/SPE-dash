@@ -29,7 +29,7 @@ enum {
   PEER = 64
 };
 enum { GOOD = 1, OFF = 2, TRIP = 4, REQUEST = 8, GRANT = 16, KEYED = 32 };
-enum { V_POWER, V_KHZ, V_KEY, V_MODEL, V_ENABLE, V_LOGIC, V_PA };
+enum { V_POWER, V_KHZ, V_KEY, V_MODEL, V_ENABLE, V_LOGIC, V_PA, V_TUNE };
 enum { SMALL, TWO_K, TAURUS_1K };
 struct report {
   u32 ms, state, fault, good, sent, received, permit, band, antenna, l, c,
@@ -39,6 +39,8 @@ extern volatile struct report status;
 void boot(void);
 void on_timer(void);
 void app_init(void);
+void tune_tick(u32 flags);
+void bench_write(u32 addr, u8 value);
 u32 app_flags(void);
 void app_step(u32 flags);
 void inhibit(void);

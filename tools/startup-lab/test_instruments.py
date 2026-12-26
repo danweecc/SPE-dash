@@ -143,7 +143,7 @@ class Instruments(unittest.TestCase):
             if build["id"] >= 25:
                 self.assertEqual(
                     p["limits"],
-                    (75, 76, 77, 72) if build["id"] == 25 else (75, 77, 79, 70),
+                    (75, 76, 77, 72) if build["id"] in (25, 28) else (75, 77, 79, 70),
                 )
 
 

@@ -116,6 +116,93 @@ class Device(Chip):
                 UC_HOOK_CODE, self.latg, begin=BASE + slot - 4, end=BASE + slot - 4
             )
 
+    def step(self, delta):
+        if self.backend != "native":
+            return super().step(delta)
+        self.prepare_io()
+        try:
+            super().step(delta)
+        finally:
+            self.finish_io()
+
+    def prepare_io(self):
+        # The paired scheduler delivers SPI words and sets ADC inputs only
+        # between steps. Preserve Python hooks for custom ADC providers, linked
+        # boards and multiword queues. Sync diagnostics even on a failed step.
+        s = self.recent
+        if type(self.adc) is list and len(self.adc) == 16:
+            s.adc[:] = self.adc
+            s.adc_enabled = 1
+        if self.partner is None and len(self.spi) <= 1:
+            s.spi_mode = 1 + bool(self.spi)
+            if self.spi:
+                s.spi_word = self.spi[0]
+        s.control = self.pm | self.led
+        s.panel = 1
+
+    def drain_lcd(self):
+        s = self.recent
+        self.args[:] = s.args[:s.nargs]
+        self.pointer = s.cursor
+        self.writes += s.writes
+        for key in s.keys[:s.touched]:
+            self.cmd[key] = self.cmd.get(key, 0) + s.commands[key]
+            s.commands[key] = 0
+        s.touched = s.writes = s.dirty_lcd = 0
+
+    def drain_bus(self):
+        s = self.recent
+        for v in s.stream[:s.used]:
+            if v == 256:
+                self.bus[0] = []
+            else:
+                self.bus[0].append(v)
+                self.i2c.write(self.now, self.bus[0])
+        s.used = 0
+
+    def drain_lines(self):
+        s = self.recent
+        if s.dirty & 1:
+            self.lines[1] = s.line_b
+        if s.dirty & 2:
+            self.lines[3] = s.line_d
+        s.dirty = 0
+
+    def finish_io(self):
+        s = self.recent
+        if s.fast:
+            s.fast = 0
+            if s.dirty_lcd:
+                self.drain_lcd()
+            if s.dirty:
+                self.drain_lines()
+            if s.used:
+                self.drain_bus()
+            if s.tx_count:
+                self.origin = s.tx_pc - BASE
+                self.count += s.tx_count
+                self.latch = s.tx_word
+                if self.peer:
+                    self.pending = s.tx_word
+                s.tx_count = 0
+        self.pm, self.led = s.control & 7, s.control & 248
+        s.panel = s.spi_mode = s.adc_enabled = 0
+        if s.consumed:
+            word = self.spi.popleft()
+            if not self.peer and word >> 26 == 7:
+                self.read_remote = self.last_remote
+            s.consumed = 0
+        mask = s.changed
+        if mask:
+            counts = s.samples
+            while mask:
+                ch = mask.bit_length() - 1
+                self.adcounts[ch] += counts[ch]
+                self.samples += counts[ch]
+                counts[ch] = 0
+                mask ^= 1 << ch
+            s.changed = 0
+
     def latg(self, u, *args):
         a = (u.reg_read(UC_MIPS_REG_A1) + 0x61A0) & 0x1FFFFFFF
         assert a == IO + 0x861A0
@@ -125,6 +212,11 @@ class Device(Chip):
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
+        if data is True and self.recent.fast:
+            if 0x5000 <= k < 0x5100 and self.recent.used:
+                self.drain_bus()
+            if 0x86000 <= k < 0x861c0 and self.recent.dirty:
+                self.drain_lines()
         # Mapped SFR hot paths. These are the same single-access effects as
         # Chip.io + Board.io. Keep diagnostic ordering and never batch polls.
         words = self.io_words
@@ -149,7 +241,8 @@ class Device(Chip):
                 words[0x9000 >> 2] = 0
                 return
             elif k == 0x9008:
-                self.recent.append(("0x9008", hex(value)))
+                if data is not True:
+                    self.recent.append(("0x9008", hex(value)))
                 if value & 2:
                     channel = (words[0x9040 >> 2] >> 16) & 15
                     self.adcounts[channel] += 1
@@ -158,6 +251,30 @@ class Device(Chip):
                     words[0x9000 >> 2] = 0x8001
                 else:
                     words[0x9000 >> 2] |= value & 0xffffffff
+                return
+        if data is True and op == UC_MEM_WRITE:
+            if k == 0x7040 and self.recent.panel:
+                if self.recent.fast and self.recent.lcd:
+                    # Oversize command or argument list. Stay delegated this run.
+                    self.drain_lcd()
+                    self.recent.lcd = None
+                self.pm = self.recent.control & 7
+                if self.pm == 4:
+                    self.args.append(value & 255)
+                    return
+            if k == 0x5050:
+                self.bus[0].append(value)
+                self.i2c.write(self.now, self.bus[0])
+                return
+            if k == 0x5008:
+                words[0x5000 >> 2] |= value & 0xffffffff
+                if value & 7:
+                    self.bus[0] = []
+                return
+            if k in (0x860e0, 0x86050, 0x860d0):
+                self.lines[(k - 0x86000) >> 6] = value & 65535
+                if k == 0x860d0 and self.mirror_gate:
+                    words[0x860e0 >> 2] = value & 65535
                 return
         # Inspect SPI2BUF before the peripheral consumes the queued word.
         if (k == 0x5A20 and op == UC_MEM_READ and not self.peer
@@ -344,6 +461,18 @@ class Rig:
         if getattr(self, "scope", None):
             self.scope.sample(self)
 
+    _parallel = None
+
+    def cores(self, parallel=False):
+        """C timer, arbitration, ISR and foreground execution, offline only."""
+        from core_loop import cores
+        return cores(self, parallel)
+
+    def parallel(self):
+        """Opt in for the lifetime of a with block on the owning thread."""
+        from parallel_pair import parallel
+        return parallel(self)
+
     def _execute_slice(self):
         if self.io.timers or self.io.sequence:
             self.io.tick()
@@ -364,8 +493,11 @@ class Rig:
             if self.board.pa_model:
                 self.board.pa_model.inject(self.board)
         if self.heat:self.heat.inject(self)
-        m.step(self.delta)
-        p.step(self.delta)
+        if self._parallel is None:
+            m.step(self.delta)
+            p.step(self.delta)
+        else:
+            self._parallel(self.delta)
         self.elapsed += self.delta
         self.buzzer.sample(self)
         if self.observer:self.observer.sample(self)

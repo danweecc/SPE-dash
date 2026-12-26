@@ -1,6 +1,8 @@
 """Synthetic RF and single-node heat model. No host hardware."""
 
-from feedback import Fans, Loads
+from antenna_detector import family, stimulus
+from feedback import Fans, Loads, demands
+from rf_layout import reference
 from math import pi, exp, sqrt, isfinite
 from dataclasses import dataclass
 
@@ -37,7 +39,9 @@ def counts(z, watts):
     return f, round(f * gamma(z))
 
 
-def codes(m, base=0x7B0):
+def codes(m, base=None):
+    if base is None:
+        base = getattr(m, "rf", reference)["lc"]
     b = m.c.u.mem_read(base, 9)
     return b[2], int.from_bytes(b[6:8], "little"), b[8]
 
@@ -98,12 +102,13 @@ class Plant:
             (self.speed, 1, 100),
         ]:
             if not isfinite(x) or not lo <= x <= hi:
-                raise ValueError(f"{x} outside {lo}–{hi}")
+                raise ValueError(f"{x} outside {lo}â€“{hi}")
         self.temp = self.ambient
         self.load = complex(self.resistance, self.reactance)
         self.z = self.load
         self.lc = (0, 0, 0)
         self.cooling = 0
+        self.detector = None
         self.fans = None
         self.loads = Loads()
         self.drive = None
@@ -120,7 +125,8 @@ class Plant:
         m, p = r.m, r.p
         valid = self.loads.select(r, self)
         l, c, s = codes(m)
-        bypass = bool(m.c.get(0x1A4) & 255)
+        layout = getattr(m, "rf", reference)
+        bypass = bool(m.c.get(layout["bypass"]) & 255)
         contacts = r.board.contacts
         if contacts is not None:
             l, c, s = contacts.network
@@ -133,12 +139,12 @@ class Plant:
             l, c, s = r.board.stuck
         self.lc = l, c, s
         self.z = (
-            network(self.khz, self.load, l, c, bool(s) ^ self.flip)
+            getattr(self, "network", network)(self.khz, self.load, l, c, bool(s) ^ self.flip)
             if l <= 127 and c <= 1023 and s <= 1 and not bypass
             else self.load
         )
-        tx = bool(m.c.get(0x3B8) & 255)
-        operate = bool(m.c.get(0x3B2) & 255)
+        tx = bool(m.c.get(layout["tx"]) & 255)
+        operate = bool(m.c.get(layout["op"]) & 255)
         watts = self.watts if tx and valid else 0
         if self.drive:
             watts, self.state = self.drive.output(
@@ -169,31 +175,40 @@ class Plant:
         elif r.board.alc:
             self.state = "Current limit"
         trips = set()
-        if r.board.analog and self.drive and tx and operate and watts:
-            if swr(self.z) > 2.5:
-                trips.add("SWR trip")
-            if actual > 85:
-                trips.add("Drive trip")
-            if trips:
+        if r.board.analog:
+            detector = r.board.comparators
+            previous = detector.inhibit
+            trips = detector.step(r.delta / 36000, bool(self.drive and tx and watts),
+                                  operate, actual, swr(self.z))
+            if previous != detector.inhibit:
+                r.board.record("Analog bias inhibit " + str(detector.inhibit))
+            if detector.inhibit and operate:
                 watts = 0
                 self.state = "Bias inhibited"
+                r.board.amps = 0
+                if r.board.pa_model:
+                    r.board.pa_model.draw(r.board, 0)
         if trips != r.board.trip:
             r.board.record("Comparator " + str(sorted(trips)))
         r.board.trip = trips
-        if trips and r.board.pa_model:
-            r.board.pa_model.draw(r.board, 0)
         self.forward = watts
-        m.adc[0], m.adc[1] = counts(self.z, watts)
-        # Antenna detector, normal path multiplies reverse counts by 1.08/1.11.
+        detector = getattr(self, "detector", None)
+        m.adc[0], m.adc[1] = (counts(self.z, watts) if detector is None else
+                             detector.sample(watts, gamma(self.z), r.delta / 36000))
         f, rho = counts(self.load, watts)
-        m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))
-        self.cooling = min(
-            1, ((p.c.get(0x254) & 65535) + (p.c.get(0x25A) & 65535)) / 196
-        )
+        if getattr(self, "legacy_antenna", False):
+            m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))
+        else:
+            model = family(getattr(m, "spec", {}).get("sha"))
+            series = m.c.get(0x3CC) & 255 if model == "taurus" else 0
+            m.adc[2], m.adc[3] = stimulus(model, series, operate, f, gamma(self.load), m.adc[0])
+        pwm = getattr(r.board, "pwm", False)
         if self.fans:
             self.cooling = self.fans.step(
-                p, r.delta / 36000000, self.temp, self.speed, r.board.pwm
+                p, r.delta / 36000000, self.temp, self.speed, pwm
             )
+        else:
+            self.cooling = sum(demands(p, pwm)) / 2
         self.heat(
             r.delta / 36000000,
             4 + (operate and r.board.pa) * (12 + watts * (1 / r.board.eff - 1)),

@@ -15,7 +15,7 @@ ROUTE = {"M21_index", "M22A", "ANT", "L", "C", "C_IN", "C_OUT"}
 def load_rows(path):
     rows = [json.loads(line) for line in Path(path).read_text().splitlines()]
     if [(r["id"], r["file"]) for r in rows] != [
-        (s["id"], s["name"]) for s in catalog()
+        (s["id"], s["name"]) for s in catalog()[:28]
     ]:
         raise ValueError("Expected catalogue IDs 0 to 27 with matching filenames")
     return rows

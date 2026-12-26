@@ -139,6 +139,7 @@
   },
   {
     "id": 6,
+    "fixture_identity": 61,
     "name": "08_06_26_A_T.pk4",
     "sha256": "e677abf01b36603a89c43ccbbedff704d351afcb3cc19eff5fa48f6f87dd6376",
     "images": [
@@ -647,6 +648,30 @@
         "lat": [],
         "end": 21684,
         "entry": 20192
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "fixture_identity": 61,
+    "name": "02_05_24_A_T.pk4",
+    "sha256": "3bbf95a263b8a78603d23504011eaa3591b485be62f7a9899bb98b857ef8a558",
+    "images": [
+      {
+        "sha": "848bd3907ca8e224b18424b53577dce535d2c2cc6d1572101e1dd6ccd01d8ec9",
+        "irq": 114892,
+        "end": 115620,
+        "lat": [
+          29032
+        ],
+        "entry": 98824
+      },
+      {
+        "sha": "d80ceca2adaf47bc6ecfe5e24f8f8649a67f9c41a7c453e5be8fd5486bca76ea",
+        "irq": 24192,
+        "end": 25024,
+        "lat": [],
+        "entry": 19464
       }
     ]
   }

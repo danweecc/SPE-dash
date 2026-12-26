@@ -61,3 +61,14 @@ u32 ee_read(u32 addr) {
   return result;
 }
 void hal_init(void) { REG(0x5a00) = 0x8000; }
+
+/* Only the synthetic CPU1 experiment uses this three-byte scratch area. */
+void bench_write(u32 addr, u8 value) {
+  if (addr<0x300 || addr>0x302) return;
+  REG(0x5208) = 1;
+  REG(0x5250) = 0xa0;
+  REG(0x5250) = addr>>8;
+  REG(0x5250) = addr&255;
+  REG(0x5250) = value;
+  REG(0x5208) = 4;
+}

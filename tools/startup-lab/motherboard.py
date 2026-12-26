@@ -1,6 +1,9 @@
 """Virtual power and signal fixtures. Deliberately separate from PIC state."""
 
 
+from comparators import Comparators
+
+
 class Motherboard:
     def __init__(self, r):
         self.r = r
@@ -44,6 +47,7 @@ class Motherboard:
         self.prev = (False, False, False)
 
         self.analog = False
+        self.comparators = Comparators()
         self.trip = set()
         self.counter = False
         from meter import Divider
@@ -145,6 +149,8 @@ class Motherboard:
         if self.live:
             if not r.plant or not self.analog:
                 self.trip.clear()
+                if self.comparators.inhibit or self.comparators.pins:
+                    self.comparators.reset()
             self.rails()
             r.m.i2c.strap = self.strap
             self.filters.update(r)

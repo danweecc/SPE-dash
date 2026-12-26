@@ -164,6 +164,8 @@ class Guest(Chip):
     def __init__(self, buf, side, *, startup_budget=500):
         Board.__init__(self, CPU(buf, None))
         self.u = self.c.u
+        self.backend = "python"
+        self.io_words = self.irq_context = None
         self.peer = side
         self.now = 0
         self.cp = Counter()

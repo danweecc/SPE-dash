@@ -1,5 +1,7 @@
 # Dual-PIC32 execution speed
 
+The measurements below are the v0.16.0 baseline. For the newer C peripheral callbacks, replay and integrated workload see [Real-time execution](REALTIME.md). Use SPE_FAST=hybrid in the development checkout to select the earlier combination of native block tracking and mapped registers.
+
 Startup Lab has an optional native accelerator for the paired SPE applications. It keeps both processors on the same scheduling loop. The ordinary Python backend remains the default and the reference for comparisons. This experiment does not alter packages, connect to hardware or require firmware redistribution.
 
 ## Run it

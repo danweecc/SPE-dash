@@ -15,17 +15,17 @@ def jobs():
     for i, n, p in images(sys.argv[1]):
         yield i, n, group(p, 0), group(p, 1)
     extra = {p.name: p for p in map(Path, sys.argv[2:5])}
-    for s in catalog()[25:]:
+    for s in catalog()[25:28]:
         yield s["id"], s["name"], *load(extra[s["name"]])
 
 
-def fixture(job, cat=False):
+def configured(job, cat=False, tuner=False, *, identity=None):
     i, n, a, b = job
     r = Rig((a, b))
     m = r.m
     m.ee[156] = (
         61
-        if i == 6
+        if i in (6, 28)
         else 100
         if i == 25
         else 46
@@ -34,6 +34,8 @@ def fixture(job, cat=False):
         if i in (3, 20, 21, 22, 23)
         else 255
     )
+    if identity is not None:
+        m.ee[156] = identity
     two = n.endswith("pk1")
     base = 0x8001 if i == 24 else 0x8100
     size = 40 if i == 24 else 44 if two else 48
@@ -46,8 +48,18 @@ def fixture(job, cat=False):
     m.ee[0x8029] = 0 if i in (3, 9, 11, 12, 13, 14, 20, 21) else 7
     if cat:
         m.ee[0x8029] = 255
+    if tuner:
+        # Same synthetic single-antenna configuration as tune_windows.py.
+        m.ee[base:base + 40] = bytes([1, 0]) * 20
+        m.ee[0x80DF] = m.ee[0x80D9] = 0
+        m.ee[0x104B4:0x104BA] = bytes([4, 22, 0, 12, 90, 0])
+    return r
+
+
+def fixture(job, cat=False, tuner=False, *, identity=None):
+    r = configured(job, cat, tuner, identity=identity)
     r.advance(1950)
-    if any("CAT NONE" in s for s in m.screen()):
+    if any("CAT NONE" in s for s in r.m.screen()):
         r.advance(9000)
     return r
 

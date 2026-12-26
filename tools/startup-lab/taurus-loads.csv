@@ -1,0 +1,10 @@
+package,identity,last_state0_antenna100,alternate100,kHz,R,X,order,peak_W,bare_SWR,first_ms,stop_ms,outcome,exit_state,min_search_SWR,final_SWR,L,C,side,states,transitions,relay_bits,ee_writes,changed_bytes,changed_offsets
+02_05_24_A_T.pk4,61,285,,14050,150.0,0.0,tune-first,10,3.0,503.0,10302.0,state-exit,9,3.0,3.0,0,0,0,12,161,226,3,3,0x104de 0x104df 0x104e0
+08_06_26_A_T.pk4,61,146,146,14050,150.0,0.0,tune-first,10,3.0,503.0,10302.0,state-exit,9,3.0,3.0,0,0,0,12,161,226,3,3,0x104de 0x104df 0x104e0
+08_06_26_A_T.pk4,62,134,119,14050,150.0,0.0,tune-first,10,3.0,503.0,10302.0,state-exit,9,3.0,3.0,0,0,0,12,161,226,3,3,0x104de 0x104df 0x104e0
+02_05_24_A_T.pk4,61,378,,14050,200.0,0.0,tune-first,10,4.0,503.0,504.0,state-exit,12,4.0,4.0,0,0,1,1,0,0,0,0,
+08_06_26_A_T.pk4,61,160,160,14050,200.0,0.0,tune-first,10,4.0,503.0,16318.0,state-exit,9,4.0,4.0,0,0,0,20,289,450,3,3,0x104de 0x104df 0x104e0
+08_06_26_A_T.pk4,62,143,124,14050,200.0,0.0,tune-first,10,4.0,503.0,16318.0,state-exit,9,4.0,4.0,0,0,0,20,289,450,3,3,0x104de 0x104df 0x104e0
+02_05_24_A_T.pk4,61,558,,14050,300.0,0.0,tune-first,10,6.0,503.0,504.0,state-exit,12,6.0,6.0,0,0,1,1,0,0,0,0,
+08_06_26_A_T.pk4,61,175,175,14050,300.0,0.0,tune-first,10,6.0,503.0,20830.0,state-exit,9,6.0,6.0,0,0,0,26,385,642,3,3,0x104de 0x104df 0x104e0
+08_06_26_A_T.pk4,62,152,129,14050,300.0,0.0,tune-first,10,6.0,503.0,20830.0,state-exit,9,6.0,6.0,0,0,0,26,385,642,3,3,0x104de 0x104df 0x104e0

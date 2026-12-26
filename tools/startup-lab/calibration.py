@@ -65,12 +65,11 @@ def inspect(sha,ee,ram=None,changes=()):
         elif not lo<=raw<=hi:
             v=x['fallback'];reason='RAM fallback'
             if key=='P1 MAX':
-                choices=t['selector_runs']
-                selector=live(t['selector'])
-                if selector is None and len(choices)>1:
-                    reason='needs hardware selector';v=None
-                    rule+=' / defaults '+', '.join(choices)
-                else:v=next(int(d) for d,ids in choices.items() if selector is None or selector in ids)
+                # Paired cold starts select this before model flags settle.
+                # Later RAM can select a different value on a loader re-entry.
+                reason='cold-start fallback'
+                if len(t['selector_runs'])>1:
+                    rule+=' / later loader choices '+', '.join(t['selector_runs'])
         if key.startswith('P0 MAX') and v<p['cold'] and not (two and key.endswith(' 10')):
             reason+=' / review cold wrap'
         if key.startswith('P0 LOW'):low[int(key.split()[-1])]=v
@@ -145,7 +144,7 @@ def window(ui):
         writes=', '.join(f'{a}={v:02X}' for a,v in data['next_writes'].items()) or 'none'
         timer={None:'unavailable',0:'off',1:'on'}.get(data['timer_gate'],'unknown')
         status.set(source+'    |    '+' / '.join(data['builds'])+'\nPA gate '+state+'   |   timer gate '+timer+'   |   marker '+('n/a' if mark is None else f'{mark:02X}')+'    |    predicted trim writes '+writes+'    |    recorded stores '+str(len(data['events'])))
-        detail.set('¹ Predicted loader value using available selector data. Snapshot only. Accepted values may still be miscalibrated. '+' '.join(data['notes']))
+        detail.set('¹ Predicted loader value at cold startup. Snapshot only. Accepted values may still be miscalibrated. '+' '.join(data['notes']))
     def refresh():
         try:render(snapshot(ui.r),f'Virtual board at tick {ui.r.time:.1f}')
         except ValueError as e:messagebox.showinfo('Calibration inspector',str(e),parent=w)

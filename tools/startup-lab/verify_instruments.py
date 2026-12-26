@@ -13,14 +13,14 @@ ROOT = Path(__file__).parent
 def data(stem):
     rows = [json.loads(x) for x in (ROOT / f"{stem}-28.jsonl").read_text().splitlines()]
     assert [(x["id"], x["file"]) for x in rows] == [
-        (s["id"], s["name"]) for s in catalog()
+        (s["id"], s["name"]) for s in catalog()[:28]
     ]
     return rows
 
 
 def summary():
     for s, pa, local, cat, atu in zip(
-        catalog(), data("pa"), data("rx"), data("rx-cat"), data("rx-atu"), strict=True
+        catalog()[:28], data("pa"), data("rx"), data("rx-cat"), data("rx-atu"), strict=True
     ):
         i = s["id"]
         p = profile(s["images"][0]["sha"])

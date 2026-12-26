@@ -164,7 +164,9 @@ def show(ui):
 
     def attach():
         nonlocal cap
-        cap = ui.r.scope = Capture()
+        cap = getattr(ui.r, "scope", None)
+        if cap is None:
+            cap = ui.r.scope = Capture()
         cursors.clear()
 
     cap = None

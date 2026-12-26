@@ -38,7 +38,7 @@ if __name__ == "__main__":
     extras = {p.name: p.read_bytes() for p in map(Path, sys.argv[2:])}
     jobs = [
         (s, firmware(builds[s["id"]]) if s["id"] < 25 else extras[s["name"]])
-        for s in catalog()
+        for s in catalog()[:28]
     ]
     with ProcessPoolExecutor(5) as pool:
         rows = list(pool.map(run, jobs))

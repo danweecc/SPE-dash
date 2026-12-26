@@ -65,6 +65,14 @@ void app_step(u32 flags) {
   if (status.good < 3)
     return;
   armed = 1;
+  static u32 tuning;
+  if (sim_read(V_TUNE) || tuning) {
+    if (!tuning && (target.band || status.permit)) { fail(INVALID); return; }
+    tuning=1;
+    inhibit();
+    tune_tick(flags);
+    return;
+  }
   u32 f = sim_read(V_KHZ);
   struct route r = {f == 14200 ? 20u : 40u, antenna,
                     f == 14200  ? 77u

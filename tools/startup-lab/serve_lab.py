@@ -5,8 +5,8 @@ import os
 import time
 from pathlib import Path
 from bridge import Bridge
-from lab import Rig
-from flash import profile
+from timeline import Pacer, Recording, fresh
+import signal
 
 
 def main():
@@ -40,26 +40,34 @@ def main():
         action="store_true",
         help="use the optional locally compiled block hook and mapped registers",
     )
+    parser.add_argument(
+        "--realtime",
+        action="store_true",
+        help="pace the guest at 1x without skipping slices",
+    )
+    parser.add_argument(
+        "--record", type=Path, help="save a new LAB input recording on Ctrl+C"
+    )
+    parser.add_argument(
+        "--until-ms", type=int, help="stop at this absolute simulated time"
+    )
     args = parser.parse_args()
     if args.native:
         os.environ["SPE_FAST"] = "native"
-    r = Rig(args.package)
-    spec = profile(args.package.read_bytes())
-    if spec is None:
-        parser.error("Use a catalogued package")
-    if "fixture_identity" in spec:
-        r.m.ee[156] = spec["fixture_identity"]
-    if args.power or args.start_off:
-        r.board.mode(True)
-    if args.cat_none:
-        if spec["id"] != 0:
-            parser.error("--cat-none is only verified for build 0")
-        r.m.ee[0x8029] = 7
+    if args.record and args.record.exists():
+        parser.error("Choose a new file for --record")
+    opts = dict(cat_none=args.cat_none, power=args.power, start_off=args.start_off)
+    r = fresh(args.package, opts)
+    if args.until_ms is not None and args.until_ms < (1 if args.start_off else 2100):
+        parser.error("--until-ms must allow time for the initial boot")
+    rec = Recording(r, args.package, opts) if args.record else None
+    pace = Pacer(r.time) if args.realtime else None
     origin = time.perf_counter()
-    if args.start_off:
-        r.board.off()
-    else:
-        r.advance(2100)
+    if not args.start_off:
+        while r.time < 2100:
+            r.step()
+            if pace:
+                pace.wait(r.time)
     if args.timing and not args.start_off:
         print(
             f"Boot sample {r.time / 1000:.2f} simulated s, {time.perf_counter() - origin:.2f} host s",
@@ -91,12 +99,22 @@ def main():
     print("Startup Lab at 127.0.0.1:17332", r.m.screen()[-1], flush=True)
     start = time.perf_counter()
     guest = r.time
+    stopping = False
+
+    def request_stop(*_):
+        nonlocal stopping
+        stopping = True
+
+    old = signal.signal(signal.SIGINT, request_stop)
     try:
-        while True:
+        while not stopping and (args.until_ms is None or r.time < args.until_ms):
             bridge.poll(r)
             r.step()
+            if pace:
+                pace.wait(r.time)
             if not r.board.live:
-                time.sleep(0.0005)
+                if not pace:
+                    time.sleep(0.0005)
                 if args.timing:
                     start, guest = time.perf_counter(), r.time
             elif args.timing and r.time - guest >= 1000:
@@ -106,10 +124,11 @@ def main():
                     flush=True,
                 )
                 start, guest = end, r.time
-    except KeyboardInterrupt:
-        pass
     finally:
+        signal.signal(signal.SIGINT, old)
         bridge.close()
+    if rec:
+        rec.save(args.record)
 
 
 if __name__ == "__main__":

@@ -17,13 +17,9 @@ from panel import (
     Sweep,
 )
 from plant import Drive, Plant, swr, gamma
-
-
-class Dummy:
-    name = "50 Ω termination"
-
-    def impedance(self, f):
-        return 50 + 0j
+from feedback import Dummy
+from detector import Detector, PROFILES
+from rf_network import Network
 
 
 class Bench:
@@ -85,6 +81,10 @@ class Bench:
         w = row(t)
         label(w, "ALC")
         self.alc = pick(w, ["Legacy", "Connected", "Open cable", "Slow radio"], 13)
+        label(w, "Detector")
+        self.detector = pick(w, ["Ideal", *PROFILES], 10)
+        label(w, "ATU")
+        self.network = pick(w, ["Ideal", "Lossy"], 7)
         w = row(t)
         self.cat = tk.IntVar(value=1)
         tk.Checkbutton(
@@ -156,8 +156,6 @@ class Bench:
             float(self.power.get()),
             float(self.gain.get()),
         )
-        if u.spec["id"] not in (1, 7, 8):
-            raise ValueError("RF bench requires April or June 2026 V3")
         q = u.r.plant
         if not q:
             q = Plant(
@@ -176,6 +174,16 @@ class Bench:
         if q.radio:
             u.r.m.adc[4] = u.saved[-1]
         q.radio = RadioALC(self.alc.get()) if self.alc.current() else None
+        if self.network.current() and not hasattr(q, "network"):
+            q.network = Network()
+        elif not self.network.current() and hasattr(q, "network"):
+            del q.network
+        mode = self.detector.get()
+        if mode != getattr(getattr(q, "detector", None), "mode", "Ideal"):
+            q.detector = Detector(701, *PROFILES[mode]) if mode in PROFILES else None
+            if q.detector:
+                q.detector.mode = mode
+            u.r.note("Virtual PD1/PR1 detector " + mode)
         q.drive = d
         q.source = "RF bench"
         q.khz = d.khz
@@ -253,8 +261,6 @@ class Bench:
             self.status.config(
                 text=(
                     "Bench idle   •   Apply source to start"
-                    if u.spec["id"] in (1, 7, 8)
-                    else "RF bench unavailable for this build"
                 )
             )
             self.monitor.config(
@@ -269,8 +275,9 @@ class Bench:
             return
         inp, bank, ant = route
         valid = q.loads.valid
-        cat = r.m.c.get(0x4E4 if d.port == 1 else 0x4B4)
-        line = f"IN{inp}  Bank {'AB'[bank]}  ANT{ant}   CAT {cat} kHz   {q.state}"
+        cat = q.loads.freq[inp - 1]
+        group = f"Bank {'AB'[bank]}  " if r.m.rf["bank"] is not None else ""
+        line = f"IN{inp}  {group}ANT{ant}   CAT {cat} kHz   {q.state}"
         load = (
             f"Load {q.load.real:.2f} {q.load.imag:+.2f}j Ω   SWR {swr(q.load):.2f}   ATU SWR {swr(q.z):.2f}"
             if valid
@@ -288,6 +295,9 @@ class Bench:
             + "  ".join(str(r.m.adc[i]) for i in range(4))
             + f"    AN5 {r.m.adc[5]}"
         )
+        if "antenna_swr" in r.m.rf:
+            value = r.m.c.get(r.m.rf["antenna_swr"]) & 65535
+            adc += "  CPU1 ANT " + (f"{value / 100:.2f}" if value and q.forward else "--")
         self.monitor.config(
             text="\n".join(
                 [

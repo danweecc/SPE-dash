@@ -1,4 +1,4 @@
-"""Offline startup, catalogue and panel smoke checks for IDs 25-27."""
+"""Offline startup, catalogue and panel smoke checks for IDs 25-28."""
 
 import sys
 from pathlib import Path
@@ -10,12 +10,12 @@ from panel import Panel, tk
 
 
 def check(paths):
-    assert [x["id"] for x in catalog()] == list(range(28))
-    assert sorted(profile(p.read_bytes())["id"] for p in paths) == [25, 26, 27]
+    assert [x["id"] for x in catalog()] == list(range(29))
+    assert sorted(profile(p.read_bytes())["id"] for p in paths) in ([25, 26, 27], [28], [25, 26, 27, 28])
     for path in paths:
         spec = profile(path.read_bytes())
         i = spec["id"]
-        assert i in (25, 26, 27)
+        assert i in (25, 26, 27, 28)
         root = tk.Tk()
         root.withdraw()
         try:
@@ -39,7 +39,7 @@ def check(paths):
             assert r.scope is None
             ui.draw()
             assert "Standby" in r.m.screen()[4]
-            assert ui.log_controls()[0] == (i == 25)
+            assert ui.log_controls()[0] == (i in (25, 28))
             assert r.n and r.m.irqs[0] and r.p.irqs[0]
             from bench import Bench
 
@@ -50,7 +50,7 @@ def check(paths):
             at = 0x200 if i == 27 else 0x1F8
             initial = r.m.c.get(at)
             r.advance(2950)
-            if i != 25:
+            if i in (26, 27):
                 assert r.m.c.get(at) - initial == 1000
             r.press(17)
             r.advance(3350)

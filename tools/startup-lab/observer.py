@@ -128,7 +128,8 @@ class Heat:
         b=r.board
         watts=r.plant.forward if r.plant else 0
         dc=b.vout*b.amps if b.pa_model else watts/b.eff
-        fan=r.plant.cooling if r.plant else min(1,sum(r.p.c.get(k)&65535 for k in (0x254,0x25a))/196)
+        from feedback import demands
+        fan=r.plant.cooling if r.plant else sum(demands(r.p, getattr(b, "pwm", False)))/2
         self.advance(r.delta/36e6*self.speed,watts,dc,fan)
         a,h,c=[min(1023,max(0,round(t/.322))) for t in self.sensor]
         r.m.adc[5]=1023 if b.bad_temp else a

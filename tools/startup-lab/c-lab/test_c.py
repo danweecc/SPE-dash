@@ -118,6 +118,51 @@ class Tests(unittest.TestCase):
         self.assertEqual(b.run(60), ("FAULT", "FAULT"))
         self.assertFalse(b.m.eeops["r"])
 
+    def test_scalar_admission_and_scratch(self):
+        for reject in (False, True):
+            b = Bench()
+            b.scope = None
+            b.m.c.put(SIM + 28, 1)
+            b.freq(14050)
+            b.setptt(True)
+            b.m.adc[0], b.m.adc[1] = 158, 0
+            b.m.adc[2], b.m.adc[3] = 158, 90 if reject else 0
+            b.m.ee[0x300:0x303] = bytes([0, 0, 0])
+            b.run(100 if reject else 900)
+            self.assertEqual(bool(b.m.report()["fault"]), reject)
+            self.assertEqual(b.m.c.get(SIM + 32), 1 if reject else 2)
+            self.assertFalse(b.m.changes)
+
+    def test_scalar_stops(self):
+        for event in ("signal", "ptt", "frequency", "spi", "drive", "hot"):
+            with self.subTest(event=event):
+                b = Bench()
+                b.scope = None
+                b.m.c.put(SIM + 28, 1)
+                b.freq(14050)
+                b.setptt(True)
+                b.m.adc[0], b.m.adc[1] = 158, 50
+                b.m.adc[2], b.m.adc[3] = 158, 45
+                b.run(100)
+                self.assertEqual(b.m.c.get(SIM + 32), 1)
+                if event == "signal":
+                    b.m.adc[0] = 0
+                elif event == "ptt":
+                    b.setptt(False)
+                elif event == "frequency":
+                    b.freq(14051)
+                elif event == "spi":
+                    b.link = False
+                elif event == "drive":
+                    b.enable(True)
+                else:
+                    b.p.adc[0] = 255
+                b.run(25)
+                self.assertTrue(b.m.report()["fault"])
+                self.assertFalse(b.m.changes)
+                for core in b.boards:
+                    self.assertFalse(core.report()["permit"])
+
     def test_switching(self):
         for model in MODELS:
             b = self.ready(model)
