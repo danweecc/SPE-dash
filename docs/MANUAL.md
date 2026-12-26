@@ -12,7 +12,7 @@ Contents
 4. [Controls](#4-controls)
 5. [Tuning](#5-tuning)
 6. [Alerts and sounds](#6-alerts-and-sounds)
-7. [Warnings, alarms and connection states](#7-warnings-alarms-and-connection-states)
+7. [Warnings, alarms and connection states](#7-warnings-alarms-and-connection-states) · [Standby asterisk](#standby-asterisk)
 8. [Themes and compact view](#8-themes-and-compact-view)
 9. [The native app (SPE Dash)](#9-the-native-app-spe-dash)
 10. [Browser launchers](#10-browser-launchers)
@@ -561,6 +561,19 @@ The pill next to the model name shows the link to the amp:
 | Amp off | Port held by another program |
 | --- | --- |
 | ![AMP OFF: the readings are left empty](images/web-offline.png) | ![NO RESPONSE: the port can't be opened](images/web-port-error.png) |
+
+### Standby asterisk
+
+> [!IMPORTANT]
+> **A small `*` after the model name on the amplifier LCD can indicate that the hidden calibration warning was accepted.** Confirmation alone can leave this persistent mark before any calibration value changes. It is separate from the dashboard alarm banners.
+
+![Emulated 1.3K-FA standby LCD with an asterisk just to the right of the model name](../tools/startup-lab/hidden-lcd/07-star.png)
+
+Look at the far right of the first line. This example comes from the June 2026 Startup Lab emulator. Some SYSTEM INFO pages also say **Calibration Invalidated**.
+
+A star cannot tell you who entered a menu, when, or what was changed. Other stored byte values can produce it, and some calibration paths leave no star. The oldest tested 1.3K and 2K builds had no equivalent marker. The 1K is unverified. Photograph the LCD and record the model and firmware. Avoid reset, log clearing or entering service settings to investigate. Ask SPE for a unit-specific assessment.
+
+[Compare all four illustrated models and marker tests](../tools/startup-lab/UNDOCUMENTED.md#what-the-star-means) · [Startup faults and recovery limits](../tools/startup-lab/STARTUP-FAULTS.md)
 
 ## 8. Themes and compact view
 

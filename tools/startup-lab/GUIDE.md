@@ -8,6 +8,15 @@ Startup Lab runs two cooperating PIC32 applications in software. Try a key, chan
 > [!WARNING]
 > Independent experimental work, supplied as is, without warranty or endorsement by SPE. No simulator result establishes safe switching, correct calibration, hardware compatibility or a working recovery path. Real amplifiers contain hazardous voltages and can produce dangerous RF. Incorrect drive, loads, timing or firmware can damage the amplifier, connected equipment or stored calibration. Use the manufacturer's instructions for your exact model and series. See the [SPE second-series 1.3K manual](https://www.spetlc.com/images/download/1.3K-FA/User.Manual.EXPERT.1.3K-FA-EN-rev.2.1.Second.Series.pdf) for one example.
 
+## Check the model line in standby
+
+> [!IMPORTANT]
+> **The small asterisk after the model name is a persistent calibration marker on supported firmware.** Accepting the warning can set it before any edit. Its presence cannot prove an adjustment and its absence cannot rule one out.
+
+![Emulated 1.5K-FA standby screen with star after the model](hidden-lcd/08b-star.png)
+
+[Compare the models](UNDOCUMENTED.md#find-your-amplifier) · [Understand the star](UNDOCUMENTED.md#what-the-star-means) · [Investigate startup faults offline](STARTUP-FAULTS.md)
+
 ## Choose a starting point
 
 | Goal | What you need |

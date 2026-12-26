@@ -1,0 +1,51 @@
+file,planned_restore,first_sample,nack_bytes,dispatch,caller,trap,instruction,stores,values,first_screen,final_screen
+09_11_21_B_V3.pk2,100,100.0,794,,0x58fc,0x1a804,"teq $s2, $zero, 7",0,,,$|PA OUT
+09_11_21_B_V3.pk2,2250,1801.0,794,,0x58fc,0x1a804,"teq $s2, $zero, 7",0,,$|PA OUT,$|PA OUT
+15_04_26_A_V3.pk2,100,100.0,794,,0x5a94,0x1b1bc,"teq $s2, $zero, 7",0,,,PA OUT
+15_04_26_A_V3.pk2,2250,1802.0,794,,0x5a94,0x1b1bc,"teq $s2, $zero, 7",0,,PA OUT,PA OUT
+24_01_24_A_V3.pk3,100,100.0,794,,0x5ab0,0x1aeb0,"teq $s2, $zero, 7",0,,,PA OUT
+24_01_24_A_V3.pk3,2250,1801.0,794,,0x5ab0,0x1aeb0,"teq $s2, $zero, 7",0,,PA OUT,PA OUT
+13_05_21_A.pk3,100,100.0,2913,1443.0,,,,7,80E0=FF>00 80D9=FF>01 80DF=FF>00 00BE=FF>00 00BF=FF>00 00C7=FF>00 00C8=FF>00,,SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    Off   TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||OTHER SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM
+13_05_21_A.pk3,2250,2250.0,66492,3593.0,,,,7,80E0=FF>00 80D9=FF>01 80DF=FF>00 00BE=FF>00 00BF=FF>00 00C7=FF>00 00C8=FF>00,,SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    Off   TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||OTHER SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM
+13_08_20_D.pk1,100,100.0,368,1325.0,,,,0,,,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F
+13_08_20_D.pk1,2250,2250.0,368,1325.0,,,,0,,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F
+08_06_26_A.pk1,100,100.0,686,1336.0,,,,0,,,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F
+08_06_26_A.pk1,2250,2250.0,686,1336.0,,,,0,,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F
+08_06_26_A_T.pk4,100,100.0,476,,0x5c14,0x1ba10,"teq $s2, $zero, 7",0,,,$|PA OUT
+08_06_26_A_T.pk4,2250,1791.0,476,,0x5c14,0x1ba10,"teq $s2, $zero, 7",0,,$|PA OUT,$|PA OUT
+08_06_26_A_V3.pk2,100,100.0,794,,0x5a94,0x1b1c4,"teq $s2, $zero, 7",0,,,PA OUT
+08_06_26_A_V3.pk2,2250,1802.0,794,,0x5a94,0x1b1c4,"teq $s2, $zero, 7",0,,PA OUT,PA OUT
+08_06_26_A_V3.pk3,100,100.0,794,,0x5a94,0x1b1c4,"teq $s2, $zero, 7",0,,,PA OUT
+08_06_26_A_V3.pk3,2250,1802.0,794,,0x5a94,0x1b1c4,"teq $s2, $zero, 7",0,,PA OUT,PA OUT
+31_07_18_C_15s.pk2,100,100.0,744,1337.0,,,,0,,,0   125  250  375  500||ANTENNA NOT AVAILABLE||||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ N ~ A ~NONE ~ LOW ~--.--~ 32~F
+31_07_18_C_15s.pk2,2250,2250.0,747,1337.0,,,,0,,0   125  250  375  500||ANTENNA NOT AVAILABLE||||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ N ~ A ~NONE ~ LOW ~--.--~ 32~F,0   125  250  375  500||ANTENNA NOT AVAILABLE||||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ N ~ A ~NONE ~ LOW ~--.--~ 32~F
+13_08_20_A.pk1,100,100.0,368,1325.0,,,,0,,,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F
+13_08_20_A.pk1,2250,2250.0,368,1325.0,,,,0,,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F
+14_10_15_A_15s.pk2,100,100.0,286,1321.0,,,,0,,,0   125  250  375  500||ANTENNA NOT AVAILABLE||||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ N ~NONE ~ LOW ~--.--~ 32~F
+14_10_15_A_15s.pk2,2250,2250.0,289,1321.0,,,,0,,0   125  250  375  500||ANTENNA NOT AVAILABLE||||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ N ~NONE ~ LOW ~--.--~ 32~F,0   125  250  375  500||ANTENNA NOT AVAILABLE||||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ N ~NONE ~ LOW ~--.--~ 32~F
+30_09_20_D.pk2,100,100.0,2913,1440.0,,,,12,80E0=FF>00 80D9=FF>01 80DF=FF>00 00BE=FF>00 00BF=FF>00 00C7=FF>00 00C8=FF>00 009C=FF>0D 00C0=FF>FF 00C1=FF>FF 00C2=FF>FF 00C3=FF>FF,,SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    Off   TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||OTHER SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM
+30_09_20_D.pk2,2250,2250.0,66492,3590.0,,,,12,80E0=FF>00 80D9=FF>01 80DF=FF>00 00BE=FF>00 00BF=FF>00 00C7=FF>00 00C8=FF>00 009C=FF>0D 00C0=FF>FF 00C1=FF>FF 00C2=FF>FF 00C3=FF>FF,,SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    Off   TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||OTHER SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM
+02_12_20_C.pk2,100,100.0,752,1341.0,,,,0,,,Solid State|Fully Automatic|Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ 1t~ A ~NONE ~ LOW ~--.--~ 32~F
+02_12_20_C.pk2,2250,2250.0,755,1341.0,,,,0,,Solid State|Fully Automatic|Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ 1t~ A ~NONE ~ LOW ~--.--~ 32~F,Solid State|Fully Automatic|Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ 1t~ A ~NONE ~ LOW ~--.--~ 32~F
+09_03_21_A.pk2,100,100.0,794,1342.5,,,,0,,,Solid State|Fully Automatic|Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ 1t~ A ~NONE ~ LOW ~--.--~ 32~F
+09_03_21_A.pk2,2250,2250.0,797,1342.5,,,,0,,Solid State|Fully Automatic|Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ 1t~ A ~NONE ~ LOW ~--.--~ 32~F,Solid State|Fully Automatic|Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ 1t~ A ~NONE ~ LOW ~--.--~ 32~F
+09_11_21_C_V3.pk2,100,100.0,794,,0x58fc,0x1a85c,"teq $s2, $zero, 7",0,,,@~~~D~~~H~~~L~~~T~~~\~~~d~~~l~~~t~~~||PA OUT
+09_11_21_C_V3.pk2,2250,1801.0,794,,0x58fc,0x1a85c,"teq $s2, $zero, 7",0,,@~~~D~~~H~~~L~~~T~~~\~~~d~~~l~~~t~~~||PA OUT,@~~~D~~~H~~~L~~~T~~~\~~~d~~~l~~~t~~~||PA OUT
+21_09_22_A_V3.pk2,100,100.0,794,,0x59a4,0x1ab40,"teq $s2, $zero, 7",0,,,"$~~~,~~~4~~~<~~~D~~~L~~~T|PA OUT"
+21_09_22_A_V3.pk2,2250,1801.0,794,,0x59a4,0x1ab40,"teq $s2, $zero, 7",0,,"$~~~,~~~4~~~<~~~D~~~L~~~T|PA OUT","$~~~,~~~4~~~<~~~D~~~L~~~T|PA OUT"
+19_09_23_A_V3.pk2,100,100.0,794,,0x5a3c,0x1ae00,"teq $s2, $zero, 7",0,,,PA OUT
+19_09_23_A_V3.pk2,2250,1801.0,794,,0x5a3c,0x1ae00,"teq $s2, $zero, 7",0,,PA OUT,PA OUT
+26_07_24_A_V3.pk2,100,100.0,794,,0x5ac4,0x1af3c,"teq $s2, $zero, 7",0,,,"$~~~,~~~4~~~<~~~D~~~L~~~T|PA OUT"
+26_07_24_A_V3.pk2,2250,1801.0,794,,0x5ac4,0x1af3c,"teq $s2, $zero, 7",0,,"$~~~,~~~4~~~<~~~D~~~L~~~T|PA OUT","$~~~,~~~4~~~<~~~D~~~L~~~T|PA OUT"
+22_10_24_A_V3.pk2,100,100.0,794,,0x5ac4,0x1af3c,"teq $s2, $zero, 7",0,,,"$~~~,~~~4~~~<~~~D~~~L~~~T|PA OUT"
+22_10_24_A_V3.pk2,2250,1801.0,794,,0x5ac4,0x1af3c,"teq $s2, $zero, 7",0,,"$~~~,~~~4~~~<~~~D~~~L~~~T|PA OUT","$~~~,~~~4~~~<~~~D~~~L~~~T|PA OUT"
+29_07_19_A.pk3,100,100.0,753,,0x536c,0x17e00,"teq $s2, $zero, 7",0,,,PA OUT
+29_07_19_A.pk3,2250,1299.0,753,,0x536c,0x17e00,"teq $s2, $zero, 7",0,,PA OUT,PA OUT
+01_07_21_A.pk3,100,100.0,790,1342.5,,,,0,,,ANTENNA NOT AVAILABLE||Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ N ~ A ~NONE ~ LOW ~--.--~ 32~F
+01_07_21_A.pk3,2250,2250.0,793,1342.5,,,,0,,ANTENNA NOT AVAILABLE||Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ N ~ A ~NONE ~ LOW ~--.--~ 32~F,ANTENNA NOT AVAILABLE||Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160m~ N ~ A ~NONE ~ LOW ~--.--~ 32~F
+28_09_21_A_V3.pk3,100,100.0,794,,0x56e8,0x1a694,"teq $s2, $zero, 7",0,,,x~~~||PA OUT
+28_09_21_A_V3.pk3,2250,1800.5,794,,0x56e8,0x1a694,"teq $s2, $zero, 7",0,,x~~~||PA OUT,x~~~||PA OUT
+18_10_21_B_V3.pk3,100,100.0,794,,0x579c,0x1a518,"teq $s2, $zero, 7",0,,,PA OUT
+18_10_21_B_V3.pk3,2250,1795.5,794,,0x579c,0x1a518,"teq $s2, $zero, 7",0,,PA OUT,PA OUT
+17_05_11_A.pk1,100,100.0,240,1320.0,,,,0,,,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F
+17_05_11_A.pk1,2250,2250.0,243,1320.0,,,,0,,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F,0   150  300  450  600|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~160 m ~ 4t~ SPE ~ LOW ~--.--~ 32~F

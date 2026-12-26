@@ -6,6 +6,11 @@ Startup Lab renders the paired applications’ LCD character and attribute memor
 
 | Capture | Firmware package | Tick or source |
 |---|---|---|
+| [Wrong Firmware, standard](13K-identity.png) | `08_06_26_A_V3.pk2` and identical pk3 capture | 1950 |
+| [Wrong Firmware, Taurus](Taurus-identity.png) | `08_06_26_A_T.pk4` | 1950 |
+| [Missing EEPROM, 1.3K](09-no-ee.png) | `31_07_18_C_15s.pk2` | 2200 |
+| [Missing EEPROM, 2K](05-no-ee.png) | `08_06_26_A.pk1` | 2200 |
+| [Missing EEPROM, older 2K](24-no-ee.png) | `17_05_11_A.pk1` | 2200 |
 | [1.3K startup detector](07-gate.png) | `08_06_26_A_V3.pk2` | 2400 |
 | [2K startup power setup](05-gate.png) | `08_06_26_A.pk1` | 2400 |
 | [2011 2K standby meter](24-gate.png) | `17_05_11_A.pk1` | 2400 |
