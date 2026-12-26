@@ -355,6 +355,8 @@ SPE Menu Lab is a standalone tool for exploring the Expert **CAT** and **SET** m
 Press virtual front-panel keys, inspect the LCD and see which actions change stored
 settings. It runs offline, without a dashboard server, serial port or amplifier.
 
+The [firmware inventory by model](tools/startup-lab/FIRMWARE-REGISTER.md) lists 31 packages and their SPE-dash settings support.
+
 The [amplifier firmware changelog](tools/menu-lab/FIRMWARE.md) compares releases by
 model and flags [power settings that can overwrite one another](tools/menu-lab/FIRMWARE.md#power-setting-reliability).
 The [hardware compatibility guide](tools/menu-lab/FIRMWARE.md#hardware-series-and-firmware-compatibility)
