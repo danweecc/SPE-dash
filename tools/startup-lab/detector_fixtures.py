@@ -2,12 +2,27 @@
 
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
-import sys, json
+import sys
 from rx28 import jobs, fixture
 from paired_atu import job_for
 
 
 def all_jobs():
+    # Alternate local library for the 29-build studies, retaining legacy arguments.
+    if sys.argv[2:6] == ["-"] * 4:
+        from flash import catalog, load
+
+        root = Path(sys.argv[1])
+        names = {p.name: p for p in root.rglob("*.pk?") if p.is_file()}
+        result = []
+        for item in catalog():
+            path = names[item["name"]]
+            import hashlib
+
+            if hashlib.sha256(path.read_bytes()).hexdigest() != item["sha256"]:
+                raise ValueError(f"Unexpected package for {path.name}")
+            result.append((item["id"], path.name, *load(path)))
+        return result
     return list(jobs()) + [job_for(Path(sys.argv[5]))]
 
 

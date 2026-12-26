@@ -15,3 +15,8 @@ private/
 .native/
 *.sperig
 *.prof
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+results/

@@ -308,6 +308,10 @@ The backup excludes power tables and ATU tuning memories.
 
 ## Dual PIC32 firmware emulator
 
+**Firmware research** · [29-build CAT and EEPROM guide](tools/startup-lab/CAT-29.md) · [Upgrade and rollback outcomes](tools/startup-lab/MIGRATION-29.md) · [Recovery LCD](tools/startup-lab/CAT-29.md#spe-recovery-primer) · [Package hashes and sources](tools/startup-lab/firmware-index-29.csv)
+
+The source checkout includes a read-only virtual EEPROM decoder and a persistent update simulator. A successful simulated restore cannot establish recovery on hardware. Use private copies offline. The v0.16.0 ZIP predates these additions.
+
 **[Download SPE Startup Lab v0.16.0 (firmware-free ZIP)](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.16.0/SPE-Startup-Lab-v0.16.0.zip)**
 · [Release notes](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.16.0)
 · [SHA-256 checksum](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.16.0/SPE-Startup-Lab-v0.16.0.zip.sha256)
