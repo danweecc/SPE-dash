@@ -12,7 +12,7 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ![Live applications and bus trace](live.png)
 
-**Source build** · [28-build PA and RX experiments, oscilloscope and original guest firmware](INSTRUMENTS.md) · [Results by package](instruments-28.csv)
+**Source build** · [Timer-driven guest and switching regression](TIMER-SWITCHING.md) · [28-build PA and RX experiments, oscilloscope and original guest firmware](INSTRUMENTS.md) · [Results by package](instruments-28.csv)
 
 ## Change history
 

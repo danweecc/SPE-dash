@@ -11,7 +11,7 @@ NAMES = [
     "RF1",
     "RF0",
     "K_OUT",
-    "Filter",
+    "M22A",
     "ANT",
     "L",
     "C",
@@ -32,8 +32,11 @@ NAMES = [
     "TEMP_ADC",
     "M_SPI_enabled",
     "P_SPI_enabled",
+    "P21A",
+    "P21B",
+    "M21_index",
 ]
-SCALE = [1, 3, 1, 1, 1, 7, 63, 127, 1023, 1023, 1023, 1023, 80, 50, 1]
+SCALE = [1, 3, 1, 1, 1, 255, 63, 127, 1023, 1023, 1023, 1023, 80, 50, 1]
 
 
 class Capture:
@@ -62,7 +65,7 @@ class Capture:
             m.lines.get(5, 0) >> 1 & 1,
             p.lines.get(5, 0) & 1,
             b >> 7 & 1,
-            b >> 10 & 7,
+            m.i2c.word(34) & 255,
             a >> 10,
             b & 127,
             a & 1023,
@@ -81,6 +84,9 @@ class Capture:
             m.adc[1],
             m.adc[5],
             *(tuple(map(int, r.trace[-1][8:10])) if event else ("", "")),
+            p.i2c.word(33) & 255,
+            p.i2c.word(33) >> 8,
+            b >> 10 & 7,
         )
         if self.edge and self.trigger is None and self.rows:
             j = NAMES.index(self.edge)
@@ -101,6 +107,9 @@ def show(ui):
     if getattr(ui, "scope_win", None):
         ui.scope_win.lift()
         return
+    from flash import catalog
+
+    two_hashes = {s["images"][0]["sha"] for s in catalog() if s["name"].endswith("pk1")}
     win = ui.scope_win = tk.Toplevel(ui.root)
     win.title("Startup Lab  /  Oscilloscope and logic analyser")
     win.geometry("950x650")
@@ -115,7 +124,9 @@ def show(ui):
 
     span = pick([200, 10, 50, 1000, 5000])
     ttk.Label(bar, text=" ms    Trigger on change ").pack(side="left")
-    edge = pick(NAMES[1:9] + ["SPI_event", "Link", "C_IN", "C_OUT", "RA7", "RG14"])
+    edge = pick(
+        NAMES[1:9] + ["M21_index", "SPI_event", "Link", "C_IN", "C_OUT", "RA7", "RG14"]
+    )
 
     def save():
         path = filedialog.asksaveasfilename(parent=win, defaultextension=".csv")
@@ -182,25 +193,28 @@ def show(ui):
                     text=f"{left + j * int(span.get()) / 10:g}",
                     fill="#aac0cd",
                 )
+            two = ui.r.m.spec.get("sha") in two_hashes
             for j in range(1, 15):
+                idx = NAMES.index("M21_index") if j == 5 and two else j
+                scale = 7 if idx != j else SCALE[j]
                 color = "#65e1c4" if j < 9 or j == 14 else "#ffc273"
                 canvas.create_text(
                     7,
                     (j - 0.5) * h,
-                    text=f"{NAMES[j]}   {rows[-1][j]:.4g}",
+                    text=f"{NAMES[idx]}   {rows[-1][idx]:.4g}",
                     anchor="w",
                     fill=color,
                 )
                 points = []
                 last = None
                 for r in rows:
-                    if r[j] == last:
+                    if r[idx] == last:
                         continue
-                    y = h * (j - 0.15 - 0.70 * min(1, max(0, r[j] / SCALE[j])))
+                    y = h * (j - 0.15 - 0.70 * min(1, max(0, r[idx] / scale)))
                     if points:
                         points.extend((x(r[0]), points[-1]))
                     points.extend((x(r[0]), y))
-                    last = r[j]
+                    last = r[idx]
                 points.extend((x(rows[-1][0]), points[-1]))
                 canvas.create_line(*points, fill=color, width=1.5)
             if not cap.hold:

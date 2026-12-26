@@ -10,7 +10,7 @@ import calibration
 import observer
 import pa_supply
 from flash import MARK, Pair, catalog
-from guest import Demo, upload
+from guest import BASE, HALF, IDLE, PC, Demo, upload
 from scope import NAMES, Capture
 
 
@@ -32,9 +32,77 @@ class Instruments(unittest.TestCase):
                 self.assertEqual(b.c.get(0x100), k)
                 self.assertEqual(b.c.get(0x104), ((2 - i) << 16 | k) if linked else 0)
             self.assertEqual(
-                bytes(demo.boards[0].lcd[3200:3212]),
+                demo.boards[0].screen()[0].strip().encode(),
                 b"PIC32 LINK " + (b"+" if linked else b"-"),
             )
+
+    def test_vector_and_rearm(self):
+        d = Demo(Pair())
+        for b in d.boards:
+            self.assertEqual((b.cp[15, 1], b.cp[12, 0], b.cp[11, 0]), (BASE, 1, HALF))
+        d.advance(HALF - 1)
+        self.assertEqual([b.irqs[0] for b in d.boards], [0, 0])
+        d.advance(1)
+        for b in d.boards:
+            self.assertEqual(b.irqs[0], 1)
+            self.assertEqual(b.cp[11, 0], 2 * HALF)
+            self.assertEqual(b.c.get(0x1F881030) & 1, 0)
+            self.assertEqual(b.u.reg_read(PC), BASE + IDLE)
+            self.assertEqual(b.cp[14, 0], BASE + IDLE)
+            self.assertEqual(b.cp[12, 0], 1)
+        d.advance(HALF)
+        self.assertEqual([b.c.get(0x108) for b in d.boards], [1, 1])
+
+    def test_masked_compare(self):
+        for addr in [0x1F881060, 0x1F881090, None]:
+            d = Demo(Pair())
+            b = d.boards[0]
+            if addr:
+                old = b.c.get(addr)
+                b.c.put(addr, 0)
+            else:
+                b.cp[12, 0] = 0
+            d.advance(HALF + 90)
+            self.assertEqual(b.irqs[0], 0)
+            self.assertEqual(b.c.get(0x1F881030) & 1, 1)
+            self.assertEqual(d.boards[1].irqs[0], 1)
+            if addr:
+                b.c.put(addr, old)
+            else:
+                b.cp[12, 0] = 1
+            d.advance(1)
+            self.assertEqual(b.irqs[0], 1)
+            self.assertEqual(b.cp[11, 0], 2 * HALF + 91)
+
+    def test_wrap_and_wrong_word(self):
+        d = Demo(Pair())
+        for b in d.boards:
+            b.cp[9, 0] = 0xFFFFFFF0
+            b.cp[11, 0] = HALF - 16
+            b.c.put(0x100, 65535)
+        d.advance(HALF)
+        self.assertEqual(d.boards[0].cp[9, 0], HALF - 16)
+        self.assertEqual(d.boards[0].spi[0], 2 << 16)
+        d.boards[0].spi[0] = 1 << 16
+        d.advance(HALF)
+        self.assertEqual([b.c.get(0x108) for b in d.boards], [0, 1])
+        self.assertEqual(d.tick(), [1, 1])
+
+    def test_qualification(self):
+        d = Demo(Pair())
+        self.assertEqual(d.boards[0].link_state, "boot")
+        for linked, state in [
+            (1, "checking"),
+            (1, "checking"),
+            (1, "ready"),
+            (1, "ready"),
+            (0, "lost"),
+            (1, "checking"),
+            (1, "checking"),
+            (1, "ready"),
+        ]:
+            d.tick(linked)
+            self.assertEqual([b.link_state for b in d.boards], [state, state])
 
     def test_trigger(self):
         c = Capture()

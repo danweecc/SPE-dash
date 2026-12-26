@@ -50,9 +50,9 @@ The ring holds 20,000 end-of-slice samples, typically 0.5 simulated ms apart. Us
 
 ## Original guest pair
 
-Run python guest.py without a vendor package. Two original MIPS32 programs run from virtual flash readback. They initialize the stack and counters, exchange role-tagged tick values through SPI2 and write PIC32 LINK + or - through the simulated PMP LCD. The script saves PPM frames at ticks 1, 40, 60 and 100. Both ends detect the interruption at tick 40 and recover at tick 60.
+Run python guest.py without a vendor package. Two original MIPS32 programs run from virtual flash readback. They initialize the stack and counters, exchange role-tagged tick values through SPI2 and write PIC32 LINK + or - through the simulated PMP LCD. The [timer-driven version](TIMER-SWITCHING.md) saves PPM frames at ticks 1, 3, 40, 60, 62 and 100.
 
-This is a hosted interrupt demonstration. The harness supplies entry at +0x1000, schedules two phases of a nominal 1 ms tick and preserves idle register context. It does not execute a hardware reset vector, autonomous interrupt controller or vendor updater. The interrupted-program test rejects incomplete readback before execution. Recovery here means programming the virtual pair again. Boot and configuration bytes are sentinels. No flashable package is created.
+The guest programs configure Count and Compare and use the emulator interrupt dispatcher. The harness supplies entry at +0x1000. It does not execute a hardware reset vector or vendor updater. The interrupted-program test rejects incomplete readback before execution. Recovery here means programming the virtual pair again. Boot and configuration bytes are sentinels. No flashable package is created.
 
 ## Reproduction
 
