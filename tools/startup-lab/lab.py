@@ -103,7 +103,7 @@ class Device(Chip):
             from unicorn.mips_const import UC_MIPS_REG_T2
 
             self.remote_slot = remote_slot(b)
-            self.last_remote = None
+            self.last_remote = self.read_remote = None
             self.display_policy = display_policy(b)
             slot = self.spec["lat"][0]
             assert int.from_bytes(b[slot - 4 : slot], "little") == 0x03E00008
@@ -125,6 +125,10 @@ class Device(Chip):
 
     def io(self, u, op, a, size, value, data):
         k = a - IO
+        # Inspect SPI2BUF before the peripheral consumes the queued word.
+        if (k == 0x5A20 and op == UC_MEM_READ and not self.peer
+                and self.spi and self.spi[0] >> 26 == 7):
+            self.read_remote = self.last_remote
         if k == 0x86050 and op == UC_MEM_READ and self.key:
             rows = self.key if isinstance(self.key, list) else [self.key]
             self.port[1] = 0x7C00
@@ -146,6 +150,26 @@ class Device(Chip):
             if k == 0x9008 and value & 2:
                 self.adcounts[self.c.get(IO + 0x9040) >> 16 & 15] += 1
         super().io(u, op, a, size, value, data)
+
+
+class SpiRestart:
+    """Passive timing for the most recent application reset, in model ticks."""
+
+    def __init__(self, cpu, start):
+        self.cpu, self.start = cpu, start
+        self.clock = self.report = self.read = self.match = None
+
+    def mark(self, rig, field):
+        elapsed = rig.time - self.start
+        setattr(self, field, elapsed)
+        rig.note(f"Reset {self.cpu} SPI2 {field} +{elapsed:g}")
+
+    def summary(self):
+        def delay(value):
+            return "waiting" if value is None else f"+{value:g}"
+
+        return (f"Reset {self.cpu} at {self.start:g}   clock {delay(self.clock)}"
+                f"   RX 07 {delay(self.report)}   read {delay(self.read)}   RAM agrees {delay(self.match)}")
 
 
 class Rig:
@@ -185,6 +209,7 @@ class Rig:
 
         self.buzzer = Buzzer()
         self.n = 0
+        self.spi_restart = None
 
     def reset_cpu(self, i):
         if self.observer:self.observer.reset()
@@ -205,6 +230,9 @@ class Rig:
             chip.ee[:] = old.ee
             self.m = chip
         self.io.refresh()
+        # Keep the previous CPU1 observation on a peer reset, but never
+        # count it as evidence that the restarted peer has reported.
+        self.spi_restart = SpiRestart("MP"[i], self.time)
         self.board.record(("Main", "Peer")[i] + " app reset")
 
     @property
@@ -300,7 +328,10 @@ class Rig:
         self.elapsed += self.delta
         self.buzzer.sample(self)
         if self.observer:self.observer.sample(self)
+        restart = self.spi_restart
         if p.pending is not None:
+            if restart and restart.clock is None:
+                restart.mark(self, "clock")
             self.n += 1
             a, b = m.latch, p.pending
             if a >> 26 == 35 and self.link:
@@ -321,6 +352,8 @@ class Rig:
             )
             if enabled[0] and b >> 26 == 7:
                 m.last_remote = (self.time, (b >> 4) & 1)
+                if restart and restart.report is None:
+                    restart.mark(self, "report")
             for c, v, on in zip((m, p), (b, a), enabled):
                 if on:
                     self.stats[c.peer, v >> 26] += 1
@@ -331,6 +364,14 @@ class Rig:
                     c.flag(0x81040, 128)
             m.count = p.count = 0
             p.pending = None
+
+        if (restart and restart.read is None and m.read_remote is not None
+                and m.read_remote[0] > restart.start):
+            restart.mark(self, "read")
+        if (restart and restart.report is not None and restart.match is None
+                and m.remote_slot is not None
+                and m.u.mem_read(m.remote_slot, 1)[0] == m.last_remote[1]):
+            restart.mark(self, "match")
 
     def remote_status(self):
         """Inverted pin, last received report, age and CPU1 RAM."""

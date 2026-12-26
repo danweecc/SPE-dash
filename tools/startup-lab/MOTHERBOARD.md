@@ -1,5 +1,7 @@
 # Startup Lab 0.7.0 | Power, protection and board signals
 
+[Independent application resets and SPI2 recovery](SPI-RESET.md)
+
 **0.8.0** — [25-build PA and calibration study](PA.md) · [Recovery prerequisites and virtual EEPROM editing](RECOVERY.md). New 256 KiB snapshots and automatic pre-install and pre-edit checkpoints. Earlier results below predate bank correction.
 
 Use **RF & I/O** in the offline panel. Start with the June 2026 V3 application pair for the instrumented examples. The 25-build tests cover remote release, counting and I²C traffic. The analog demonstrations use 08_06_26_A_V3.pk2 only.

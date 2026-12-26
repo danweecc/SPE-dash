@@ -1,5 +1,7 @@
 # When the processors disagree about REMOTE ON
 
+[Independent application resets and SPI2 recovery](SPI-RESET.md)
+
 CPU1 decided whether to accept OFF using the last REMOTE ON report from CPU2. During a simulated SPI2 outage, changing the input in either direction left that decision unchanged. Restoring communication could start shutdown without another key press.
 
 [25 processor pairs and RAM readings](spi-remote.csv) · [100 trials and EEPROM ranges](spi-loss.csv) · [SPI2 format](SPI2.md) · [Startup faults](STARTUP-FAULTS.md)

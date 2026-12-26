@@ -151,6 +151,7 @@ class Panel:
         self.filter = pick(w, ["Changes", "Nonzero", "All"], 9)
         self.link = btn(w, "Cut link", self.cut)
         self.remote_line = label(row(f), "", SUB, 9, True)
+        self.restart_line = label(row(f), "", SUB, 9, True)
         btn(w, "Export CSV", self.export)
         label(
             row(f),
@@ -582,10 +583,21 @@ class Panel:
         self.stat.config(text=f"{r.n:7d} words   unread {r.lost:4d}   LED {m.led:02X}")
         pin, report, age, ram = r.remote_status()
         received = "none" if report is None else f"{report} ({age:.1f} ticks ago)"
+        restart = r.spi_restart
+        waiting = restart is not None and restart.report is None
+        if waiting and report is not None:
+            received += " cached"
+        unread = report is not None and m.read_remote != m.last_remote
+        if unread and not waiting:
+            received += " unread"
+        self.restart_line.config(
+            text=restart.summary() if restart else "Reset M or Reset P on the board to time SPI2 recovery",
+            fg=GOLD if restart and (restart.match is None or restart.read is None) else SUB,
+        )
         self.remote_line.config(
             text=(f"Remote hold   /RG15 {pin}   last RX 07 {received}   CPU1 RAM {ram if ram is not None else '?'}"
                   if r.board.live else "Remote hold   board off"),
-            fg=GOLD if not r.link or report is None or pin != ram else TEAL,
+            fg=GOLD if not r.link or waiting or unread or not (pin == report == ram) else TEAL,
         )
         for i, t, a, b, _, _, _, _, main_rx, peer_rx in reversed(list(self.tail())):
             for d, v in [("M → P", a), ("P → M", b)]:

@@ -1,0 +1,67 @@
+reset_at,ram_agrees,first_read,writes,file,reset,cached,initial_ram,first_clock,first_rx07,zero_reports,ram_low_ticks,first_ram_high,stores,changed_bytes,live,final_rx,final_ram,lcd
+2000,160.5,160.5,,09_11_21_B_V3.pk2,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,09_11_21_B_V3.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,15_04_26_A_V3.pk2,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,15_04_26_A_V3.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,24_01_24_A_V3.pk3,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,24_01_24_A_V3.pk3,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,13_05_21_A.pk3,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,13_05_21_A.pk3,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,13_08_20_D.pk1,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 2K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,13_08_20_D.pk1,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 2K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,08_06_26_A.pk1,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 2K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,08_06_26_A.pk1,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 2K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,08_06_26_A_T.pk4,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.5K TAURUS|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,08_06_26_A_T.pk4,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.5K TAURUS|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,08_06_26_A_V3.pk2,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,08_06_26_A_V3.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2008,152.5,152.5,,08_06_26_A_V3.pk2,M,,0,0.5,24.0,0,152.0,152.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2016,144.5,144.5,,08_06_26_A_V3.pk2,M,,0,0.5,16.0,0,144.0,144.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2024,136.5,136.5,,08_06_26_A_V3.pk2,M,,0,0.5,8.0,0,136.0,136.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2031.5,129.0,129.0,,08_06_26_A_V3.pk2,M,,0,0.5,128.5,0,128.5,129.0,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2032,128.5,128.5,,08_06_26_A_V3.pk2,M,,0,0.5,128.0,0,128.0,128.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2040,120.5,120.5,,08_06_26_A_V3.pk2,M,,0,0.5,120.0,0,120.0,120.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2048,112.5,112.5,,08_06_26_A_V3.pk2,M,,0,0.5,112.0,0,112.0,112.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2056,104.5,104.5,,08_06_26_A_V3.pk2,M,,0,0.5,104.0,0,104.0,104.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2064,96.5,96.5,,08_06_26_A_V3.pk2,M,,0,0.5,96.0,0,96.0,96.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2072,88.5,88.5,,08_06_26_A_V3.pk2,M,,0,0.5,88.0,0,88.0,88.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2080,80.5,80.5,,08_06_26_A_V3.pk2,M,,0,0.5,80.0,0,80.0,80.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2088,72.5,72.5,,08_06_26_A_V3.pk2,M,,0,0.5,72.0,0,72.0,72.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2096,64.5,64.5,,08_06_26_A_V3.pk2,M,,0,0.5,64.0,0,64.0,64.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2104,56.5,56.5,,08_06_26_A_V3.pk2,M,,0,0.5,56.0,0,56.0,56.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2112,48.25,48.25,,08_06_26_A_V3.pk2,M,,0,0.5,48.0,0,48.0,48.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2120,168.5,168.5,,08_06_26_A_V3.pk2,M,,0,0.5,40.0,0,168.0,168.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,08_06_26_A_V3.pk3,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,08_06_26_A_V3.pk3,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,0xc0:FF>FF 0xc1:FF>FF 0xc2:FF>FF 0xc3:FF>FF,31_07_18_C_15s.pk2,M,,0,0.5,32.0,0,160.0,160.5,4,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,31_07_18_C_15s.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,13_08_20_A.pk1,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 2K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,13_08_20_A.pk1,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 2K-FA|Solid State|Fully Automatic|Standby
+2000,32.25,32.25,,14_10_15_A_15s.pk2,M,,0,0.5,32.0,0,32.0,32.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,14_10_15_A_15s.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,0xc0:FF>FF 0xc1:FF>FF 0xc2:FF>FF 0xc3:FF>FF,30_09_20_D.pk2,M,,0,0.5,32.0,0,160.0,160.5,4,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,30_09_20_D.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,0xc0:FF>FF 0xc1:FF>FF 0xc2:FF>FF 0xc3:FF>FF,02_12_20_C.pk2,M,,0,0.5,32.0,0,160.0,160.5,4,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,02_12_20_C.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,0xc0:FF>FF 0xc1:FF>FF 0xc2:FF>FF 0xc3:FF>FF,09_03_21_A.pk2,M,,0,0.5,32.0,0,160.0,160.5,4,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,09_03_21_A.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,09_11_21_C_V3.pk2,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,09_11_21_C_V3.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,21_09_22_A_V3.pk2,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,21_09_22_A_V3.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,19_09_23_A_V3.pk2,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,19_09_23_A_V3.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,26_07_24_A_V3.pk2,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,26_07_24_A_V3.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,22_10_24_A_V3.pk2,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,22_10_24_A_V3.pk2,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.3K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,0xc0:FF>FF 0xc1:FF>FF 0xc2:FF>FF 0xc3:FF>FF,29_07_19_A.pk3,M,,0,0.5,32.0,0,160.0,160.5,4,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,29_07_19_A.pk3,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,01_07_21_A.pk3,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,01_07_21_A.pk3,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,28_09_21_A_V3.pk3,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,28_09_21_A_V3.pk3,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,160.5,160.5,,18_10_21_B_V3.pk3,M,,0,0.5,32.0,0,160.0,160.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,18_10_21_B_V3.pk3,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 1.5K-FA|Solid State|Fully Automatic|Standby
+2000,32.5,32.5,,17_05_11_A.pk1,M,,0,0.5,32.0,0,32.0,32.5,0,0,1,1,1,EXPERT 2K-FA|Solid State|Fully Automatic|Standby
+2000,1003.0,1003.5,,17_05_11_A.pk1,P,1,1,752.0,1003.0,0,0.0,0.5,0,0,1,1,1,EXPERT 2K-FA|Solid State|Fully Automatic|Standby
