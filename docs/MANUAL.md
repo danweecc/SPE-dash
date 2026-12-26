@@ -189,7 +189,7 @@ After editing `config.json` by hand, restart the server:
   server's address under **MENU → SERVER** (see [section 9](#9-the-native-app-spe-dash)). On
   the computer wired to the amp, the app can also run with no server at all: see
   [Local mode](#local-mode-no-server).
-- **Stream Deck plugin** (optional, experimental, Windows and Mac):
+- **Stream Deck plugin** (optional, Windows and Mac):
   `com.danweecc.spedash.streamDeckPlugin`, for the computer that has the Stream Deck and the SPE
   Dash app. See [Stream Deck keys](#stream-deck-keys).
 
@@ -762,8 +762,13 @@ The app renders with wgpu (Direct3D on Windows, Metal on the Mac, Vulkan or Open
 A plugin for Elgato's Stream Deck puts two keys on the deck. They work while SPE Dash is in the
 background or minimised, and show the amp's state all the time.
 
-**Experimental:** tested with simulated amps only, not yet on a real Stream Deck. Please
-[tell us how it works for you](https://github.com/danweecc/SPE-dash/issues/new).
+Confirmed working on a 32-key Stream Deck; the plugin is the same for the other models with keys.
+
+![The two keys on a Stream Deck: the amp in OPERATE at power level MID](images/stream-deck-photo.jpg)
+
+*On a user's 32-key Stream Deck, among their other keys: the amp is in OPERATE, at power level MID.*
+
+What the keys look like in STANDBY and OPERATE, and at LOW and HIGH power:
 
 ![Stream Deck keys](images/stream-deck-keys.png)
 
