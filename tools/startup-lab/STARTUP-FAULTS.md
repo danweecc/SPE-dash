@@ -1,5 +1,7 @@
 # Startup faults, keys and recovery limits
 
+[REMOTE ON during SPI2 loss and recovery across 25 builds](SPI-LOSS.md)
+
 [By model](UNDOCUMENTED.md#find-your-amplifier) · [Standby star](UNDOCUMENTED.md#what-the-star-means) · [Normal power-up keys](POWER-UP-KEYS.md) · [150 starts](fault-starts.csv) · [50 reconnects](fault-reconnect.csv) · [71 confirmation runs](fault-confirm.csv) · [4,538 isolated key tests](fault-keys.csv)
 
 > [!CAUTION]

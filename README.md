@@ -285,15 +285,16 @@ The backup excludes power tables and ATU tuning memories.
 
 ## Dual PIC32 firmware emulator
 
-**[Download SPE Startup Lab v0.14.0 (firmware-free ZIP)](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.14.0/SPE-Startup-Lab-v0.14.0.zip)**
-· [Release notes](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.14.0)
-· [SHA-256 checksum](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.14.0/SPE-Startup-Lab-v0.14.0.zip.sha256)
+**[Download SPE Startup Lab v0.15.0 (firmware-free ZIP)](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.15.0/SPE-Startup-Lab-v0.15.0.zip)**
+· [Release notes](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.15.0)
+· [SHA-256 checksum](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.15.0/SPE-Startup-Lab-v0.15.0.zip.sha256)
 
-**[SPE Startup Lab v0.14.0](tools/startup-lab/)** runs both amplifier applications together on a virtual board. [Start here](tools/startup-lab/GUIDE.md) for installation, a CAT-to-LCD walkthrough and a comparison of radio feedback with a connected, missing or slow ALC response. The existing [Menu Lab](#offline-menu-emulator) is still available for menu and settings work.
+**[SPE Startup Lab v0.15.0](tools/startup-lab/)** runs both amplifier applications together on a virtual board. [Start here](tools/startup-lab/GUIDE.md) for installation, a CAT-to-LCD walkthrough and a comparison of radio feedback with a connected, missing or slow ALC response. The existing [Menu Lab](#offline-menu-emulator) is still available for menu and settings work.
 
 ![Startup Lab with simulated front panel and interprocessor trace](tools/startup-lab/live.png)
 
 * **Asterisk on the standby LCD?** [See what the star means](docs/MANUAL.md#standby-asterisk), [compare undocumented functions by model](tools/startup-lab/UNDOCUMENTED.md#find-your-amplifier) and [check startup fault behaviour](tools/startup-lab/STARTUP-FAULTS.md).
+* **SPI2 monitor** shows the virtual REMOTE ON input, the last report received by CPU1, its age and the value in CPU1 RAM. Dropped transfers are marked **DROPPED**. [Across 100 simulated outages on 25 builds](tools/startup-lab/SPI-LOSS.md), CPU1 kept using the last reported state. A stale hold blocked OFF. A stale release allowed shutdown and EEPROM writes. Restoring communication after release could start shutdown without another key press.
 * Follow keys, LCD, LEDs, EEPROM and the SPI2 traffic between processors. Explore virtual power, faults, fans, frequency counting, antenna sweeps and heat. The catalog covers 25 packages across 1.3K-FA, 1.5K-FA, Taurus and 2K-FA. Peripheral coverage varies. The full RF bench uses selected 2026 V3 builds.
 * [Explore the switching and protection findings](tools/startup-lab/SWITCHING.md), [ATU hysteresis](tools/startup-lab/studies/BANDS.md) and [calibration](tools/startup-lab/CALIBRATION.md). Try [a standalone MIPS routine](tools/startup-lab/GUIDE.md#build-and-test-your-own-logic) without SPE firmware.
 * Extract the standalone ZIP, open **SPE-Startup-Lab**, install the Python dependencies and run **panel.py**. Supply your own [matching package](tools/startup-lab/placement.csv). Firmware is excluded.

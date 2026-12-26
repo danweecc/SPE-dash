@@ -45,7 +45,7 @@ The reference run uses **08_06_26_A_V3.pk2**. Leave Fast selected. Wait for stan
 ## Follow a frequency from the radio to the display
 
 1. In **Inputs** send 14250 kHz to Input 1 using the initial ICOM profile. Look for 20 m and the peer-to-main SPI2 word 140037AA. Its low 16 bits contain 14250.
-2. In **SPI2 monitor**, choose Changes to see transitions. Pause, step half a tick at a time and export CSV for both directions and the event log. The peer supplies the clocks. See [SPI2 fields](SPI2.md).
+2. In **SPI2 monitor**, choose Changes to see transitions. Pause, step half a tick at a time and export CSV for both directions and the event log. The peer supplies the clocks. See [SPI2 fields](SPI2.md). Compare the REMOTE ON pin, last received bit, report age and CPU1 RAM using the [virtual link outage walkthrough](SPI-LOSS.md).
 3. In a new session use **SET** and the arrows. Observe the MENU lamp and reverse video. Some pages require SAVE and OFF may persist changes. Use a disposable virtual copy. The [calibration inspector](CALIBRATION.md) lets you compare stored and working values without editing them.
 
 ![Emulated LCD and SET menu](front.png)

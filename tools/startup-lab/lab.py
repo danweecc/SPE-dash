@@ -51,6 +51,23 @@ def decode(w):
     ) + f" {v:X}"
 
 
+def remote_slot(buf):
+    """Locate CPU1's type 07 bit 4 mirror in the catalogued images."""
+    import struct
+    for off in (0x20c0, 0x1f14):
+        if len(buf) < off + 32:
+            continue
+        words = struct.unpack_from("<8I", buf, off)
+        # EXT reg, source, 4, 1 followed by SB reg, offset(gp).
+        if words[0] & 0xfc00ffff != 0x7c000100:
+            continue
+        reg = (words[0] >> 16) & 31
+        for word in words[5:]:
+            if word >> 16 == (0xa380 | reg):
+                return (0x8170 + word) & 0xffff
+    return None
+
+
 def display_policy(buf):
     """Locate the keypad scanner's DISPLAY hold flag and encoded key in CPU1."""
     # Within the catalogued scanner, an LBU from GP immediately precedes
@@ -85,6 +102,8 @@ class Device(Chip):
         if not i:
             from unicorn.mips_const import UC_MIPS_REG_T2
 
+            self.remote_slot = remote_slot(b)
+            self.last_remote = None
             self.display_policy = display_policy(b)
             slot = self.spec["lat"][0]
             assert int.from_bytes(b[slot - 4 : slot], "little") == 0x03E00008
@@ -300,6 +319,8 @@ class Rig:
                     *enabled,
                 )
             )
+            if enabled[0] and b >> 26 == 7:
+                m.last_remote = (self.time, (b >> 4) & 1)
             for c, v, on in zip((m, p), (b, a), enabled):
                 if on:
                     self.stats[c.peer, v >> 26] += 1
@@ -310,6 +331,16 @@ class Rig:
                     c.flag(0x81040, 128)
             m.count = p.count = 0
             p.pending = None
+
+    def remote_status(self):
+        """Inverted pin, last received report, age and CPU1 RAM."""
+        pin = int(not (self.p.pins(6) & 0x8000))
+        slot = self.m.remote_slot
+        ram = None if slot is None else self.m.u.mem_read(slot, 1)[0]
+        if self.m.last_remote is None:
+            return pin, None, None, ram
+        t, bit = self.m.last_remote
+        return pin, bit, self.time - t, ram
 
     def advance(self, until):
         while self.time < until:
