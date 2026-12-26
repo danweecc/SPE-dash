@@ -1,4 +1,4 @@
-# SPE Startup Lab 0.16.0
+# SPE Startup Lab 0.17.0
 
 [Native LCD benchmarks on four CPUs, distributed testing, ATU replay and analog trips](LCD-FLEET.md)
 
@@ -8,7 +8,7 @@
 
 **Firmware research** · [29-build CAT and EEPROM guide](CAT-29.md) · [Upgrade and rollback outcomes](MIGRATION-29.md) · [Recovery LCD](CAT-29.md#spe-recovery-primer) · [Package hashes and sources](firmware-index-29.csv)
 
-The source checkout includes a read-only virtual EEPROM decoder and a persistent update simulator. A successful simulated restore cannot establish recovery on hardware. Use private copies offline. The v0.16.0 ZIP predates these additions.
+This release includes a read-only virtual EEPROM decoder and a persistent update simulator. A successful simulated restore cannot establish recovery on hardware. Use private copies offline. Rebuild the optional native helper with `python fast_blocks.py` when upgrading.
 
 [EEPROM migration, OFF saves and recovery across 29 builds](MIGRATION-29.md) · [Per-pair results](migration-summary.csv)
 
@@ -32,7 +32,7 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 **0.16.0** Â· [Compile and run the dual C applications](c-lab/README.md) Â· [Testing SPE-dash over LAB, USB serial and power lines](DASH-CHECK.md) Â· [Timer-driven guest and switching regression](TIMER-SWITCHING.md) Â· [28-build PA and RX experiments, oscilloscope and original guest firmware](INSTRUMENTS.md) Â· [Results by package](instruments-28.csv)
 
-### Development version after 0.16.0
+### New in 0.17.0
 
 [RF feedback across 28 builds, named states and automated tuning](PAIRED-ATU.md) explains how to resume an offline experiment, test a NanoVNA-F sweep and compare EEPROM results. Open the [interactive ATU load map](atu-load-map.html) locally to inspect 400 synthetic trials. The [2011 2K-FA test](PAIRED-ATU.md#why-the-2011-2k-fa-looked-idle) shows why key order matters.
 

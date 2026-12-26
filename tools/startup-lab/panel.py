@@ -86,7 +86,7 @@ class Panel:
         self.path = path
         self.bridge = None
         self.r = None
-        root.title("SPE  /  Startup Lab 0.16.0+dev     •     Dual PIC32")
+        root.title("SPE  /  Startup Lab 0.17.0     •     Dual PIC32")
         root.configure(bg=BG)
         root.report_callback_exception = lambda typ, v, tb: messagebox.showerror(
             "Startup Lab", str(v)
