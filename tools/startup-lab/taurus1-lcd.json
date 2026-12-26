@@ -1,0 +1,262 @@
+{
+ "accept": [
+  {
+   "key": "boot",
+   "lcd": "|EXPERT 1.0K TAURUS|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 255,
+   "writes": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0"
+  },
+  {
+   "key": "OPERATE",
+   "lcd": "0   250  500  750 1000|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0  12.5  25  37.5  50|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "DISPLAY + C+",
+   "lcd": "BY ENTERING IN THE HIDDEN SETTINGS|YOU WILL LOSE THE WARRANTY|DO YOU WANT TO PROCEED?||NO [~]    YES [ ]|SAVE|EXIT WITHOUT CHANGES|[~~][~~]:SELECT           [SET]:CHANGE",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "BY ENTERING IN THE HIDDEN SETTINGS|YOU WILL LOSE THE WARRANTY|DO YOU WANT TO PROCEED?||NO [~]    YES [ ]|SAVE|WARRANTY WILL BE LOST|[~~][~~]:SELECT           [SET]:CHANGE",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "SET",
+   "lcd": "BY ENTERING IN THE HIDDEN SETTINGS|YOU WILL LOSE THE WARRANTY|DO YOU WANT TO PROCEED?||NO [ ]    YES [~]|SAVE|WARRANTY WILL BE LOST|[~~][~~]:SELECT           [SET]:CHANGE",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "BY ENTERING IN THE HIDDEN SETTINGS|YOU WILL LOSE THE WARRANTY|DO YOU WANT TO PROCEED?||NO [ ]    YES [~]|SAVE|SAVE SETTINGS AND EXIT|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "SET",
+   "lcd": "0   250  500  750 1000|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0  12.5  25  37.5  50|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|POWER_IN SETUP: 105       MUL: 0.96||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~     ~  0~C",
+   "marker": 1,
+   "writes": "00B1"
+  },
+  {
+   "key": "restart",
+   "lcd": "|EXPERT 1.0K TAURUS*|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 1,
+   "writes": ""
+  }
+ ],
+ "editor": [
+  {
+   "key": "boot",
+   "lcd": "|EXPERT 1.0K TAURUS*|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 1,
+   "writes": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0"
+  },
+  {
+   "key": "OPERATE",
+   "lcd": "0   250  500  750 1000|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0  12.5  25  37.5  50|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 1,
+   "writes": ""
+  },
+  {
+   "key": "DISPLAY + C+",
+   "lcd": "0   250  500  750 1000|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0  12.5  25  37.5  50|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|POWER_IN SETUP: 105       MUL: 0.96||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 1,
+   "writes": ""
+  },
+  {
+   "key": "L+",
+   "lcd": "0   250  500  750 1000|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0  12.5  25  37.5  50|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|POWER_IN SETUP: 106       MUL: 0.96||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 1,
+   "writes": "806C"
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "0   250  500  750 1000|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0  12.5  25  37.5  50|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|POWER_IN SETUP: 106       MUL: 0.97||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 1,
+   "writes": "808D"
+  },
+  {
+   "key": "DISPLAY",
+   "lcd": "0   250  500  750 1000|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0  12.5  25  37.5  50|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|I_PA Ofs: -0.1 A       I_PA MUL: 1.08||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 1,
+   "writes": ""
+  },
+  {
+   "key": "L+",
+   "lcd": "0   250  500  750 1000|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0  12.5  25  37.5  50|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|I_PA Ofs: +0.0 A       I_PA MUL: 1.08||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 1,
+   "writes": "80A1"
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "0   250  500  750 1000|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0 W pep|0  12.5  25  37.5  50|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 A|I_PA Ofs: +0.0 A       I_PA MUL: 1.09||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 1,
+   "writes": "80A2"
+  }
+ ],
+ "log": [
+  {
+   "key": "boot",
+   "lcd": "|EXPERT 1.0K TAURUS|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 255,
+   "writes": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0"
+  },
+  {
+   "key": "POWER + C\u2212",
+   "lcd": "|EXPERT 1.0K TAURUS|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "SET",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||OTHER SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||TEMPERATURE AND FANS|[~~][~~]:SELECT           [SET]:CHANGE",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "SET",
+   "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "DISPLAY + L+",
+   "lcd": "ALARMS LOG|10)IN2: NO ALARM|9)IN2: NO ALARM|8)IN2: NO ALARM|7)IN2: NO ALARM||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "DISPLAY",
+   "lcd": "OP Time:       0:00:00|10)IN2: 3046:28:15-46:28:15-000:00|9)IN2: 3046:28:15-46:28:15-000:00|8)IN2: 3046:28:15-46:28:15-000:00|7)IN2: 3046:28:15-46:28:15-000:00||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "DISPLAY",
+   "lcd": "ALARMS LOG|10)IN2: NO ALARM|9)IN2: NO ALARM|8)IN2: NO ALARM|7)IN2: NO ALARM||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "CAT",
+   "lcd": "CARRIERS in MAX:     0|10)IN2: NO ALARM|9)IN2: NO ALARM|8)IN2: NO ALARM|7)IN2: NO ALARM||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "CAT",
+   "lcd": "ALARMS LOG|10)IN2: NO ALARM|9)IN2: NO ALARM|8)IN2: NO ALARM|7)IN2: NO ALARM||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "OPERATE",
+   "lcd": "CAT NONE IMPROPER BAND SWITCHES:     0|10)IN2: NO ALARM|9)IN2: NO ALARM|8)IN2: NO ALARM|7)IN2: NO ALARM||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+   "marker": 255,
+   "writes": ""
+  }
+ ],
+ "manual": [
+  {
+   "key": "boot",
+   "lcd": "|EXPERT 1.0K TAURUS|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 255,
+   "writes": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0"
+  },
+  {
+   "key": "SET",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||OTHER SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "SET",
+   "lcd": "MANUAL TUNE ON BANK \"A\"|CAT:   0.000 MHz           SUB-BAND: 77|[~L]~~~~~~~~~~~~~~~~~[L~]   0.00 ~H|[~C]~~~~~~~~~~~~~~~~~[C~]    0.0 pF(==)|[TUNE]:TUNING      SWR ANT:  -.--||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "DISPLAY + C+",
+   "lcd": "MANUAL TUNE ON BANK \"A\"|CAT:   0.000 MHz[+001]     SUB-BAND: 77|[~L]~~~~~~~~~~~~~~~~~[L~]   0.00 ~H|[~C]~~~~~~~~~~~~~~~~~[C~]    0.0 pF(==)|[TUNE]:TUNING      SWR ANT:  -.--||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 255,
+   "writes": ""
+  },
+  {
+   "key": "\u25b6",
+   "lcd": "MANUAL TUNE ON BANK \"A\"|CAT:   0.000 MHz[+002]     SUB-BAND: 77|[~L]~~~~~~~~~~~~~~~~~[L~]   0.00 ~H|[~C]~~~~~~~~~~~~~~~~~[C~]    0.0 pF(==)|[TUNE]:TUNING      SWR ANT:  -.--||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+   "marker": 255,
+   "writes": "80D9"
+  }
+ ]
+}

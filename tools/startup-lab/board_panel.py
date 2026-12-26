@@ -76,6 +76,27 @@ class BoardPanel:
         check(w, "RD9 low", "RD9 low")
         check(w, "Freeze L/C", "stuck")
         btn(w, "Toggle SPI", u.cut)
+        w = row(parent)
+        check(w, "Relay feedback", "contacts")
+        self.delays = []
+        for name, default in [("Pull ms", 5), ("Drop", 3), ("Bounce", 0)]:
+            label(w, name)
+            self.delays.append(field(w, str(default), 4))
+        label(w, "Stuck")
+        self.jam = pick(
+            w,
+            ["None"]
+            + [
+                f"{prefix}{bit}"
+                for prefix, size in (("L", 7), ("C", 10), ("ANT", 6), ("F", 8))
+                for bit in range(size)
+            ]
+            + ["C_IN", "C_OUT", "K_OUT"],
+            7,
+        )
+        self.jam.current(0)
+        self.jam.bind("<<ComboboxSelected>>", self.jam_contact)
+        self.contact_line = label(row(parent), "", TEAL, 9, True)
         self.monitor = label(row(parent), "", INK, 10, True)
         self.monitor.configure(width=64, height=4, justify="left")
         label(
@@ -95,12 +116,28 @@ class BoardPanel:
     def fans(self, e):
         self.u.r.board.pwm = self.fan.get() if self.fan.current() else False
 
+    def jam_contact(self, event=None):
+        rack = self.u.r.board.contacts
+        if rack:
+            name = self.jam.get()
+            rack.stuck = set() if name == "None" else {name}
+            self.u.r.note("Stuck contact " + name)
+
     def change(self, k, on):
         r = self.u.r
         b = r.board
         try:
             if k == "schematic":
                 b.mode(bool(on))
+            elif k == "contacts":
+                from relay_bank import Contacts, Timing
+
+                b.contacts = (
+                    Contacts(Timing(*(float(v.get()) for v in self.delays)))
+                    if on
+                    else None
+                )
+                self.jam_contact()
             elif k == "stuck":
                 if on and not r.plant:
                     raise ValueError("Apply RF or enable the ADC model first")
@@ -152,18 +189,29 @@ class BoardPanel:
                 v.set(int(bool(getattr(b, k, False))))
             self.grace.delete(0, "end")
             self.grace.insert(0, "1500")
+            self.jam.current(0)
             self.model.current(0)
             self.fan.current(0)
             self.preset(None)
+        rack = b.contacts
+        if rack:
+            l, c, side = rack.network
+            self.contact_line.config(
+                text=f"L {l}  C {c}  side {side}  K {int(rack.k_out)}  ANT {rack.antenna}  filter {rack.bits('F', 8):02X}  pending {len(rack.pending)}"
+            )
+        else:
+            self.contact_line.config(
+                text="Set times before enabling. Contact delays are illustrative."
+            )
         state = "RUN" if b.live else "RAMP" if b.latch else "OFF"
         self.wake.config(
-            text=f"{state}   ISO2 {int(b.opto)}    remote {int(b.remote)}    RG15 {r.p.pins(6)>>15}    PM2 {int(bool(r.m.pm&4))}   RF0 {int(b.rc)}"
+            text=f"{state}   ISO2 {int(b.opto)}    remote {int(b.remote)}    RG15 {r.p.pins(6) >> 15}    PM2 {int(bool(r.m.pm & 4))}   RF0 {int(b.rc)}"
         )
         self.ps.config(
             text=f"{b.vout:5.1f} V    {b.amps:5.2f} A   limiting {b.alc:3.0%}   TMR4 {b.count}   IC1 {r.m.irqs[5]}"
         )
         p = r.p
         self.monitor.config(
-            text=f"OC1 {p.c.get(0x1f803020)}   OC3 {p.c.get(0x1f803220)}   PR3 {p.c.get(0x1f800a20)}   FAN5 edges {b.pulses}\nPeer AN0–5 {p.adc[:6]}  AN8 {p.adc[8]}\n"
+            text=f"OC1 {p.c.get(0x1F803020)}   OC3 {p.c.get(0x1F803220)}   PR3 {p.c.get(0x1F800A20)}   FAN5 edges {b.pulses}\nPeer AN0–5 {p.adc[:6]}  AN8 {p.adc[8]}\n"
             + "\n".join(f"{t:8.1f}  {s}" for t, s in b.events[-2:])
         )

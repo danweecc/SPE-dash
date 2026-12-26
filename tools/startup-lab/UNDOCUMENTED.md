@@ -3,7 +3,7 @@
 > [!WARNING]
 > **On 23 of 25 tested firmware packages, accepting the hidden settings warning with YES and SAVE wrote a persistent flag before the first adjustment.** Some editors can also write calibration immediately, without displaying a warning. Do not try these shortcuts on a working amplifier. Use the recorded screens below or a disposable virtual board.
 
-These observations come from paired PIC32 application tests in Startup Lab. They cover 1.3K-FA, 1.5K-FA, Taurus and 2K-FA packages. The 1K-FA uses different firmware and is outside this study. The key combinations below identify virtual contacts in the recorded experiments. They are not operating instructions from SPE.
+These observations come from paired PIC32 application tests in Startup Lab. They cover 1.3K-FA, 1.5K-FA, 1.5K Taurus and 2K-FA packages. The [1K-FA Taurus PK5 follow-up](TAURUS1.md) is separate from the 25-build totals. The original 1K-FA uses different firmware. The key combinations below identify virtual contacts in the recorded experiments. They are not operating instructions from SPE.
 
 **If you encounter a hidden page unexpectedly on an amplifier**, avoid further adjustments. Do not assume DISPLAY cancels, OFF discards changes or SAVE is harmless. Record the exact screen, model and firmware version. Consult SPE or a qualified service technician before proceeding. Do not attempt to remove a marker by clearing history or resetting the unit.
 
@@ -13,7 +13,7 @@ These observations come from paired PIC32 application tests in Startup Lab. They
 
 **Start with the exact model and firmware date.** A shared package format or a similar LCD does not establish the same hardware, calibration or EEPROM layout. The results below concern the tested applications. A date range describes the samples we have, not every intervening release.
 
-[1.3K-FA](#13k-fa) · [1.5K-FA](#15k-fa) · [Taurus](#15k-fa-taurus) · [2K-FA](#2k-fa) · [1K-FA](#1k-fa) · [Startup faults](#startup-faults-and-recovery)
+[1.3K-FA](#13k-fa) · [1.5K-FA](#15k-fa) · [1.5K Taurus](#15k-fa-taurus) / [1K Taurus](TAURUS1.md) · [2K-FA](#2k-fa) · [1K-FA](#1k-fa) · [Startup faults](#startup-faults-and-recovery)
 
 > [!IMPORTANT]
 > **Look for a small `*` after the model name in standby.** It can appear as soon as someone accepts the hidden calibration warning, before any adjustment. It is a persistent service marker. It does not identify a user, a time or a particular adjustment. See [what the star means](#what-the-star-means) before drawing conclusions.
@@ -41,15 +41,16 @@ One June 2026 pk4 package. The LCD says **EXPERT 1.5K TAURUS**. The star sits im
 
 ### 2K-FA
 
-Four pk1 packages. LCD defaults are fixed. The normal OFF + INPUT reset includes the upper tuning region on the later three packages.
+Four pk1 packages in the original study. See the [2016 and 2017 follow-up](EARLY2K.md) for two additional builds. **October 2017 writes the persistent marker immediately on entry to the main editor without a warning.** In the original four, LCD defaults are fixed. The normal OFF + INPUT reset includes the upper tuning region on the later three packages.
 
 * **May 2011** has direct main-editor access without an observed persistent marker, no technical log view and no matching voltage editor. The reset touched 59 bytes. ANT wrote 8001–8014. Both C− + OFF and ANT + OFF decoded as OFF.
+* **March 2016 and October 2017** both open POWER_IN SETUP directly. October immediately writes 01 at 00AD. Its extended log operation also writes calibration. See [restart and protection tests](EARLY2K.md#service-and-alarm-memory).
 * **August 2020 A and D** use 00AD. **June 2026** uses 00B0. These three show a warning on the normal calibration route. A different standby route can expose POWER_IN SETUP on the next OPERATE without setting the marker. Technical log access is direct. The operating-time reset is on FAN NOISE. ANT wrote 8100–8115.
 * All four reached the power-meter page when the emulator withheld EEPROM acknowledgements. A functioning display is no indication that valid calibration was loaded.
 
 ### 1K-FA
 
-The 1K uses a separate generation. Menu Lab models documented behaviour. No 1K executable was available to verify these key paths, the star, the addresses or startup recovery. Do not transfer the other models' procedures to it.
+For the newer model see [1K-FA Taurus hidden functions and LCD captures](TAURUS1.md). The original 1K uses a separate generation. Menu Lab models documented behaviour. No 1K executable was available to verify these key paths, the star, the addresses or startup recovery. Do not transfer the other models' procedures to it.
 
 ## Startup faults and recovery
 

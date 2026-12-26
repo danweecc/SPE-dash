@@ -11,7 +11,7 @@ def run(job):
     info=profiles()[m.spec['sha']]
     assert name in info['files']
     f=fields(dis(a))
-    if info['taurus']:m.ee[156]=61
+    if info['taurus']:m.ee[156]=100 if name.endswith('pk5') else 61
     old=list(p.adc)
     board=r.board
     cfg=Settings(info['volts'],info['codes'],rise=35,fall=90,bias=.5,load=3)

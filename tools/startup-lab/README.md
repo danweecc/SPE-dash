@@ -1,9 +1,9 @@
-# SPE Startup Lab 0.15.0
+# SPE Startup Lab 0.16.0
 
 > [!WARNING]
 > [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
 
-**[Start here](GUIDE.md)** · [Switching and protection](SWITCHING.md) · [Catalog](placement.csv) · [Research index](GUIDE.md#research-index) · [Change history](#change-history)
+**[Start here](GUIDE.md)** · [Switching and protection](SWITCHING.md) · [28-build startup matrix](startup-28.csv) · [Research index](GUIDE.md#research-index) · [Change history](#change-history)
 
 Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and compare simulated feedback. No amplifier connection is required. Supply your own supported package for the panel. Run **python module_lab.py** for an independent MIPS32 exercise without a package.
 
@@ -12,7 +12,11 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ![Live applications and bus trace](live.png)
 
+**0.16.0** · [Compile and run the dual C applications](c-lab/README.md) · [Testing SPE-dash over LAB, USB serial and power lines](DASH-CHECK.md) · [Timer-driven guest and switching regression](TIMER-SWITCHING.md) · [28-build PA and RX experiments, oscilloscope and original guest firmware](INSTRUMENTS.md) · [Results by package](instruments-28.csv)
+
 ## Change history
+
+**0.16.0** connects the graphical dashboard through [LAB2](DASH-CHECK.md), including simulated timing and power lines. Adds [optional native acceleration](PERFORMANCE.md), the 28-build comparison, simulated [update and recovery tests](RECOVERY.md), switching and relay experiments, instruments and the [independent C development bench](c-lab/README.md). Build spe-server from the matching SPE-dash source to use LAB. No firmware, compiled accelerator or amplifier programming utility is supplied.
 
 **0.15.0** adds a [REMOTE ON readout and SPI2 outage study](SPI-LOSS.md). Compare CPU2 input, received value, report age and CPU1 memory. The trace flags dropped transfers. Includes [100 link trials](spi-loss.csv), [startup fault tests](STARTUP-FAULTS.md) and [undocumented functions by model](UNDOCUMENTED.md#find-your-amplifier). This ZIP also includes the 0.14.1 alarm fix.
 
@@ -40,7 +44,7 @@ Open the comparison page directly in a browser. It uses embedded observations an
 
 **New in 0.7.0** — [Power, GPIO, independent frequency counting, filters, fans, bias, ALC and analog protection](MOTHERBOARD.md). Use RF & I/O to explore the optional circuits. Legacy controls remain the default.
 
-Offline research panel and SPI2 analyzer for 25 catalogued SPE application pairs. This is separate from SPE-dash and Menu Lab. The package contains no vendor firmware or hardware flasher. The 2 KiB spe-font.bin display table and raster layout come from the SPE-dash Menu Lab renderer. They supply the 6×8 characters on the 240×64 LCD.
+Offline research panel and SPI2 analyzer for 28 catalogued SPE application pairs. This is separate from SPE-dash and Menu Lab. The package contains no vendor firmware or hardware flasher. The 2 KiB spe-font.bin display table and raster layout come from the SPE-dash Menu Lab renderer. They supply the 6×8 characters on the 240×64 LCD.
 
 **New in 0.6.0** — [RF source, six antenna sockets, USB, DTR, RTS, REMOTE ON and GPIO controls](BENCH.md). Open RF & I/O on the toolbar.
 
@@ -65,7 +69,7 @@ Select your own 08_06_26_A_V3.pk2. Alternatively double-click Start.cmd or drop 
 python panel.py "D:/downloads/08_06_26_A_V3.pk2"
 ```
 
-The panel recognizes the files in [placement.csv](placement.csv) by digest. The walkthrough below uses the June V3 PK2. Other builds have experimental peripheral and keypad support. The file is read into memory. No changes are made to the input file. Wait for Standby, typically near 1,750 model ticks. Fast means unrestricted execution, which still runs slower than real time on the test machine. Leave Fast selected for normal use.
+The source panel recognizes [28 labels](startup-28.csv) by [package digest](builds-lab.json). See [the three additional profiles](EARLY2K.md#startup-lab-integration) for model identity and coverage. The [earlier placement study](placement.csv) covers 25. The walkthrough below uses the June V3 PK2. Other builds have experimental peripheral and keypad support. The file is read into memory. No changes are made to the input file. Wait for Standby, typically near 1,750 model ticks. Fast means unrestricted execution. See [Profiling and native acceleration](PERFORMANCE.md) for the optional compiled helper, measured speed and comparison with the Python model. Leave Fast selected for normal use.
 
 ## Try it
 
@@ -95,7 +99,7 @@ with socket.create_connection(("127.0.0.1", 17332), timeout=30) as s:
     print(packet.hex())
 ```
 
-The bridge is a byte-stream test interface. Stock SPE-dash opens serial ports and cannot open this TCP endpoint directly. A virtual serial adapter or a simulator transport in SPE-dash would be needed. No device drivers were installed or real ports opened. The GPIO matrix and raw UART are independent, so a button can be pressed during a simulated host session.
+The bridge is a byte-stream test interface. This source version of SPE-dash can connect directly using **LAB**. See [Testing SPE-dash](DASH-CHECK.md) for setup, line controls, the raw UART check and limitations of older releases. No device drivers were installed or real ports opened. The GPIO matrix and raw UART are independent, so a button can be pressed during a simulated host session.
 
 ## Reproduce the evidence
 

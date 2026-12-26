@@ -86,7 +86,7 @@ class Panel:
         self.path = path
         self.bridge = None
         self.r = None
-        root.title("SPE  /  Startup Lab 0.15.0     •     Dual PIC32")
+        root.title("SPE  /  Startup Lab 0.16.0     •     Dual PIC32")
         root.configure(bg=BG)
         root.report_callback_exception = lambda typ, v, tb: messagebox.showerror(
             "Startup Lab", str(v)
@@ -150,7 +150,10 @@ class Panel:
         self.stat = label(w, "", TEAL, 10, True)
         self.filter = pick(w, ["Changes", "Nonzero", "All"], 9)
         self.link = btn(w, "Cut link", self.cut)
+        import scope
+        btn(w, "Scope", lambda: scope.show(self))
         self.remote_line = label(row(f), "", SUB, 9, True)
+        self.restart_line = label(row(f), "", SUB, 9, True)
         btn(w, "Export CSV", self.export)
         label(
             row(f),
@@ -317,11 +320,11 @@ class Panel:
         r = self.r
         lines = r.m.screen()
         build = self.spec["id"]
-        if build in (11, 24):
+        if build in (11, 24, 26):
             return False, False, "This firmware has no technical log view."
         if not r.board.live or r.ptt or r.m.key:
             return False, False, "Wait for the virtual key to release and keep PTT off."
-        armed_build = build in (0, 1, 2, 6, 7, 8, 15, 16, 17, 18, 19, 22, 23)
+        armed_build = build in (0, 1, 2, 6, 7, 8, 15, 16, 17, 18, 19, 22, 23, 25)
         if "ALARMS LOG" in lines[0] and "CLEAR HISTORY" in lines[-1]:
             return False, True, "Empty slots may show false alarms. Press DISPLAY for technical details."
         if "OP Time:" in lines[0]:
@@ -382,7 +385,7 @@ class Panel:
     def choose_flash(self):
         self.setrun(False)
         path = filedialog.askopenfilename(
-            title="Virtual flash only", filetypes=[("SPE", "*.pk1 *.pk2 *.pk3 *.pk4")]
+            title="Virtual flash only", filetypes=[("SPE", "*.pk1 *.pk2 *.pk3 *.pk4 *.pk5")]
         )
         if path:
             self.install(path, True)
@@ -404,12 +407,15 @@ class Panel:
         if retain:
             from ee_audit import checkpoint
             self.last_backup = checkpoint(bytes(self.r.m.ee), Path.home() / "SPE-Startup-Lab" / "checkpoints", self.path)
+        if self.bench and self.spec["id"] != spec["id"]:
+            self.bench.win.destroy()
+            self.bench = None
         self.images = images
         self.pair = pair
         self.spec = spec
         self.path = path
         self.build_label.config(text=Path(path).name + "   •   OFFLINE")
-        self.reset(bytes(self.r.m.ee) if retain else None)
+        self.reset(bytes(self.r.m.ee) if retain else None, fixture=not retain)
         if retain:
             self.backup_label.config(text=f"Pre-install copy   {self.last_backup.name}")
 
@@ -469,7 +475,7 @@ class Panel:
             self.bridge.close()
         self.root.destroy()
 
-    def reset(self, ee):
+    def reset(self, ee, fixture=False):
         if self.r:
             self.r.buzzer.stop()
         if self.bridge:
@@ -482,6 +488,10 @@ class Panel:
         for v in [self.follow, self.auto, *self.stalls]:
             v.set(0)
         self.r = Rig(self.images, ee)
+        if getattr(self, 'scope_win', None):
+            self.scope_win.attach()
+        if fixture and ee is None and "fixture_identity" in self.spec:
+            self.r.m.ee[156] = self.spec["fixture_identity"]
         self.r.flash = self.pair
         for chip, flash, b in zip((self.r.m, self.r.p), self.pair.chips, self.images):
             chip.u.mem_map(PF + 0x40000, 0x40000)
@@ -582,10 +592,21 @@ class Panel:
         self.stat.config(text=f"{r.n:7d} words   unread {r.lost:4d}   LED {m.led:02X}")
         pin, report, age, ram = r.remote_status()
         received = "none" if report is None else f"{report} ({age:.1f} ticks ago)"
+        restart = r.spi_restart
+        waiting = restart is not None and restart.report is None
+        if waiting and report is not None:
+            received += " cached"
+        unread = report is not None and m.read_remote != m.last_remote
+        if unread and not waiting:
+            received += " unread"
+        self.restart_line.config(
+            text=restart.summary() if restart else "Reset M or Reset P on the board to time SPI2 recovery",
+            fg=GOLD if restart and (restart.match is None or restart.read is None) else SUB,
+        )
         self.remote_line.config(
             text=(f"Remote hold   /RG15 {pin}   last RX 07 {received}   CPU1 RAM {ram if ram is not None else '?'}"
                   if r.board.live else "Remote hold   board off"),
-            fg=GOLD if not r.link or report is None or pin != ram else TEAL,
+            fg=GOLD if not r.link or waiting or unread or not (pin == report == ram) else TEAL,
         )
         for i, t, a, b, _, _, _, _, main_rx, peer_rx in reversed(list(self.tail())):
             for d, v in [("M → P", a), ("P → M", b)]:
@@ -793,7 +814,7 @@ if __name__ == "__main__":
         if len(sys.argv) > 1
         else filedialog.askopenfilename(
             title="Choose a catalogued package",
-            filetypes=[("SPE", "*.pk1 *.pk2 *.pk3 *.pk4")],
+            filetypes=[("SPE", "*.pk1 *.pk2 *.pk3 *.pk4 *.pk5")],
         )
     )
     if path:

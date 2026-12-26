@@ -1,0 +1,99 @@
+"""Native path differential tests. Build with python fast_blocks.py first."""
+
+import ctypes as ct
+import unittest
+from collections import Counter, deque
+from types import SimpleNamespace
+from fast_blocks import LIB, library, Tracker, MappedCPU
+from matrix import CPU, BASE
+from continuous import Chip, IO
+from lab import Device, UC_MEM_READ, UC_MEM_WRITE
+
+
+class FastTests(unittest.TestCase):
+    @unittest.skipUnless(LIB.is_file(), "build the optional native hook first")
+    def test_boundaries(self):
+        stopped = []
+        stop = ct.CFUNCTYPE(ct.c_int, ct.c_void_p)(
+            lambda _: stopped.append("native") or 0
+        )
+        hook = library().track
+        hook.argtypes = [ct.c_void_p, ct.c_uint64, ct.c_uint32, ct.POINTER(Tracker)]
+        hook.restype = None
+        for active in (False, True):
+            for pc, size in ((BASE + 4096, 4), (BASE + 4092, 8), (BASE + 0x1F34, 16)):
+                for remaining in (0, 1, 2, 53, 54, 55):
+                    stopped.clear()
+                    cpu = SimpleNamespace(
+                        seen=set(),
+                        active=active,
+                        wait=0x1F34,
+                        budget=remaining,
+                        slice_limit=100,
+                    )
+                    u = SimpleNamespace(emu_stop=lambda: stopped.append("python"))
+                    s = Tracker(
+                        stop=ct.cast(stop, ct.c_void_p),
+                        remaining=remaining,
+                        limit=100,
+                        wait=0 if active else BASE + cpu.wait,
+                    )
+                    Chip.block(cpu, u, pc, size, None)
+                    hook(None, pc, size, ct.byref(s))
+                    self.assertEqual(stopped.count("python"), stopped.count("native"))
+                    self.assertEqual(
+                        (s.last, s.remaining, set(s.added[: s.used])),
+                        (cpu.last, cpu.budget, cpu.seen),
+                    )
+
+    def test_mapped_registers(self):
+        def stub(impl):
+            d = Device.__new__(Device)
+            d.c = impl(bytes(4), None)
+            d.io_words = getattr(d.c, "words", None)
+            d.samples = 0
+            d.adcounts = Counter()
+            d.peer = d.ee_absent = False
+            d.adc = list(range(16))
+            d.recent = deque(maxlen=10)
+            return d
+
+        pair = [stub(CPU), stub(MappedCPU)]
+        for d in pair:
+            d.c.put(IO + 0x9040, 11 << 16)
+            for k in (0x5000, 0x81030, 0x81040, 0x81070, 0x81100, 0x5A00):
+                d.c.put(IO + k, 0xFFFFFFFF)
+        for k in (
+            0x5000,
+            0x5010,
+            0x9000,
+            0x9070,
+            0x81040,
+            0x81030,
+            0x860E0,
+            0x81034,
+            0x81044,
+            0x81074,
+            0x81104,
+            0x5A04,
+            0x9004,
+            0x9008,
+        ):
+            op = UC_MEM_READ if k % 16 == 0 else UC_MEM_WRITE
+            for v in (0, 1, 2, 0xFF00FFFF):
+
+                def apply(d):
+                    d.io(d.c.u, op, IO + k, 4, v, None)
+                    return (
+                        d.c.get(IO + (k & ~15)),
+                        d.c.get(IO + 0x9070),
+                        d.adcounts.copy(),
+                        d.samples,
+                        list(d.recent),
+                    )
+
+                self.assertEqual(apply(pair[0]), apply(pair[1]), hex(k))
+
+
+if __name__ == "__main__":
+    unittest.main()

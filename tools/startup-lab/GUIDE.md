@@ -1,5 +1,13 @@
 # Startup Lab field guide
 
+[28-build startup results](startup-28.csv) · [2016/2017 2K-FA findings](EARLY2K.md) · [1K Taurus](TAURUS1.md)
+
+[Simulated dual firmware uploads, interrupted writes and recovery trials](UPLOAD.md)
+
+[Relay feedback, ADC sample timing and the ATU busy flag](RELAY-TIMING.md)
+
+[Switching guards, tuning samples across 25 builds and reference controller](SWITCH-CONTROL.md)
+
 > [!WARNING]
 > [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
 

@@ -9,6 +9,8 @@ class Scope:
             row(parent, BG), "01    CPU1 buzzer    •    RD3 / OC4 and Timer 2", TEAL, 11
         )
         w = row(parent)
+        import scope
+        btn(w, "Scope", lambda: scope.show(self.u))
         self.sound = btn(w, "Enable sound", self.toggle)
         btn(w, "Save last minute as WAV", self.export)
         self.beeps = label(row(parent), "", INK, 10, True)

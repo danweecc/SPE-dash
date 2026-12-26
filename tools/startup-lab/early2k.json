@@ -1,0 +1,818 @@
+{
+ "meta": {
+  "11_10_17_C_3s": {
+   "sha256": "d7b4d4b18a6eee3bb76fd3cbfdba833b5e8e069f54a933c2e17aed8903001300",
+   "CPU1": "e1efe49868b666fb70130f1515f6edf5982c414a785c4b21b603dae5138a83b4",
+   "CPU2": "b0fc9f36ee2fd9cbb0509c48ad8742dd847e0844b0ca1f5cdcb28a3534b1d6df",
+   "scanner": [
+    "0x3f0c",
+    {
+     "52": [
+      "TUNE+OPERATE",
+      256
+     ],
+     "93": [
+      "INPUT+DISPLAY",
+      448
+     ],
+     "94": [
+      "C-+DISPLAY",
+      256
+     ],
+     "95": [
+      "C++DISPLAY",
+      256
+     ],
+     "96": [
+      "L-+DISPLAY",
+      256
+     ],
+     "97": [
+      "L++DISPLAY",
+      256
+     ],
+     "A0": [
+      "INPUT+OFF",
+      512
+     ],
+     "A1": [
+      "C-+OFF",
+      240
+     ],
+     "A2": [
+      "ANT+OFF",
+      496
+     ],
+     "D8": [
+      "C-+POWER",
+      256
+     ],
+     "D9": [
+      "C++POWER",
+      256
+     ],
+     "DA": [
+      "C-+CAT",
+      208
+     ],
+     "DB": [
+      "C++CAT",
+      208
+     ],
+     "DC": [
+      "L-+POWER",
+      256
+     ],
+     "DD": [
+      "L++POWER",
+      256
+     ],
+     "DE": [
+      "L-+CAT",
+      208
+     ],
+     "DF": [
+      "L++CAT",
+      208
+     ]
+    },
+    66367
+   ]
+  },
+  "16_03_16_A_3s": {
+   "sha256": "26cc16f455faebfdb894e28c96ec17bfd579d443fe5773e9942cbf7d261a2ced",
+   "CPU1": "c100b4fd4494456c23ed52818899a3d466a40f3eb384755faae6a32ece9d96bc",
+   "CPU2": "468363fbe1c7374e945870dde91d5342aa47863ad3b885302417518531f9fe49",
+   "scanner": [
+    "0x3dd4",
+    {
+     "52": [
+      "TUNE+OPERATE",
+      256
+     ],
+     "93": [
+      "INPUT+DISPLAY",
+      448
+     ],
+     "94": [
+      "C-+DISPLAY",
+      256
+     ],
+     "95": [
+      "C++DISPLAY",
+      256
+     ],
+     "96": [
+      "L-+DISPLAY",
+      256
+     ],
+     "97": [
+      "L++DISPLAY",
+      256
+     ],
+     "A0": [
+      "INPUT+OFF",
+      512
+     ],
+     "A1": [
+      "C-+OFF",
+      240
+     ],
+     "D8": [
+      "C-+POWER",
+      256
+     ],
+     "D9": [
+      "C++POWER",
+      256
+     ],
+     "DA": [
+      "C-+CAT",
+      208
+     ],
+     "DB": [
+      "C++CAT",
+      208
+     ],
+     "DC": [
+      "L-+POWER",
+      256
+     ],
+     "DD": [
+      "L++POWER",
+      256
+     ],
+     "DE": [
+      "L-+CAT",
+      208
+     ],
+     "DF": [
+      "L++CAT",
+      208
+     ]
+    },
+    66863
+   ]
+  }
+ },
+ "trials": [
+  {
+   "file": "11_10_17_C_3s",
+   "case": "main",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "OPERATE",
+     "lcd": "0   300  600  900 1200|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY + C+",
+     "lcd": "0   300  600  900 1200|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|POWER_IN SETUP: 075       MUL: 1.01||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 1,
+     "addresses": "00AD"
+    }
+   ],
+   "marker": 1,
+   "restart": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~   EXPERT 2K-FA *  ~",
+    "~~~~~~~~~~~~~~~~~~~~   Solid State     ~",
+    "~~~~~~~~~~~~~~~~~~~~   Fully Automatic ~",
+    "~~~~~~~~~~~~~~~ Standby ~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    " IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP ",
+    "  1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C "
+   ]
+  },
+  {
+   "file": "11_10_17_C_3s",
+   "case": "volts",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "OPERATE",
+     "lcd": "0   300  600  900 1200|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY",
+     "lcd": "0   15   30   45   60|V PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 V||PA GAIN(dB):  --.-   SWR ANTENNA:--.--|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY + C+",
+     "lcd": "0   15   30   45   60|V PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 V||PA GAIN(dB):  --.-   SWR ANTENNA:--.--|V_PA MUL: 1.006||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "11_10_17_C_3s",
+   "case": "standby",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "DISPLAY + C+",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "OPERATE",
+     "lcd": "0   300  600  900 1200|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "11_10_17_C_3s",
+   "case": "log",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "POWER + C\u2212",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "SET",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TEMPERATURE ~C/~F|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "SET",
+     "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY + L+",
+     "lcd": "ALARMS LOG|10)IN2: GENERAL FAILURE|9)IN2: GENERAL FAILURE|8)IN2: GENERAL FAILURE|7)IN2: GENERAL FAILURE||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY",
+     "lcd": "OP Time:       0:00:00|10)IN2: 1193046:28:15 AFTER 046:28:15|9)IN2: 1193046:28:15 AFTER 046:28:15|8)IN2: 1193046:28:15 AFTER 046:28:15|7)IN2: 1193046:28:15 AFTER 046:28:15||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "CAT",
+     "lcd": "OP Time:       0:00:00|10)IN2: 1193046:28:15 AFTER 046:28:15|9)IN2: 1193046:28:15 AFTER 046:28:15|8)IN2: 1193046:28:15 AFTER 046:28:15|7)IN2: 1193046:28:15 AFTER 046:28:15||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "OPERATE",
+     "lcd": "OP Time:       0:00:00|10)IN2: 1193046:28:15 AFTER 046:28:15|9)IN2: 1193046:28:15 AFTER 046:28:15|8)IN2: 1193046:28:15 AFTER 046:28:15|7)IN2: 1193046:28:15 AFTER 046:28:15||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "11_10_17_C_3s",
+   "case": "direct",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "SET",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TEMPERATURE ~C/~F|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "SET",
+     "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY + L+",
+     "lcd": "ALARMS LOG|10)IN2: GENERAL FAILURE|9)IN2: GENERAL FAILURE|8)IN2: GENERAL FAILURE|7)IN2: GENERAL FAILURE||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY",
+     "lcd": "OP Time:       0:00:00|10)IN2: 1193046:28:15 AFTER 046:28:15|9)IN2: 1193046:28:15 AFTER 046:28:15|8)IN2: 1193046:28:15 AFTER 046:28:15|7)IN2: 1193046:28:15 AFTER 046:28:15||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "11_10_17_C_3s",
+   "case": "manual",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "SET",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "SET",
+     "lcd": "MANUAL TUNE|CAT:   0.000 MHz           SUB-BAND: 57|[~L]~~~~~~~~~~~~~~~~~[L~]   0.00 ~H|[~C]~~~~~~~~~~~~~~~~~[C~]    0.0 pF(==)|[TUNE]:TUNING      SWR ANT:--.--||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY + C+",
+     "lcd": "MANUAL TUNE|CAT:   0.000 MHz[+001]     SUB-BAND: 57|[~L]~~~~~~~~~~~~~~~~~[L~]   0.00 ~H|[~C]~~~~~~~~~~~~~~~~~[C~]    0.0 pF(==)|[TUNE]:TUNING      SWR ANT:--.--||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "11_10_17_C_3s",
+   "case": "info",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "CAT",
+     "lcd": "CAT SETTINGS REPORT|INPUT 1            ~INPUT 2|CAT : ICOM        ~ CAT : ICOM|TYPE: ALL         ~ TYPE: ALL|RATE: 9600        ~ RATE: 9600||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "CAT",
+     "lcd": "SYSTEM INFO||EXPERT 2K-FA Rel.11_10_17_C/3s|CE/FCC COMPLIANT|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "16_03_16_A_3s",
+   "case": "main",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "OPERATE",
+     "lcd": "0   300  600  900 1200|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY + C+",
+     "lcd": "0   300  600  900 1200|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|POWER_IN SETUP: 075       MUL: 0.86||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ],
+   "marker": 255,
+   "restart": [
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~   EXPERT 2K-FA    ~",
+    "~~~~~~~~~~~~~~~~~~~~   Solid State     ~",
+    "~~~~~~~~~~~~~~~~~~~~   Fully Automatic ~",
+    "~~~~~~~~~~~~~~~ Standby ~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    " IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP ",
+    "  1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C "
+   ]
+  },
+  {
+   "file": "16_03_16_A_3s",
+   "case": "volts",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "OPERATE",
+     "lcd": "0   300  600  900 1200|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY",
+     "lcd": "0   15   30   45   60|V PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 V||PA GAIN(dB):  --.-   SWR ANTENNA:--.--|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY + C+",
+     "lcd": "0   15   30   45   60|V PA   ~~~~~~~~~~~~~~~~~~~~~   0.0 V||PA GAIN(dB):  --.-   SWR ANTENNA:--.--|V_PA MUL: 1.006||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "16_03_16_A_3s",
+   "case": "standby",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "DISPLAY + C+",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "OPERATE",
+     "lcd": "0   300  600  900 1200|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "16_03_16_A_3s",
+   "case": "log",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "POWER + C\u2212",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "SET",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TEMPERATURE ~C/~F|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "SET",
+     "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY + L+",
+     "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "CAT",
+     "lcd": "CAT SETTINGS REPORT|INPUT 1            ~INPUT 2|CAT : ICOM        ~ CAT : ICOM|TYPE: ALL         ~ TYPE: ALL|RATE: 9600        ~ RATE: 9600||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "OPERATE",
+     "lcd": "0   300  600  900 1200|PA OUT ~~~~~~~~~~~~~~~~~~~~~     0  W|0   20   40   60   80|I PA   ~~~~~~~~~~~~~~~~~~~~~   0.0  A|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "16_03_16_A_3s",
+   "case": "direct",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "SET",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|TEMPERATURE ~C/~F|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "SET",
+     "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY + L+",
+     "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "16_03_16_A_3s",
+   "case": "manual",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "SET",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|ANTENNA       BEEP    On     TUN ANT|CAT           START   Stby   RX  ANT|MANUAL TUNE   TEMP.   ~C     FAN NOISE|DISPLAY       ALARMS LOG|EXIT|MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "SET",
+     "lcd": "MANUAL TUNE|CAT:   0.000 MHz           SUB-BAND: 57|[~L]~~~~~~~~~~~~~~~~~[L~]   0.00 ~H|[~C]~~~~~~~~~~~~~~~~~[C~]    0.0 pF(==)|[TUNE]:TUNING      SWR ANT:--.--||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "DISPLAY + C+",
+     "lcd": "MANUAL TUNE|CAT:   0.000 MHz[+001]     SUB-BAND: 57|[~L]~~~~~~~~~~~~~~~~~[L~]   0.00 ~H|[~C]~~~~~~~~~~~~~~~~~[C~]    0.0 pF(==)|[TUNE]:TUNING      SWR ANT:--.--||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  },
+  {
+   "file": "16_03_16_A_3s",
+   "case": "info",
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 2K-FA|Solid State|Fully Automatic|Standby||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 4,
+     "addresses": "809B 80D9 80DF-80E0"
+    },
+    {
+     "key": "CAT",
+     "lcd": "CAT SETTINGS REPORT|INPUT 1            ~INPUT 2|CAT : ICOM        ~ CAT : ICOM|TYPE: ALL         ~ TYPE: ALL|RATE: 9600        ~ RATE: 9600||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    },
+    {
+     "key": "CAT",
+     "lcd": "SYSTEM INFO||EXPERT 2K-FA Rel.16_03_16_A/3s|CE/FCC COMPLIANT|||IN ~ BAND ~ANT~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40 m ~ 1b~ICOM ~ MID ~--.--~  0~C",
+     "writes": 0,
+     "addresses": ""
+    }
+   ]
+  }
+ ]
+}

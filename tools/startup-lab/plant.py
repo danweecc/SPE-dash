@@ -120,12 +120,21 @@ class Plant:
         m, p = r.m, r.p
         valid = self.loads.select(r, self)
         l, c, s = codes(m)
+        bypass = bool(m.c.get(0x1A4) & 255)
+        contacts = r.board.contacts
+        if contacts is not None:
+            l, c, s = contacts.network
+            # K_OUT also changes in standby. Keep the firmware bypass decision.
+            if s is None:
+                # Neither or both side outputs. No verified transfer function.
+                valid = valid and bypass
+                s = 0
         if r.board.stuck is not None:
             l, c, s = r.board.stuck
         self.lc = l, c, s
         self.z = (
             network(self.khz, self.load, l, c, bool(s) ^ self.flip)
-            if l <= 127 and c <= 1023 and s <= 1 and not (m.c.get(0x1A4) & 255)
+            if l <= 127 and c <= 1023 and s <= 1 and not bypass
             else self.load
         )
         tx = bool(m.c.get(0x3B8) & 255)

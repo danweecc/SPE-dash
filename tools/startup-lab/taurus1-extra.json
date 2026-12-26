@@ -1,0 +1,776 @@
+{
+ "sha256": "c551e8b1e1d4ebecbbe643345d9ffb2d37fe65c73cfcd1f12a134abcf7ca8a55",
+ "scanner": [
+  "0x4abc",
+  {
+   "52": [
+    "TUNE+OPERATE",
+    256
+   ],
+   "93": [
+    "INPUT+DISPLAY",
+    448
+   ],
+   "94": [
+    "C-+DISPLAY",
+    256
+   ],
+   "95": [
+    "C++DISPLAY",
+    256
+   ],
+   "96": [
+    "L-+DISPLAY",
+    256
+   ],
+   "97": [
+    "L++DISPLAY",
+    256
+   ],
+   "A0": [
+    "INPUT+OFF",
+    512
+   ],
+   "A1": [
+    "C-+OFF",
+    240
+   ],
+   "A2": [
+    "ANT+OFF",
+    496
+   ],
+   "D8": [
+    "C-+POWER",
+    256
+   ],
+   "D9": [
+    "C++POWER",
+    256
+   ],
+   "DA": [
+    "C-+CAT",
+    208
+   ],
+   "DB": [
+    "C++CAT",
+    208
+   ],
+   "DC": [
+    "L-+POWER",
+    256
+   ],
+   "DD": [
+    "L++POWER",
+    256
+   ],
+   "DE": [
+    "L-+CAT",
+    208
+   ],
+   "DF": [
+    "L++CAT",
+    208
+   ]
+  },
+  66367
+ ],
+ "trials": [
+  {
+   "case": "time",
+   "identity": 100,
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 1.0K TAURUS|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 8,
+     "addresses": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0",
+     "changed": "00BE-00BF 00C7-00C8 80D9 80DF-80E0",
+     "values": {
+      "0xbe": [
+       255,
+       0
+      ],
+      "0xbf": [
+       255,
+       0
+      ],
+      "0xc7": [
+       255,
+       0
+      ],
+      "0xc8": [
+       255,
+       0
+      ],
+      "0x80d9": [
+       255,
+       1
+      ],
+      "0x80df": [
+       255,
+       0
+      ],
+      "0x80e0": [
+       255,
+       0
+      ]
+     },
+     "marker": 255
+    },
+    {
+     "key": "SET",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||OTHER SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "SET",
+     "lcd": "OTHER SETTINGS||[~] BNK A      [ ] REMOTE ANT SWITCH|[ ] BNK B      [ ] SO2R MATRIX|[ ] COMBINER|SAVE|SET MEMORY BANK FOR ANTENNAS/ATU|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "OFF + ANT",
+     "lcd": "|EXPERT 1.0K TAURUS|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 4,
+     "addresses": "0048-004B",
+     "changed": "0048-004B",
+     "values": {
+      "0x48": [
+       1,
+       0
+      ],
+      "0x49": [
+       2,
+       0
+      ],
+      "0x4a": [
+       3,
+       0
+      ],
+      "0x4b": [
+       4,
+       0
+      ]
+     },
+     "marker": 255
+    }
+   ]
+  },
+  {
+   "case": "bare",
+   "identity": 100,
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 1.0K TAURUS|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 8,
+     "addresses": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0",
+     "changed": "00BE-00BF 00C7-00C8 80D9 80DF-80E0",
+     "values": {
+      "0xbe": [
+       255,
+       0
+      ],
+      "0xbf": [
+       255,
+       0
+      ],
+      "0xc7": [
+       255,
+       0
+      ],
+      "0xc8": [
+       255,
+       0
+      ],
+      "0x80d9": [
+       255,
+       1
+      ],
+      "0x80df": [
+       255,
+       0
+      ],
+      "0x80e0": [
+       255,
+       0
+      ]
+     },
+     "marker": 255
+    },
+    {
+     "key": "POWER + C\u2212",
+     "lcd": "|EXPERT 1.0K TAURUS|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "SET",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||OTHER SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||TEMPERATURE AND FANS|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "SET",
+     "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "DISPLAY",
+     "lcd": "OP Time:       0:00:00||BUFFER TIME EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "DISPLAY",
+     "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "CAT",
+     "lcd": "CARRIERS in MAX:     0||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "CAT",
+     "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    },
+    {
+     "key": "OPERATE",
+     "lcd": "CAT NONE IMPROPER BAND SWITCHES:     0||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    }
+   ]
+  },
+  {
+   "case": "serialize",
+   "identity": 100,
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 1.0K TAURUS*|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 8,
+     "addresses": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0",
+     "changed": "00BE-00BF 00C7-00C8 80D9 80DF-80E0",
+     "values": {
+      "0xbe": [
+       255,
+       0
+      ],
+      "0xbf": [
+       255,
+       0
+      ],
+      "0xc7": [
+       255,
+       0
+      ],
+      "0xc8": [
+       255,
+       0
+      ],
+      "0x80d9": [
+       255,
+       1
+      ],
+      "0x80df": [
+       255,
+       0
+      ],
+      "0x80e0": [
+       255,
+       0
+      ]
+     },
+     "marker": 1
+    },
+    {
+     "key": "POWER + C\u2212",
+     "lcd": "|EXPERT 1.0K TAURUS*|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "SET",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||OTHER SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET ANTENNAS vs. BANDS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET CAT INTERFACE FEATURES|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||MANUAL TUNE OPERATIONS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||BACKLIGHT/CONTRAST SETTINGS|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||KEYBOARD BEEP On/Off|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||SET STARTUP DEFAULT MODE|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||TEMPERATURE AND FANS|[~~][~~]:SELECT           [SET]:CHANGE",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "\u25b6",
+     "lcd": "SETUP OPTIONS vs. INPUT 1|CONFIG        DISPLAY       ALARMS LOG|ANTENNA       BEEP    On    TUN ANT|CAT           START   Stby  RX  ANT|MANUAL TUNE   TEMP/FANS     EXIT||BROWSE/CLEAR ALARMS LOG|[~~][~~]:SELECT          [SET]:CONFIRM",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "SET",
+     "lcd": "ALARMS LOG||BUFFER EMPTY...||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    },
+    {
+     "key": "OFF + ANT",
+     "lcd": "ALARMS LOG||STORING DATA!||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 221,
+     "addresses": "0003-0004 0008 000C 0010 0014 0018 001C 0020 0024 0028 004C-009B 009D-00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-8068 806A-8073 8075-807E 8080-8089 808B-8094 8096-809F 80A3-80A5",
+     "changed": "004C-009B 00B1 00BE-00BF 00C7-00C8 00CD-00F4 805F-8068 806A-8073 8075-807E 8080-8089 808B-8094 8096-809F 80A3-80A5",
+     "values": {
+      "0x4c": [
+       255,
+       0
+      ],
+      "0x4d": [
+       255,
+       0
+      ],
+      "0x4e": [
+       255,
+       0
+      ],
+      "0x4f": [
+       255,
+       0
+      ],
+      "0x50": [
+       255,
+       0
+      ],
+      "0x51": [
+       255,
+       0
+      ],
+      "0x52": [
+       255,
+       0
+      ],
+      "0x53": [
+       255,
+       0
+      ],
+      "0x54": [
+       255,
+       0
+      ],
+      "0x55": [
+       255,
+       0
+      ],
+      "0x56": [
+       255,
+       0
+      ],
+      "0x57": [
+       255,
+       0
+      ],
+      "0x58": [
+       255,
+       0
+      ],
+      "0x59": [
+       255,
+       0
+      ],
+      "0x5a": [
+       255,
+       0
+      ]
+     },
+     "marker": 255
+    },
+    {
+     "key": "wait",
+     "lcd": "ALARMS LOG||STORING DATA!||||[~~] [~~] ~ [TUNE] & [OP]  ~   [SET]|SCROLL   ~ CLEAR HISTORY  ~   QUIT",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 255
+    }
+   ]
+  },
+  {
+   "case": "reset",
+   "identity": 100,
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "|EXPERT 1.0K TAURUS*|Solid State|Fully Automatic|Standby||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 8,
+     "addresses": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0",
+     "changed": "00BE-00BF 00C7-00C8 80D9 80DF-80E0",
+     "values": {
+      "0xbe": [
+       255,
+       0
+      ],
+      "0xbf": [
+       255,
+       0
+      ],
+      "0xc7": [
+       255,
+       0
+      ],
+      "0xc8": [
+       255,
+       0
+      ],
+      "0x80d9": [
+       255,
+       1
+      ],
+      "0x80df": [
+       255,
+       0
+      ],
+      "0x80e0": [
+       255,
+       0
+      ]
+     },
+     "marker": 1
+    },
+    {
+     "key": "OFF + INPUT",
+     "lcd": "||STORING DATA!||||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 65623,
+     "addresses": "0000-0003 002C 003E 0040 0042 0044 0046 00B2-00B3 8029 802D 8040-8044 8048 805B-805E 80A6-80B0 80DB-80DC 80E2-80E7 8100-8115 8118-812D 10000-1FFFF",
+     "changed": "104B4",
+     "values": {
+      "0x104b4": [
+       31,
+       255
+      ]
+     },
+     "marker": 1
+    },
+    {
+     "key": "wait",
+     "lcd": "||STORING DATA!||||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 0,
+     "addresses": "",
+     "changed": "",
+     "values": {},
+     "marker": 1
+    }
+   ]
+  },
+  {
+   "case": "identity",
+   "identity": 41,
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "||Solid State|Fully Automatic|Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 8,
+     "addresses": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0",
+     "changed": "00BE-00BF 00C7-00C8 80D9 80DF-80E0",
+     "values": {
+      "0xbe": [
+       255,
+       0
+      ],
+      "0xbf": [
+       255,
+       0
+      ],
+      "0xc7": [
+       255,
+       0
+      ],
+      "0xc8": [
+       255,
+       0
+      ],
+      "0x80d9": [
+       255,
+       1
+      ],
+      "0x80df": [
+       255,
+       0
+      ],
+      "0x80e0": [
+       255,
+       0
+      ]
+     },
+     "marker": 255
+    }
+   ]
+  },
+  {
+   "case": "identity",
+   "identity": 61,
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "||Solid State|Fully Automatic|Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 8,
+     "addresses": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0",
+     "changed": "00BE-00BF 00C7-00C8 80D9 80DF-80E0",
+     "values": {
+      "0xbe": [
+       255,
+       0
+      ],
+      "0xbf": [
+       255,
+       0
+      ],
+      "0xc7": [
+       255,
+       0
+      ],
+      "0xc8": [
+       255,
+       0
+      ],
+      "0x80d9": [
+       255,
+       1
+      ],
+      "0x80df": [
+       255,
+       0
+      ],
+      "0x80e0": [
+       255,
+       0
+      ]
+     },
+     "marker": 255
+    }
+   ]
+  },
+  {
+   "case": "identity",
+   "identity": 255,
+   "steps": [
+    {
+     "key": "startup",
+     "lcd": "||Solid State|Fully Automatic|Wrong Firmware||IN ~BAND~ANT~BNK~ CAT ~ OUT ~ SWR ~ TEMP|1 ~ 40m~ 1b~ A ~ICOM ~ FULL~ -.--~  0~C",
+     "writes": 8,
+     "addresses": "00BE-00BF 00C7-00C8 80A1 80D9 80DF-80E0",
+     "changed": "00BE-00BF 00C7-00C8 80D9 80DF-80E0",
+     "values": {
+      "0xbe": [
+       255,
+       0
+      ],
+      "0xbf": [
+       255,
+       0
+      ],
+      "0xc7": [
+       255,
+       0
+      ],
+      "0xc8": [
+       255,
+       0
+      ],
+      "0x80d9": [
+       255,
+       1
+      ],
+      "0x80df": [
+       255,
+       0
+      ],
+      "0x80e0": [
+       255,
+       0
+      ]
+     },
+     "marker": 255
+    }
+   ]
+  }
+ ]
+}

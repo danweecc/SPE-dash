@@ -14,7 +14,13 @@ def test(args):
     readback = pair.install(x)
     if split is not None:
         readback = readback[0], split
+    return run_readback(pair, readback, ee, label, label_name, split)
+
+
+def run_readback(pair, readback, ee, label, label_name, split=None, link=True, retain=None):
+    """Start from the existing flash state without re-installing the package."""
     r = Rig(readback, ee)
+    r.link = link
     for cpu, c, b in zip((r.m, r.p), pair.chips, readback):
         cpu.u.mem_map(PF + 0x40000, 0x40000)
         cpu.u.mem_write(
@@ -68,6 +74,8 @@ def test(args):
         writes=len(m.changes),
         fault=fault,
     )
+    if retain is not None:
+        retain.ee = bytes(m.ee)
     return d, states
 
 

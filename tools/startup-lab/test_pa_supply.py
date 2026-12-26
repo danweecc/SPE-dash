@@ -13,7 +13,7 @@ def fixture(info,sha):
 
 class Test(unittest.TestCase):
     def test_feedback(self):
-        self.assertEqual(sum(len(p['files']) for p in profiles().values()),25)
+        self.assertEqual(sum(len(p['files']) for p in profiles().values()),28)
         for sha,p in profiles().items():
             r=fixture(p,sha)
             b=r.board

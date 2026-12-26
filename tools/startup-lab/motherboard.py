@@ -39,6 +39,7 @@ class Motherboard:
         self.fan5 = False
         self.pulses = 0
         self.filters = FilterBoard()
+        self.contacts = None
         self.source = "Initial application start"
         self.prev = (False, False, False)
 
@@ -70,6 +71,8 @@ class Motherboard:
         if self.latch or self.live:
             self.record(source)
         self.latch = self.live = False
+        if self.contacts:
+            self.contacts.power_off(self.r.time)
         if self.pa_model:
             self.pa_model.rail = self.pa_model.current = self.pa_model.target = self.pa_model.out = 0
             self.pa_model.enabled = False
@@ -145,6 +148,8 @@ class Motherboard:
             self.rails()
             r.m.i2c.strap = self.strap
             self.filters.update(r)
+            if self.contacts:
+                self.contacts.update(r.time,r.m.i2c,self.filters)
             for cpu, port, bit, name, value in [
                 (r.m, 0, 14, "Drive trip", 0),
                 (r.m, 3, 9, "RD9 low", 0),

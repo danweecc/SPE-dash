@@ -1,0 +1,2606 @@
+{
+ "61477bc92f5b466bec844049db8c0294d2ca837a44cc64371560fe11f4fecd9e": {
+  "supply": {
+   "file": "08_06_26_A_T.pk5",
+   "files": [
+    "08_06_26_A_T.pk5"
+   ],
+   "two": false,
+   "taurus": true,
+   "codes": [
+    95,
+    195,
+    230
+   ],
+   "volts": [
+    32,
+    38,
+    48
+   ],
+   "gain": 1.08,
+   "tx": 966,
+   "op": 960,
+   "temperature": 800
+  },
+  "protection": {
+   "limits": [
+    75,
+    76,
+    77,
+    72
+   ],
+   "drive": 100,
+   "swr": 100,
+   "fault": 1012
+  },
+  "calibration": {
+   "names": [
+    "08_06_26_A_T.pk5"
+   ],
+   "t": {
+    "file": "08_06_26_A_T.pk5",
+    "margin": [
+     [
+      32934,
+      5656,
+      39904
+     ],
+     [
+      32935,
+      5657,
+      39904
+     ],
+     [
+      32936,
+      5658,
+      39904
+     ],
+     [
+      32937,
+      5659,
+      39904
+     ],
+     [
+      32938,
+      5660,
+      39904
+     ],
+     [
+      32939,
+      5661,
+      39904
+     ],
+     [
+      32940,
+      5662,
+      39904
+     ],
+     [
+      32941,
+      5663,
+      39904
+     ],
+     [
+      32942,
+      5664,
+      39904
+     ],
+     [
+      32943,
+      5665,
+      39904
+     ],
+     [
+      32944,
+      5666,
+      39904
+     ]
+    ],
+    "selector_runs": {
+     "230": [
+      0
+     ],
+     "245": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235,
+      236,
+      237,
+      238,
+      239,
+      240,
+      241,
+      242,
+      243,
+      244,
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      252,
+      253,
+      254,
+      255
+     ]
+    },
+    "entry": 37896,
+    "volts": 33920,
+    "bandptr": 422,
+    "selector": 968,
+    "rows": [
+     {
+      "ee": 32863,
+      "field": "P0 LOW 0",
+      "ram": 3836,
+      "fallback": 80,
+      "site": 39664
+     },
+     {
+      "ee": 32864,
+      "field": "P0 LOW 1",
+      "ram": 3839,
+      "fallback": 73,
+      "site": 39664
+     },
+     {
+      "ee": 32865,
+      "field": "P0 LOW 2",
+      "ram": 3842,
+      "fallback": 68,
+      "site": 39664
+     },
+     {
+      "ee": 32866,
+      "field": "P0 LOW 3",
+      "ram": 3845,
+      "fallback": 60,
+      "site": 39664
+     },
+     {
+      "ee": 32867,
+      "field": "P0 LOW 4",
+      "ram": 3848,
+      "fallback": 61,
+      "site": 39664
+     },
+     {
+      "ee": 32868,
+      "field": "P0 LOW 5",
+      "ram": 3851,
+      "fallback": 63,
+      "site": 39664
+     },
+     {
+      "ee": 32869,
+      "field": "P0 LOW 6",
+      "ram": 3854,
+      "fallback": 70,
+      "site": 39664
+     },
+     {
+      "ee": 32870,
+      "field": "P0 LOW 7",
+      "ram": 3857,
+      "fallback": 69,
+      "site": 39664
+     },
+     {
+      "ee": 32871,
+      "field": "P0 LOW 8",
+      "ram": 3860,
+      "fallback": 70,
+      "site": 39664
+     },
+     {
+      "ee": 32872,
+      "field": "P0 LOW 9",
+      "ram": 3863,
+      "fallback": 81,
+      "site": 39664
+     },
+     {
+      "ee": 32873,
+      "field": "P0 LOW 10",
+      "ram": 3866,
+      "fallback": 28,
+      "site": 39664
+     },
+     {
+      "ee": 32874,
+      "field": "P0 MID 0",
+      "ram": 3837,
+      "fallback": 116,
+      "site": 39700
+     },
+     {
+      "ee": 32875,
+      "field": "P0 MID 1",
+      "ram": 3840,
+      "fallback": 108,
+      "site": 39700
+     },
+     {
+      "ee": 32876,
+      "field": "P0 MID 2",
+      "ram": 3843,
+      "fallback": 105,
+      "site": 39700
+     },
+     {
+      "ee": 32877,
+      "field": "P0 MID 3",
+      "ram": 3846,
+      "fallback": 89,
+      "site": 39700
+     },
+     {
+      "ee": 32878,
+      "field": "P0 MID 4",
+      "ram": 3849,
+      "fallback": 91,
+      "site": 39700
+     },
+     {
+      "ee": 32879,
+      "field": "P0 MID 5",
+      "ram": 3852,
+      "fallback": 93,
+      "site": 39700
+     },
+     {
+      "ee": 32880,
+      "field": "P0 MID 6",
+      "ram": 3855,
+      "fallback": 101,
+      "site": 39700
+     },
+     {
+      "ee": 32881,
+      "field": "P0 MID 7",
+      "ram": 3858,
+      "fallback": 102,
+      "site": 39700
+     },
+     {
+      "ee": 32882,
+      "field": "P0 MID 8",
+      "ram": 3861,
+      "fallback": 103,
+      "site": 39700
+     },
+     {
+      "ee": 32883,
+      "field": "P0 MID 9",
+      "ram": 3864,
+      "fallback": 126,
+      "site": 39700
+     },
+     {
+      "ee": 32884,
+      "field": "P0 MID 10",
+      "ram": 3867,
+      "fallback": 68,
+      "site": 39700
+     },
+     {
+      "ee": 32885,
+      "field": "P0 MAX 0",
+      "ram": 3838,
+      "fallback": 152,
+      "site": 39736
+     },
+     {
+      "ee": 32886,
+      "field": "P0 MAX 1",
+      "ram": 3841,
+      "fallback": 146,
+      "site": 39736
+     },
+     {
+      "ee": 32887,
+      "field": "P0 MAX 2",
+      "ram": 3844,
+      "fallback": 141,
+      "site": 39736
+     },
+     {
+      "ee": 32888,
+      "field": "P0 MAX 3",
+      "ram": 3847,
+      "fallback": 135,
+      "site": 39736
+     },
+     {
+      "ee": 32889,
+      "field": "P0 MAX 4",
+      "ram": 3850,
+      "fallback": 128,
+      "site": 39736
+     },
+     {
+      "ee": 32890,
+      "field": "P0 MAX 5",
+      "ram": 3853,
+      "fallback": 125,
+      "site": 39736
+     },
+     {
+      "ee": 32891,
+      "field": "P0 MAX 6",
+      "ram": 3856,
+      "fallback": 135,
+      "site": 39736
+     },
+     {
+      "ee": 32892,
+      "field": "P0 MAX 7",
+      "ram": 3859,
+      "fallback": 137,
+      "site": 39736
+     },
+     {
+      "ee": 32893,
+      "field": "P0 MAX 8",
+      "ram": 3862,
+      "fallback": 133,
+      "site": 39736
+     },
+     {
+      "ee": 32894,
+      "field": "P0 MAX 9",
+      "ram": 3865,
+      "fallback": 154,
+      "site": 39736
+     },
+     {
+      "ee": 32895,
+      "field": "P0 MAX 10",
+      "ram": 3868,
+      "fallback": 150,
+      "site": 39736
+     },
+     {
+      "ee": 32896,
+      "field": "RF LOW 0",
+      "ram": 5580,
+      "fallback": 101,
+      "site": 40308
+     },
+     {
+      "ee": 32897,
+      "field": "RF LOW 1",
+      "ram": 5583,
+      "fallback": 101,
+      "site": 40308
+     },
+     {
+      "ee": 32898,
+      "field": "RF LOW 2",
+      "ram": 5586,
+      "fallback": 99,
+      "site": 40308
+     },
+     {
+      "ee": 32899,
+      "field": "RF LOW 3",
+      "ram": 5589,
+      "fallback": 100,
+      "site": 40308
+     },
+     {
+      "ee": 32900,
+      "field": "RF LOW 4",
+      "ram": 5592,
+      "fallback": 97,
+      "site": 40308
+     },
+     {
+      "ee": 32901,
+      "field": "RF LOW 5",
+      "ram": 5595,
+      "fallback": 98,
+      "site": 40308
+     },
+     {
+      "ee": 32902,
+      "field": "RF LOW 6",
+      "ram": 5598,
+      "fallback": 98,
+      "site": 40308
+     },
+     {
+      "ee": 32903,
+      "field": "RF LOW 7",
+      "ram": 5601,
+      "fallback": 97,
+      "site": 40308
+     },
+     {
+      "ee": 32904,
+      "field": "RF LOW 8",
+      "ram": 5604,
+      "fallback": 97,
+      "site": 40308
+     },
+     {
+      "ee": 32905,
+      "field": "RF LOW 9",
+      "ram": 5607,
+      "fallback": 92,
+      "site": 40308
+     },
+     {
+      "ee": 32906,
+      "field": "RF LOW 10",
+      "ram": 5610,
+      "fallback": 81,
+      "site": 40308
+     },
+     {
+      "ee": 32907,
+      "field": "RF MID 0",
+      "ram": 5581,
+      "fallback": 97,
+      "site": 40368
+     },
+     {
+      "ee": 32908,
+      "field": "RF MID 1",
+      "ram": 5584,
+      "fallback": 96,
+      "site": 40368
+     },
+     {
+      "ee": 32909,
+      "field": "RF MID 2",
+      "ram": 5587,
+      "fallback": 96,
+      "site": 40368
+     },
+     {
+      "ee": 32910,
+      "field": "RF MID 3",
+      "ram": 5590,
+      "fallback": 96,
+      "site": 40368
+     },
+     {
+      "ee": 32911,
+      "field": "RF MID 4",
+      "ram": 5593,
+      "fallback": 96,
+      "site": 40368
+     },
+     {
+      "ee": 32912,
+      "field": "RF MID 5",
+      "ram": 5596,
+      "fallback": 96,
+      "site": 40368
+     },
+     {
+      "ee": 32913,
+      "field": "RF MID 6",
+      "ram": 5599,
+      "fallback": 97,
+      "site": 40368
+     },
+     {
+      "ee": 32914,
+      "field": "RF MID 7",
+      "ram": 5602,
+      "fallback": 95,
+      "site": 40368
+     },
+     {
+      "ee": 32915,
+      "field": "RF MID 8",
+      "ram": 5605,
+      "fallback": 95,
+      "site": 40368
+     },
+     {
+      "ee": 32916,
+      "field": "RF MID 9",
+      "ram": 5608,
+      "fallback": 91,
+      "site": 40368
+     },
+     {
+      "ee": 32917,
+      "field": "RF MID 10",
+      "ram": 5611,
+      "fallback": 75,
+      "site": 40368
+     },
+     {
+      "ee": 32918,
+      "field": "RF MAX 0",
+      "ram": 5582,
+      "fallback": 99,
+      "site": 40428
+     },
+     {
+      "ee": 32919,
+      "field": "RF MAX 1",
+      "ram": 5585,
+      "fallback": 97,
+      "site": 40428
+     },
+     {
+      "ee": 32920,
+      "field": "RF MAX 2",
+      "ram": 5588,
+      "fallback": 97,
+      "site": 40428
+     },
+     {
+      "ee": 32921,
+      "field": "RF MAX 3",
+      "ram": 5591,
+      "fallback": 97,
+      "site": 40428
+     },
+     {
+      "ee": 32922,
+      "field": "RF MAX 4",
+      "ram": 5594,
+      "fallback": 96,
+      "site": 40428
+     },
+     {
+      "ee": 32923,
+      "field": "RF MAX 5",
+      "ram": 5597,
+      "fallback": 96,
+      "site": 40428
+     },
+     {
+      "ee": 32924,
+      "field": "RF MAX 6",
+      "ram": 5600,
+      "fallback": 97,
+      "site": 40428
+     },
+     {
+      "ee": 32925,
+      "field": "RF MAX 7",
+      "ram": 5603,
+      "fallback": 96,
+      "site": 40428
+     },
+     {
+      "ee": 32926,
+      "field": "RF MAX 8",
+      "ram": 5606,
+      "fallback": 95,
+      "site": 40428
+     },
+     {
+      "ee": 32927,
+      "field": "RF MAX 9",
+      "ram": 5609,
+      "fallback": 90,
+      "site": 40428
+     },
+     {
+      "ee": 32928,
+      "field": "RF MAX 10",
+      "ram": 5612,
+      "fallback": 82,
+      "site": 40428
+     },
+     {
+      "ee": 32929,
+      "field": "I offset",
+      "ram": 912,
+      "fallback": -1,
+      "site": 40568
+     },
+     {
+      "ee": 32930,
+      "field": "I gain",
+      "ram": 406,
+      "fallback": 108,
+      "site": 40628
+     },
+     {
+      "ee": 32931,
+      "field": "P1 LOW",
+      "ram": 1316,
+      "fallback": 95,
+      "site": 40932
+     },
+     {
+      "ee": 32932,
+      "field": "P1 MID",
+      "ram": 1317,
+      "fallback": 195,
+      "site": 40976
+     },
+     {
+      "ee": 32933,
+      "field": "P1 MAX",
+      "ram": 1318,
+      "fallback": 230,
+      "site": 41016
+     },
+     {
+      "ee": 32985,
+      "field": "Timer trim",
+      "ram": 913,
+      "fallback": 1,
+      "site": 40832
+     },
+     {
+      "ee": 32989,
+      "field": "V gain",
+      "ram": 404,
+      "fallback": 995,
+      "site": 40680
+     }
+    ],
+    "flags": [
+     [
+      0,
+      [],
+      17,
+      17
+     ],
+     [
+      1,
+      [
+       [
+        32929,
+        255,
+        40544
+       ],
+       [
+        32992,
+        0,
+        40556
+       ],
+       [
+        32985,
+        1,
+        40808
+       ],
+       [
+        32991,
+        0,
+        40820
+       ]
+      ],
+      -1,
+      1
+     ],
+     [
+      2,
+      [
+       [
+        32929,
+        255,
+        40544
+       ],
+       [
+        32992,
+        0,
+        40556
+       ],
+       [
+        32985,
+        1,
+        40808
+       ],
+       [
+        32991,
+        0,
+        40820
+       ]
+      ],
+      -1,
+      1
+     ],
+     [
+      127,
+      [
+       [
+        32929,
+        255,
+        40544
+       ],
+       [
+        32992,
+        0,
+        40556
+       ],
+       [
+        32985,
+        1,
+        40808
+       ],
+       [
+        32991,
+        0,
+        40820
+       ]
+      ],
+      -1,
+      1
+     ],
+     [
+      255,
+      [
+       [
+        32929,
+        255,
+        40544
+       ],
+       [
+        32992,
+        0,
+        40556
+       ],
+       [
+        32985,
+        1,
+        40808
+       ],
+       [
+        32991,
+        0,
+        40820
+       ]
+      ],
+      -1,
+      1
+     ]
+    ],
+    "refs": {
+     "P0": [
+      "0x68c4",
+      "0x750c",
+      "0x7560",
+      "0x7588",
+      "0x75b8",
+      "0x75e4",
+      "0x760c",
+      "0x7634",
+      "0x765c",
+      "0x7684",
+      "0x76ac",
+      "0x76e0",
+      "0x7710",
+      "0x774c",
+      "0x7770",
+      "0x779c",
+      "0x77cc",
+      "0x77f8",
+      "0x7824",
+      "0x7854",
+      "0x789c",
+      "0x78cc",
+      "0x7904",
+      "0x7948",
+      "0x799c",
+      "0x7a14",
+      "0x7a5c",
+      "0x7a90",
+      "0x7c54",
+      "0x13948",
+      "0x13da4",
+      "0x16e30",
+      "0x187b8",
+      "0x18940",
+      "0x18ab4"
+     ],
+     "RF": [
+      "0x6118",
+      "0x6900",
+      "0x7cc4",
+      "0x13e3c",
+      "0x16368",
+      "0x16530",
+      "0x181bc",
+      "0x187e8",
+      "0x18ae0",
+      "0x1a764",
+      "0x1ae5c"
+     ],
+     "I offset": [
+      "0x6444",
+      "0x6880",
+      "0x69cc",
+      "0x13adc",
+      "0x13ae0",
+      "0x13af4",
+      "0x13b00",
+      "0x13b14",
+      "0x13b20",
+      "0x13b24"
+     ],
+     "I gain": [
+      "0x642c",
+      "0x6a60",
+      "0x6a8c",
+      "0x13fb4",
+      "0x13fb8",
+      "0x13fcc",
+      "0x13fd8",
+      "0x13fec",
+      "0x13ff8",
+      "0x13ffc",
+      "0x183d4",
+      "0x1a17c",
+      "0x1a7d4"
+     ],
+     "P1": [
+      "0x6b70",
+      "0x73f4",
+      "0x7d18",
+      "0xb874",
+      "0x16d08",
+      "0x16d9c"
+     ],
+     "Timer trim": [
+      "0x29c0",
+      "0x883c",
+      "0x8870",
+      "0x105f4",
+      "0x105f8",
+      "0x1060c",
+      "0x10618",
+      "0x1062c",
+      "0x10638",
+      "0x1063c"
+     ],
+     "V gain": [
+      "0x6c14",
+      "0x6c44",
+      "0x849c",
+      "0x14250",
+      "0x14254",
+      "0x14268",
+      "0x14274",
+      "0x14288",
+      "0x14294",
+      "0x14298",
+      "0x142a4"
+     ]
+    }
+   },
+   "timer_gate": 947,
+   "cold": 10,
+   "gate": 950,
+   "marker": 177,
+   "mirror": 1055
+  }
+ },
+ "c100b4fd4494456c23ed52818899a3d466a40f3eb384755faae6a32ece9d96bc": {
+  "supply": {
+   "file": "16_03_16_A_3s.pk1",
+   "files": [
+    "16_03_16_A_3s.pk1"
+   ],
+   "two": true,
+   "taurus": false,
+   "codes": [],
+   "volts": [
+    30,
+    35,
+    48
+   ],
+   "gain": 1.11,
+   "tx": 803,
+   "op": 801,
+   "temperature": 680
+  },
+  "protection": {
+   "limits": [
+    75,
+    77,
+    79,
+    70
+   ],
+   "drive": 1000,
+   "swr": 1000,
+   "fault": 836
+  },
+  "calibration": {
+   "names": [
+    "16_03_16_A_3s.pk1"
+   ],
+   "t": {
+    "file": "16_03_16_A_3s.pk1",
+    "margin": [],
+    "selector_runs": {},
+    "entry": 32496,
+    "volts": 28016,
+    "bandptr": null,
+    "selector": null,
+    "rows": [
+     {
+      "ee": 32863,
+      "field": "P0 LOW 0",
+      "ram": 3508,
+      "fallback": 46,
+      "site": 34012
+     },
+     {
+      "ee": 32864,
+      "field": "P0 LOW 1",
+      "ram": 3511,
+      "fallback": 26,
+      "site": 34012
+     },
+     {
+      "ee": 32865,
+      "field": "P0 LOW 2",
+      "ram": 3514,
+      "fallback": 25,
+      "site": 34012
+     },
+     {
+      "ee": 32866,
+      "field": "P0 LOW 3",
+      "ram": 3517,
+      "fallback": 16,
+      "site": 34012
+     },
+     {
+      "ee": 32867,
+      "field": "P0 LOW 4",
+      "ram": 3520,
+      "fallback": 17,
+      "site": 34012
+     },
+     {
+      "ee": 32868,
+      "field": "P0 LOW 5",
+      "ram": 3523,
+      "fallback": 17,
+      "site": 34012
+     },
+     {
+      "ee": 32869,
+      "field": "P0 LOW 6",
+      "ram": 3526,
+      "fallback": 15,
+      "site": 34012
+     },
+     {
+      "ee": 32870,
+      "field": "P0 LOW 7",
+      "ram": 3529,
+      "fallback": 12,
+      "site": 34012
+     },
+     {
+      "ee": 32871,
+      "field": "P0 LOW 8",
+      "ram": 3532,
+      "fallback": 11,
+      "site": 34012
+     },
+     {
+      "ee": 32872,
+      "field": "P0 LOW 9",
+      "ram": 3535,
+      "fallback": 4,
+      "site": 34012
+     },
+     {
+      "ee": 32873,
+      "field": "P0 LOW 10",
+      "ram": 3538,
+      "fallback": 0,
+      "site": 34012
+     },
+     {
+      "ee": 32873,
+      "field": "P0 MID 0",
+      "ram": 3509,
+      "fallback": 105,
+      "site": 34048
+     },
+     {
+      "ee": 32874,
+      "field": "P0 MID 1",
+      "ram": 3512,
+      "fallback": 74,
+      "site": 34048
+     },
+     {
+      "ee": 32875,
+      "field": "P0 MID 2",
+      "ram": 3515,
+      "fallback": 75,
+      "site": 34048
+     },
+     {
+      "ee": 32876,
+      "field": "P0 MID 3",
+      "ram": 3518,
+      "fallback": 64,
+      "site": 34048
+     },
+     {
+      "ee": 32877,
+      "field": "P0 MID 4",
+      "ram": 3521,
+      "fallback": 68,
+      "site": 34048
+     },
+     {
+      "ee": 32878,
+      "field": "P0 MID 5",
+      "ram": 3524,
+      "fallback": 61,
+      "site": 34048
+     },
+     {
+      "ee": 32879,
+      "field": "P0 MID 6",
+      "ram": 3527,
+      "fallback": 66,
+      "site": 34048
+     },
+     {
+      "ee": 32880,
+      "field": "P0 MID 7",
+      "ram": 3530,
+      "fallback": 55,
+      "site": 34048
+     },
+     {
+      "ee": 32881,
+      "field": "P0 MID 8",
+      "ram": 3533,
+      "fallback": 49,
+      "site": 34048
+     },
+     {
+      "ee": 32882,
+      "field": "P0 MID 9",
+      "ram": 3536,
+      "fallback": 46,
+      "site": 34048
+     },
+     {
+      "ee": 32883,
+      "field": "P0 MID 10",
+      "ram": 3539,
+      "fallback": 0,
+      "site": 34048
+     },
+     {
+      "ee": 32883,
+      "field": "P0 MAX 0",
+      "ram": 3510,
+      "fallback": 155,
+      "site": 34084
+     },
+     {
+      "ee": 32884,
+      "field": "P0 MAX 1",
+      "ram": 3513,
+      "fallback": 132,
+      "site": 34084
+     },
+     {
+      "ee": 32885,
+      "field": "P0 MAX 2",
+      "ram": 3516,
+      "fallback": 138,
+      "site": 34084
+     },
+     {
+      "ee": 32886,
+      "field": "P0 MAX 3",
+      "ram": 3519,
+      "fallback": 125,
+      "site": 34084
+     },
+     {
+      "ee": 32887,
+      "field": "P0 MAX 4",
+      "ram": 3522,
+      "fallback": 156,
+      "site": 34084
+     },
+     {
+      "ee": 32888,
+      "field": "P0 MAX 5",
+      "ram": 3525,
+      "fallback": 114,
+      "site": 34084
+     },
+     {
+      "ee": 32889,
+      "field": "P0 MAX 6",
+      "ram": 3528,
+      "fallback": 155,
+      "site": 34084
+     },
+     {
+      "ee": 32890,
+      "field": "P0 MAX 7",
+      "ram": 3531,
+      "fallback": 111,
+      "site": 34084
+     },
+     {
+      "ee": 32891,
+      "field": "P0 MAX 8",
+      "ram": 3534,
+      "fallback": 98,
+      "site": 34084
+     },
+     {
+      "ee": 32892,
+      "field": "P0 MAX 9",
+      "ram": 3537,
+      "fallback": 88,
+      "site": 34084
+     },
+     {
+      "ee": 32893,
+      "field": "P0 MAX 10",
+      "ram": 3540,
+      "fallback": 92,
+      "site": 34084
+     },
+     {
+      "ee": 32893,
+      "field": "RF LOW 0",
+      "ram": 5180,
+      "fallback": 92,
+      "site": 34236
+     },
+     {
+      "ee": 32894,
+      "field": "RF LOW 1",
+      "ram": 5183,
+      "fallback": 85,
+      "site": 34236
+     },
+     {
+      "ee": 32895,
+      "field": "RF LOW 2",
+      "ram": 5186,
+      "fallback": 93,
+      "site": 34236
+     },
+     {
+      "ee": 32896,
+      "field": "RF LOW 3",
+      "ram": 5189,
+      "fallback": 93,
+      "site": 34236
+     },
+     {
+      "ee": 32897,
+      "field": "RF LOW 4",
+      "ram": 5192,
+      "fallback": 94,
+      "site": 34236
+     },
+     {
+      "ee": 32898,
+      "field": "RF LOW 5",
+      "ram": 5195,
+      "fallback": 93,
+      "site": 34236
+     },
+     {
+      "ee": 32899,
+      "field": "RF LOW 6",
+      "ram": 5198,
+      "fallback": 95,
+      "site": 34236
+     },
+     {
+      "ee": 32900,
+      "field": "RF LOW 7",
+      "ram": 5201,
+      "fallback": 95,
+      "site": 34236
+     },
+     {
+      "ee": 32901,
+      "field": "RF LOW 8",
+      "ram": 5204,
+      "fallback": 97,
+      "site": 34236
+     },
+     {
+      "ee": 32902,
+      "field": "RF LOW 9",
+      "ram": 5207,
+      "fallback": 100,
+      "site": 34236
+     },
+     {
+      "ee": 32903,
+      "field": "RF LOW 10",
+      "ram": 5210,
+      "fallback": 0,
+      "site": 34236
+     },
+     {
+      "ee": 32903,
+      "field": "RF MID 0",
+      "ram": 5181,
+      "fallback": 84,
+      "site": 34296
+     },
+     {
+      "ee": 32904,
+      "field": "RF MID 1",
+      "ram": 5184,
+      "fallback": 79,
+      "site": 34296
+     },
+     {
+      "ee": 32905,
+      "field": "RF MID 2",
+      "ram": 5187,
+      "fallback": 86,
+      "site": 34296
+     },
+     {
+      "ee": 32906,
+      "field": "RF MID 3",
+      "ram": 5190,
+      "fallback": 85,
+      "site": 34296
+     },
+     {
+      "ee": 32907,
+      "field": "RF MID 4",
+      "ram": 5193,
+      "fallback": 86,
+      "site": 34296
+     },
+     {
+      "ee": 32908,
+      "field": "RF MID 5",
+      "ram": 5196,
+      "fallback": 87,
+      "site": 34296
+     },
+     {
+      "ee": 32909,
+      "field": "RF MID 6",
+      "ram": 5199,
+      "fallback": 87,
+      "site": 34296
+     },
+     {
+      "ee": 32910,
+      "field": "RF MID 7",
+      "ram": 5202,
+      "fallback": 88,
+      "site": 34296
+     },
+     {
+      "ee": 32911,
+      "field": "RF MID 8",
+      "ram": 5205,
+      "fallback": 89,
+      "site": 34296
+     },
+     {
+      "ee": 32912,
+      "field": "RF MID 9",
+      "ram": 5208,
+      "fallback": 95,
+      "site": 34296
+     },
+     {
+      "ee": 32913,
+      "field": "RF MID 10",
+      "ram": 5211,
+      "fallback": 0,
+      "site": 34296
+     },
+     {
+      "ee": 32913,
+      "field": "RF MAX 0",
+      "ram": 5182,
+      "fallback": 85,
+      "site": 34356
+     },
+     {
+      "ee": 32914,
+      "field": "RF MAX 1",
+      "ram": 5185,
+      "fallback": 77,
+      "site": 34356
+     },
+     {
+      "ee": 32915,
+      "field": "RF MAX 2",
+      "ram": 5188,
+      "fallback": 82,
+      "site": 34356
+     },
+     {
+      "ee": 32916,
+      "field": "RF MAX 3",
+      "ram": 5191,
+      "fallback": 83,
+      "site": 34356
+     },
+     {
+      "ee": 32917,
+      "field": "RF MAX 4",
+      "ram": 5194,
+      "fallback": 82,
+      "site": 34356
+     },
+     {
+      "ee": 32918,
+      "field": "RF MAX 5",
+      "ram": 5197,
+      "fallback": 84,
+      "site": 34356
+     },
+     {
+      "ee": 32919,
+      "field": "RF MAX 6",
+      "ram": 5200,
+      "fallback": 84,
+      "site": 34356
+     },
+     {
+      "ee": 32920,
+      "field": "RF MAX 7",
+      "ram": 5203,
+      "fallback": 84,
+      "site": 34356
+     },
+     {
+      "ee": 32921,
+      "field": "RF MAX 8",
+      "ram": 5206,
+      "fallback": 85,
+      "site": 34356
+     },
+     {
+      "ee": 32922,
+      "field": "RF MAX 9",
+      "ram": 5209,
+      "fallback": 91,
+      "site": 34356
+     },
+     {
+      "ee": 32923,
+      "field": "RF MAX 10",
+      "ram": 5212,
+      "fallback": 255,
+      "site": 34356
+     },
+     {
+      "ee": 32923,
+      "field": "I offset",
+      "ram": 776,
+      "fallback": -2,
+      "site": 34484
+     },
+     {
+      "ee": 32924,
+      "field": "I gain",
+      "ram": 404,
+      "fallback": 111,
+      "site": 34544
+     },
+     {
+      "ee": 32985,
+      "field": "Timer trim",
+      "ram": 777,
+      "fallback": 1,
+      "site": 34748
+     },
+     {
+      "ee": 32989,
+      "field": "V gain",
+      "ram": 402,
+      "fallback": 1006,
+      "site": 34596
+     }
+    ],
+    "flags": [
+     [
+      0,
+      [],
+      17,
+      17
+     ],
+     [
+      1,
+      [
+       [
+        32923,
+        253,
+        34460
+       ],
+       [
+        32992,
+        0,
+        34472
+       ],
+       [
+        32985,
+        1,
+        34724
+       ],
+       [
+        32991,
+        0,
+        34736
+       ]
+      ],
+      -3,
+      1
+     ],
+     [
+      2,
+      [
+       [
+        32923,
+        253,
+        34460
+       ],
+       [
+        32992,
+        0,
+        34472
+       ],
+       [
+        32985,
+        1,
+        34724
+       ],
+       [
+        32991,
+        0,
+        34736
+       ]
+      ],
+      -3,
+      1
+     ],
+     [
+      127,
+      [
+       [
+        32923,
+        253,
+        34460
+       ],
+       [
+        32992,
+        0,
+        34472
+       ],
+       [
+        32985,
+        1,
+        34724
+       ],
+       [
+        32991,
+        0,
+        34736
+       ]
+      ],
+      -3,
+      1
+     ],
+     [
+      255,
+      [
+       [
+        32923,
+        253,
+        34460
+       ],
+       [
+        32992,
+        0,
+        34472
+       ],
+       [
+        32985,
+        1,
+        34724
+       ],
+       [
+        32991,
+        0,
+        34736
+       ]
+      ],
+      -3,
+      1
+     ]
+    ],
+    "refs": {
+     "P0": [
+      "0x5b7c",
+      "0x6248",
+      "0x6418",
+      "0x6468",
+      "0x64a4",
+      "0x64d0",
+      "0x64fc",
+      "0x6528",
+      "0x6554",
+      "0x6580",
+      "0x65ac",
+      "0x65e4",
+      "0x661c",
+      "0x6654",
+      "0x668c",
+      "0x66c0",
+      "0x66dc",
+      "0x6738",
+      "0xeb78",
+      "0xeedc",
+      "0x115c0",
+      "0x11d1c"
+     ],
+     "RF": [
+      "0x535c",
+      "0x5bb8",
+      "0x6ff4",
+      "0x720c",
+      "0xf024",
+      "0x10f6c",
+      "0x115e8",
+      "0x128b4"
+     ],
+     "I offset": [
+      "0x5534",
+      "0x5cc0",
+      "0x5cec",
+      "0xef54",
+      "0xef58",
+      "0xef6c",
+      "0xef78",
+      "0xef8c",
+      "0xef98",
+      "0xef9c"
+     ],
+     "I gain": [
+      "0x551c",
+      "0x5c68",
+      "0x5ca0",
+      "0xeaa8",
+      "0xeaac",
+      "0xeac0",
+      "0xeacc",
+      "0xeae0",
+      "0xeaec",
+      "0xeaf0",
+      "0x11174",
+      "0x128fc"
+     ],
+     "Timer trim": [
+      "0x2930",
+      "0x7798",
+      "0x77cc",
+      "0xd260",
+      "0xd264",
+      "0xd278",
+      "0xd284",
+      "0xd298",
+      "0xd2a4",
+      "0xd2a8"
+     ],
+     "V gain": [
+      "0x5dcc",
+      "0x5dfc",
+      "0x6d8c",
+      "0xf484",
+      "0xf488",
+      "0xf49c",
+      "0xf4a8",
+      "0xf4bc",
+      "0xf4c8",
+      "0xf4cc",
+      "0xf4d8"
+     ]
+    }
+   },
+   "timer_gate": 787,
+   "cold": 15,
+   "gate": 788,
+   "marker": null,
+   "mirror": null
+  }
+ },
+ "e1efe49868b666fb70130f1515f6edf5982c414a785c4b21b603dae5138a83b4": {
+  "supply": {
+   "file": "11_10_17_C_3s.pk1",
+   "files": [
+    "11_10_17_C_3s.pk1"
+   ],
+   "two": true,
+   "taurus": false,
+   "codes": [],
+   "volts": [
+    30,
+    35,
+    48
+   ],
+   "gain": 1.11,
+   "tx": 827,
+   "op": 825,
+   "temperature": 704
+  },
+  "protection": {
+   "limits": [
+    75,
+    77,
+    79,
+    70
+   ],
+   "drive": 1000,
+   "swr": 1000,
+   "fault": 860
+  },
+  "calibration": {
+   "names": [
+    "11_10_17_C_3s.pk1"
+   ],
+   "t": {
+    "file": "11_10_17_C_3s.pk1",
+    "margin": [],
+    "selector_runs": {},
+    "entry": 33792,
+    "volts": 29244,
+    "bandptr": null,
+    "selector": null,
+    "rows": [
+     {
+      "ee": 32863,
+      "field": "P0 LOW 0",
+      "ram": 3544,
+      "fallback": 46,
+      "site": 35308
+     },
+     {
+      "ee": 32864,
+      "field": "P0 LOW 1",
+      "ram": 3547,
+      "fallback": 26,
+      "site": 35308
+     },
+     {
+      "ee": 32865,
+      "field": "P0 LOW 2",
+      "ram": 3550,
+      "fallback": 25,
+      "site": 35308
+     },
+     {
+      "ee": 32866,
+      "field": "P0 LOW 3",
+      "ram": 3553,
+      "fallback": 16,
+      "site": 35308
+     },
+     {
+      "ee": 32867,
+      "field": "P0 LOW 4",
+      "ram": 3556,
+      "fallback": 17,
+      "site": 35308
+     },
+     {
+      "ee": 32868,
+      "field": "P0 LOW 5",
+      "ram": 3559,
+      "fallback": 17,
+      "site": 35308
+     },
+     {
+      "ee": 32869,
+      "field": "P0 LOW 6",
+      "ram": 3562,
+      "fallback": 15,
+      "site": 35308
+     },
+     {
+      "ee": 32870,
+      "field": "P0 LOW 7",
+      "ram": 3565,
+      "fallback": 12,
+      "site": 35308
+     },
+     {
+      "ee": 32871,
+      "field": "P0 LOW 8",
+      "ram": 3568,
+      "fallback": 11,
+      "site": 35308
+     },
+     {
+      "ee": 32872,
+      "field": "P0 LOW 9",
+      "ram": 3571,
+      "fallback": 4,
+      "site": 35308
+     },
+     {
+      "ee": 32873,
+      "field": "P0 LOW 10",
+      "ram": 3574,
+      "fallback": 0,
+      "site": 35308
+     },
+     {
+      "ee": 32873,
+      "field": "P0 MID 0",
+      "ram": 3545,
+      "fallback": 105,
+      "site": 35344
+     },
+     {
+      "ee": 32874,
+      "field": "P0 MID 1",
+      "ram": 3548,
+      "fallback": 74,
+      "site": 35344
+     },
+     {
+      "ee": 32875,
+      "field": "P0 MID 2",
+      "ram": 3551,
+      "fallback": 75,
+      "site": 35344
+     },
+     {
+      "ee": 32876,
+      "field": "P0 MID 3",
+      "ram": 3554,
+      "fallback": 64,
+      "site": 35344
+     },
+     {
+      "ee": 32877,
+      "field": "P0 MID 4",
+      "ram": 3557,
+      "fallback": 68,
+      "site": 35344
+     },
+     {
+      "ee": 32878,
+      "field": "P0 MID 5",
+      "ram": 3560,
+      "fallback": 61,
+      "site": 35344
+     },
+     {
+      "ee": 32879,
+      "field": "P0 MID 6",
+      "ram": 3563,
+      "fallback": 66,
+      "site": 35344
+     },
+     {
+      "ee": 32880,
+      "field": "P0 MID 7",
+      "ram": 3566,
+      "fallback": 55,
+      "site": 35344
+     },
+     {
+      "ee": 32881,
+      "field": "P0 MID 8",
+      "ram": 3569,
+      "fallback": 49,
+      "site": 35344
+     },
+     {
+      "ee": 32882,
+      "field": "P0 MID 9",
+      "ram": 3572,
+      "fallback": 46,
+      "site": 35344
+     },
+     {
+      "ee": 32883,
+      "field": "P0 MID 10",
+      "ram": 3575,
+      "fallback": 0,
+      "site": 35344
+     },
+     {
+      "ee": 32883,
+      "field": "P0 MAX 0",
+      "ram": 3546,
+      "fallback": 155,
+      "site": 35380
+     },
+     {
+      "ee": 32884,
+      "field": "P0 MAX 1",
+      "ram": 3549,
+      "fallback": 132,
+      "site": 35380
+     },
+     {
+      "ee": 32885,
+      "field": "P0 MAX 2",
+      "ram": 3552,
+      "fallback": 138,
+      "site": 35380
+     },
+     {
+      "ee": 32886,
+      "field": "P0 MAX 3",
+      "ram": 3555,
+      "fallback": 125,
+      "site": 35380
+     },
+     {
+      "ee": 32887,
+      "field": "P0 MAX 4",
+      "ram": 3558,
+      "fallback": 156,
+      "site": 35380
+     },
+     {
+      "ee": 32888,
+      "field": "P0 MAX 5",
+      "ram": 3561,
+      "fallback": 114,
+      "site": 35380
+     },
+     {
+      "ee": 32889,
+      "field": "P0 MAX 6",
+      "ram": 3564,
+      "fallback": 155,
+      "site": 35380
+     },
+     {
+      "ee": 32890,
+      "field": "P0 MAX 7",
+      "ram": 3567,
+      "fallback": 111,
+      "site": 35380
+     },
+     {
+      "ee": 32891,
+      "field": "P0 MAX 8",
+      "ram": 3570,
+      "fallback": 98,
+      "site": 35380
+     },
+     {
+      "ee": 32892,
+      "field": "P0 MAX 9",
+      "ram": 3573,
+      "fallback": 88,
+      "site": 35380
+     },
+     {
+      "ee": 32893,
+      "field": "P0 MAX 10",
+      "ram": 3576,
+      "fallback": 101,
+      "site": 35380
+     },
+     {
+      "ee": 32893,
+      "field": "RF LOW 0",
+      "ram": 5268,
+      "fallback": 101,
+      "site": 35532
+     },
+     {
+      "ee": 32894,
+      "field": "RF LOW 1",
+      "ram": 5271,
+      "fallback": 92,
+      "site": 35532
+     },
+     {
+      "ee": 32895,
+      "field": "RF LOW 2",
+      "ram": 5274,
+      "fallback": 105,
+      "site": 35532
+     },
+     {
+      "ee": 32896,
+      "field": "RF LOW 3",
+      "ram": 5277,
+      "fallback": 105,
+      "site": 35532
+     },
+     {
+      "ee": 32897,
+      "field": "RF LOW 4",
+      "ram": 5280,
+      "fallback": 105,
+      "site": 35532
+     },
+     {
+      "ee": 32898,
+      "field": "RF LOW 5",
+      "ram": 5283,
+      "fallback": 103,
+      "site": 35532
+     },
+     {
+      "ee": 32899,
+      "field": "RF LOW 6",
+      "ram": 5286,
+      "fallback": 103,
+      "site": 35532
+     },
+     {
+      "ee": 32900,
+      "field": "RF LOW 7",
+      "ram": 5289,
+      "fallback": 103,
+      "site": 35532
+     },
+     {
+      "ee": 32901,
+      "field": "RF LOW 8",
+      "ram": 5292,
+      "fallback": 101,
+      "site": 35532
+     },
+     {
+      "ee": 32902,
+      "field": "RF LOW 9",
+      "ram": 5295,
+      "fallback": 104,
+      "site": 35532
+     },
+     {
+      "ee": 32903,
+      "field": "RF LOW 10",
+      "ram": 5298,
+      "fallback": 0,
+      "site": 35532
+     },
+     {
+      "ee": 32903,
+      "field": "RF MID 0",
+      "ram": 5269,
+      "fallback": 99,
+      "site": 35592
+     },
+     {
+      "ee": 32904,
+      "field": "RF MID 1",
+      "ram": 5272,
+      "fallback": 89,
+      "site": 35592
+     },
+     {
+      "ee": 32905,
+      "field": "RF MID 2",
+      "ram": 5275,
+      "fallback": 101,
+      "site": 35592
+     },
+     {
+      "ee": 32906,
+      "field": "RF MID 3",
+      "ram": 5278,
+      "fallback": 101,
+      "site": 35592
+     },
+     {
+      "ee": 32907,
+      "field": "RF MID 4",
+      "ram": 5281,
+      "fallback": 103,
+      "site": 35592
+     },
+     {
+      "ee": 32908,
+      "field": "RF MID 5",
+      "ram": 5284,
+      "fallback": 101,
+      "site": 35592
+     },
+     {
+      "ee": 32909,
+      "field": "RF MID 6",
+      "ram": 5287,
+      "fallback": 101,
+      "site": 35592
+     },
+     {
+      "ee": 32910,
+      "field": "RF MID 7",
+      "ram": 5290,
+      "fallback": 102,
+      "site": 35592
+     },
+     {
+      "ee": 32911,
+      "field": "RF MID 8",
+      "ram": 5293,
+      "fallback": 102,
+      "site": 35592
+     },
+     {
+      "ee": 32912,
+      "field": "RF MID 9",
+      "ram": 5296,
+      "fallback": 105,
+      "site": 35592
+     },
+     {
+      "ee": 32913,
+      "field": "RF MID 10",
+      "ram": 5299,
+      "fallback": 0,
+      "site": 35592
+     },
+     {
+      "ee": 32913,
+      "field": "RF MAX 0",
+      "ram": 5270,
+      "fallback": 95,
+      "site": 35652
+     },
+     {
+      "ee": 32914,
+      "field": "RF MAX 1",
+      "ram": 5273,
+      "fallback": 90,
+      "site": 35652
+     },
+     {
+      "ee": 32915,
+      "field": "RF MAX 2",
+      "ram": 5276,
+      "fallback": 94,
+      "site": 35652
+     },
+     {
+      "ee": 32916,
+      "field": "RF MAX 3",
+      "ram": 5279,
+      "fallback": 97,
+      "site": 35652
+     },
+     {
+      "ee": 32917,
+      "field": "RF MAX 4",
+      "ram": 5282,
+      "fallback": 97,
+      "site": 35652
+     },
+     {
+      "ee": 32918,
+      "field": "RF MAX 5",
+      "ram": 5285,
+      "fallback": 98,
+      "site": 35652
+     },
+     {
+      "ee": 32919,
+      "field": "RF MAX 6",
+      "ram": 5288,
+      "fallback": 96,
+      "site": 35652
+     },
+     {
+      "ee": 32920,
+      "field": "RF MAX 7",
+      "ram": 5291,
+      "fallback": 97,
+      "site": 35652
+     },
+     {
+      "ee": 32921,
+      "field": "RF MAX 8",
+      "ram": 5294,
+      "fallback": 101,
+      "site": 35652
+     },
+     {
+      "ee": 32922,
+      "field": "RF MAX 9",
+      "ram": 5297,
+      "fallback": 103,
+      "site": 35652
+     },
+     {
+      "ee": 32923,
+      "field": "RF MAX 10",
+      "ram": 5300,
+      "fallback": 255,
+      "site": 35652
+     },
+     {
+      "ee": 32923,
+      "field": "I offset",
+      "ram": 800,
+      "fallback": -2,
+      "site": 35780
+     },
+     {
+      "ee": 32924,
+      "field": "I gain",
+      "ram": 404,
+      "fallback": 111,
+      "site": 35840
+     },
+     {
+      "ee": 32985,
+      "field": "Timer trim",
+      "ram": 801,
+      "fallback": 1,
+      "site": 36044
+     },
+     {
+      "ee": 32989,
+      "field": "V gain",
+      "ram": 402,
+      "fallback": 1006,
+      "site": 35892
+     }
+    ],
+    "flags": [
+     [
+      0,
+      [],
+      17,
+      17
+     ],
+     [
+      1,
+      [
+       [
+        32923,
+        253,
+        35756
+       ],
+       [
+        32992,
+        0,
+        35768
+       ],
+       [
+        32985,
+        1,
+        36020
+       ],
+       [
+        32991,
+        0,
+        36032
+       ]
+      ],
+      -3,
+      1
+     ],
+     [
+      2,
+      [
+       [
+        32923,
+        253,
+        35756
+       ],
+       [
+        32992,
+        0,
+        35768
+       ],
+       [
+        32985,
+        1,
+        36020
+       ],
+       [
+        32991,
+        0,
+        36032
+       ]
+      ],
+      -3,
+      1
+     ],
+     [
+      127,
+      [
+       [
+        32923,
+        253,
+        35756
+       ],
+       [
+        32992,
+        0,
+        35768
+       ],
+       [
+        32985,
+        1,
+        36020
+       ],
+       [
+        32991,
+        0,
+        36032
+       ]
+      ],
+      -3,
+      1
+     ],
+     [
+      255,
+      [
+       [
+        32923,
+        253,
+        35756
+       ],
+       [
+        32992,
+        0,
+        35768
+       ],
+       [
+        32985,
+        1,
+        36020
+       ],
+       [
+        32991,
+        0,
+        36032
+       ]
+      ],
+      -3,
+      1
+     ]
+    ],
+    "refs": {
+     "P0": [
+      "0x5cc4",
+      "0x6474",
+      "0x6644",
+      "0x6694",
+      "0x66d0",
+      "0x66fc",
+      "0x6728",
+      "0x6754",
+      "0x6780",
+      "0x67ac",
+      "0x67d8",
+      "0x6810",
+      "0x6848",
+      "0x6880",
+      "0x68b8",
+      "0x68ec",
+      "0x6908",
+      "0x6964",
+      "0x6ad4",
+      "0xfdd4",
+      "0x10138",
+      "0x12868",
+      "0x13024"
+     ],
+     "RF": [
+      "0x54a4",
+      "0x5d00",
+      "0x6b30",
+      "0x74d0",
+      "0x76e4",
+      "0x10280",
+      "0x12214",
+      "0x12890",
+      "0x13ee0"
+     ],
+     "I offset": [
+      "0x567c",
+      "0x5e08",
+      "0x5e34",
+      "0x101b0",
+      "0x101b4",
+      "0x101c8",
+      "0x101d4",
+      "0x101e8",
+      "0x101f4",
+      "0x101f8"
+     ],
+     "I gain": [
+      "0x5664",
+      "0x5db0",
+      "0x5de8",
+      "0xfd04",
+      "0xfd08",
+      "0xfd1c",
+      "0xfd28",
+      "0xfd3c",
+      "0xfd48",
+      "0xfd4c",
+      "0x1241c",
+      "0x13f28"
+     ],
+     "Timer trim": [
+      "0x2930",
+      "0x7c70",
+      "0x7ca4",
+      "0xdeb4",
+      "0xdeb8",
+      "0xdecc",
+      "0xded8",
+      "0xdeec",
+      "0xdef8",
+      "0xdefc"
+     ],
+     "V gain": [
+      "0x5f14",
+      "0x5f44",
+      "0x7258",
+      "0x106f4",
+      "0x106f8",
+      "0x1070c",
+      "0x10718",
+      "0x1072c",
+      "0x10738",
+      "0x1073c",
+      "0x10748"
+     ]
+    }
+   },
+   "timer_gate": 814,
+   "cold": 15,
+   "gate": 815,
+   "marker": 173,
+   "mirror": 892
+  }
+ }
+}

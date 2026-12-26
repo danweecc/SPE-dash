@@ -1,0 +1,388 @@
+[
+ {
+  "file": "11_10_17_C_3s.pk1",
+  "entry": "0xdf10",
+  "below": [
+   [
+    0,
+    0,
+    2,
+    0
+   ],
+   [
+    2999,
+    0,
+    2,
+    0
+   ],
+   [
+    3000,
+    0,
+    2,
+    0
+   ],
+   [
+    3001,
+    0,
+    2,
+    0
+   ],
+   [
+    15001,
+    0,
+    2,
+    0
+   ]
+  ],
+  "threshold": [
+   [
+    0,
+    1,
+    2,
+    0
+   ],
+   [
+    2999,
+    1,
+    2,
+    0
+   ],
+   [
+    3000,
+    1,
+    2,
+    0
+   ],
+   [
+    3001,
+    2,
+    1,
+    16
+   ],
+   [
+    15001,
+    0,
+    1,
+    0
+   ]
+  ],
+  "mid": [
+   [
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    2999,
+    0,
+    1,
+    0
+   ],
+   [
+    3000,
+    0,
+    1,
+    0
+   ],
+   [
+    3001,
+    0,
+    1,
+    0
+   ],
+   [
+    15001,
+    0,
+    1,
+    0
+   ]
+  ],
+  "alarm": {
+   "dispatch": "0xe13c",
+   "logger": "0xc2f0",
+   "labels": {
+    "0x1": "SWR EXCEEDING LIMITS",
+    "0x2": "INPUT OVERDRIVING",
+    "0x4": "EXCESS OVERHEATING",
+    "0x8": "COMBINER FAULT",
+    "0x10": "POSSIBLE MODULE FAULT",
+    "0x20": "POSSIBLE FILTER FAULT"
+   },
+   "sources": {
+    "0x2": [
+     [
+      "0x2d2c",
+      "0x16"
+     ]
+    ],
+    "0x1": [
+     [
+      "0x2e48",
+      "0x15"
+     ]
+    ],
+    "0x20": [
+     [
+      "0x2f60",
+      "0x1d"
+     ]
+    ],
+    "0x10": [
+     [
+      "0x7a5c",
+      "0x1c"
+     ]
+    ],
+    "0x8": [
+     [
+      "0xb3f0",
+      "0x18"
+     ]
+    ],
+    "0x4": [
+     [
+      "0xb64c",
+      "0x17"
+     ]
+    ]
+   },
+   "pairs": {
+    "0x3": "SWR EXCEEDING LIMITS",
+    "0x5": "SWR EXCEEDING LIMITS",
+    "0x9": "SWR EXCEEDING LIMITS",
+    "0x11": "SWR EXCEEDING LIMITS",
+    "0x21": "SWR EXCEEDING LIMITS",
+    "0x6": "INPUT OVERDRIVING",
+    "0xa": "INPUT OVERDRIVING",
+    "0x12": "INPUT OVERDRIVING",
+    "0x22": "INPUT OVERDRIVING",
+    "0xc": "EXCESS OVERHEATING",
+    "0x14": "EXCESS OVERHEATING",
+    "0x24": "EXCESS OVERHEATING",
+    "0x18": "COMBINER FAULT",
+    "0x28": "COMBINER FAULT",
+    "0x30": "POSSIBLE MODULE FAULT"
+   }
+  },
+  "rails": {
+   "file": "11_10_17_C_3s.pk1",
+   "handler": "0x13bb4",
+   "volts_fn": "0x723c",
+   "current_fn": "0x727c",
+   "voltage_multiplier": "-0x7fde($gp)",
+   "V_refs": "0xaee4 0x123b4 0x123e8 0x14040",
+   "I_refs": "0x2f08 0x2f4c 0x2f9c 0x12418 0x13ea8 0x13f24 0x13fc8",
+   "voltage_lt30": "",
+   "current_ge120": "0x2f24",
+   "RF_lt11": "0x2f30",
+   "extra_gate": "",
+   "timer": 3000,
+   "alarm_mask": "0x20",
+   "current_adc_min": 149
+  },
+  "gap_trials": [
+   [
+    0,
+    32,
+    0
+   ],
+   [
+    1,
+    32,
+    0
+   ],
+   [
+    9,
+    32,
+    0
+   ],
+   [
+    10,
+    32,
+    0
+   ],
+   [
+    11,
+    0,
+    112
+   ],
+   [
+    12,
+    0,
+    113
+   ]
+  ]
+ },
+ {
+  "file": "16_03_16_A_3s.pk1",
+  "entry": "0xd2bc",
+  "below": [
+   [
+    0,
+    0,
+    2,
+    0
+   ],
+   [
+    2999,
+    0,
+    2,
+    0
+   ],
+   [
+    3000,
+    0,
+    2,
+    0
+   ],
+   [
+    3001,
+    0,
+    2,
+    0
+   ],
+   [
+    15001,
+    0,
+    2,
+    0
+   ]
+  ],
+  "threshold": [
+   [
+    0,
+    1,
+    2,
+    0
+   ],
+   [
+    2999,
+    1,
+    2,
+    0
+   ],
+   [
+    3000,
+    1,
+    2,
+    0
+   ],
+   [
+    3001,
+    2,
+    1,
+    16
+   ],
+   [
+    15001,
+    0,
+    1,
+    0
+   ]
+  ],
+  "mid": [
+   [
+    0,
+    0,
+    1,
+    0
+   ],
+   [
+    2999,
+    0,
+    1,
+    0
+   ],
+   [
+    3000,
+    0,
+    1,
+    0
+   ],
+   [
+    3001,
+    0,
+    1,
+    0
+   ],
+   [
+    15001,
+    0,
+    1,
+    0
+   ]
+  ],
+  "alarm": {
+   "dispatch": "0xd4e4",
+   "logger": "0xb750",
+   "labels": {
+    "0x1": "SWR EXCEEDING LIMITS",
+    "0x2": "INPUT OVERDRIVING",
+    "0x4": "EXCESS OVERHEATING",
+    "0x8": "COMBINER FAULT",
+    "0x10": "POSSIBLE MODULE FAULT"
+   },
+   "sources": {
+    "0x2": [
+     [
+      "0x2d2c",
+      "0x16"
+     ]
+    ],
+    "0x1": [
+     [
+      "0x2e48",
+      "0x15"
+     ]
+    ],
+    "0x10": [
+     [
+      "0x7584",
+      "0x1c"
+     ]
+    ],
+    "0x8": [
+     [
+      "0xaae0",
+      "0x18"
+     ]
+    ],
+    "0x4": [
+     [
+      "0xad3c",
+      "0x17"
+     ]
+    ]
+   },
+   "pairs": {
+    "0x3": "SWR EXCEEDING LIMITS",
+    "0x5": "SWR EXCEEDING LIMITS",
+    "0x9": "SWR EXCEEDING LIMITS",
+    "0x11": "SWR EXCEEDING LIMITS",
+    "0x6": "INPUT OVERDRIVING",
+    "0xa": "INPUT OVERDRIVING",
+    "0x12": "INPUT OVERDRIVING",
+    "0xc": "EXCESS OVERHEATING",
+    "0x14": "EXCESS OVERHEATING",
+    "0x18": "COMBINER FAULT"
+   }
+  },
+  "rails": {
+   "file": "16_03_16_A_3s.pk1",
+   "handler": "0x125e4",
+   "volts_fn": "0x6d70",
+   "current_fn": "0x6db0",
+   "voltage_multiplier": "-0x7fde($gp)",
+   "V_refs": "0xa5e0 0x1110c 0x11140 0x12a0c",
+   "I_refs": "0x11170 0x1287c 0x128f8 0x1299c",
+   "voltage_lt30": "",
+   "current_ge120": "",
+   "RF_lt11": "",
+   "extra_gate": "",
+   "timer": "",
+   "alarm_mask": "",
+   "current_adc_min": ""
+  }
+ }
+]

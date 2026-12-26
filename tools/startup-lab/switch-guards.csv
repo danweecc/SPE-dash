@@ -1,0 +1,201 @@
+file,stage,changed_ports,K_OUT,RF1_lead,RF1_tail,RF1,PF0_lead,PF0_tail,PF0
+09_11_21_B_V3.pk2,lock,71.0:M21A 71.0:M20A,69.5=0 136.5=1,6.5,70.5,spans,,,unresolved
+09_11_21_B_V3.pk2,adjacent,187.0:M21A 187.5:M20A,190.0=0 256.5=1,2.5,74.0,spans,,,unresolved
+09_11_21_B_V3.pk2,reverse,189.0:M21A 189.5:M20A,192.0=0 258.5=1,2.5,74.0,spans,,,unresolved
+09_11_21_B_V3.pk2,up,190.5:M22A 191.0:M21A 191.5:M20A,194.0=0 260.5=1,2.0,74.0,spans,,,unresolved
+09_11_21_B_V3.pk2,down,196.0:M22A 196.5:M21A 197.0:M20A,194.5=0 261.5=1,6.5,69.5,spans,,,unresolved
+09_11_21_B_V3.pk2,release,,14.0=0,,,unresolved,,,unresolved
+09_11_21_B_V3.pk2,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+09_11_21_B_V3.pk2,ant1,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+15_04_26_A_V3.pk2,lock,161.0:M21A 161.5:M20A,,130.5,114.0,spans,130.0,131.0,spans
+15_04_26_A_V3.pk2,adjacent,222.5:M21A 223.0:M20A,,130.5,114.0,spans,130.0,161.5,spans
+15_04_26_A_V3.pk2,reverse,220.0:M21A 220.5:M20A,,130.5,114.0,spans,130.0,156.0,spans
+15_04_26_A_V3.pk2,up,242.5:M22A 263.5:M22A 264.0:M21A 264.5:M20A,,151.0,72.0,spans,150.5,104.0,spans
+15_04_26_A_V3.pk2,down,227.0:M22A 247.5:M22A 248.0:M21A 248.5:M20A,,134.5,89.0,spans,134.0,140.0,spans
+15_04_26_A_V3.pk2,release,,14.0=0,,,unresolved,,,unresolved
+15_04_26_A_V3.pk2,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+15_04_26_A_V3.pk2,ant1,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+24_01_24_A_V3.pk3,lock,161.0:M21A 161.5:M20A,,130.5,-51.0,outside,130.0,131.0,spans
+24_01_24_A_V3.pk3,adjacent,222.5:M21A 223.0:M20A,,130.5,-51.0,outside,130.0,161.5,spans
+24_01_24_A_V3.pk3,reverse,220.0:M21A 220.5:M20A,,130.5,-51.0,outside,130.0,156.0,spans
+24_01_24_A_V3.pk3,up,242.5:M22A 263.5:M22A 264.0:M21A 264.5:M20A,,151.0,-93.0,outside,150.5,104.0,spans
+24_01_24_A_V3.pk3,down,227.0:M22A 247.5:M22A 248.0:M21A 248.5:M20A,,134.5,-76.0,outside,134.0,140.0,spans
+24_01_24_A_V3.pk3,release,,14.0=0,,,unresolved,,,unresolved
+24_01_24_A_V3.pk3,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+24_01_24_A_V3.pk3,ant1,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+13_05_21_A.pk3,lock,39.0:M22A 39.0:M22A 39.5:M21A 39.5:M20A,57.5=0 109.0=1,-13.5,70.5,outside,,,unresolved
+13_05_21_A.pk3,adjacent,195.0:M22A 195.0:M22A 195.5:M21A 195.5:M20A,213.5=0 265.0=1,-13.5,70.5,outside,,,unresolved
+13_05_21_A.pk3,reverse,188.0:M22A 188.0:M22A 188.5:M21A 188.5:M20A,206.5=0 258.0=1,-13.5,70.5,outside,,,unresolved
+13_05_21_A.pk3,up,190.0:M22A 190.0:M22A 190.5:M21A 190.5:M20A,208.0=0 260.0=1,-13.0,70.5,outside,,,unresolved
+13_05_21_A.pk3,down,195.5:M22A 195.5:M22A 196.0:M21A 196.0:M20A,209.5=0 261.0=1,-9.0,66.0,outside,,,unresolved
+13_05_21_A.pk3,release,11.0:M22A 11.0:M22A,29.5=0,,,unresolved,,,unresolved
+13_05_21_A.pk3,ant2,63.0:M22A 63.0:M22A 63.5:M20B 63.5:M21A 64.0:M20A,,,,unresolved,,,unresolved
+13_05_21_A.pk3,ant1,63.0:M22A 63.0:M22A 63.5:M20B 63.5:M21A 64.0:M20A,,,,unresolved,,,unresolved
+13_08_20_D.pk1,lock,81.0:M21A 92.0:M20A 103.0:M21B,,64.5,14.0,spans,,,unresolved
+13_08_20_D.pk1,adjacent,145.0:M21A 156.0:M20A,,53.5,36.0,spans,,,unresolved
+13_08_20_D.pk1,reverse,142.0:M21A 153.0:M20A,,53.0,36.5,spans,,,unresolved
+13_08_20_D.pk1,up,199.0:M21B 232.0:M21A 243.0:M20A,,108.0,11.5,spans,,,unresolved
+13_08_20_D.pk1,down,112.5:M21B 145.0:M21A 156.0:M20A,,20.5,36.5,spans,,,unresolved
+13_08_20_D.pk1,release,,1.5=0,,,unresolved,,,unresolved
+13_08_20_D.pk1,ant2,34.0:M20B 56.0:M21A 67.0:M20A,,,,unresolved,,,unresolved
+13_08_20_D.pk1,ant1,34.0:M20B 56.0:M21A 67.0:M20A,,,,unresolved,,,unresolved
+08_06_26_A.pk1,lock,81.0:M21A 92.0:M20A 103.0:M21B,,64.5,14.0,spans,,,unresolved
+08_06_26_A.pk1,adjacent,145.0:M21A 156.0:M20A,,53.5,36.0,spans,,,unresolved
+08_06_26_A.pk1,reverse,142.0:M21A 153.0:M20A,,53.0,36.5,spans,,,unresolved
+08_06_26_A.pk1,up,198.5:M21B 231.0:M21A 242.0:M20A,,107.5,11.5,spans,,,unresolved
+08_06_26_A.pk1,down,112.5:M21B 145.0:M21A 156.0:M20A,,20.5,36.5,spans,,,unresolved
+08_06_26_A.pk1,release,,1.5=0,,,unresolved,,,unresolved
+08_06_26_A.pk1,ant2,34.0:M20B 56.0:M21A 67.0:M20A,,,,unresolved,,,unresolved
+08_06_26_A.pk1,ant1,34.0:M20B 56.0:M21A 67.0:M20A,,,,unresolved,,,unresolved
+08_06_26_A_T.pk4,lock,161.0:M21A 161.5:M20A,,130.5,114.0,spans,130.0,131.0,spans
+08_06_26_A_T.pk4,adjacent,222.5:M21A 223.0:M20A,,130.5,114.0,spans,130.0,161.5,spans
+08_06_26_A_T.pk4,reverse,220.0:M21A 220.5:M20A,,130.5,114.0,spans,130.0,156.0,spans
+08_06_26_A_T.pk4,up,243.0:M22A 263.5:M22A 264.0:M21A 264.5:M20A,,151.5,72.0,spans,151.0,104.0,spans
+08_06_26_A_T.pk4,down,227.0:M22A 247.5:M22A 248.0:M21A 248.5:M20A,,134.5,89.0,spans,134.0,140.0,spans
+08_06_26_A_T.pk4,release,,14.0=0,,,unresolved,,,unresolved
+08_06_26_A_T.pk4,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+08_06_26_A_T.pk4,ant1,39.0:M20B 39.0:M21A 39.5:M20A,,,,unresolved,,,unresolved
+08_06_26_A_V3.pk2,lock,161.0:M21A 161.5:M20A,,130.5,114.0,spans,130.0,131.0,spans
+08_06_26_A_V3.pk2,adjacent,222.5:M21A 223.0:M20A,,130.5,114.0,spans,130.0,161.5,spans
+08_06_26_A_V3.pk2,reverse,220.0:M21A 220.5:M20A,,130.5,114.0,spans,130.0,156.0,spans
+08_06_26_A_V3.pk2,up,242.5:M22A 263.5:M22A 264.0:M21A 264.5:M20A,,151.0,72.0,spans,150.5,104.0,spans
+08_06_26_A_V3.pk2,down,227.0:M22A 247.5:M22A 248.0:M21A 248.5:M20A,,134.5,89.0,spans,134.0,140.0,spans
+08_06_26_A_V3.pk2,release,,14.0=0,,,unresolved,,,unresolved
+08_06_26_A_V3.pk2,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+08_06_26_A_V3.pk2,ant1,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+08_06_26_A_V3.pk3,lock,161.0:M21A 161.5:M20A,,130.5,114.0,spans,130.0,131.0,spans
+08_06_26_A_V3.pk3,adjacent,222.5:M21A 223.0:M20A,,130.5,114.0,spans,130.0,161.5,spans
+08_06_26_A_V3.pk3,reverse,220.0:M21A 220.5:M20A,,130.5,114.0,spans,130.0,156.0,spans
+08_06_26_A_V3.pk3,up,242.5:M22A 263.5:M22A 264.0:M21A 264.5:M20A,,151.0,72.0,spans,150.5,104.0,spans
+08_06_26_A_V3.pk3,down,227.0:M22A 247.5:M22A 248.0:M21A 248.5:M20A,,134.5,89.0,spans,134.0,140.0,spans
+08_06_26_A_V3.pk3,release,,14.0=0,,,unresolved,,,unresolved
+08_06_26_A_V3.pk3,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+08_06_26_A_V3.pk3,ant1,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+31_07_18_C_15s.pk2,lock,97.5:M21A 119.5:M20A,,82.0,11.5,spans,,,unresolved
+31_07_18_C_15s.pk2,adjacent,155.5:M21A 177.5:M20A,,65.0,13.5,spans,,,unresolved
+31_07_18_C_15s.pk2,reverse,150.5:M21A 172.5:M20A,,58.0,20.5,spans,,,unresolved
+31_07_18_C_15s.pk2,up,204.5:M22A 237.5:M21A 259.5:M20A,,114.5,11.5,spans,,,unresolved
+31_07_18_C_15s.pk2,down,116.5:M22A 149.5:M21A 171.5:M20A,,25.5,20.0,spans,,,unresolved
+31_07_18_C_15s.pk2,release,,5.0=0,,,unresolved,,,unresolved
+31_07_18_C_15s.pk2,ant2,34.5:M20B 56.5:M21A 78.5:M20A,,,,unresolved,,,unresolved
+31_07_18_C_15s.pk2,ant1,34.5:M20B 56.5:M21A 78.5:M20A,,,,unresolved,,,unresolved
+13_08_20_A.pk1,lock,81.0:M21A 92.0:M20A 103.0:M21B,,64.5,14.0,spans,,,unresolved
+13_08_20_A.pk1,adjacent,145.0:M21A 156.0:M20A,,53.5,36.0,spans,,,unresolved
+13_08_20_A.pk1,reverse,142.0:M21A 153.0:M20A,,53.0,36.5,spans,,,unresolved
+13_08_20_A.pk1,up,198.5:M21B 232.0:M21A 243.0:M20A,,107.5,11.5,spans,,,unresolved
+13_08_20_A.pk1,down,112.5:M21B 145.0:M21A 156.0:M20A,,20.5,36.5,spans,,,unresolved
+13_08_20_A.pk1,release,,1.5=0,,,unresolved,,,unresolved
+13_08_20_A.pk1,ant2,34.0:M20B 56.0:M21A 67.0:M20A,,,,unresolved,,,unresolved
+13_08_20_A.pk1,ant1,34.0:M20B 56.0:M21A 67.0:M20A,,,,unresolved,,,unresolved
+14_10_15_A_15s.pk2,lock,84.5:M21A 106.5:M20A,,67.5,11.5,spans,,,unresolved
+14_10_15_A_15s.pk2,adjacent,150.5:M21A 172.5:M20A,,58.5,20.0,spans,,,unresolved
+14_10_15_A_15s.pk2,reverse,147.5:M21A 169.5:M20A,,58.0,20.5,spans,,,unresolved
+14_10_15_A_15s.pk2,up,191.5:M22A 224.5:M21A 246.5:M20A,,100.0,11.5,spans,,,unresolved
+14_10_15_A_15s.pk2,down,118.0:M22A 150.5:M21A 172.5:M20A,,25.5,20.5,spans,,,unresolved
+14_10_15_A_15s.pk2,release,,5.0=0,,,unresolved,,,unresolved
+14_10_15_A_15s.pk2,ant2,34.5:M20B 56.5:M21A 78.5:M20A,,,,unresolved,,,unresolved
+14_10_15_A_15s.pk2,ant1,34.5:M20B 56.5:M21A 78.5:M20A,,,,unresolved,,,unresolved
+30_09_20_D.pk2,lock,27.0:M22A 27.0:M22A 27.5:M21A 27.5:M20A,45.5=0 45.5=1,-17.5,19.0,outside,,,unresolved
+30_09_20_D.pk2,adjacent,125.5:M22A 125.5:M22A 126.0:M21A 126.0:M20A,120.0=0 120.0=1,6.5,-5.0,outside,,,unresolved
+30_09_20_D.pk2,reverse,99.5:M22A 99.5:M22A 100.0:M21A 100.0:M20A,117.5=0 117.5=1,-17.0,18.5,outside,,,unresolved
+30_09_20_D.pk2,up,101.5:M22A 101.5:M22A 102.0:M21A 102.0:M20A,119.5=0 119.5=1,-17.0,18.5,outside,,,unresolved
+30_09_20_D.pk2,down,102.5:M22A 102.5:M22A 103.0:M21A 103.0:M20A,121.0=0 121.0=1,-17.5,19.0,outside,,,unresolved
+30_09_20_D.pk2,release,0.5:M22A 0.5:M22A,14.5=0,,,unresolved,,,unresolved
+30_09_20_D.pk2,ant2,63.0:M22A 63.0:M22A 63.5:M20B 63.5:M21A 64.0:M20A,,,,unresolved,,,unresolved
+30_09_20_D.pk2,ant1,63.0:M22A 63.0:M22A 63.5:M20B 63.5:M21A 64.0:M20A,,,,unresolved,,,unresolved
+02_12_20_C.pk2,lock,37.0:M22A 37.0:M22A 37.5:M21A 37.5:M20A,45.0=0 57.0=1,-3.0,20.5,outside,,,unresolved
+02_12_20_C.pk2,adjacent,125.5:M22A 125.5:M22A 126.0:M21A 126.0:M20A,120.0=0 132.0=1,10.5,7.0,spans,,,unresolved
+02_12_20_C.pk2,reverse,109.5:M22A 109.5:M22A 110.0:M21A 110.0:M20A,118.0=0 129.5=1,-3.5,20.5,outside,,,unresolved
+02_12_20_C.pk2,up,111.5:M22A 111.5:M22A 112.0:M21A 112.0:M20A,119.5=0 131.5=1,-3.0,20.5,outside,,,unresolved
+02_12_20_C.pk2,down,112.5:M22A 112.5:M22A 113.0:M21A 113.0:M20A,120.5=0 132.5=1,-3.0,20.5,outside,,,unresolved
+02_12_20_C.pk2,release,0.5:M22A 0.5:M22A,14.5=0,,,unresolved,,,unresolved
+02_12_20_C.pk2,ant2,63.0:M22A 63.0:M22A 63.5:M20B 63.5:M21A 64.0:M20A,,,,unresolved,,,unresolved
+02_12_20_C.pk2,ant1,63.0:M22A 63.0:M22A 63.5:M20B 63.5:M21A 64.0:M20A,,,,unresolved,,,unresolved
+09_03_21_A.pk2,lock,26.0:M22A 26.0:M22A 26.5:M21A 26.5:M20A,44.0=0 96.0=1,-13.0,70.5,outside,,,unresolved
+09_03_21_A.pk2,adjacent,101.0:M22A 101.0:M22A 101.5:M21A 101.5:M20A,119.5=0 171.0=1,-13.5,70.5,outside,,,unresolved
+09_03_21_A.pk2,reverse,98.5:M22A 98.5:M22A 99.0:M21A 99.0:M20A,117.0=0 168.5=1,-13.5,70.5,outside,,,unresolved
+09_03_21_A.pk2,up,100.5:M22A 100.5:M22A 101.0:M21A 101.0:M20A,119.0=0 170.5=1,-13.5,70.5,outside,,,unresolved
+09_03_21_A.pk2,down,101.5:M22A 101.5:M22A 102.0:M21A 102.0:M20A,120.0=0 171.5=1,-13.5,70.5,outside,,,unresolved
+09_03_21_A.pk2,release,0.5:M22A 0.5:M22A,14.5=0,,,unresolved,,,unresolved
+09_03_21_A.pk2,ant2,63.5:M22A 63.5:M22A 64.0:M20B 64.0:M21A 64.5:M20A,,,,unresolved,,,unresolved
+09_03_21_A.pk2,ant1,63.5:M22A 63.5:M22A 64.0:M20B 64.0:M21A 64.5:M20A,,,,unresolved,,,unresolved
+09_11_21_C_V3.pk2,lock,71.0:M21A 71.0:M20A,69.5=0 136.5=1,6.5,70.5,spans,,,unresolved
+09_11_21_C_V3.pk2,adjacent,187.0:M21A 187.5:M20A,190.0=0 256.5=1,2.5,74.0,spans,,,unresolved
+09_11_21_C_V3.pk2,reverse,189.0:M21A 189.5:M20A,192.0=0 258.5=1,2.5,74.0,spans,,,unresolved
+09_11_21_C_V3.pk2,up,190.5:M22A 191.0:M21A 191.5:M20A,194.0=0 260.5=1,2.0,74.0,spans,,,unresolved
+09_11_21_C_V3.pk2,down,196.0:M22A 196.5:M21A 197.0:M20A,194.5=0 261.5=1,6.5,69.5,spans,,,unresolved
+09_11_21_C_V3.pk2,release,,14.0=0,,,unresolved,,,unresolved
+09_11_21_C_V3.pk2,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+09_11_21_C_V3.pk2,ant1,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+21_09_22_A_V3.pk2,lock,41.0:M21A 41.5:M20A,,5.5,64.0,spans,,,unresolved
+21_09_22_A_V3.pk2,adjacent,102.5:M21A 103.0:M20A,,5.5,64.0,spans,,,unresolved
+21_09_22_A_V3.pk2,reverse,119.5:M21A 120.0:M20A,,25.0,44.5,spans,,,unresolved
+21_09_22_A_V3.pk2,up,101.5:M22A 102.0:M21A 102.5:M20A,,5.0,64.0,spans,,,unresolved
+21_09_22_A_V3.pk2,down,102.5:M22A 103.0:M21A 103.5:M20A,,5.0,64.0,spans,,,unresolved
+21_09_22_A_V3.pk2,release,,14.0=0,,,unresolved,,,unresolved
+21_09_22_A_V3.pk2,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+21_09_22_A_V3.pk2,ant1,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+19_09_23_A_V3.pk2,lock,161.0:M21A 161.5:M20A,,130.5,-51.0,outside,130.0,131.0,spans
+19_09_23_A_V3.pk2,adjacent,222.5:M21A 223.0:M20A,,130.5,-51.0,outside,130.0,161.5,spans
+19_09_23_A_V3.pk2,reverse,220.0:M21A 220.5:M20A,,130.5,-51.0,outside,130.0,156.0,spans
+19_09_23_A_V3.pk2,up,242.5:M22A 263.5:M22A 264.0:M21A 264.5:M20A,,151.0,-93.0,outside,150.5,104.0,spans
+19_09_23_A_V3.pk2,down,227.0:M22A 247.5:M22A 248.0:M21A 248.5:M20A,,134.5,-76.0,outside,134.0,140.0,spans
+19_09_23_A_V3.pk2,release,,14.0=0,,,unresolved,,,unresolved
+19_09_23_A_V3.pk2,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+19_09_23_A_V3.pk2,ant1,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+26_07_24_A_V3.pk2,lock,161.0:M21A 161.5:M20A,,130.5,-51.0,outside,130.0,131.0,spans
+26_07_24_A_V3.pk2,adjacent,222.5:M21A 223.0:M20A,,130.5,-51.0,outside,130.0,161.5,spans
+26_07_24_A_V3.pk2,reverse,220.0:M21A 220.5:M20A,,130.5,-51.0,outside,130.0,156.0,spans
+26_07_24_A_V3.pk2,up,242.5:M22A 263.5:M22A 264.0:M21A 264.5:M20A,,151.0,-93.0,outside,150.5,104.0,spans
+26_07_24_A_V3.pk2,down,227.0:M22A 247.5:M22A 248.0:M21A 248.5:M20A,,134.5,-76.0,outside,134.0,140.0,spans
+26_07_24_A_V3.pk2,release,,14.0=0,,,unresolved,,,unresolved
+26_07_24_A_V3.pk2,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+26_07_24_A_V3.pk2,ant1,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+22_10_24_A_V3.pk2,lock,161.0:M21A 161.5:M20A,,130.5,-51.0,outside,130.0,131.0,spans
+22_10_24_A_V3.pk2,adjacent,222.5:M21A 223.0:M20A,,130.5,-51.0,outside,130.0,161.5,spans
+22_10_24_A_V3.pk2,reverse,220.0:M21A 220.5:M20A,,130.5,-51.0,outside,130.0,156.0,spans
+22_10_24_A_V3.pk2,up,242.5:M22A 263.5:M22A 264.0:M21A 264.5:M20A,,151.0,-93.0,outside,150.5,104.0,spans
+22_10_24_A_V3.pk2,down,227.0:M22A 247.5:M22A 248.0:M21A 248.5:M20A,,134.5,-76.0,outside,134.0,140.0,spans
+22_10_24_A_V3.pk2,release,,14.0=0,,,unresolved,,,unresolved
+22_10_24_A_V3.pk2,ant2,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+22_10_24_A_V3.pk2,ant1,39.0:M20B 39.5:M21A 40.0:M20A,,,,unresolved,,,unresolved
+29_07_19_A.pk3,lock,67.0:M21A 67.0:M20A,,,,unresolved,,,unresolved
+29_07_19_A.pk3,adjacent,124.5:M21A 125.0:M20A,,,,unresolved,,,unresolved
+29_07_19_A.pk3,reverse,114.0:M21A 114.5:M20A,,,,unresolved,,,unresolved
+29_07_19_A.pk3,up,116.0:M22A 116.0:M21A 116.5:M20A,,,,unresolved,,,unresolved
+29_07_19_A.pk3,down,117.0:M22A 117.0:M21A 117.5:M20A,,,,unresolved,,,unresolved
+29_07_19_A.pk3,release,,5.0=0,,,unresolved,,,unresolved
+29_07_19_A.pk3,ant2,63.0:M20B 63.5:M21A 63.5:M20A,,,,unresolved,,,unresolved
+29_07_19_A.pk3,ant1,63.0:M20B 63.5:M21A 63.5:M20A,,,,unresolved,,,unresolved
+01_07_21_A.pk3,lock,39.0:M22A 39.0:M22A 39.5:M21A 39.5:M20A,57.5=0 109.0=1,-13.5,74.5,outside,,,unresolved
+01_07_21_A.pk3,adjacent,195.0:M22A 195.0:M22A 195.5:M21A 195.5:M20A,213.5=0 265.0=1,-13.5,74.5,outside,,,unresolved
+01_07_21_A.pk3,reverse,188.0:M22A 188.0:M22A 188.5:M21A 188.5:M20A,206.5=0 258.0=1,-13.5,74.5,outside,,,unresolved
+01_07_21_A.pk3,up,190.0:M22A 190.0:M22A 190.5:M21A 190.5:M20A,208.0=0 260.0=1,-13.0,74.5,outside,,,unresolved
+01_07_21_A.pk3,down,195.5:M22A 195.5:M22A 196.0:M21A 196.0:M20A,209.0=0 261.0=1,-8.5,70.0,outside,,,unresolved
+01_07_21_A.pk3,release,11.0:M22A 11.0:M22A,29.5=0,,,unresolved,,,unresolved
+01_07_21_A.pk3,ant2,63.0:M22A 63.0:M22A 63.5:M20B 63.5:M21A 64.0:M20A,,,,unresolved,,,unresolved
+01_07_21_A.pk3,ant1,63.0:M22A 63.0:M22A 63.5:M20B 63.5:M21A 64.0:M20A,,,,unresolved,,,unresolved
+28_09_21_A_V3.pk3,lock,70.5:M21A 71.0:M20A,85.0=0 136.5=1,-9.5,70.5,outside,,,unresolved
+28_09_21_A_V3.pk3,adjacent,187.0:M21A 187.0:M20A,204.5=0 256.5=1,-12.5,74.5,outside,,,unresolved
+28_09_21_A_V3.pk3,reverse,189.0:M21A 189.0:M20A,207.0=0 258.5=1,-13.0,74.5,outside,,,unresolved
+28_09_21_A_V3.pk3,up,190.5:M22A 191.0:M21A 191.0:M20A,209.0=0 260.5=1,-13.5,74.5,outside,,,unresolved
+28_09_21_A_V3.pk3,down,196.0:M22A 196.5:M21A 196.5:M20A,209.5=0 261.5=1,-8.5,70.0,outside,,,unresolved
+28_09_21_A_V3.pk3,release,,14.0=0,,,unresolved,,,unresolved
+28_09_21_A_V3.pk3,ant2,39.0:M20B 39.5:M21A 39.5:M20A,,,,unresolved,,,unresolved
+28_09_21_A_V3.pk3,ant1,39.0:M20B 39.0:M21A 39.5:M20A,,,,unresolved,,,unresolved
+18_10_21_B_V3.pk3,lock,70.5:M21A 71.0:M20A,69.5=0 136.5=1,6.0,70.5,spans,,,unresolved
+18_10_21_B_V3.pk3,adjacent,187.0:M21A 187.0:M20A,190.0=0 256.5=1,2.5,74.5,spans,,,unresolved
+18_10_21_B_V3.pk3,reverse,189.0:M21A 189.0:M20A,192.0=0 258.5=1,2.5,74.5,spans,,,unresolved
+18_10_21_B_V3.pk3,up,190.5:M22A 191.0:M21A 191.0:M20A,193.5=0 260.5=1,2.0,74.5,spans,,,unresolved
+18_10_21_B_V3.pk3,down,196.0:M22A 196.5:M21A 196.5:M20A,194.5=0 261.5=1,6.5,70.0,spans,,,unresolved
+18_10_21_B_V3.pk3,release,,14.0=0,,,unresolved,,,unresolved
+18_10_21_B_V3.pk3,ant2,39.0:M20B 39.0:M21A 39.5:M20A,,,,unresolved,,,unresolved
+18_10_21_B_V3.pk3,ant1,39.0:M20B 39.0:M21A 39.5:M20A,,,,unresolved,,,unresolved
+17_05_11_A.pk1,lock,67.0:M21A 67.5:M20A,,53.5,-4.0,outside,,,unresolved
+17_05_11_A.pk1,adjacent,109.0:M21A 109.5:M20A,,20.5,29.0,spans,,,unresolved
+17_05_11_A.pk1,reverse,111.0:M21A 111.5:M20A,,20.5,29.0,spans,,,unresolved
+17_05_11_A.pk1,up,143.0:M21B 143.0:M21A 143.5:M20A,,50.5,-1.0,outside,,,unresolved
+17_05_11_A.pk1,down,110.0:M21B 110.0:M21A 110.5:M20A,,21.0,28.5,spans,,,unresolved
+17_05_11_A.pk1,release,,6.0=0,,,unresolved,,,unresolved
+17_05_11_A.pk1,ant2,70.0:M20B 70.0:M21A 70.5:M20A,,,,unresolved,,,unresolved
+17_05_11_A.pk1,ant1,60.0:M20B 60.0:M21A 60.5:M20A,,,,unresolved,,,unresolved

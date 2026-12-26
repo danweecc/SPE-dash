@@ -10,6 +10,7 @@ class PATab:
         label(row(parent),'Synthetic PSU and current sensor   •   Examples only',GOLD)
         label(row(parent),'RF0 enables the rail. RF1 enables bias and the test load.',SUB)
         self.edits={}
+        self.labels={}
         for title,keys in [
             ('Supply V',('LOW','MID','MAX')),('P1 codes',('L','M','H')),
             ('Time constants (ticks)',('rise','fall')),('DC model',('ohms','bias A')),
@@ -17,7 +18,7 @@ class PATab:
             w=row(parent)
             label(w,title).configure(width=19)
             for key in keys:
-                label(w,key,SUB)
+                self.labels[key]=label(w,key,SUB)
                 self.edits[key]=field(w,'',5)
         w=row(parent)
         btn(w,'Example values',self.reset)
@@ -52,6 +53,9 @@ class PATab:
         if self.last is not b:
             self.info=profiles()[r.m.spec['sha']]
             self.last=b
+            pk5=self.info['file'].endswith('pk5')
+            self.labels['MID'].config(text='FULL' if pk5 else 'MID')
+            self.labels['MAX'].config(text='Upper knot' if pk5 else 'MAX')
             self.name.config(text=self.info['file']+'    /    '+('Relay selection' if self.info['two'] else 'P1 interpolation'))
             self.reset()
         q=b.pa_model
