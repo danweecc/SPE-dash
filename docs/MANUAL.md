@@ -890,8 +890,20 @@ from SPE's firmware by emulating it. These firmware versions are known:
 Other versions work too. When the listed versions just before and after yours have the same menus,
 yours is taken to have them as well (17_04_20_E on the 1.5K-FA, for example). Otherwise the
 dashboard uses the menus of the nearest version for the same model and says so next to the firmware
-version. If a setting it knows is missing or different, it stops before changing anything. A
-setting that is new in your version isn't shown and isn't in backups. Save a backup first.
+version. It first looks for your version on a
+[list of cleared versions](../core/menu-libs/cleared.json) on GitHub (only the list is downloaded,
+nothing about your amp is sent). If it isn't there, or there is no internet, AMP SETTINGS offers
+**TEST COMPATIBILITY**. The test compares every menu page of the active bank or input and changes no
+settings:
+
+- **Everything matches:** the version is marked as safe on this setup and works like a listed one.
+- **Something differs:** only those pages are locked. The rest can be read and changed. Entries that
+  are new in your version are listed but not shown. While a page is locked, backups can't be saved or
+  restored.
+
+After the test, **SAVE REPORT** makes a file with the amp's menu screens (no IP address). Please
+[send it to us](https://github.com/danweecc/SPE-dash/issues/new), also when everything matched, so
+the version can be added for everyone.
 
 The first time you use it, the dashboard reads the firmware version from the amp's SYSTEM INFO
 screen (CAT key, twice) and remembers it until the amp or port changes. If its menus don't

@@ -111,6 +111,31 @@ pub struct RestoredAll {
     pub verified_before_lock: Vec<String>,
 }
 
+/// How one page of the amp's menus compares with the library.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct PageCheck {
+    pub page: String,
+    /// Why the page can't be used. Empty: it works.
+    pub changed: Vec<String>,
+    /// Settings the library has and the amp doesn't show.
+    pub missing: Vec<String>,
+    /// Entries the library doesn't know: not shown, not in backups.
+    pub new: Vec<String>,
+    /// Switched off by another setting, so it couldn't be compared.
+    pub hidden: bool,
+    /// The amp's screen, and every entry the cursor stopped on.
+    pub screen: Vec<String>,
+    pub stops: Vec<String>,
+}
+
+/// `validate` for the pages other than `page`.
+fn validate_without(lib: &Library, pages: &Pages, page: &str) -> Result<()> {
+    let (mut lib, mut pages) = (lib.clone(), pages.clone());
+    pages.shift_remove(page);
+    lib.locked.insert(page.into(), String::new());
+    validate(&lib, &pages, true)
+}
+
 fn is_soft(e: &MenuError) -> bool {
     matches!(e, MenuError::NotOffered(_) | MenuError::Unavailable(_))
 }
@@ -365,9 +390,11 @@ impl<Dv: Device> Engine<Dv> {
     fn read_except(&mut self, known: &Pages) -> Result<Snap> {
         self.go_home()?;
         let mut pages = Pages::new();
-        let names: Vec<String> = self.lib.pages.keys().cloned().collect();
+        let names: Vec<String> = self.lib.pages.keys().filter(|p| !self.lib.locked.contains_key(*p)).cloned().collect();
         let total = names.len() + 1;
-        if let Some(v) = known.get("MAIN") {
+        if self.lib.locked.contains_key("MAIN") {
+            self.main = None;
+        } else if let Some(v) = known.get("MAIN") {
             pages.insert("MAIN".into(), v.clone());
         } else {
             self.open_main()?;
@@ -405,6 +432,115 @@ impl<Dv: Device> Engine<Dv> {
             system_info: Vec::new(),
             scope: self.scope.clone(),
         })
+    }
+
+    // ---------- compatibility ----------
+    /// Compare every page of the active scope, and CAT, with the library. Changes no settings.
+    /// A page that differs doesn't stop the rest.
+    pub fn survey(&mut self) -> Result<Vec<PageCheck>> {
+        self.scope = None;
+        let bank = self.current_scope()?;
+        let names: Vec<String> = std::iter::once("MAIN".to_string()).chain(self.lib.pages.keys().cloned()).collect();
+        let total = names.len() + 1;
+        let mut out: Vec<PageCheck> = Vec::new();
+        let mut pages = Pages::new();
+        for (i, name) in names.iter().enumerate() {
+            self.report(name, i, total);
+            let mut c = PageCheck { page: name.clone(), ..Default::default() };
+            match self.survey_page(name, &mut c) {
+                Ok(v) => {
+                    pages.insert(name.clone(), v);
+                }
+                Err(MenuError::CatError(e)) => return Err(MenuError::CatError(e)),
+                Err(e) => c.changed.push(e.msg().to_string()),
+            }
+            self.go_home()?; // fails if the amp stopped answering
+            self.scope = Some(bank.clone());
+            out.push(c);
+        }
+        // Each page's values on their own: what else is allowed depends on CONFIG and the tunable page.
+        for c in out.iter_mut().filter(|c| c.changed.is_empty()) {
+            let mut one = pages.clone();
+            one.retain(|p, _| *p == c.page || p == CONFIG || (phase(&c.page) == 4 && phase(p) == 2));
+            let mut lib = self.lib.clone();
+            lib.locked = lib.pages.keys().map(String::as_str).chain(["MAIN"]).filter(|p| !one.contains_key(*p)).map(|p| (p.to_string(), String::new())).collect();
+            if let Err(e) = validate(&lib, &one, true) {
+                // The page they depend on is at fault, not this one: it is locked with it below.
+                if c.page == CONFIG || validate_without(&lib, &one, &c.page).is_ok() {
+                    c.changed.push(e.msg().to_string());
+                }
+            }
+        }
+        let bad = |out: &[PageCheck], f: &dyn Fn(&str) -> bool| out.iter().find(|c| f(&c.page) && !c.changed.is_empty()).map(|c| c.page.clone());
+        for ph in [2, 3, 4] {
+            let on = bad(&out, &|p| p == CONFIG).or_else(|| if ph == 4 { bad(&out, &|p| phase(p) == 2) } else { None });
+            if let Some(on) = on {
+                for c in out.iter_mut().filter(|c| phase(&c.page) == ph && c.changed.is_empty()) {
+                    c.changed.push(format!("depends on {on}, which differs"));
+                }
+            }
+        }
+        self.report("CAT settings", names.len(), total);
+        let mut c = PageCheck { page: "CAT".into(), ..Default::default() };
+        let input = cat::select(self, None, false)?;
+        match self.read_cat() {
+            Ok(_) => {}
+            Err(MenuError::CatError(e)) => return Err(MenuError::CatError(e)),
+            Err(e) => {
+                c.screen = self.scr().map(|f| rows(&f)[..7].to_vec()).unwrap_or_default();
+                c.changed.push(e.msg().to_string());
+                self.go_home()?;
+                cat::select(self, Some(&input), false)?; // reading CAT can switch the input
+            }
+        }
+        out.push(c);
+        self.go_home()?;
+        self.scope = None;
+        Ok(out)
+    }
+
+    /// Walk one page and note its stops. Leaves the page as it was.
+    fn survey_page(&mut self, page: &str, c: &mut PageCheck) -> Result<Option<Values>> {
+        if page == "MAIN" {
+            self.open_main()?;
+            self.main = None;
+        } else {
+            match self.open_page(page) {
+                Err(MenuError::Unavailable(_)) => {
+                    c.hidden = true;
+                    return Ok(None);
+                }
+                Err(e) => {
+                    c.screen = self.scr().map(|f| rows(&f)[..7].to_vec()).unwrap_or_default();
+                    return Err(e);
+                }
+                Ok(()) => {}
+            }
+        }
+        c.screen = rows(&self.scr()?)[..7].to_vec();
+        let (ring, vals) = self.read_page(page)?;
+        if page == "MAIN" {
+            self.main = Some(ring.clone());
+        }
+        let known: HashSet<String> = self.lib.stops(page).iter().map(|s| stop_key(&s.help, &s.label)).collect();
+        for st in &ring {
+            c.stops.push(match vals.get(&st.key) {
+                Some(v) => format!("{} = {v}", st.key),
+                None => st.key.clone(),
+            });
+            // Antennas 5 and 6 only show with some CONFIG modes on, so the library lacks them.
+            let extra = st.key.starts_with("SET ANTENNA 5 ") || st.key.starts_with("SET ANTENNA 6 ");
+            if !known.contains(&st.key) && !extra {
+                c.new.push(st.key.clone());
+            }
+        }
+        for k in &known {
+            if !ring.iter().any(|s| s.key == *k) && self.kind(page, k, "") == "cycle" {
+                c.missing.push(k.clone());
+            }
+        }
+        c.missing.sort();
+        Ok(Some(vals))
     }
 
     fn report(&mut self, what: &str, done: usize, total: usize) {

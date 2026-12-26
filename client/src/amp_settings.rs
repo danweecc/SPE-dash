@@ -4,6 +4,7 @@
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
 use eframe::egui::{self, Color32, RichText};
 use serde_json::{json, Value};
@@ -11,6 +12,7 @@ use indexmap::IndexMap;
 use spe_core::menu::cat::{civ_choices, model_choices, normalize, CatInput};
 use spe_core::menu::engine::{canon, Backup};
 use spe_core::menu::planner::{phase, stop_key, CONFIG, MODES};
+use spe_core::menu::library::{Tested, CLEARED_URL};
 use spe_core::menu::Library;
 
 use crate::net::Net;
@@ -53,8 +55,67 @@ pub struct AmpSettings {
     followed: Option<String>,
     /// CAT ERROR on the amp stopped this read: send it again once the error has cleared.
     cat_wait: Option<Value>,
+    /// The amp's firmware isn't built in and its menus are a guess: how it compares so far.
+    guess: Option<Guess>,
+    /// The compatibility test's report, ready to save.
+    report: Option<Value>,
     /// Since when the amp has reported no CAT error (None: it still shows one).
     cat_clear_at: Option<std::time::Instant>,
+}
+
+/// A release that isn't built in, read with the menus of another one.
+#[derive(Clone)]
+struct Guess {
+    model: String,
+    firmware: String,
+    menus: String,
+    /// It went through the compatibility test before, and some parts differed.
+    tested: bool,
+    /// Parts that differ, with why, and entries we don't know, per page.
+    locked: IndexMap<String, String>,
+    new: IndexMap<String, Vec<String>>,
+    /// Looking on GitHub's list of cleared releases: None while that runs, then whether it's there.
+    listed: Arc<Mutex<Option<bool>>>,
+}
+
+impl Guess {
+    /// From a reply. None: the menus are known to be right (or the server is older than the test).
+    fn from(v: &Value) -> Option<Guess> {
+        let t = |k: &str| v[k].as_str().map(String::from);
+        Some(Guess {
+            menus: t("nearest")?,
+            tested: v["tested"].as_bool()?,
+            model: t("model")?,
+            firmware: t("firmware")?,
+            locked: serde_json::from_value(v["locked"].clone()).unwrap_or_default(),
+            new: serde_json::from_value(v["new"].clone()).unwrap_or_default(),
+            listed: Default::default(),
+        })
+    }
+
+    fn same(&self, o: &Guess) -> bool {
+        (&self.model, &self.firmware, &self.menus) == (&o.model, &o.firmware, &o.menus)
+    }
+
+    /// Fetch the list. Nothing about the amp is sent. No internet: not listed.
+    fn look_up(&self, ctx: &egui::Context) {
+        let (g, ctx) = (self.clone(), ctx.clone());
+        std::thread::spawn(move || {
+            let list: Vec<Tested> = ureq::get(CLEARED_URL)
+                .timeout(std::time::Duration::from_secs(6))
+                .call()
+                .ok()
+                .and_then(|r| r.into_json().ok())
+                .unwrap_or_default();
+            let hit = list.iter().any(|t| t.safe && t.model == g.model && t.firmware == g.firmware && t.menus == g.menus);
+            *g.listed.lock().unwrap() = Some(hit);
+            ctx.request_repaint();
+        });
+    }
+}
+
+fn reports_dir() -> Option<PathBuf> {
+    eframe::storage_dir("spe-dash").map(|d| d.join("firmware-reports"))
 }
 
 fn backups_dir() -> Option<PathBuf> {
@@ -202,6 +263,65 @@ impl AmpSettings {
         }
     }
 
+    /// A release that isn't built in: offer the compatibility test, say what is locked, and offer
+    /// the report after a test.
+    fn compat_ui(&mut self, ui: &mut egui::Ui, net: &Net, idle: bool) {
+        if self.guess.is_none() && self.report.is_none() {
+            return;
+        }
+        let ctx = ui.ctx().clone();
+        egui::Frame::new()
+            .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(230, 160, 40)))
+            .corner_radius(6.0)
+            .inner_margin(egui::Margin::symmetric(10, 8))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                if let Some(g) = self.guess.clone() {
+                    if g.tested {
+                        ui.label(RichText::new(format!("Firmware {} differs from {} in places.", g.firmware, g.menus)).strong());
+                    } else {
+                        ui.label(RichText::new(format!("Firmware {} is new to SPE Dash.", g.firmware)).strong());
+                        ui.label(format!("It is read with the menus of {}. The test compares every menu page and changes no settings.", g.menus));
+                    }
+                    for (p, why) in &g.locked {
+                        ui.label(format!("Locked: {p} ({why})"));
+                    }
+                    for (p, l) in &g.new {
+                        ui.label(format!("New, not shown: {} ({p})", l.join(", ")));
+                    }
+                    let text = if g.tested { "TEST AGAIN" } else { "TEST COMPATIBILITY" };
+                    if ui.add_enabled(idle, egui::Button::new(text)).clicked() {
+                        self.report = None;
+                        self.start(net, &ctx, json!({ "action": "compat" }));
+                    }
+                }
+                if self.report.is_some() {
+                    ui.label("Please send us the report, so the next version knows this firmware. It holds the amp's menu screens, and no IP address.");
+                    ui.horizontal(|ui| {
+                        if ui.button("SAVE REPORT").clicked() {
+                            self.save_report();
+                        }
+                        ui.hyperlink_to("Send it on GitHub", "https://github.com/danweecc/SPE-dash/issues/new?title=Firmware%20compatibility%20report");
+                        if ui.button("CLOSE").clicked() {
+                            self.report = None;
+                        }
+                    });
+                }
+            });
+    }
+
+    fn save_report(&mut self) {
+        let (Some(r), Some(dir)) = (&self.report, reports_dir()) else { return };
+        // .txt: GitHub and the forum accept it as an attachment.
+        let part = |k: &str| r[k].as_str().unwrap_or("").replace(['/', ' '], "-");
+        let file = dir.join(format!("SPE-{}-{}-report.txt", part("model"), part("firmware")));
+        let done = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&file, serde_json::to_vec_pretty(r).unwrap()));
+        self.note = Some(match done {
+            Ok(()) => (format!("Saved {}", file.display()), true),
+            Err(e) => (format!("Report not saved: {e}"), false),
+        });
+    }
+
     fn start(&mut self, net: &Net, ctx: &egui::Context, req: Value) {
         self.note = None;
         self.pending = Some(req.clone());
@@ -233,12 +353,25 @@ impl AmpSettings {
     /// Take a finished job's reply.
     fn on_reply(&mut self, action: &str, v: Value) {
         let req = self.pending.take();
+        // A failed read of a guessed release says so too, so the test can still be offered.
+        if action == "readAll" && (v["ok"] == true || v["nearest"].is_string()) {
+            let new = Guess::from(&v);
+            // Keep the answer from GitHub for the same release.
+            self.guess = match (new, self.guess.take()) {
+                (Some(n), Some(o)) if n.same(&o) => Some(Guess { listed: o.listed, ..n }),
+                (n, _) => n,
+            };
+        }
         if v["ok"] != true {
             self.save_after = false;
             let err = v["error"].as_str().unwrap_or("failed").to_string();
             let refused = v["kind"] == "conflict" || v["kind"] == "refused"; // stopped before any key was pressed
             if v["kind"] == "caterror" {
                 self.cat_clear_at = None;
+                if action == "compat" {
+                    self.note = Some((err, false));
+                    return;
+                }
                 if matches!(action, "readAll" | "read" | "identify") {
                     // The message says it all; the read is sent again once the error clears.
                     self.cat_wait = req;
@@ -248,6 +381,8 @@ impl AmpSettings {
             }
             self.note = Some(match (action, refused) {
                 (_, true) => (format!("Refused, nothing was sent to the amp: {err}"), false),
+                ("compat", _) => (format!("The test did not finish ({err}). No setting was changed."), false),
+                ("clearFirmware", _) => (err, false),
                 ("readAll" | "read" | "identify", _) => (format!("The read did not finish ({err}). Nothing on the amp was changed."), false),
                 _ => {
                     self.stale = Some(format!(
@@ -320,6 +455,28 @@ impl AmpSettings {
                     }
                 }
                 self.note = Some((format!("Applied {n} change{}.", if n == 1 { "" } else { "s" }), true));
+            }
+            "compat" => {
+                self.report = Some(v["report"].clone());
+                let fw = v["firmware"].as_str().unwrap_or("").to_string();
+                if v["result"] == "safe" {
+                    self.guess = None;
+                    self.note = Some((format!("Every menu page matches. Firmware {fw} is now marked as safe on this setup."), true));
+                } else {
+                    if let Some(g) = &mut self.guess {
+                        g.tested = true;
+                        let pages = v["pages"].as_array().cloned().unwrap_or_default();
+                        let list = |p: &Value, k: &str| p[k].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(String::from)).collect::<Vec<_>>();
+                        let of = |k: &'static str| pages.iter().map(move |p| (p["page"].as_str().unwrap_or("").to_string(), list(p, k))).filter(|(_, l)| !l.is_empty());
+                        g.locked = of("changed").map(|(p, l)| (p, l.join("; "))).collect();
+                        g.new = of("new").collect();
+                    }
+                    self.note = Some((format!("Firmware {fw} differs in places. The parts that match can be used."), true));
+                }
+            }
+            "clearFirmware" => {
+                self.guess = None;
+                self.note = Some(("This firmware is on the list of cleared versions. Everything can be used.".into(), true));
             }
             "applyCat" => {
                 if let (Some(b), Some(c)) = (self.backup.as_mut(), self.cat_edit.take()) {
@@ -396,6 +553,20 @@ impl AmpSettings {
             self.start(net, ctx, json!({ "action": "readAll", "only": "active", "allowUnlock": unlock }));
             return self.show(ctx, net);
         }
+        // A release we aren't sure about: see whether it was cleared since this version came out.
+        if let Some(g) = self.guess.clone().filter(|g| !g.tested) {
+            let mut listed = g.listed.lock().unwrap();
+            match *listed {
+                None if Arc::strong_count(&g.listed) == 2 => g.look_up(ctx), // no look-up running
+                Some(true) if busy.is_none() => {
+                    *listed = Some(false); // ask once
+                    drop(listed);
+                    self.start(net, ctx, json!({ "action": "clearFirmware", "model": g.model, "firmware": g.firmware, "menus": g.menus }));
+                    return self.show(ctx, net);
+                }
+                _ => {}
+            }
+        }
         // CAT ERROR stopped a read: read again once the amp has shown its normal screen for 3 s.
         let cat_error = net.shared.lock().unwrap().msg.as_ref().is_some_and(|m| m["catError"] == true);
         if cat_error {
@@ -468,11 +639,14 @@ impl AmpSettings {
             }
             let missing = self.missing_scope();
             let save = egui::Button::new("SAVE BACKUP");
+            // A backup without every page can't be restored.
+            let partly = self.guess.as_ref().is_some_and(|g| !g.locked.is_empty());
             let tip = match &missing {
+                _ if partly => "Not possible while parts of the menus are locked.".into(),
                 Some(m) => format!("Reads {} first (the amp switches to it and back, showing STORING twice), then saves both.", self.scope_name(m)),
                 None => "Saves CAT and both banks to a file.".into(),
             };
-            if ui.add_enabled(idle && self.backup.is_some(), save).on_hover_text(tip).clicked() {
+            if ui.add_enabled(idle && self.backup.is_some() && !partly, save).on_hover_text(tip).clicked() {
                 match missing {
                     Some(m) => {
                         self.save_after = true;
@@ -483,8 +657,7 @@ impl AmpSettings {
                 }
             }
             if let Some(b) = &self.backup {
-                let near = self.lib.as_ref().filter(|l| !l.between_equals).and_then(|l| l.nearest.as_ref()).map(|n| format!(" (not on the list: menus as in {n})")).unwrap_or_default();
-                ui.label(RichText::new(format!("{}  firmware {}{near}", b.model, b.firmware)).weak());
+                ui.label(RichText::new(format!("{}  firmware {}", b.model, b.firmware)).weak());
             }
         });
         if self.backup.as_ref().is_some_and(|b| b.model == "2K-FA") {
@@ -498,6 +671,7 @@ impl AmpSettings {
                 "apply" => "Applying",
                 "applyCat" => "Writing CAT",
                 "restoreAll" => "Restoring",
+                "compat" => "Testing",
                 _ => "Working",
             };
             ui.add(egui::ProgressBar::new(frac).text(format!("{verb}: {what} ({done}/{total})")).animate(true));
@@ -517,6 +691,7 @@ impl AmpSettings {
                     ui.label(RichText::new(format!("⚠ {w}")).color(Color32::WHITE).strong());
                 });
         }
+        self.compat_ui(ui, net, idle);
         ui.separator();
         // Restore from a saved backup.
         if self.files.is_empty() {
