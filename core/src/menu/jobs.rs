@@ -2,7 +2,7 @@
 //! local mode. Each request runs to completion on the amp thread; status polling pauses meanwhile.
 //!
 //! Requests ({"action": ...}):
-//! - identify {refresh?}: firmware from SYSTEM INFO, matched to a built-in library
+//! - identify {refresh?}: firmware from SYSTEM INFO (also one with no built-in library)
 //! - read: the current bank/input's SET pages (+ CAT report and SYSTEM INFO text)
 //! - readAll {allowUnlock?}: full backup (CAT both inputs, SET both banks / both 2K inputs)
 //! - apply {changes: [[page, stop, value], ...], scope?}: change only these values
@@ -16,11 +16,11 @@ use super::library::Library;
 use super::screen::{cat_error, rows, title};
 use super::{Changes, Device, MenuError, Result};
 
-/// Find the firmware on SYSTEM INFO (home -> CAT -> CAT) and its library.
-pub fn identify<D: Device>(dev: &mut D) -> Result<(Library, Vec<String>)> {
+/// Read SYSTEM INFO (home -> CAT -> CAT): the firmware, and its library if there is one.
+pub fn identify<D: Device>(dev: &mut D) -> Result<(Option<Library>, Ident)> {
     let any = Library::by_build(0).expect("built-in library");
     let mut e = Engine::new(dev, any);
-    let r = (|| -> Result<(Library, Vec<String>)> {
+    let info = (|| -> Result<Vec<String>> {
         e.go_home()?;
         let f = e.key(CAT)?;
         if !title(&f).starts_with("CAT SETTING") {
@@ -30,7 +30,8 @@ pub fn identify<D: Device>(dev: &mut D) -> Result<(Library, Vec<String>)> {
         // Second CAT screen: SYSTEM INFO (model, firmware, series, IP). Its title row can carry a
         // warning instead (Menu Lab shows "Calibration Invalidated"), so match on the content.
         let f = e.key(CAT)?;
-        let info: Vec<String> = rows(&f).iter().map(|r| r.trim_end().to_string()).collect();
+        // The last two rows are the status bar (input, band, antenna...), not part of SYSTEM INFO.
+        let info: Vec<String> = rows(&f).iter().take(6).map(|r| r.trim_end().to_string()).collect();
         if title(&f) != "HOME" {
             e.key(CAT)?; // third CAT returns home
         }
@@ -38,15 +39,29 @@ pub fn identify<D: Device>(dev: &mut D) -> Result<(Library, Vec<String>)> {
         if !info.iter().any(|r| r.contains("EXPERT")) {
             return Err(MenuError::Abort(format!("expected SYSTEM INFO, got {}", title(&f))));
         }
-        match Library::for_system_info(&info) {
-            Some(lib) => Ok((lib, info)),
-            None => Err(MenuError::Conflict(format!(
-                "this firmware is not in the settings library yet (SYSTEM INFO: {})",
-                info.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" / ")
-            ))),
+        Ok(info)
+    })()?;
+    let lib = Library::for_system_info(&info);
+    let (firmware, model) = match &lib {
+        Some(l) => (l.firmware.clone(), l.model.clone()),
+        None => {
+            let shown = || info.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" / ");
+            let fw = shown_release(&info).ok_or_else(|| MenuError::Abort(format!("no firmware version found on SYSTEM INFO: {}", shown())))?;
+            let row = info.iter().find_map(|r| r.trim().strip_prefix("EXPERT")).unwrap_or("");
+            (fw, row.split_whitespace().next().unwrap_or("").to_string())
         }
-    })();
-    r
+    };
+    let known = lib.is_some();
+    Ok((lib, Ident { firmware, model, known, info }))
+}
+
+/// The release as SYSTEM INFO shows it, suffix included: "Rel.17_04_20_E/8m" -> "17_04_20_E/8m".
+/// Releases start with a date (dd_mm_yy).
+fn shown_release(rows: &[String]) -> Option<String> {
+    rows.iter().flat_map(|r| r.split_whitespace()).map(|w| w.strip_prefix("Rel.").unwrap_or(w)).find(|w| {
+        let b = w.as_bytes();
+        b.len() >= 8 && b[..8].iter().enumerate().all(|(i, c)| if i % 3 == 2 { *c == b'_' } else { c.is_ascii_digit() })
+    }).map(String::from)
 }
 
 /// Passes keys and frames through, and notes whether any frame showed CAT ERROR, so a job that
@@ -116,6 +131,8 @@ pub struct Ident {
     pub firmware: String,
     /// The library's model (two models can share a firmware name).
     pub model: String,
+    /// The settings library has this firmware. Without it only the INFO tab can use what was read.
+    pub known: bool,
     /// The SYSTEM INFO screen's text rows (model, firmware, series, IP address).
     pub info: Vec<String>,
 }
@@ -147,18 +164,25 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
     if matches!(action, "readAll" | "restoreAll" | "apply" | "applyCat") || (action == "identify" && req["refresh"].as_bool().unwrap_or(false)) {
         *firmware = None;
     }
-    let lib = match firmware.as_ref().and_then(|f| Library::find(&f.model, &f.firmware)) {
+    let cached = firmware.as_ref().map(|f| Library::find(&f.model, &f.firmware).filter(|_| f.known));
+    let lib = match cached {
         Some(lib) => lib,
-        None => {
-            match identify(&mut dev) {
-                Ok((lib, info)) => {
-                    *firmware = Some(Ident { firmware: lib.firmware.clone(), model: lib.model.clone(), info: info.into_iter().take(6).collect() });
-                    lib
-                }
-                Err(e) if dev.cat => return err(MenuError::CatError(cat_error_during(action, e.msg()))),
-                Err(e) => return err(e),
+        None => match identify(&mut dev) {
+            Ok((lib, ident)) => {
+                *firmware = Some(ident);
+                lib
             }
+            Err(e) if dev.cat => return err(MenuError::CatError(cat_error_during(action, e.msg()))),
+            Err(e) => return err(e),
+        },
+    };
+    let Some(lib) = lib else {
+        // The version can be shown, but without a library its menus can't be read or changed.
+        let id = firmware.as_ref().unwrap();
+        if action == "identify" {
+            return json!({ "ok": true, "info": id.json(), "model": id.model, "firmware": id.firmware });
         }
+        return err(MenuError::Conflict(format!("firmware {} on the {} is not in the settings library yet", id.firmware, id.model)));
     };
     let head = json!({ "model": lib.model, "firmware": lib.firmware, "build": lib.build });
     let hardware = if matches!(action, "readAll" | "restoreAll" | "apply" | "applyCat") {
@@ -227,3 +251,94 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::menu::screen::FRAME_LEN;
+
+    /// Home, the CAT report and SYSTEM INFO, stepped through with CAT.
+    struct Screens {
+        info: Vec<&'static str>,
+        at: usize,
+        keys: usize,
+    }
+
+    impl Device for Screens {
+        fn press(&mut self, key: u8) -> Result<Vec<u8>> {
+            assert_eq!(key, CAT, "only CAT may be pressed");
+            self.keys += 1;
+            self.at = (self.at + 1) % 3;
+            self.screen()
+        }
+        fn screen(&mut self) -> Result<Vec<u8>> {
+            let rows = match self.at {
+                0 => vec!["", "", "", "", "", "", "IN  BAND ANT BNK  CAT   OUT   SWR  TEMP"],
+                1 => vec!["CAT SETTING REPORT"],
+                _ => self.info.clone(),
+            };
+            let mut f = vec![0; FRAME_LEN];
+            for (r, t) in rows.iter().enumerate() {
+                for (c, b) in t.bytes().enumerate() {
+                    f[9 + r * 40 + c] = b - 32;
+                }
+            }
+            Ok(f)
+        }
+        fn after_store(&mut self) -> Result<Vec<u8>> {
+            self.screen()
+        }
+    }
+
+    fn amp(model: &'static str, release: &'static str) -> Screens {
+        let info = vec!["SYSTEM INFO", "", model, release, "Second Series", "", "IN  BAND ANT BNK  CAT   OUT   SWR  TEMP", "1   60m  1   A  BDATA  LOW  --.--  21 C"];
+        Screens { info, at: 0, keys: 0 }
+    }
+
+    #[test]
+    fn a_release_without_a_library_is_still_shown() {
+        // A user's 1.5K-FA (26 Dec 2026).
+        let mut dev = amp("EXPERT 1.5K-FA", "Rel.17_04_20_E/8m");
+        let mut fw = None;
+        let v = run(&mut dev, &json!({ "action": "identify" }), &mut fw, |_, _, _| {});
+        assert_eq!(v["ok"], true, "{v}");
+        assert_eq!(v["info"], json!({ "firmware": "17_04_20_E/8m", "model": "EXPERT 1.5K-FA", "series": "Second Series", "ip": null }));
+        assert_eq!((dev.at, dev.keys), (0, 3), "back on the home screen");
+        // Its settings stay closed, and what was read is kept.
+        for action in ["read", "readAll", "apply", "applyCat", "restoreAll"] {
+            let v = run(&mut dev, &json!({ "action": action }), &mut fw, |_, _, _| {});
+            assert_eq!((v["ok"].as_bool(), v["kind"].as_str()), (Some(false), Some("conflict")), "{action}: {v}");
+            assert!(v["error"].as_str().unwrap().contains("17_04_20_E/8m on the 1.5K-FA is not in the settings library"), "{v}");
+            assert_eq!(fw.as_ref().unwrap().firmware, "17_04_20_E/8m");
+        }
+    }
+
+    #[test]
+    fn a_known_release_keeps_its_library() {
+        let mut dev = amp("EXPERT 1.5K-FA", "Rel.13_05_21_A/8m");
+        let v = run(&mut dev, &json!({ "action": "identify" }), &mut None, |_, _, _| {});
+        assert_eq!((v["ok"].as_bool(), v["build"].as_u64()), (Some(true), Some(3)), "{v}");
+        assert_eq!(v["info"]["firmware"], "13_05_21_A");
+    }
+
+    #[test]
+    fn no_release_on_the_screen_is_an_error() {
+        let mut dev = amp("EXPERT 1.5K-FA", "");
+        let mut fw = None;
+        let v = run(&mut dev, &json!({ "action": "identify" }), &mut fw, |_, _, _| {});
+        assert_eq!(v["ok"], false, "{v}");
+        assert!(v["error"].as_str().unwrap().ends_with("on SYSTEM INFO: SYSTEM INFO / EXPERT 1.5K-FA / Second Series"), "status bar left out: {v}");
+        assert!(fw.is_none());
+    }
+
+    #[test]
+    fn releases_as_the_amps_show_them() {
+        for (row, want) in [
+            ("EXPERT 2K-FA Rel.13_08_20_D/3s", Some("13_08_20_D/3s")),
+            ("08_06_26_A_V3", Some("08_06_26_A_V3")),
+            ("EXPERT 1.3K-FA Hw:013", None),
+            ("IP ADDR: 192.168.1.20", None),
+        ] {
+            assert_eq!(shown_release(&[row.to_string()]).as_deref(), want, "{row}");
+        }
+    }
+}
