@@ -2,6 +2,8 @@
 
 [Eight timer traces](switch-race.csv) · [Antenna trials](relay-routes.csv) · [Paired application traces](relay-full.csv) · [ADC window traces](relay-samples.csv) · [Earlier switching study](SWITCH-TIMING.md)
 
+[Switching guards, tuning samples across 25 builds and reference controller](SWITCH-CONTROL.md)
+
 > [!WARNING]
 > Run these tests only in the offline simulator. The traces describe firmware instructions and deliberately simplified virtual circuits. Relay timings are examples, not measured specifications. They cannot establish safe RF switching, protection thresholds or suitability for hardware.
 
