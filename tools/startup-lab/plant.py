@@ -107,6 +107,7 @@ class Plant:
         self.z = self.load
         self.lc = (0, 0, 0)
         self.cooling = 0
+        self.detector = None
         self.fans = None
         self.loads = Loads()
         self.drive = None
@@ -187,7 +188,9 @@ class Plant:
         if trips and r.board.pa_model:
             r.board.pa_model.draw(r.board, 0)
         self.forward = watts
-        m.adc[0], m.adc[1] = counts(self.z, watts)
+        detector = getattr(self, "detector", None)
+        m.adc[0], m.adc[1] = (counts(self.z, watts) if detector is None else
+                             detector.sample(watts, gamma(self.z), r.delta / 36000))
         # Antenna detector, normal path multiplies reverse counts by 1.08/1.11.
         f, rho = counts(self.load, watts)
         m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))

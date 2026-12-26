@@ -20,6 +20,7 @@ MAX = 128 * 1024 * 1024
 
 def classes():
     from buzzer import Buzzer
+    from detector import Detector
     from connectors import Connectors
     from expander import Bus, MCP
     from feedback import Fans, Loads
@@ -33,7 +34,7 @@ def classes():
     from sweep import Sweep
     from feedback import Dummy
     return {t.__name__: t for t in (
-        Buzzer, Connectors, Bus, MCP, Fans, Loads, Divider, FilterBoard,
+        Detector, Buzzer, Connectors, Bus, MCP, Fans, Loads, Divider, FilterBoard,
         Motherboard, Settings, Supply, Drive, Plant, RadioALC, Contacts,
         Timing, Capture, Sweep, Dummy, SpiRestart,
     )}

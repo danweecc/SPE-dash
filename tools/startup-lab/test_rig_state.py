@@ -10,7 +10,7 @@ from rf_regression import observe
 import rig_state
 
 
-def check_panel(path):
+def check_panel(path, mode="Ideal"):
     root = tk.Tk()
     root.withdraw()
     u = Panel(root, path)
@@ -23,6 +23,8 @@ def check_panel(path):
             b = u.bench
             b.win.withdraw()
             b.assign(1, Dummy())
+            assert b.detector.get() == "Ideal"
+            b.detector.set(mode)
             b.apply()
             u.r.advance(2650)
             b.key(True)
@@ -42,6 +44,7 @@ def check_panel(path):
                 u.open_bench()
                 u.bench.win.withdraw()
                 u.r.advance(3200)
+                assert u.bench.detector.get() == mode
                 assert observe(u.r) == expected
                 assert u.r.plant.loads.profiles is u.profiles
             with_swap = tuple(reversed(u.images))
@@ -73,3 +76,4 @@ def check_panel(path):
 
 if __name__ == "__main__":
     check_panel(sys.argv[1])
+    check_panel(sys.argv[1], "nominal")

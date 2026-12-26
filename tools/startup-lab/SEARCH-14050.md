@@ -101,3 +101,5 @@ At fixed 10 W, replay the C search at 18 admitted frequencies in both orientatio
 The extra square scan averaged 62.5 new probes, or 2.94 s of nominal 47 ms windows, without improving any detector score. At 17 of 18 frequencies the original score already matched the score at the exact modeled minimum. At 14.050 MHz, C=60 and C=61 at L=10 on the load side give 1.0421 and 1.03335 respectively, both reading three reverse counts. Waiting longer with a stationary, noiseless integer detector supplies no extra information.
 
 At 24.896 MHz, an exploratory alternative tried L ±1 combined with C ±8 or ±6 when the original reverse count exceeded four. After excluding known settings this used six extra probes per orientation and improved modeled SWR from 1.0812 to 1.0617 (six to five counts). The minimum was 1.05977. The step choices were made after inspecting this example and need independent validation. These 282 ms cover probe windows alone. Neither this pass nor any change to settling time is enabled in the C tuner. Physical settling and noisy readings require separate tests.
+
+[Detector timing, noisy paired replays and adaptive C refinement](DETECTOR.md)

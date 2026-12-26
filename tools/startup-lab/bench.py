@@ -18,6 +18,7 @@ from panel import (
 )
 from plant import Drive, Plant, swr, gamma
 from feedback import Dummy
+from detector import Detector, PROFILES
 
 
 class Bench:
@@ -79,6 +80,8 @@ class Bench:
         w = row(t)
         label(w, "ALC")
         self.alc = pick(w, ["Legacy", "Connected", "Open cable", "Slow radio"], 13)
+        label(w, "Detector")
+        self.detector = pick(w, ["Ideal", *PROFILES], 10)
         w = row(t)
         self.cat = tk.IntVar(value=1)
         tk.Checkbutton(
@@ -168,6 +171,12 @@ class Bench:
         if q.radio:
             u.r.m.adc[4] = u.saved[-1]
         q.radio = RadioALC(self.alc.get()) if self.alc.current() else None
+        mode = self.detector.get()
+        if mode != getattr(getattr(q, "detector", None), "mode", "Ideal"):
+            q.detector = Detector(701, *PROFILES[mode]) if mode in PROFILES else None
+            if q.detector:
+                q.detector.mode = mode
+            u.r.note("Virtual PD1/PR1 detector " + mode)
         q.drive = d
         q.source = "RF bench"
         q.khz = d.khz

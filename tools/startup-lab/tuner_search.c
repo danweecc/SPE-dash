@@ -65,3 +65,80 @@ done:
     *result = s.best;
     return s.count;
 }
+
+/* Optional host-side refinement. The callback supplies forward and reverse
+ * sums for each half-window after settling. Nonzero return aborts immediately.
+ * A successful return leaves the selected setting under a fresh observation.
+ * Use a separate result object: fine scores are 100000*R/F, not ADC counts. */
+typedef struct { int f1, r1, f2, r2; } sums;
+typedef int (*observe)(int, int, int, int, sums *);
+typedef struct { point p; int spread; } reading;
+
+static int ratio(int f, int r) {
+    if (f <= 0 || r < 0 || r >= f) return -1;
+    return (int)((100000LL*r + f/2)/f);
+}
+
+static int sample(observe read, int ms, reading *x) {
+    sums v = {0};
+    if (read(x->p.l,x->p.c,x->p.side,ms,&v)) return -1;
+    int n = ms-15;
+    if (v.f1 < 26*(n/2) || v.f2 < 26*(n-n/2) ||
+        v.f1 > 1023*(n/2) || v.f2 > 1023*(n-n/2)) return -1;
+    int a = ratio(v.f1,v.r1), b = ratio(v.f2,v.r2);
+    if (a<0 || b<0) return -1;
+    x->p.score = ratio(v.f1+v.f2,v.r1+v.r2);
+    x->spread = a>b ? a-b : b-a;
+    return 0;
+}
+
+/* ms=0 permits one extra 75 ms read on disagreement. Count each window
+ * against the limit and preserve space for confirmation and rollback. */
+static int measure(observe read, int ms, reading *x, int adaptive, int *used, int limit) {
+    if (*used >= limit || sample(read,ms,x)) return -1;
+    ++*used;
+    if (adaptive && x->spread>180 && *used<limit) {
+        reading y=*x;
+        if (sample(read,ms,&y)) return -1;
+        ++*used;
+        int delta = x->p.score-y.p.score;
+        x->spread = delta<0 ? -delta : delta;
+        x->p.score = (x->p.score+y.p.score+1)/2;
+    }
+    return 0;
+}
+
+int refine(const point *start, observe read, int ms, int budget_ms, point *out) {
+    int adaptive = ms==0;
+    if (adaptive) ms=75;
+    if (!start || !read || !out || ms<47 || ms>250 || budget_ms<2*ms ||
+        start->l<0 || start->l>127 || start->c<0 || start->c>1023 ||
+        start->side<0 || start->side>1) return -1;
+    reading initial = {*start,0};
+    int used=0, max=budget_ms/ms;
+    if (measure(read,ms,&initial,adaptive,&used,max-1)) return -1;
+    reading best=initial;
+    /* Nominal SWR <= 1.02: just confirm. Favor coupled steps for larger errors. */
+    static const int offsets[][2] = {
+        {1,8},{-1,-8},{1,-8},{-1,8},{1,6},{-1,-6},{1,-6},{-1,6},
+        {0,1},{0,-1},{1,0},{-1,0},{1,1},{-1,-1},{1,-1},{-1,1}
+    };
+    int first = initial.p.score>2500 ? 0 : 8;
+    for (int i=first; i<16 && used+2<max && best.p.score>990; ++i) {
+        reading x=initial;
+        x.p.l+=offsets[i][0];
+        x.p.c+=offsets[i][1];
+        if (x.p.l<0 || x.p.l>127 || x.p.c<0 || x.p.c>1023) continue;
+        if (measure(read,ms,&x,adaptive,&used,max-2)) return -1;
+        if (x.p.score + 60 + (x.spread+best.spread)/2 < best.p.score) best=x;
+    }
+    int moved = best.p.l!=start->l || best.p.c!=start->c;
+    if (measure(read,ms,&best,adaptive,&used,max-moved)) return -1;
+    if (moved &&
+        best.p.score+60+(best.spread+initial.spread)/2 >= initial.p.score) {
+        best=initial;
+        if (measure(read,ms,&best,adaptive,&used,max)) return -1;
+    }
+    *out=best.p;
+    return used;
+}
