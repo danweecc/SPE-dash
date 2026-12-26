@@ -932,6 +932,8 @@ from SPE's firmware by emulating it. These firmware versions are known:
 | 1.5K-FA Taurus | 08_06_26_A_T |
 | 2K-FA | 17_05_11_A, 13_08_20_A, 13_08_20_D, 08_06_26_A |
 
+See the [complete research inventory by model](../tools/startup-lab/FIRMWARE-REGISTER.md) for exact matches, surveyed versions and gaps.
+
 The [downloadable list](../core/menu-libs/cleared.json) also records two 1.5K-FA menu checks.
 SPE-dash 0.5.16 surveyed seven pages in Startup Lab with synthetic identity values 15 and 25.
 Both matched with no CPU1 EEPROM writes during the survey. The 17_04_20_E menus matched
