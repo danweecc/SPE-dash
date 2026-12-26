@@ -481,27 +481,43 @@ for CAT-only backups, firmware differences and tests, and the
 
 ## Acknowledgements
 
-This project relies on these documents, programs and projects:
+What we know about these amplifiers came from these sources. Thank you to everyone who published
+or shared them.
 
-- **SPE Expert Application Programmer's Guide** (Rev. 1.1) from SPE, which documents the
-  amplifier's serial protocol: the frames, the STATUS command and the key codes. How SPE-dash uses
-  it is described in [docs/amp-protocol.md](docs/amp-protocol.md).
-- **SPE Term 1.3K (KTerm)**, the reference for how the amp behaves, and whose power-on sequence
-  on the USB control lines the dashboard reproduces for the newer models.
-- **Rust** and these crates. Server: [axum](https://github.com/tokio-rs/axum),
-  [tokio](https://tokio.rs), [serialport](https://github.com/serialport/serialport-rs),
-  [serde](https://serde.rs) and serde_json, [include_dir](https://github.com/Michael-F-Bryan/include_dir),
-  [socket2](https://github.com/rust-lang/socket2). App: [egui / eframe](https://github.com/emilk/egui)
-  with [wgpu](https://wgpu.rs), [tungstenite](https://github.com/snapview/tungstenite-rs),
-  [ureq](https://github.com/algesten/ureq), [rodio](https://github.com/RustAudio/rodio),
-  [image](https://github.com/image-rs/image), [chrono](https://github.com/chronotope/chrono),
-  windows-sys and libc.
-- **Node.js** with [serialport](https://serialport.io) and [ws](https://github.com/websockets/ws),
-  for the original server (`server.js`), the diagnostic tools and the demo server.
-- The browsers' **Web Audio API**, which generates the alert tones (no sound files).
-- [Inno Setup](https://jrsoftware.org/isinfo.php) for the Windows installers, and
-  [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild) with [Zig](https://ziglang.org)
-  for the Linux builds.
+**From SPE** ([spetlc.com](https://www.spetlc.com/en/))
+
+- The [Application Programmer's Guide, Rev. 1.1](https://www.spetlc.com/images/download/Application-Programmers-Guide-1.3K-2K-1.1.pdf)
+  for the 1.3K-FA and 2K-FA: the serial frames, the STATUS command and the key codes. How SPE-dash
+  uses it is described in [docs/amp-protocol.md](docs/amp-protocol.md).
+- The 1K-FA protocol guides, [Rev. 1.0](https://www.spetlc.com/images/download/1K-FA/Expert-Protocol-EN.pdf)
+  and [Rev. 2.0](https://www.spetlc.com/images/download/1K-FA/EXPERT_Protocol_2.pdf).
+- The user manuals for the [1K-FA](https://www.spetlc.com/images/download/1K-FA/serie3/EXPERT1K-FA-EN-rev.3.2.pdf),
+  [1.3K-FA](https://www.spetlc.com/images/download/1.3K-FA/User.Manual.EXPERT.1.3K-FA-EN-rev.3.2.Third.Series.pdf),
+  [1.5K-FA](https://www.spetlc.com/images/download/1.5K-FA/User.Manual.EXPERT.1.5K-FA-EN-rev.3.2.Third.Series.pdf),
+  [1.5K Taurus](https://www.spetlc.com/images/download/1.5K-FA_Taurus/User.Manual.EXPERT.1.5K-TAURUS.EN-rev.1.2.pdf)
+  and [2K-FA](https://www.spetlc.com/images/download/2K-FA/EXPERT2K-FA-EN-rev.3.0.pdf).
+- SPE's Term (KTerm) and Expert Console programs, whose behaviour showed us the power-on sequences
+  and the LCD screen data, and the published firmware, for the menus, alarms and ATU.
+
+**From other amateurs and the web**
+
+- The [SPE Expert amplifiers group on groups.io](https://speexpertamps.groups.io/g/main), for its
+  file archive, and its members for their test reports, logs and questions.
+- [spe-remote](https://github.com/vu2cpl/spe-remote) by VU2CPL and the
+  [VU3ESV fork](https://github.com/VU3ESV/spe-remote), for the undocumented LCD commands and
+  following the TUNE light.
+- The [Taurus serial logs](https://github.com/lmacc/SPE-Expert-Amplifier-Remote-Console/issues/3)
+  in the SPE Expert Amplifier Remote project, which showed that the Taurus uses the same protocol.
+- [M9XDT's SPE firmware editor](https://github.com/Craig-M-M9XDT/M9XDT-SPE-Firmware-Editor) (AmpSuite),
+  whose notes and firmware catalogue we checked our band and ATU tables against.
+- [Expert Amps USA](https://expertamps.com/products/SPE-LAN-Box-Download-Info-c204641758), for the
+  list of which firmware package belongs to which model.
+- RF Solutions, for the announcements of the
+  [Second Series](https://rfsolutions.com.au/wp-content/uploads/2017/05/SPE-Second-Series.pdf) and
+  [Third Series](https://rfsolutions.com.au/wp-content/uploads/2017/05/SPE-Expert-Amplifiers-3rd-Series.pdf)
+  hardware.
+- The [1K-FA schematics](https://ok1hra.nagano.cz/Expert_Schematic_diagramsII.pdf) hosted by OK1HRA,
+  and the [Toshiba T6963C data sheet](https://www.futurlec.com/Datasheet/LED/T6963C.pdf) for the LCD.
 
 SPE, Expert and 1.3K-FA are names of SPE s.r.l. This project is independent and is not
 affiliated with or endorsed by SPE. Use it at your own risk: it can switch your amplifier on and
