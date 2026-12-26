@@ -1,10 +1,10 @@
 # SPE Expert firmware changelog and hardware guide
 
-Unofficial comparison for owners and SPE-dash developers · 29 application labels and one separate recovery utility
+Unofficial comparison for owners and SPE-dash developers · 31 application labels and one separate recovery utility
 
 [1.3K](#expert-13k-fa--pk2) · [Standard 1.5K](#expert-15k-fa--standard-pk3) · [Taurus 1.5K](#expert-15k-fa-taurus--pk4) · [2K](#expert-2k-fa--pk1) · [1K families](#1k-families)
 
-[Package names, sources and SHA-256](../startup-lab/firmware-index-29.csv) · [CAT choices](../startup-lab/CAT-29.md) · [Upgrade outcomes by pair](../startup-lab/migration-summary.csv) · [Hardware series](../startup-lab/HARDWARE-CYCLES.md) · [ATU limits](../startup-lab/atu-ranges-29.csv)
+[Package names, sources and SHA-256](../startup-lab/firmware-index-31.csv) · [CAT choices](../startup-lab/CAT-29.md) · [Upgrade outcomes by pair](../startup-lab/migration-summary.csv) · [Hardware series](../startup-lab/HARDWARE-CYCLES.md) · [ATU limits](../startup-lab/atu-ranges-29.csv)
 
 ### Before comparing releases
 
@@ -134,6 +134,14 @@ The confirmed external change is the serial-number reply length. April gave the 
 ### 29 July 2019 · A · build 20
 
 This [message attachment](https://speexpertamps.groups.io/g/main/attachment/8824/0/29_07_19_A.pk3) has 11 bands, a separate BAND DATA interface and direct Icom baud selection. The RX-only page expands with the remote switch. OFF overwrites the 60 m power triplet on input 1 with input 2's 160 m triplet. The May 2021 sample passes this test. Both accepted 2019 series fixtures took 757 ms to request bias when keyed 500 ms after OPERATE, but 7 ms after a 1600 ms settling interval. This is a different effect from the November 2021 PK2 band-change delay.
+
+### 17 April 2020 · E · build 29
+
+The synthetic identity 15 displayed /15s. Identity 25 displayed /8m and Second Series. The seven-page dashboard survey matched July 2019. CPU2 matches April and May 2021 byte for byte. The normal input and SWR countdowns both loaded 80. The LOW, MID and MAX P1 fallback codes were 80, 166 and 230.
+
+### 9 April 2021 · B · build 30
+
+The same two identities reached Standby. The dashboard survey matched May 2021. Both countdowns now loaded 100 and the P1 defaults changed to 95, 175 and 235. The CAT NONE improper band switches message is already present here. Neither April image displayed the IP line seen in May. Neither accepted synthetic identities 35, 42, 44 or 46.
 
 ### 13 May 2021 · A/15s · build 3
 
