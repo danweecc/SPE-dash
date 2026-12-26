@@ -5,6 +5,8 @@
 
 **[Start here](GUIDE.md)** Â· [Switching and protection](SWITCHING.md) Â· [28-build startup matrix](startup-28.csv) Â· [Research index](GUIDE.md#research-index) Â· [Change history](#change-history)
 
+**Source update** · [Antenna detector, calibration, ATU and CAT across 29 packages](DETECTOR-29.md) · [Downgrade and bootloader evidence](DOWNGRADE.md)
+
 **Source update** · [May 2024 vs June 2026 Taurus](TAURUS-DIFF.md) adds the 29th package label, compares the 14.050 MHz search and shows how hardware identity affects tuning and LAN-UNIT indications. The existing 28-build reports retain their original scope.
 
 Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and compare simulated feedback. No amplifier connection is required. Supply your own supported package for the panel. Run **python module_lab.py** for an independent MIPS32 exercise without a package.

@@ -7,11 +7,12 @@ from multiband_atu import fixture, job_for, select_band, Checkpoint, run
 
 
 def case(args):
-    path, z, identity = args
+    path, z, identity, legacy = args
     job = job_for(path)
     r = fixture(job, cat=True, tuner=True, identity=identity)
     select_band(r, 4, 14050)
     addr = {28: 0x33E, 6: 0x34C}[job[0]]
+    r.plant.legacy_antenna = legacy
     levels = []
 
     def capture(r, ms, state, bus):
@@ -34,13 +35,13 @@ def case(args):
 
 
 if __name__ == "__main__":
-    may, june, out = map(Path, sys.argv[1:])
+    may, june, out = map(Path, sys.argv[1:4])
     with ProcessPoolExecutor(6) as pool:
         data = list(
             pool.map(
                 case,
                 [
-                    (p, z, i)
+                    (p, z, i, "--legacy" in sys.argv)
                     for z in (150, 200, 300)
                     for p, i in ((may, 61), (june, 61), (june, 62))
                 ],

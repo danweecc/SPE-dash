@@ -29,9 +29,14 @@ def replay(job):
 
 
 if __name__ == "__main__":
+    cases=list(jobs())
+    if len(sys.argv)==7:
+        from paired_atu import job_for
+        from pathlib import Path
+        cases.append(job_for(Path(sys.argv[6])))
     with ProcessPoolExecutor(7) as pool, open(sys.argv[5],"x",newline="") as out:
         writer = None
-        for row in pool.map(replay,jobs()):
+        for row in pool.map(replay,cases):
             if writer is None:
                 writer = csv.DictWriter(out,fieldnames=row,lineterminator="\n")
                 writer.writeheader()

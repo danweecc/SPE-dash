@@ -295,6 +295,9 @@ class Bench:
             + "  ".join(str(r.m.adc[i]) for i in range(4))
             + f"    AN5 {r.m.adc[5]}"
         )
+        if "antenna_swr" in r.m.rf:
+            value = r.m.c.get(r.m.rf["antenna_swr"]) & 65535
+            adc += "  CPU1 ANT " + (f"{value / 100:.2f}" if value and q.forward else "--")
         self.monitor.config(
             text="\n".join(
                 [

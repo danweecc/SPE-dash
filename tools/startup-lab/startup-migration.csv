@@ -1,0 +1,17 @@
+older,newer,series,initial,new,old_after_new,changed_bytes,identity_changed
+09_11_21_B_V3.pk2,21_09_22_A_V3.pk2,1,Standby,Standby,Wrong Firmware,1,True
+09_11_21_B_V3.pk2,21_09_22_A_V3.pk2,2,Standby,Standby,Wrong Firmware,1,True
+09_11_21_B_V3.pk2,21_09_22_A_V3.pk2,3,Standby,Standby,Wrong Firmware,1,True
+09_11_21_C_V3.pk2,21_09_22_A_V3.pk2,1,Standby,Standby,Wrong Firmware,1,True
+09_11_21_C_V3.pk2,21_09_22_A_V3.pk2,2,Standby,Standby,Wrong Firmware,1,True
+09_11_21_C_V3.pk2,21_09_22_A_V3.pk2,3,Standby,Standby,Wrong Firmware,1,True
+09_11_21_C_V3.pk2,08_06_26_A_V3.pk2,1,Standby,Standby,Wrong Firmware,1,True
+09_11_21_C_V3.pk2,08_06_26_A_V3.pk2,2,Standby,Standby,Wrong Firmware,1,True
+09_11_21_C_V3.pk2,08_06_26_A_V3.pk2,3,Standby,Standby,Wrong Firmware,1,True
+18_10_21_B_V3.pk3,24_01_24_A_V3.pk3,1,Standby,Standby,Wrong Firmware,1,True
+18_10_21_B_V3.pk3,24_01_24_A_V3.pk3,2,Standby,Standby,Wrong Firmware,1,True
+18_10_21_B_V3.pk3,24_01_24_A_V3.pk3,3,Standby,Standby,Wrong Firmware,1,True
+18_10_21_B_V3.pk3,08_06_26_A_V3.pk3,1,Standby,Standby,Wrong Firmware,1,True
+18_10_21_B_V3.pk3,08_06_26_A_V3.pk3,2,Standby,Standby,Wrong Firmware,1,True
+18_10_21_B_V3.pk3,08_06_26_A_V3.pk3,3,Standby,Standby,Wrong Firmware,1,True
+02_05_24_A_T.pk4,08_06_26_A_T.pk4,1,Standby,Standby,Standby,0,False

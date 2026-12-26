@@ -1,5 +1,7 @@
 # Taurus 1.5K-FA firmware comparison, May 2024 to June 2026
 
+> **Updated detector model** · [Follow-up across 29 builds](DETECTOR-29.md) supersedes the high-mismatch results below. June rejects the modeled 6:1 load with the corrected input scaling. The 625-transition replay still matches.
+
 **The 625-transition search survives unchanged in the June replay.** The largest tuning difference found is which conditions let a search start. The two releases also differ in hardware recognition, calibration defaults and the remote serial reply used by LAN accessories.
 
 These are offline tests of the two supplied PK4 files. They do not establish accessory certification, physical detector calibration, relay timing, safe RF limits or suitability for a particular amplifier. No amplifier, updater, USB adapter or LAN-UNIT was connected. Do not use a simulated hardware identity or these fallback numbers to provision real equipment.
@@ -57,7 +59,7 @@ The CPU1 tuner dispatch moved from D310 to D32C. All 18 case targets retain the 
 
 Each series code came from a paired boot. The boundary probe then ran the original CPU1 routine in isolation with that code and synthetic RAM, stopping before the search helper or on abort return. This isolates the comparison from detector conversion. It does not measure the SWR at the connector.
 
-**June also changes how the comparison input is derived.** May stores the calculated ratio at 165D8 into 033E. June stores at 16518 into 034C, computes a second ratio at 034A capped at 549, and conditionally copies it to 034C at 16768–1676C when the series is 1 and the tuner enable byte at 03C0 is nonzero. Series 2 skips that copy. The new ratio uses a different forward term. This distinction matters even with the same virtual ADC stimulus.
+**June also changes how the comparison input is derived.** May stores the calculated ratio at 165D8 into 033E. June stores at 16518 into 034C, computes a second ratio at 034A capped at 549, and conditionally copies it to 034C at 16768–1676C when the series is 1 and the OPERATE byte at 03C0 is nonzero. Tuning enable is 03BF. OPERATE was clear in these TUNE runs. Series 2 skips that copy. The new ratio uses a different forward term. This distinction matters even with the same virtual ADC stimulus.
 
 | Pure resistance at 14.050 MHz | State-zero reading, May 61 / June 61 / June 62 | May | June, both identities |
 |---|---|---|---|
@@ -119,7 +121,7 @@ python panel.py $may
 python test_additions.py $may
 python taurus_compare.py $may $june replay.csv
 python taurus_boundary.py $may $june boundary.csv
-python taurus_loads.py $may $june loads.csv
+python taurus_loads.py $may $june loads.csv --legacy
 python taurus_serial.py $may $june serial.csv
 python -m unittest test_taurus
 ~~~

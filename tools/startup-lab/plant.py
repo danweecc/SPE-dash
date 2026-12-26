@@ -1,5 +1,6 @@
 """Synthetic RF and single-node heat model. No host hardware."""
 
+from antenna_detector import family, stimulus
 from feedback import Fans, Loads, demands
 from rf_layout import reference
 from math import pi, exp, sqrt, isfinite
@@ -101,7 +102,7 @@ class Plant:
             (self.speed, 1, 100),
         ]:
             if not isfinite(x) or not lo <= x <= hi:
-                raise ValueError(f"{x} outside {lo}–{hi}")
+                raise ValueError(f"{x} outside {lo}â€“{hi}")
         self.temp = self.ambient
         self.load = complex(self.resistance, self.reactance)
         self.z = self.load
@@ -191,9 +192,13 @@ class Plant:
         detector = getattr(self, "detector", None)
         m.adc[0], m.adc[1] = (counts(self.z, watts) if detector is None else
                              detector.sample(watts, gamma(self.z), r.delta / 36000))
-        # Antenna detector, normal path multiplies reverse counts by 1.08/1.11.
         f, rho = counts(self.load, watts)
-        m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))
+        if getattr(self, "legacy_antenna", False):
+            m.adc[2], m.adc[3] = f, round(rho / (1.08 if operate else 1.11))
+        else:
+            model = family(getattr(m, "spec", {}).get("sha"))
+            series = m.c.get(0x3CC) & 255 if model == "taurus" else 0
+            m.adc[2], m.adc[3] = stimulus(model, series, operate, f, gamma(self.load), m.adc[0])
         pwm = getattr(r.board, "pwm", False)
         if self.fans:
             self.cooling = self.fans.step(
