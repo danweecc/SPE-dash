@@ -210,6 +210,15 @@ mod tests {
     }
 
     #[test]
+    fn surveyed_15k_releases_are_cleared() {
+        for (shown, menus) in [("17_04_20_E/8m", "29_07_19_A"), ("09_04_21_B", "13_05_21_A")] {
+            let lib = Library::nearest("1.5K-FA", shown).unwrap();
+            assert_eq!(lib.nearest.as_deref(), Some(menus));
+            assert!(lib.cleared);
+        }
+    }
+
+    #[test]
     fn an_unlisted_release_uses_the_nearest_menus() {
         for (model, shown, want, sure) in [
             ("1.5K-FA", "17_04_20_E/8m", Some("29_07_19_A"), true), // a user's amp
