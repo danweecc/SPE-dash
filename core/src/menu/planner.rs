@@ -78,6 +78,7 @@ pub fn validate(lib: &Library, pages: &Pages, complete: bool) -> Result<()> {
         let have: HashSet<&str> = pages.keys().map(|s| s.as_str()).collect();
         let mut want: HashSet<&str> = lib.pages.keys().map(|s| s.as_str()).collect();
         want.insert("MAIN");
+        want.retain(|p| !lib.locked.contains_key(*p));
         if have != want {
             return conflict("incomplete SET snapshot");
         }

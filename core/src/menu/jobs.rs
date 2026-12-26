@@ -6,6 +6,8 @@
 //! A release that isn't built in uses the nearest one's library ("nearest" in the answer, unless
 //! the releases before and after have the same menus).
 //! - read: the current bank/input's SET pages (+ CAT report and SYSTEM INFO text)
+//! - compat: compare every menu page with the library, for a release that isn't built in; changes no
+//!   settings. Answers {result: "safe" | "partial", pages, report}
 //! - readAll {allowUnlock?}: full backup (CAT both inputs, SET both banks / both 2K inputs)
 //! - apply {changes: [[page, stop, value], ...], scope?}: change only these values
 //! - restoreAll {backup, allowUnlock?}: bring the amp back to a backup (differences only)
@@ -14,7 +16,7 @@ use serde_json::{json, Value};
 
 use super::engine::{Backup, Engine};
 use super::keys::CAT;
-use super::library::Library;
+use super::library::{Library, Tested};
 use super::screen::{cat_error, rows, title};
 use super::{Changes, Device, MenuError, Result};
 
@@ -105,7 +107,7 @@ pub const CAT_ERROR_FIRST: &str = "CAT error preventing settings reading. Clear 
 /// A job that stopped after CAT ERROR showed up part way through (why it stopped goes to the log).
 fn cat_error_during(action: &str, why: &str) -> String {
     crate::log!("settings: CAT ERROR during the job ({why})");
-    if matches!(action, "identify" | "read" | "readAll") {
+    if matches!(action, "identify" | "read" | "readAll" | "compat") {
         CAT_ERROR_FIRST.into()
     } else {
         "CAT error interrupted the change. Clear CAT error, then READ SETTINGS.".into()
@@ -166,11 +168,11 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
         Ok(_) => {}
     }
     let allow_unlock = req["allowUnlock"].as_bool().unwrap_or(false);
-    if matches!(action, "readAll" | "restoreAll" | "apply" | "applyCat") || (action == "identify" && req["refresh"].as_bool().unwrap_or(false)) {
+    if matches!(action, "readAll" | "restoreAll" | "apply" | "applyCat" | "compat") || (action == "identify" && req["refresh"].as_bool().unwrap_or(false)) {
         *firmware = None;
     }
     let cached = firmware.as_ref().map(|f| Library::find(&f.model, &f.firmware).filter(|_| f.known));
-    let lib = match cached {
+    let mut lib = match cached {
         Some(lib) => lib,
         None => match identify(&mut dev) {
             Ok((lib, ident)) => {
@@ -181,6 +183,12 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
             Err(e) => return err(e),
         },
     };
+    // Releases that passed the compatibility test ("tested", from the settings file).
+    let tested: Vec<Tested> = serde_json::from_value(req["tested"].clone()).unwrap_or_default();
+    let tested = lib.as_ref().and_then(|l| tested.into_iter().find(|t| t.is_for(l)));
+    if let (Some(l), Some(t)) = (&mut lib, &tested) {
+        l.cleared |= t.safe;
+    }
     let Some(lib) = lib else {
         // The version can be shown, but without a library its menus can't be read or changed.
         let id = firmware.as_ref().unwrap();
@@ -190,10 +198,21 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
         return err(MenuError::Conflict(format!("firmware {} on the {} is not in the settings library yet", id.firmware, id.model)));
     };
     let mut head = json!({ "model": lib.model, "firmware": lib.firmware, "build": lib.build });
-    let guess = lib.nearest.clone().filter(|_| !lib.between_equals);
+    let guess = lib.guess().map(String::from);
     if let Some(n) = &guess {
         head["nearest"] = json!(n);
+        head["tested"] = json!(tested.is_some());
     }
+    let with_head = |mut v: Value| {
+        if let (Some(o), Some(h)) = (v.as_object_mut(), head.as_object()) {
+            for (k, x) in h {
+                o.entry(k.clone()).or_insert(x.clone());
+            }
+        }
+        v
+    };
+    // A failure on a guessed release says which one, so the dashboards can still offer the test.
+    let err = |e: MenuError| if guess.is_some() { with_head(err(e)) } else { err(e) };
     // With guessed menus a failed read most likely means its menus differ, so say whose were used.
     let unlisted = guess.as_ref().map(|n| format!("Firmware {} isn't on the list, and its menus were not as in {n}", lib.firmware));
     let explain = |e: MenuError| match (&unlisted, e) {
@@ -201,13 +220,24 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
         (Some(u), MenuError::Abort(m)) => MenuError::Abort(format!("{u}: {m}")),
         (_, e) => e,
     };
-    let hardware = if matches!(action, "readAll" | "restoreAll" | "apply" | "applyCat") {
+    let mut lib = lib;
+    let hardware = if matches!(action, "readAll" | "restoreAll" | "apply" | "applyCat" | "compat") {
         let info = &firmware.as_ref().unwrap().info;
         match super::hardware::inspect(&mut dev, &lib, info) {
             Ok(hw) if !dev.cat => Some(hw),
             Ok(_) => return err(MenuError::CatError(CAT_ERROR_FIRST.into())),
             Err(x) if dev.cat => return err(MenuError::CatError(cat_error_during(action, x.msg()))),
-            Err(x) => return err(explain(x)),
+            Err(x) if guess.is_some() || action == "compat" => {
+                // Only the antenna page and the band list are off: lock that page, keep the rest.
+                if let Err(x) = Engine::new(&mut dev, lib.clone()).go_home() {
+                    return err(x);
+                }
+                if let Some(p) = lib.pages.keys().find(|p| super::planner::phase(p) == 4).cloned() {
+                    lib.locked.insert(p, x.msg().to_string());
+                }
+                None
+            }
+            Err(x) => return err(x),
         }
     } else { None };
     if matches!(action, "apply" | "applyCat") && req.get("hardware").is_some() && req["hardware"] != json!(hardware) {
@@ -217,26 +247,66 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
     let mut e = Engine::new(dev, lib);
     e.log = Box::new(|m| crate::log!("settings: {m}"));
     e.progress = Box::new(progress);
-    // Nothing is changed with guessed menus until every known setting of the active
-    // bank or input was found. Settings the menus lack are left out (Engine::kind "unknown").
-    if guess.is_some() && matches!(action, "restoreAll" | "apply" | "applyCat") {
-        if let Err(x) = e.read_some(false, Some("active"), false) {
-            return err(if e.dev.cat { MenuError::CatError(cat_error_during("read", x.msg())) } else { explain(x) });
+    // With guessed menus every page is compared first. One that differs is locked: left out of the
+    // read, and no change on it is accepted. Settings the menus lack are listed as new.
+    let mut survey = Vec::new();
+    if action == "compat" || (guess.is_some() && matches!(action, "readAll" | "restoreAll" | "apply" | "applyCat")) {
+        survey = match e.survey() {
+            Ok(_) if e.dev.cat => return err(MenuError::CatError(CAT_ERROR_FIRST.into())),
+            Ok(s) => s,
+            Err(x) => return err(if e.dev.cat { MenuError::CatError(cat_error_during("read", x.msg())) } else { explain(x) }),
+        };
+        for c in &mut survey {
+            if let Some(why) = e.lib.locked.get(&c.page) {
+                c.changed.insert(0, why.clone());
+            }
+            if !c.changed.is_empty() {
+                e.lib.locked.insert(c.page.clone(), c.changed.join("; "));
+            }
+        }
+        let locked = &e.lib.locked;
+        let refuse = |what: &str, p: &str| err(MenuError::Conflict(format!("{what} can't be changed on firmware {}: it differs from {} ({})", e.lib.firmware, e.lib.nearest.as_deref().unwrap_or("the known menus"), locked[p])));
+        match action {
+            "restoreAll" if !locked.is_empty() => return refuse("this backup can't be restored, because a part", locked.keys().next().unwrap()),
+            "applyCat" if locked.contains_key("CAT") => return refuse("CAT", "CAT"),
+            "apply" => {
+                let pages: Vec<&str> = req["changes"].as_array().into_iter().flatten().filter_map(|c| c[0].as_str()).collect();
+                if let Some(p) = pages.iter().find(|p| locked.contains_key(**p)) {
+                    return refuse(p, p);
+                }
+            }
+            _ => {}
         }
     }
+    let with_cat = !e.lib.locked.contains_key("CAT");
     let out: Result<Value> = match action {
         "identify" => Ok(json!({ "info": firmware.as_ref().map(|f| f.json()) })),
         "read" => e.read().map_err(&explain).map(|s| serde_json::to_value(s).unwrap()),
         // "only": "active" (or a scope name) reads one scope; "cat": false skips the CAT settings.
-        "readAll" => e.read_some(allow_unlock, req["only"].as_str(), req["cat"].as_bool().unwrap_or(true)).map_err(&explain).map(|mut s| {
+        "readAll" => e.read_some(allow_unlock, req["only"].as_str(), req["cat"].as_bool().unwrap_or(true) && with_cat).map_err(&explain).map(|mut s| {
             s.hardware = hardware.clone();
             let mut v = serde_json::to_value(s).unwrap();
             if req["choices"] == true {
                 v["choices"] = serde_json::to_value(super::planner::choices(&e.lib)).unwrap();
                 v["catProfile"] = serde_json::to_value(&e.lib.cat).unwrap();
             }
+            if guess.is_some() {
+                v["locked"] = json!(e.lib.locked);
+                v["new"] = json!(survey.iter().filter(|c| !c.new.is_empty()).map(|c| (&c.page, &c.new)).collect::<indexmap::IndexMap<_, _>>());
+            }
             v
         }),
+        "compat" => {
+            let bad = survey.iter().any(|c| !c.changed.is_empty() || !c.new.is_empty());
+            let result = if bad { "partial" } else { "safe" };
+            // Users may post the report in public: leave the IP address out.
+            let info: Vec<&String> = firmware.as_ref().unwrap().info.iter().filter(|r| !r.contains("IP ADDR")).collect();
+            Ok(json!({ "result": result, "pages": survey, "report": {
+                "report": "SPE Dash firmware compatibility", "app": env!("CARGO_PKG_VERSION"),
+                "model": e.lib.model, "firmware": e.lib.firmware, "menus": e.lib.nearest, "result": result,
+                "systemInfo": info, "hardware": hardware, "pages": survey,
+            } }))
+        }
         "apply" => match changes_from(&req["changes"]) {
             Err(m) => Err(MenuError::Conflict(m)),
             Ok(c) => (|| {
@@ -261,13 +331,8 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
     };
     match out {
         Ok(mut v) => {
-            if let (Some(o), Some(h)) = (v.as_object_mut(), head.as_object()) {
-                for (k, x) in h {
-                    o.entry(k.clone()).or_insert(x.clone());
-                }
-                o.insert("ok".into(), json!(true));
-            }
-            v
+            v["ok"] = json!(true);
+            with_head(v)
         }
         Err(x) if e.dev.cat => err(MenuError::CatError(cat_error_during(action, x.msg()))),
         Err(x) => err(x),
@@ -349,7 +414,13 @@ mod tests {
         assert_eq!(dev.keys, 3, "the second one is from memory");
         // Newer than any built in: the menus are a guess, and the answer says so.
         let v = run(&mut amp("EXPERT 1.5K-FA", "Rel.01_01_27_A_V3"), &json!({ "action": "identify" }), &mut None, |_, _, _| {});
-        assert_eq!((v["ok"].as_bool(), v["nearest"].as_str()), (Some(true), Some("08_06_26_A_V3")), "{v}");
+        assert_eq!((v["ok"].as_bool(), v["nearest"].as_str(), v["tested"].as_bool()), (Some(true), Some("08_06_26_A_V3"), Some(false)), "{v}");
+        // Once it passed the test it is like any other.
+        let ask = |safe: bool| json!({ "action": "identify", "tested": [{ "model": "1.5K-FA", "firmware": "01_01_27_A_V3", "menus": "08_06_26_A_V3", "safe": safe }] });
+        let v = run(&mut amp("EXPERT 1.5K-FA", "Rel.01_01_27_A_V3"), &ask(true), &mut None, |_, _, _| {});
+        assert!(v["ok"] == true && v["nearest"].is_null(), "{v}");
+        let v = run(&mut amp("EXPERT 1.5K-FA", "Rel.01_01_27_A_V3"), &ask(false), &mut None, |_, _, _| {});
+        assert!(v["nearest"] == "08_06_26_A_V3" && v["tested"] == true, "{v}");
     }
 
     #[test]

@@ -23,6 +23,8 @@
   .sp .note.ok { color: var(--green-ink); }
   .sp .note.bad { color: var(--red-ink); }
   .sp .stale { background: var(--alarm-bg); color: #fff; font-weight: 700; padding: 10px 12px; border-radius: 8px; }
+  .sp .compat { border: 1px solid var(--amber-ink); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; font-size: 14px; }
+  .sp .compat .sbar a { color: var(--blue); }
   .sp progress { width: 100%; height: 14px; accent-color: var(--blue); }
   .sp .scopes button { padding: 6px 14px; font-size: 13px; }
   .sp .scopes button.sel { background: var(--on-bg); border-color: var(--on-line); }
@@ -61,6 +63,15 @@
   <progress id="prog" hidden></progress>
   <div id="note" class="note"></div>
   <div id="stale" class="stale" hidden></div>
+  <div id="compat" class="compat" hidden>
+    <div id="compatText"></div>
+    <div class="sbar">
+      <button id="compatTest" type="button">TEST COMPATIBILITY</button>
+      <button id="compatSave" type="button">SAVE REPORT</button>
+      <a id="compatSend" href="https://github.com/danweecc/SPE-dash/issues/new?title=Firmware%20compatibility%20report" target="_blank" rel="noopener">Send it on GitHub</a>
+      <button id="compatClose" type="button">CLOSE</button>
+    </div>
+  </div>
   <div id="restoreBar" class="sbar" hidden>
     <span id="restoreName" class="dim"></span>
     <label class="dim"><input type="checkbox" id="confirm"> confirm</label>
