@@ -8,7 +8,7 @@ These are offline application tests with synthetic board identities and virtual 
 
 ## What the front panel shows
 
-In the source version of Startup Lab, open the SPI2 monitor. Compare the logical hold at CPU2 (RG15 low means asserted), the last type 07 bit 4 delivered to CPU1, its age in simulator ticks and the byte CPU1 actually holds in RAM. A dropped transfer cannot refresh the displayed age. A CPU1 reset clears the report history. RAM can briefly lag reception while the handler runs.
+In Startup Lab 0.15.0 or later, open the SPI2 monitor. Compare the logical hold at CPU2 (RG15 low means asserted), the last type 07 bit 4 delivered to CPU1, its age in simulator ticks and the byte CPU1 actually holds in RAM. A dropped transfer cannot refresh the displayed age. A CPU1 reset clears the report history. RAM can briefly lag reception while the handler runs.
 
 For a quick demonstration use the June 2026 V3 PK2 pair with the schematic inputs enabled. Hold REMOTE ON until the three readings agree at 1. Cut the virtual link, release REMOTE ON and let both CPUs run. The readings become 0, 1, 1 and the age grows. Restore the link to see 0, 0, 0. Use disposable virtual EEPROM because the application may save settings.
 
@@ -38,11 +38,11 @@ The extra time includes waiting for a new report and dispatch. These are observa
 
 ## Reproduce from the source directory
 
-Use the complete private firmware set in catalog order. Run without Python optimization so the checks execute. The second command runs 12 workers and saves individual traces outside the source tree.
+For these batch studies, point MENU_LAB_DIRECTORY at a separate SPE Menu Lab 1.3.0 folder containing emulator.py and your complete private firmware set. The interactive monitor needs only one supported package. Run without Python optimization so the checks execute. The second command runs 12 workers and saves individual traces outside the source tree.
 
 ~~~text
-python spi_remote.py PRIVATE_FIRMWARE_DIRECTORY
-python spi_loss.py PRIVATE_FIRMWARE_DIRECTORY PRIVATE_TRACE_DIRECTORY
+python spi_remote.py MENU_LAB_DIRECTORY
+python spi_loss.py MENU_LAB_DIRECTORY PRIVATE_TRACE_DIRECTORY
 python spi_loss.py --report PRIVATE_TRACE_DIRECTORY
 ~~~
 
