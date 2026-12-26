@@ -51,6 +51,28 @@ def decode(w):
     ) + f" {v:X}"
 
 
+def display_policy(buf):
+    """Locate the keypad scanner's DISPLAY hold flag and encoded key in CPU1."""
+    # Within the catalogued scanner, an LBU from GP immediately precedes
+    # XORI ...,12. Four instructions later ADDIU selects 4C or 8C.
+    import struct
+    words = struct.unpack_from("<6144I", buf)
+    hits = []
+    for j in range(1, len(words) - 4):
+        if (words[j] & 0xFC00FFFF) != 0x3800000C:
+            continue
+        load, key = words[j-1], words[j+4]
+        if load >> 21 != 0x49C or key >> 21 != 0x120:  # LBU from gp, ADDIU from zero
+            continue
+        code = key & 0xFFFF
+        if code in (0x4C, 0x8C):
+            offset = struct.unpack_from("<h", buf, 4*(j-1))[0]
+            hits.append((offset, 650 if code == 0x4C else 1150))
+    if len(hits) != 1:
+        raise ValueError("Ambiguous DISPLAY scanner profile")
+    return hits[0]
+
+
 class Device(Chip):
     def __init__(self, b, i):
         self.key = None
@@ -63,6 +85,7 @@ class Device(Chip):
         if not i:
             from unicorn.mips_const import UC_MIPS_REG_T2
 
+            self.display_policy = display_policy(b)
             slot = self.spec["lat"][0]
             assert int.from_bytes(b[slot - 4 : slot], "little") == 0x03E00008
             w = int.from_bytes(b[slot : slot + 4], "little")
@@ -172,14 +195,30 @@ class Rig:
     def note(self, text):
         self.notes.append((self.time, text))
 
-    def press(self, k):
+    def key_duration(self, k):
+        if k == 12:
+            from unicorn.mips_const import UC_MIPS_REG_GP
+            offset, extended = self.m.display_policy
+            flag = (self.m.u.reg_read(UC_MIPS_REG_GP) + offset) & 65535
+            if self.m.u.mem_read(flag, 1)[0] & 1:
+                return extended
+        return 1150 if k == 10 else 125
+
+    def press(self, k, *, hold=None):
+        """Let the scanner decode real contact closures. Override ticks for timing tests."""
+        self.press_contacts((k,), self.key_duration(k) if hold is None else hold)
+
+    def press_contacts(self, keys, hold):
         if not self.board.live:
             return
         if self.m.key:
             raise ValueError("Key still pressed")
-        self.m.key = self.keys[k]
-        self.release = self.time + (1150 if k == 10 else 125)
-        self.note("matrix " + KEYS[k - 1])
+        if not keys or not isinstance(hold, int) or hold <= 0:
+            raise ValueError("Select contacts and a positive integer hold in ticks")
+        contacts = [self.keys[k] for k in keys]
+        self.m.key = contacts[0] if len(contacts) == 1 else contacts
+        self.release = self.time + hold
+        self.note("matrix " + " + ".join(KEYS[k-1] for k in keys))
 
     def send(self, packet, ch=1, peer=False):
         if not self.board.live:

@@ -6,6 +6,17 @@ Startup Lab renders the paired applications’ LCD character and attribute memor
 
 | Capture | Firmware package | Tick or source |
 |---|---|---|
+| [Wrong Firmware, standard](13K-identity.png) | `08_06_26_A_V3.pk2` and identical pk3 capture | 1950 |
+| [Wrong Firmware, Taurus](Taurus-identity.png) | `08_06_26_A_T.pk4` | 1950 |
+| [Missing EEPROM, 1.3K](09-no-ee.png) | `31_07_18_C_15s.pk2` | 2200 |
+| [Missing EEPROM, 2K](05-no-ee.png) | `08_06_26_A.pk1` | 2200 |
+| [Missing EEPROM, older 2K](24-no-ee.png) | `17_05_11_A.pk1` | 2200 |
+| [1.3K startup detector](07-gate.png) | `08_06_26_A_V3.pk2` | 2400 |
+| [2K startup power setup](05-gate.png) | `08_06_26_A.pk1` | 2400 |
+| [2011 2K standby meter](24-gate.png) | `17_05_11_A.pk1` | 2400 |
+| [1.3K display settings](07-idle-lcd.png) | `08_06_26_A_V3.pk2` | 5550 |
+| [1.3K storing defaults](07-action-lcd.png) | `08_06_26_A_V3.pk2` | 6450 |
+| [2K unchanged editor](05-action-lcd.png) | `08_06_26_A.pk1` | 6450 |
 | [1.3K V3 · Marked standby](07-star.png) | `08_06_26_A_V3.pk2` | 1950.0 |
 | [2K · Marked standby](05-star.png) | `08_06_26_A.pk1` | 1950.0 |
 | [1.3K V3 · Warning in the title](07-marked-info.png) | `08_06_26_A_V3.pk2` | 9350.0 |
@@ -68,3 +79,7 @@ Startup Lab renders the paired applications’ LCD character and attribute memor
 | [July 2018 1.3K · Voltage page](09-inhibit.png) | `31_07_18_C_15s.pk2` | 4500.0 |
 | [After DISPLAY + INPUT in standby](07-lcd.png) | `08_06_26_A_V3.pk2` | 3320.0 |
 | [Ordinary history clear on an empty log](07-ordinary.png) | `08_06_26_A_V3.pk2` | 6930.0 |
+| [Technical drive alarm](05-paired-long.png) | `08_06_26_A.pk1` | 12600.0 |
+| [Ordinary drive alarm](07-paired-log.png) | `08_06_26_A_V3.pk2` | 10625.0 |
+| [Technical drive alarm](07-paired-long.png) | `08_06_26_A_V3.pk2` | 13025.0 |
+| [Technical drive alarm](12-paired-long.png) | `30_09_20_D.pk2` | 11400.0 |

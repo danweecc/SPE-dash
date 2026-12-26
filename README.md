@@ -293,6 +293,7 @@ The backup excludes power tables and ATU tuning memories.
 
 ![Startup Lab with simulated front panel and interprocessor trace](tools/startup-lab/live.png)
 
+* **Asterisk on the standby LCD?** [See what the star means](docs/MANUAL.md#standby-asterisk), [compare undocumented functions by model](tools/startup-lab/UNDOCUMENTED.md#find-your-amplifier) and [check startup fault behaviour](tools/startup-lab/STARTUP-FAULTS.md).
 * Follow keys, LCD, LEDs, EEPROM and the SPI2 traffic between processors. Explore virtual power, faults, fans, frequency counting, antenna sweeps and heat. The catalog covers 25 packages across 1.3K-FA, 1.5K-FA, Taurus and 2K-FA. Peripheral coverage varies. The full RF bench uses selected 2026 V3 builds.
 * [Explore the switching and protection findings](tools/startup-lab/SWITCHING.md), [ATU hysteresis](tools/startup-lab/studies/BANDS.md) and [calibration](tools/startup-lab/CALIBRATION.md). Try [a standalone MIPS routine](tools/startup-lab/GUIDE.md#build-and-test-your-own-logic) without SPE firmware.
 * Extract the standalone ZIP, open **SPE-Startup-Lab**, install the Python dependencies and run **panel.py**. Supply your own [matching package](tools/startup-lab/placement.csv). Firmware is excluded.

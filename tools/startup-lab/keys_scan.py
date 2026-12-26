@@ -2,7 +2,7 @@
 from guard_cal import *
 import struct,collections,itertools
 labels='- INPUT BAND- BAND+ ANT L- L+ C- C+ TUNE OFF POWER DISPLAY OPERATE CAT LEFT RIGHT SET'.split()
-def scan(b,d):
+def scan(b,d,*,raw=False):
     a=next(k for k,v in d.items() if v=='lbu $a2, 3($a0)' and k<0x6000)
     k=b.index(bytes.fromhex('00380034002c001c'))+104
     assert imm(d[a+32])==((k+32768)%65536)-32768
@@ -24,6 +24,7 @@ def scan(b,d):
     u.emu_start(BASE+0x70000,BASE+0x70018)
     assert u.reg_read(UC_MIPS_REG_S1)==0x820a0000
     res=u.mem_read(0x2080000,len(vals))
+    if raw:return res
     counts=collections.Counter(res)
     hits={}
     for j,v in enumerate(res):

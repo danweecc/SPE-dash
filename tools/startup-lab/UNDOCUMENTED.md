@@ -9,7 +9,62 @@ These observations come from paired PIC32 application tests in Startup Lab. They
 
 **Reading the screenshots.** Each image comes from the emulated 240 × 64 LCD, enlarged 3× by Startup Lab’s display renderer. Select an image to see it at full size. The numbers come from disposable virtual EEPROMs and simulated inputs. **Never use them as calibration targets.** The [capture index](hidden-lcd/README.md) identifies the exact packages and virtual times.
 
-[Service marker](#what-the-star-means) · [Calibration](#power-current-and-voltage-calibration) · [Detector and timer](#detector-and-timer-shortcuts) · [Log and sound](#technical-log-and-sound-controls) · [Reset and maintenance](#destructive-and-page-dependent-combinations)
+## Find your amplifier
+
+**Start with the exact model and firmware date.** A shared package format or a similar LCD does not establish the same hardware, calibration or EEPROM layout. The results below concern the tested applications. A date range describes the samples we have, not every intervening release.
+
+[1.3K-FA](#13k-fa) · [1.5K-FA](#15k-fa) · [Taurus](#15k-fa-taurus) · [2K-FA](#2k-fa) · [1K-FA](#1k-fa) · [Startup faults](#startup-faults-and-recovery)
+
+> [!IMPORTANT]
+> **Look for a small `*` after the model name in standby.** It can appear as soon as someone accepts the hidden calibration warning, before any adjustment. It is a persistent service marker. It does not identify a user, a time or a particular adjustment. See [what the star means](#what-the-star-means) before drawing conclusions.
+
+### 1.3K-FA
+
+13 pk2 packages. DISPLAY + C+ in standby can arm the XCTR_MUL detector field. In OPERATE the same contacts lead toward calibration. The LCD defaults are programmable. ANT wrote 24 bytes at 8100–8117 in the startup tests.
+
+* **October 2015** enters the main editor directly. No equivalent service marker or technical log view was found. SET has a delay on V PA but no resulting function was identified.
+* **July 2018** uses the warning and marker at 00B1. C− + OFF can erase 805F–807F. The operating-time reset is on BANK. The technical log is available directly.
+* **September 2020 to March 2021** use 00B1 and direct technical log access. The September build could wait for EEPROM communication, whereas December and March reached Wrong Firmware with the EEPROM missing.
+* **November 2021 B and C through June 2026** use 00B1. POWER + C− in standby arms technical log access. The sampled applications hit an arithmetic trap during the missing-EEPROM experiment.
+
+### 1.5K-FA
+
+Seven standard pk3 packages. All seven have the warning and marker at 00B1, the standby XCTR_MUL path and programmable LCD defaults. ANT wrote 22 bytes at 8100–8115. The factory reset leaves five additional locations untouched compared with the corresponding erased-identity fixture. See [model selection](POWER-UP-KEYS.md#reset-ranges-and-model-identity).
+
+* **July 2019, May and July 2021** have direct technical log access. With no EEPROM the three respectively trapped, waited for communication or reached Wrong Firmware.
+* **September and October 2021, January 2024 and June 2026** require the POWER + C− log gate and trapped in the missing-EEPROM test.
+* The May and July 2021 SYSTEM INFO sound selector uses OFF + C−. Screen context is essential. The same combination has a destructive purpose on the July 2018 1.3K.
+
+### 1.5K-FA Taurus
+
+One June 2026 pk4 package. The LCD says **EXPERT 1.5K TAURUS**. The star sits immediately after TAURUS. This build uses marker 00B1, standby XCTR_MUL, programmable display defaults, the POWER + C− log gate and a 22-byte ANT write. Standard identity 41 decimal produced Wrong Firmware in this application. The correctly identified virtual board used 61. These are test fixtures, never instructions to change an identity.
+
+### 2K-FA
+
+Four pk1 packages. LCD defaults are fixed. The normal OFF + INPUT reset includes the upper tuning region on the later three packages.
+
+* **May 2011** has direct main-editor access without an observed persistent marker, no technical log view and no matching voltage editor. The reset touched 59 bytes. ANT wrote 8001–8014. Both C− + OFF and ANT + OFF decoded as OFF.
+* **August 2020 A and D** use 00AD. **June 2026** uses 00B0. These three show a warning on the normal calibration route. A different standby route can expose POWER_IN SETUP on the next OPERATE without setting the marker. Technical log access is direct. The operating-time reset is on FAN NOISE. ANT wrote 8100–8115.
+* All four reached the power-meter page when the emulator withheld EEPROM acknowledgements. A functioning display is no indication that valid calibration was loaded.
+
+### 1K-FA
+
+The 1K uses a separate generation. Menu Lab models documented behaviour. No 1K executable was available to verify these key paths, the star, the addresses or startup recovery. Do not transfer the other models' procedures to it.
+
+## Startup faults and recovery
+
+**No fault-only recovery menu was identified.** An identity mismatch can prevent SET from opening setup while ANT and factory reset still write EEPROM. In 20 Wrong Firmware cases the reset erased the tuning area and the same fault returned after a virtual restart. With the SPI link disconnected, all 25 still supplied a valid LCD reply and allowed SET. A responsive display cannot certify that both CPUs are communicating.
+
+[Fault outcomes by model, key comparisons and recovery tests](STARTUP-FAULTS.md) · [Boot write ranges](boot-summary.csv) · [Shortcut index by firmware](keys-index.csv)
+
+[Service marker](#what-the-star-means) · [Calibration](#power-current-and-voltage-calibration) · [Detector and timer](#detector-and-timer-shortcuts) · [Long presses](#long-presses) · [Log and sound](#technical-log-and-sound-controls) · [Reset and maintenance](#destructive-and-page-dependent-combinations)
+
+## Held keys during startup
+
+> [!CAUTION]
+> **Start with all contacts released.** Keys held at application reset can queue destructive actions while the splash screen is still visible. Releasing them before standby may be too late. Some combinations arm calibration without changing the standby screen.
+
+The [power-up investigation](POWER-UP-KEYS.md) covers every stable key combination across 25 packages, including factory reset, the July 2018 calibration erase, antenna writes and remote versus local shutdown. It includes [actual LCD captures of the armed functions](POWER-UP-KEYS.md#calibration-can-be-armed-invisibly) and [key-by-key write records](boot-cases.csv).
 
 ## Recognizing the service warning
 
@@ -31,7 +86,15 @@ The example editor displayed **POWER_IN SETUP: 053** and **MUL: 0.98**. Those nu
 
 ## What the star means
 
-A standby title such as **EXPERT 1.3K-FA *** can indicate a stored service marker. The June standard V3 SYSTEM INFO screen can also show **Calibration Invalidated**. On a subsequent visit the warning may be skipped. The marker records a state, with no demonstrated timestamp, operator identity or list of changed values.
+**Read the top-right end of the model line.** In the main calibration entry trials the sequence was OPERATE → DISPLAY + C+ → select YES → confirm SAVE. On 23 packages confirmation wrote 01 before the first edit. Opening the prompt, selecting YES without SAVE or viewing ordinary setup did not establish acceptance. The editor session ends at restart. The marker can remain and a later entry can skip the prompt.
+
+| 1.3K-FA | Standard 1.5K-FA |
+|---|---|
+| ![Star on June 1.3K](hidden-lcd/07-star.png) | ![Star on June 1.5K](hidden-lcd/08b-star.png) |
+| **1.5K-FA Taurus** | **2K-FA** |
+| ![Star after TAURUS](hidden-lcd/06-star.png) | ![Star on June 2K](hidden-lcd/05-star.png) |
+
+**[92 independent cold starts](fault-star.csv)** tested four marker values on each of the 23 applicable packages. FF gave no star. 01, 00 and 02 all gave a star. The applications did not rewrite those marker bytes during these boots. A nonstandard or damaged byte can therefore produce the same indication as normal acceptance. A star is not a reliable access history. It does not establish the warranty status of a particular unit. Record the screen and consult SPE about its significance. Do not use reset or log clearing to investigate it.
 
 | Tested application group | Packages | EEPROM marker |
 |---|---:|---|
@@ -40,15 +103,11 @@ A standby title such as **EXPERT 1.3K-FA *** can indicate a stored service marke
 | June 2026 2K | 1 | 0x00B0 |
 | October 2015 1.3K and May 2011 2K | 2 | Direct main editor access. No equivalent persistent marker observed. |
 
-**A star does not prove that a coefficient changed. A missing star does not prove that calibration is original.** In four additional virtual trials even 0x00 produced the marked state. On three later 2K builds, a standby shortcut armed the editor in RAM and subsequent adjustments wrote calibration while leaving the marker unchanged. See the [per-build gates](cal-gates.csv), [cold-start observations](CALIBRATION.md#entry-confirmation-and-exit) and [2K trials](keys-two.jsonl).
+**A star does not prove that a coefficient changed. A missing star does not prove that calibration is original.** On three later 2K builds, a standby shortcut armed the editor in RAM and subsequent adjustments wrote calibration while leaving the marker unchanged. See the [per-build gates](cal-gates.csv), [cold-start observations](CALIBRATION.md#entry-confirmation-and-exit) and [2K trials](keys-two.jsonl).
 
 ### Where the warning appears
 
 The June 2026 1.3K changes the SYSTEM INFO heading. The 2K keeps its heading and puts the warning in the body. Both show a star on the standby screen. These captures used a pre-marked virtual EEPROM.
-
-| 1.3K V3 · Marked standby | 2K · Marked standby |
-|---|---|
-| ![1.3K V3 · Marked standby](hidden-lcd/07-star.png) | ![2K · Marked standby](hidden-lcd/05-star.png) |
 
 | 1.3K V3 · Warning in the title | 2K · Warning below the model |
 |---|---|
@@ -201,10 +260,29 @@ On a separate virtual board with an active tuning memory, POWER + C+ changed the
 
 </details>
 
+### Long presses
+
+> [!WARNING]
+> **OPERATE can replace the values labelled FACTORY DEFAULTS.** On DISPLAY SETTINGS, all 21 tested 1.3K-FA, 1.5K-FA and Taurus packages saved the current contrast and backlight without confirmation. A single remote OPERATE command also did this. Never use OPERATE as a generic escape key.
+
+On a **disposable virtual board**, open SET → DISPLAY SETTINGS in standby. The June 2026 1.3K screen lists INPUT and SET. There is no OPERATE legend. A short panel tap did nothing. Holding OPERATE displayed the message below and returned to the editor.
+
+![June 1.3K display settings before holding OPERATE](hidden-lcd/07-idle-lcd.png)
+
+![June 1.3K storing the two LCD defaults](hidden-lcd/07-action-lcd.png)
+
+On all four 2K-FA packages the editor ignored OPERATE. The June 2026 2K screen at the same time in the hold illustrates why the appearance of the page alone cannot identify this function.
+
+![June 2K display settings during the same hold](hidden-lcd/05-action-lcd.png)
+
+The two stores affect future LCD resets through INPUT and DISPLAY + INPUT. No service marker write appeared in those OPERATE trials. Changing the sliders already writes the active settings. Keep an independent record of both pairs of values before any experiment.
+
+See the [25-build long-press study](LONG-PRESSES.md) for the EEPROM addresses, additional DISPLAY delays in SET, the ICOM screens and the 2015 voltage-page SET exception.
+
 ### Technical log and sound controls
 
 1. Check **log_detail** for the exact filename in the [build table](keys-builds.csv). On the 13 rows marked **POWER + C- first**, hold **POWER + C−** in STANDBY to arm a temporary flag. Ten builds allow direct access. The 2011 2K and 2015 1.3K lack the extensions.
-2. From STANDBY use SET → ALARMS LOG. The DISPLAY event toggled technical details in Menu Lab. See the paired-run limitation below. From the ordinary log view CAT toggles CARRIERS IN MAX on 20 builds. OPERATE toggles a band-switch counter on 18. Turn off a previous heading if it obscures another. Check **log_CAT** and **log_OPERATE** for the actual labels.
+2. From STANDBY use SET → ALARMS LOG. Press DISPLAY to toggle technical details. Startup Lab 0.14.1 automatically holds the key for the required interval. From the ordinary log view CAT toggles CARRIERS IN MAX on 20 builds. OPERATE toggles a band-switch counter on 18. Turn off a previous heading if it obscures another. Check **log_CAT** and **log_OPERATE** for the actual labels.
 3. On extended log pages **DISPLAY + L+** forces the displayed count to ten in RAM. The extra entries can be empty. **Avoid the reset combinations below.**
 4. For sound selection start separately in STANDBY and use CAT → CAT. Confirm SYSTEM INFO or its marked title before interpreting any shortcut. The **system_info_audio** column lists the recognized pairs for each build. June standard V3 uses **DISPLAY + L−**. Other builds use **DISPLAY + C+**, **OFF + C−**, both alternatives or neither. The LCD can remain unchanged.
 
@@ -228,14 +306,27 @@ The counter headings can appear even when the fault buffer is empty. The Septemb
 
 #### Technical records
 
-These examples use **Menu Lab** to dispatch the log events and render the firmware’s checksummed LCD packets. The paired Startup Lab trial still showed the ordinary rows after DISPLAY in this sequence. The technical view is therefore verified at the menu-handler level. Its presentation depends on the active flags and timing. The fixture uses synthetic slots.
+**Startup Lab 0.14.1 reproduces the technical screen on all 23 builds that support it.** The earlier test released DISPLAY too soon. The firmware changes its key timing on the alarm page. See the [timing analysis and panel instructions](ALARM-LOG.md).
+
+These paired PIC32 captures use a virtual drive fault. The firmware recorded INPUT OVERDRIVING itself. No history count was forced. Each trial started with a zero operating-time counter.
+
+| June 2026 1.3K V3 · Ordinary entry | Same record after DISPLAY |
+|---|---|
+| ![Input overdriving in the ordinary log](hidden-lcd/07-paired-log.png) | ![Technical view with OP Time and encoded record](hidden-lcd/07-paired-long.png) |
+
+| September 2020 1.3K D · Temperature field | June 2026 2K · No temperature field |
+|---|---|
+| ![1.3K AFTER format](hidden-lcd/12-paired-long.png) | ![2K AFTER format](hidden-lcd/05-paired-long.png) |
+
+<details>
+<summary>Earlier Menu Lab packet comparisons and the sound selector</summary>
+
+These earlier Menu Lab captures use synthetic slots and zeroed data. Their field layouts can be compared with the paired examples above. The values come from different test inputs.
 
 | 1.3K · September 2020 · AFTER format | 1.3K V3 · June 2026 · Time ranges |
 |---|---|
 | ![1.3K · September 2020 · AFTER format](hidden-lcd/12-packet.png) | ![1.3K V3 · June 2026 · Time ranges](hidden-lcd/07-packet.png) |
 
-<details>
-<summary>2K technical format and sound selection</summary>
 
 | 2K · June 2026 · AFTER format | 1.3K V3 · SYSTEM INFO after sound shortcut |
 |---|---|

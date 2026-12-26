@@ -60,6 +60,7 @@ class Chip(Board):
         self.i2c = Bus()
         self.ptr = 0
         self.eeops = Counter()
+        self.ee_absent = False
         self.changes = []
         self.frames = []
         self.events = Counter()
@@ -195,6 +196,18 @@ class Chip(Board):
             self.i2c.write(self.now, self.bus[0])
         if k == 0x5060 and read:
             self.c.put(a, self.i2c.read(self.bus[0]))
+        # Optional missing virtual EEPROM. The bus still completes each transfer.
+        if self.ee_absent:
+            if k == 0x5210 and read:
+                self.c.put(a, self.c.get(a) | 0x8000)
+                return
+            if k == 0x5250 and not read:
+                self.eeops["nack"] += 1
+                return
+            if k == 0x5260 and read:
+                self.eeops["floating"] += 1
+                self.c.put(a, 0xff)
+                return
         if k == 0x5250 and not read:
             t = self.bus[1]
             if len(t) == 3 and t[0] & 0xF1 == 0xA0:

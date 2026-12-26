@@ -15,6 +15,10 @@ Filter the index by exact filename first. All addresses, firmware offsets, raw c
 
 The scanner has **17 distinct two-key outputs on 23 packages**, 16 on 14_10_15_A_15s.pk2 and 15 on 17_05_11_A.pk1. This includes the advertised history clear. No extra output required three or more contacts. An unrecognized combination is unsafe to treat as an inert key. Multiple closures in a row can cancel that row and leave another key, including OFF, visible to the scanner. Staggered presses can also deliver individual keys.
 
+For single-key actions, see [DISPLAY, OPERATE and SET holds](LONG-PRESSES.md). OPERATE in DISPLAY SETTINGS can replace the two LCD defaults recalled by DISPLAY + INPUT.
+
+[Keys held at startup](POWER-UP-KEYS.md) can reach these same handlers after the contacts have been released.
+
 ### All 17 pairs
 
 | Virtual contacts | Event | Screen and effect | EEPROM consequence |

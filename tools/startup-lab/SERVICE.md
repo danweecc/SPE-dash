@@ -9,6 +9,10 @@ Startup Lab 0.10.0 · 25 application pairs · offline experiment
 
 For the later cold-start marker tests, separate timer editor and inspector, see [Calibration and hidden settings](CALIBRATION.md).
 
+## Which reset table applies
+
+The original reset trials below left 009C erased on the seven standard pk3 builds. With a 1.5K virtual identity all seven skipped 80B1, 8116–8117 and 812E–812F, as also seen on Taurus. The [model-specific reset ranges](boot-summary.csv) and [paired controls](POWER-UP-KEYS.md#reset-ranges-and-model-identity) distinguish this profile effect from the timing of the reset chord.
+
 ## What a reset means
 
 **The ordinary factory reset preserved the tested calibration but destroyed tuning memories on 24 of the 25 images.** The same LCD wording can accompany a different operation. A hidden log maintenance path can rewrite calibration from live RAM even when the ordinary reset leaves it untouched. A factory reset cannot substitute for a complete unit-specific backup.
