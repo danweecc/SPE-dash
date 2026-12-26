@@ -217,7 +217,8 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
     let mut e = Engine::new(dev, lib);
     e.log = Box::new(|m| crate::log!("settings: {m}"));
     e.progress = Box::new(progress);
-    // Nothing is changed with guessed menus until every page of the active bank or input matches.
+    // Nothing is changed with guessed menus until every known setting of the active
+    // bank or input was found. Settings the menus lack are left out (Engine::kind "unknown").
     if guess.is_some() && matches!(action, "restoreAll" | "apply" | "applyCat") {
         if let Err(x) = e.read_some(false, Some("active"), false) {
             return err(if e.dev.cat { MenuError::CatError(cat_error_during("read", x.msg())) } else { explain(x) });

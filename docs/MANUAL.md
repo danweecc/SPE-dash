@@ -890,7 +890,8 @@ from SPE's firmware by emulating it. These firmware versions are known:
 Other versions work too. When the listed versions just before and after yours have the same menus,
 yours is taken to have them as well (17_04_20_E on the 1.5K-FA, for example). Otherwise the
 dashboard uses the menus of the nearest version for the same model and says so next to the firmware
-version. It then checks every menu page before it changes anything. Save a backup first.
+version. If a setting it knows is missing or different, it stops before changing anything. A
+setting that is new in your version isn't shown and isn't in backups. Save a backup first.
 
 The first time you use it, the dashboard reads the firmware version from the amp's SYSTEM INFO
 screen (CAT key, twice) and remembers it until the amp or port changes. If its menus don't
