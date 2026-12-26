@@ -2,7 +2,7 @@
 
 Use the **LAB (Startup Lab, localhost)** port to run the graphical dashboard against a simulated amplifier on the same computer. You can test the complete path from a browser button to the guest firmware and back to the display. You need neither an amplifier nor a virtual COM driver.
 
-Use a checkout containing both [the Rust LAB port](../../core/src/lab.rs) and [the matching bridge](bridge.py). Build both sides together. The dashboard requires the LAB2 clock handshake. The v0.15.0 Startup Lab ZIP and LAB1-only bridges predate it. The commands below use PowerShell, Python 3.12 and Rust with Cargo. Start each terminal in the **SPE-dash repository root**.
+These examples assume the full repository. If you downloaded the Startup Lab ZIP, run the simulator commands inside its extracted folder and build the dashboard from the [matching source](https://github.com/danweecc/SPE-dash/tree/startup-lab-v0.16.0) in a separate terminal. Use a checkout containing both [the Rust LAB port](../../core/src/lab.rs) and [the matching bridge](bridge.py). Build both sides together. The dashboard requires the LAB2 clock handshake. The v0.15.0 Startup Lab ZIP and LAB1-only bridges predate it. The commands below use PowerShell, Python 3.12 and Rust with Cargo. Start each terminal in the **SPE-dash repository root**.
 
 > **Keep the test isolated.** Use a separate server configuration and pass --serial LAB every time. Check the selected port before sending keys. Avoid AUTO and all physical COM, USB ID and D2XX entries. The port list may show attached hardware. Selecting a physical port could operate a real amplifier. Keep both services on loopback. The bridge accepts one local client and has no authentication.
 

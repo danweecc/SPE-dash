@@ -1,4 +1,4 @@
-# SPE Startup Lab 0.15.0
+# SPE Startup Lab 0.16.0
 
 > [!WARNING]
 > [Undocumented functions and hidden menus](UNDOCUMENTED.md) can leave persistent service flags or change calibration immediately. Accepting the warning alone can mark the unit. Use recorded screens or disposable virtual copies only.
@@ -12,9 +12,11 @@ Run both PIC32 applications on a virtual board, watch SPI2 and LCD activity and 
 
 ![Live applications and bus trace](live.png)
 
-**Source build** · [Compile and run the dual C applications](c-lab/README.md) · [Testing SPE-dash over LAB, USB serial and power lines](DASH-CHECK.md) · [Timer-driven guest and switching regression](TIMER-SWITCHING.md) · [28-build PA and RX experiments, oscilloscope and original guest firmware](INSTRUMENTS.md) · [Results by package](instruments-28.csv)
+**0.16.0** · [Compile and run the dual C applications](c-lab/README.md) · [Testing SPE-dash over LAB, USB serial and power lines](DASH-CHECK.md) · [Timer-driven guest and switching regression](TIMER-SWITCHING.md) · [28-build PA and RX experiments, oscilloscope and original guest firmware](INSTRUMENTS.md) · [Results by package](instruments-28.csv)
 
 ## Change history
+
+**0.16.0** connects the graphical dashboard through [LAB2](DASH-CHECK.md), including simulated timing and power lines. Adds [optional native acceleration](PERFORMANCE.md), the 28-build comparison, simulated [update and recovery tests](RECOVERY.md), switching and relay experiments, instruments and the [independent C development bench](c-lab/README.md). Build spe-server from the matching SPE-dash source to use LAB. No firmware, compiled accelerator or amplifier programming utility is supplied.
 
 **0.15.0** adds a [REMOTE ON readout and SPI2 outage study](SPI-LOSS.md). Compare CPU2 input, received value, report age and CPU1 memory. The trace flags dropped transfers. Includes [100 link trials](spi-loss.csv), [startup fault tests](STARTUP-FAULTS.md) and [undocumented functions by model](UNDOCUMENTED.md#find-your-amplifier). This ZIP also includes the 0.14.1 alarm fix.
 

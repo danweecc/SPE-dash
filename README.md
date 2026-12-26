@@ -285,13 +285,13 @@ The backup excludes power tables and ATU tuning memories.
 
 ## Dual PIC32 firmware emulator
 
-**[Download SPE Startup Lab v0.15.0 (firmware-free ZIP)](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.15.0/SPE-Startup-Lab-v0.15.0.zip)**
-· [Release notes](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.15.0)
-· [SHA-256 checksum](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.15.0/SPE-Startup-Lab-v0.15.0.zip.sha256)
+**[Download SPE Startup Lab v0.16.0 (firmware-free ZIP)](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.16.0/SPE-Startup-Lab-v0.16.0.zip)**
+· [Release notes](https://github.com/danweecc/SPE-dash/releases/tag/startup-lab-v0.16.0)
+· [SHA-256 checksum](https://github.com/danweecc/SPE-dash/releases/download/startup-lab-v0.16.0/SPE-Startup-Lab-v0.16.0.zip.sha256)
 
-**[SPE Startup Lab v0.15.0](tools/startup-lab/)** runs both amplifier applications together on a virtual board. [Start here](tools/startup-lab/GUIDE.md) for installation, a CAT-to-LCD walkthrough and a comparison of radio feedback with a connected, missing or slow ALC response. The existing [Menu Lab](#offline-menu-emulator) is still available for menu and settings work.
+**[SPE Startup Lab v0.16.0](tools/startup-lab/)** runs both amplifier applications together on a virtual board. [Start here](tools/startup-lab/GUIDE.md) for installation, a CAT-to-LCD walkthrough and a comparison of radio feedback with a connected, missing or slow ALC response. The existing [Menu Lab](#offline-menu-emulator) is still available for menu and settings work.
 
-**Testing SPE-dash without an amplifier** — [Connect the graphical dashboard to Startup Lab](tools/startup-lab/DASH-CHECK.md) using the LAB port in this source tree. The guide covers USB serial, DTR and RTS, CAT inputs, settings tests and a firmware-free C example. Build both sides from source for this feature. The v0.15.0 ZIP predates it.
+**Testing SPE-dash without an amplifier** — [Connect the graphical dashboard to Startup Lab](tools/startup-lab/DASH-CHECK.md) using the LAB port in this source tree. The guide covers USB serial, DTR and RTS, CAT inputs, settings tests and a firmware-free C example. Use Startup Lab v0.16.0 and build spe-server from this source tree. The packaged SPE Dash 0.5.13 predates LAB. [Native acceleration and benchmarks](tools/startup-lab/PERFORMANCE.md) cover the optional helper and 28-build comparison.
 
 ![Startup Lab with simulated front panel and interprocessor trace](tools/startup-lab/live.png)
 
