@@ -16,7 +16,7 @@ def ready(job):
     return Checkpoint(r)
 
 
-def run(saved, khz, z, limit=16000, order="auto", power=10, side0="source", loss_after=None):
+def run(saved, khz, z, limit=16000, order="auto", power=10, side0="source", loss_after=None, trace=None):
     r = saved.restore()
     q, m = r.plant, r.m
     cfg = m.rf
@@ -59,6 +59,8 @@ def run(saved, khz, z, limit=16000, order="auto", power=10, side0="source", loss
         seen |= bool(active)
         d = m.i2c.decode()
         current = d["L"], d["C"], d["C_IN"], d["C_OUT"]
+        if trace is not None:
+            trace(r, r.time-both, st, current)
         if q.forward:
             if not peak and (q.khz != khz or abs(q.load-z) > 1e-8 * abs(z)):
                 raise RuntimeError("RF stimulus differs from requested impedance or frequency")

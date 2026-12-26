@@ -19,9 +19,7 @@ def samples(sweep):
                 yield band, int(f), sweep.impedance(f)
 
 
-def trial(task):
-    job, band, f, z, limit = task
-    r = fixture(job, cat=True, tuner=True)
+def select_band(r, band, f):
     apply(r, "load", [[1000, 0, 0], [60000, 0, 0]], f, 10)
     m = r.m
     cfg = m.rf
@@ -34,9 +32,15 @@ def trial(task):
             break
     else:
         raise RuntimeError(f"Could not verify ANT1 and CAT at {f} kHz")
+
+
+def trial(task, sides=("source","load"), trace=None):
+    job, band, f, z, limit = task
+    r = fixture(job, cat=True, tuner=True)
+    select_band(r, band, f)
     saved = Checkpoint(r)
     return [dict(package=job[1], band_m=BANDS[band][0], side0=side,
-                 **run(saved, f, z, limit, side0=side)) for side in ("source","load")]
+                 **run(saved, f, z, limit, side0=side, trace=trace)) for side in sides]
 
 
 def main():
