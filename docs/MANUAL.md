@@ -366,7 +366,7 @@ refused". Settings you were changing in that menu are not saved.
   This doesn't apply if you switched the amp on at its front panel. The first series gets a short
   pulse and isn't held on. If no amp answers within 9 seconds,
   the server tries the other type's signal once, for an amp that was changed while off.
-- **SWITCH OFF** sends the OFF key after you confirm.
+- **SWITCH OFF** sends the OFF key after you confirm. On a 1K-FA, SPE Dash first releases DTR if it is holding the line. A user [confirmed both power actions on hardware](1k-remote-power-on.md#hardware-confirmation).
 - The amp **refuses to switch off while something holds it on**, such as KTerm with the port
   open, or an external controller on the amp's other serial port. It then reports warning R
   ("POWER SWITCH HELD BY REMOTE") and the dashboard shows "OFF refused".

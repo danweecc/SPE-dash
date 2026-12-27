@@ -4,6 +4,10 @@
 
 This guide assumes the only connection available is the PC serial link, possibly through a USB-to-RS-232 adapter. It covers the original 1K-FA. The newer Expert amplifiers use a different DTR/RTS sequence.
 
+## Hardware confirmation
+
+A user successfully powered a physical **Expert 1K-FA** on and off with the revised SPE-dash DTR handling. This confirms both dashboard actions on that installation. The report did not identify the hardware series, serial adapter or driver, so it cannot establish which timing branch ran or validate every adapter. The report covers explicit POWER ON and SWITCH OFF. Closing the app or disconnecting the port is a separate case.
+
 ## Connection requirements
 
 - Use **9600 baud, 8 data bits, no parity, 1 stop bit**, with flow control disabled. The radio CAT baud setting does not affect this connection.
@@ -112,7 +116,7 @@ SPE-dash refuses power-on when the amplifier is online or the port is closed. If
 
 ## Evidence and reproducibility
 
-The timing analysis used the [official SPE download page](https://www.spetlc.com/en/download-1kfa-2.html), the two programmer's guides cited above and static inspection of the Windows executables. No physical amplifier or electrical waveform was measured. The hashes below identify the executables inside the downloaded ZIP files.
+The timing analysis used the [official SPE download page](https://www.spetlc.com/en/download-1kfa-2.html), the two programmer's guides cited above and static inspection of the Windows executables. The timing values come from software inspection. The separate [hardware confirmation](#hardware-confirmation) records the outcome without a waveform measurement. The hashes below identify the executables inside the downloaded ZIP files.
 
 | SPE download | Executable SHA-256 |
 |---|---|

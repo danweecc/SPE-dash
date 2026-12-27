@@ -138,6 +138,7 @@ working on a 32-key Stream Deck.
 - Band, input, antenna, ATU, power level and memory bank at a glance.
 - The amp's operating keys, including the tuner keys (L/C, DISPLAY, arrows, backlight), plus
   POWER ON and SWITCH OFF. The original [1K-FA uses DTR for remote power-on](docs/1k-remote-power-on.md).
+  A user confirmed both POWER ON and SWITCH OFF on a physical 1K-FA ([changelog](CHANGELOG.md)).
   Its cable and any USB adapter or serial bridge must carry DTR even if STATUS already works.
   The newer models use [both DTR and RTS](docs/amp-protocol.md#power-on-control-lines-no-command).
 - **Amp settings**: read, change, back up and restore the SET and CAT settings through the amp's
