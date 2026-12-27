@@ -1,6 +1,5 @@
 # Shell scripts must keep LF line endings (also when checked out on Windows)
 *.sh text eol=lf
-*.command text eol=lf
 installers/linux/server-* text eol=lf
 installers/mac/postinstall text eol=lf
 installers/mac/preinstall text eol=lf

@@ -15,7 +15,7 @@ Contents
 7. [Warnings, alarms and connection states](#7-warnings-alarms-and-connection-states) · [Standby asterisk](#standby-asterisk)
 8. [Themes and compact view](#8-themes-and-compact-view)
 9. [The native app (SPE Dash)](#9-the-native-app-spe-dash) · [Stream Deck keys](#stream-deck-keys)
-10. [Browser launchers](#10-browser-launchers)
+10. [The dashboard in its own browser window](#10-the-dashboard-in-its-own-browser-window)
 11. [Server settings](#11-server-settings)
 12. [Amp settings (SET and CAT)](#12-amp-settings-set-and-cat)
 13. [Security](#security)
@@ -515,7 +515,7 @@ skip that step, allow autoplay for the dashboard's address:
 - **Edge**: `edge://settings/content/mediaAutoplay`, set to *Allow*, or add the dashboard's
   address under *Allow*.
 - **Firefox**: padlock in the address bar → *Permissions* → *Autoplay* → *Allow Audio and Video*.
-- **Chrome**: use one of the launchers in [section 10](#10-browser-launchers), which start a
+- **Chrome**: use the command in [section 10](#10-the-dashboard-in-its-own-browser-window), which starts a
   separate Chrome profile that allows audio without a click. The native app has no such limit.
 
 ## 7. Warnings, alarms and connection states
@@ -620,7 +620,6 @@ in [local mode](#local-mode-no-server), on the computer wired to the amp.
   `--no-follow` turns this off.
 - On the Mac, programs whose file picker shows every app as a folder can run
   `/Applications/SPE Dash.app/Contents/Resources/spe-dash.sh` instead; it closes along with them.
-  For a launcher that runs `.sh` files, `SPE-Dash.sh` in this folder does the same.
 
 ### COMPACT and SMALL views, and app size
 
@@ -795,30 +794,24 @@ A yellow triangle means the key did nothing. Words other than the amp's state:
 The app listens for the plugin on 127.0.0.1 port 18080. Other computers can't reach it, and
 connections from web pages are refused. With two copies of SPE Dash open, the first has the keys.
 
-## 10. Browser launchers
+## 10. The dashboard in its own browser window
 
-These scripts open the web dashboard in its own Chrome app window (no address bar), with a
-separate Chrome profile that allows sound without a click, and remember the window's size and
-position per computer. Your normal Chrome profile is not affected.
+For a dashboard in its own window, use the [native app](#9-the-native-app-spe-dash). To use Chrome
+instead, make a shortcut with the command below. It opens the dashboard without an address bar, in
+a separate Chrome profile that allows sound without a click. Your normal Chrome profile is not
+affected. Replace the address with your server's.
 
-All of them read the server address from **`server-url.txt`** next to the script (one line,
-such as `http://192.168.1.50:8080`). This file is yours and is not part of the repository;
-without it they open `http://localhost:8080`.
+Windows (as the shortcut's target):
 
-| Script | System | Use |
-| --- | --- | --- |
-| `app.bat` | Windows | open the dashboard. `app.bat reset` closes this profile's Chrome first, `app.bat debug` shows what it launches and whether the server answers, `app.bat session` stays running while the dashboard is open |
-| `make-shortcut.ps1` | Windows | creates an **SPE Dashboard** shortcut on the Desktop and in the Start menu (no admin) |
-| `SPE-Dashboard.exe` | Windows | for programs that start the dashboard and close it at the end of a session: stays running while the window is open; closing or killing it closes the dashboard. Source in `launcher/`, built with `launcher\build.cmd` (uses the C# compiler that ships with Windows). `--url=` overrides the address |
-| `app-session.ps1` | Windows | the same, for programs that run PowerShell (`powershell.exe -File app-session.ps1`) |
-| `SPE-Dashboard.command`, `SPE-Dashboard.sh` | Mac | open the dashboard; `--session` keeps running while it's open |
-| `make-mac-app.sh` | Mac | builds **SPE Dashboard.app** in `~/Applications` that does the same as `app.bat` |
+```
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="%LOCALAPPDATA%\SPE-dash-chrome" --app=http://localhost:8080 --autoplay-policy=no-user-gesture-required --no-first-run
+```
 
-How the window size is kept: Chrome doesn't remember an app window's size, and a page can't
-resize its own window. So the launchers open the page with `?win=<computer name>`; the page
-reports its size and position to the server whenever you move or resize it (`windows.json` on
-the server), and the launcher reads them back before opening Chrome. Theme, compact view, sound
-and SWR threshold of such windows are also kept on the server (`prefs.json`).
+Mac (in Terminal):
+
+```
+open -na "Google Chrome" --args --user-data-dir="$HOME/Library/Application Support/SPE-dash-chrome" --app=http://localhost:8080 --autoplay-policy=no-user-gesture-required --no-first-run
+```
 
 ## 11. Server settings
 
@@ -1112,7 +1105,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | 1K-FA: pill shows "AMP OFF" with the amp on, and *MENU → INFO* counts "bad" replies but no status replies | version 0.5.7 and earlier reject every reply from a second-series 1K-FA (firmware 07_07_07_M and later). Install a newer version; the speed (9600) is right |
 | Pill shows "NOT CONNECTED" | *Not connected* was picked in the port menu. Pick the amp's port there, or click the pill ([more](#leaving-the-port-to-another-program)) |
 | Wrong port selected | open the port menu next to the pill and pick the amp's port |
-| No sound in the browser | click anywhere on the page once, allow autoplay for the address, or use a launcher or the native app ([section 6](#browsers-that-block-sound)) |
+| No sound in the browser | click anywhere on the page once, allow autoplay for the address, or use the native app ([section 6](#browsers-that-block-sound)) |
 | Port 8080 already in use | another program (or a second copy of the server) uses it; stop it, or set `httpPort` |
 | App in local mode: "NO RESPONSE", hover says "Access is denied" or "Device or resource busy" | another program (the server, KTerm, VSPE) has the port. Close it, or share the port through a splitter. See [Sharing the port](#sharing-the-port) |
 | USB ID port: "NO RESPONSE", hover says "device busy" | another program (SPE's Term, the server or the app in local mode) has the amp open through D2XX. Only one program can use it in USB ID mode. See [USB ID mode](#usb-id-mode-ftdi-d2xx-windows) |

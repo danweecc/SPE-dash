@@ -250,7 +250,7 @@ dashboard, so anything between the server and the amp must run at this speed:
   [Serial port speed](docs/MANUAL.md#serial-port-speed) in the manual for details.
 
 The **[user manual](docs/MANUAL.md)** explains every part of the screen, the controls, the tune
-procedure, the alerts and sounds, the settings, the launchers and troubleshooting.
+procedure, the alerts and sounds, the settings and troubleshooting.
 
 ## Security
 

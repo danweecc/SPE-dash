@@ -5,7 +5,6 @@ dist/
 
 # Built programs (attach installers to a GitHub Release instead)
 /*.exe
-launcher/*.exe
 
 # Local, per-machine files (not part of the project)
 logs/
