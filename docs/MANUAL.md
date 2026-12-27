@@ -620,7 +620,6 @@ in [local mode](#local-mode-no-server), on the computer wired to the amp.
   `--no-follow` turns this off.
 - On the Mac, programs whose file picker shows every app as a folder can run
   `/Applications/SPE Dash.app/Contents/Resources/spe-dash.sh` instead; it closes along with them.
-  For a launcher that runs `.sh` files, `SPE-Dash.sh` in this folder does the same.
 
 ### COMPACT and SMALL views, and app size
 
