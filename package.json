@@ -1,11 +1,7 @@
 {
   "name": "spe-dash",
   "version": "1.0.0",
-  "description": "Web dashboard for SPE Expert 1.3K/1.5K/2K-FA amplifiers",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
+  "description": "Demo server and diagnostic tools for the SPE Expert dashboard",
   "keywords": [],
   "author": "The SPE-dash authors",
   "license": "MIT",

@@ -1163,13 +1163,12 @@ Scenarios: `standby`, `operate`, `tx`, `highswr`, `infswr`, `lowswr`, `tuneinf`,
 used by fine-tuning. Add `--port 8099` if a server is already running. The FINE-TUNE page then has
 a KEY RADIO button and a list of situations to try. Its settings stay in a `demo` folder.
 
-### Node.js server
+### Diagnostic tools
 
-`server.js` is the original server in Node.js (`npm install`, then `node server.js`). It is kept
-for reference and lacks newer features such as amp settings and fine-tuning. The `tools/` folder
-has diagnostics that talk to the amp directly (stop the server first): `probe` (raw dump),
-`latency` (reply timing), `watch` (change log), `toggletest` (OPERATE reliability), `powertest`
-(control-line power-on) and `rcuwatch` (TUNE LED and screen text).
+The `tools/` folder has diagnostics that talk to the amp directly (run `npm install` once, and
+stop the server first): `probe` (raw dump), `latency` (reply timing), `watch` (change log),
+`toggletest` (OPERATE reliability), `powertest` (control-line power-on) and `rcuwatch` (TUNE LED
+and screen text).
 
 ## 16. How it talks to the amplifier
 
@@ -1191,7 +1190,7 @@ Based on the SPE Expert Application Programmer's Guide (Rev. 1.1):
 
 Source layout: `server/src/` (`protocol.rs` frames and codes, `amp.rs` serial loop, `web.rs`
 HTTP and WebSocket, `config.rs` settings), `client/src/` (the native app), `public/` (the web
-page), `lib/protocol.js` and `server.js` (the Node.js server), `installers/` (installer
+page), `lib/protocol.js` (used by the scripts in `tools/`), `installers/` (installer
 scripts and service files), `streamdeck/` (the Stream Deck plugin; the app's side is
 `client/src/door.rs`).
 
