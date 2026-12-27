@@ -1,5 +1,7 @@
 # SPE Startup Lab 0.18.0
 
+[SPE Startup Lab](https://github.com/danweecc/SPE-Startup-Lab) now has a standalone repository with 37 firmware profiles, a replacement CPU pair and a [hardware guide](https://github.com/danweecc/SPE-Startup-Lab/tree/main/hardware). The bundled copy and downloads below remain available for compatibility.
+
 [All 31 firmware packages](FIRMWARE-REGISTER.md) · [April PK3 comparison and simulator tests](PK3-31.md)
 
 **New in 0.18.0** — The ZIP includes the April 2020 and April 2021 standard 1.5K-FA profiles, the 31-package hardware matrix and [C experiments](c-lab/README.md) for both CAT inputs, isolated virtual settings and automatic tuning. The optional near-match exit is disabled by default.
