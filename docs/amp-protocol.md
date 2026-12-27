@@ -1,5 +1,7 @@
 # Amplifier serial protocol and firmware reference
 
+For the signals behind the serial LCD response, see the standalone Startup Lab studies of the [LCD bus and status reads](https://github.com/danweecc/SPE-Startup-Lab/blob/main/hardware/LCD.md) and [active-low indicators, keyboard and buzzer](https://github.com/danweecc/SPE-Startup-Lab/blob/main/hardware/PANEL.md). The TX bit reports the processor request. The analogue circuit can affect the physical indicator.
+
 This page documents how SPE-dash talks to the amplifier. The
 [Expert 1.3K-FA firmware reference](expert-13k/README.md) describes additional behavior
 found in `09_11_21_B_V3`. It includes [example replies](expert-13k/examples/),
