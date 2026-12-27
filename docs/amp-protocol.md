@@ -417,7 +417,7 @@ How a real amp treats a remote CAT key (held or stepped) isn't confirmed: simula
 
 ## Power ON (control lines, no command)
 
-Power-on uses serial control lines. The original [1K-FA uses DTR alone](1k-remote-power-on.md).
+Power-on uses serial control lines. The original [1K-FA uses DTR alone](1k-remote-power-on.md) for startup. A user [verified remote power-on and switch-off](1k-remote-power-on.md#hardware-confirmation) on a physical 1K-FA.
 For the 1.3K-FA, 1.5K-FA, 1.5K-FA Taurus and 2K-FA, the server follows KTerm's
 sequence and releases both lines at the end.
 
