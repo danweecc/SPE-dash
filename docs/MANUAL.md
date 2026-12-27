@@ -208,8 +208,7 @@ with the default settings:
 .\spe-server.exe          # then open http://localhost:8080, or http://<this-pc>:8080 from the network
 ```
 
-On Windows, `install-server.ps1` (run in an admin PowerShell) registers the same "SPE
-Dashboard" scheduled task and firewall rule for a copy in this folder.
+A copy run this way doesn't start with the computer. For that, use the installer.
 
 ## 3. The dashboard screen
 
@@ -1166,12 +1165,11 @@ a KEY RADIO button and a list of situations to try. Its settings stay in a `demo
 
 ### Node.js server
 
-`server.js` is the original server in Node.js and behaves the same way (`npm install`, then
-`node server.js`). `install-autostart.ps1` and `uninstall-autostart.ps1` register it as the same
-Windows scheduled task. The `tools/` folder has diagnostics that talk to the amp directly (stop
-the server first): `probe` (raw dump), `latency` (reply timing), `watch` (change log),
-`toggletest` (OPERATE reliability), `powertest` (control-line power-on) and `rcuwatch` (TUNE LED
-and screen text).
+`server.js` is the original server in Node.js (`npm install`, then `node server.js`). It is kept
+for reference and lacks newer features such as amp settings and fine-tuning. The `tools/` folder
+has diagnostics that talk to the amp directly (stop the server first): `probe` (raw dump),
+`latency` (reply timing), `watch` (change log), `toggletest` (OPERATE reliability), `powertest`
+(control-line power-on) and `rcuwatch` (TUNE LED and screen text).
 
 ## 16. How it talks to the amplifier
 
