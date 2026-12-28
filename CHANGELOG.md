@@ -1,5 +1,13 @@
 # SPE-dash changelog
 
+## Unreleased
+
+### App
+
+- Lighter on slow PCs. In STANDBY the blinking chip made the app redraw in bursts (about 10 pictures a second in a Linux test). It now draws about 2. While transmitting, the peak mark redraws only when it moves. A user reported disturbed FT8 audio while the window was open; this is the likely cause, not yet confirmed on that PC.
+- Windows: the app runs below normal priority, so programs carrying the radio's audio go first. The threads that talk to the amp keep normal priority.
+- The local log names the graphics adapter in use. `Cpu` means the processor draws every picture.
+
 ## 0.5.17 — 2026-12-28
 
 ### Power control

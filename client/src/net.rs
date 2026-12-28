@@ -537,6 +537,7 @@ impl Session {
 }
 
 fn conn_loop(l: Conn) {
+    crate::pace::keep_this_thread_prompt();
     let mut retry = 0u32;
     loop {
         let target = l.target.lock().unwrap().clone();
@@ -673,6 +674,7 @@ pub mod local {
         let mut rx = out.feed.subscribe();
         let about = json!({ "version": env!("CARGO_PKG_VERSION"), "built": env!("BUILD_DATE"), "local": true });
         let (ctl, thread) = amp::spawn(cfg, path, out.clone(), Host { about, service: false });
+        crate::pace::keep_prompt(&thread);
         l.up();
         let mut s = Session::default();
         let mut waiting: Vec<(String, oneshot::Receiver<Value>)> = Vec::new();
