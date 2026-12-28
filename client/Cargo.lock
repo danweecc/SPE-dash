@@ -978,6 +978,7 @@ dependencies = [
  "egui-wgpu",
  "egui-winit",
  "egui_glow",
+ "glow",
  "glutin",
  "glutin-winit",
  "home",
@@ -3268,7 +3269,7 @@ dependencies = [
 
 [[package]]
 name = "spe-core"
-version = "0.5.18"
+version = "0.5.19"
 dependencies = [
  "indexmap",
  "libloading",
@@ -3280,8 +3281,9 @@ dependencies = [
 
 [[package]]
 name = "spe-dash"
-version = "0.5.18"
+version = "0.5.19"
 dependencies = [
+ "ab_glyph",
  "chrono",
  "eframe",
  "egui-wgpu",
@@ -3289,6 +3291,7 @@ dependencies = [
  "indexmap",
  "libc",
  "objc2 0.6.5",
+ "pollster",
  "raw-window-handle",
  "rodio",
  "serde",

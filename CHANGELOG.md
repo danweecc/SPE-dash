@@ -1,5 +1,11 @@
 # SPE-dash changelog
 
+## 0.5.19 — 2026-12-28
+
+### App
+
+- Windows: at start, the app checks that text really appears, and switches to another graphics driver or to its built-in font if it doesn't. Cards without Vulkan or DirectX 12 now use simpler OpenGL drawing. This fixes a window that showed every panel and key but no text on a GeForce 210; the user confirmed it. `--plain-opengl` and `--software-graphics` choose a way by hand. The result is in the local log.
+
 ## 0.5.18 — 2026-12-28
 
 ### App

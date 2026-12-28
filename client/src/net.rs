@@ -190,7 +190,6 @@ pub struct Net {
 
 impl Net {
     pub fn start(target: Target, settings: Arc<Settings>, snd: Sender<Cue>, ctx: eframe::egui::Context) -> Self {
-        spe_core::logging::set_logger(local::log_line);
         let shared = Arc::new(Mutex::new(Shared::default()));
         let target = Arc::new(Mutex::new(target));
         let (req_tx, req_rx) = channel();

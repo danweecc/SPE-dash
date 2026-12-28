@@ -24,6 +24,8 @@ mod net;
 mod pace;
 mod parent;
 mod sound;
+#[cfg_attr(not(windows), allow(dead_code))] // the adapter check runs on Windows only
+mod textcheck;
 
 use eframe::egui::{
     self, Align, Align2, Color32, CornerRadius, FontId, Frame, Layout, Margin, RichText, Sense, Stroke, Vec2,
@@ -324,6 +326,12 @@ impl App {
         if let Some(g) = &cc.wgpu_render_state {
             let i = g.adapter.get_info();
             spe_core::log!("graphics: {} ({:?}, {:?})", i.name, i.backend, i.device_type);
+        }
+        #[cfg(windows)]
+        if let Some(gl) = &cc.gl {
+            use eframe::glow::HasContext as _;
+            let (name, ver) = unsafe { (gl.get_parameter_string(eframe::glow::RENDERER), gl.get_parameter_string(eframe::glow::VERSION)) };
+            spe_core::log!("graphics: {name} (plain OpenGL, {ver})");
         }
         if let Some(e) = port_err {
             net.shared.lock().unwrap().flash = Some((format!("local port not saved: {e}"), Instant::now()));
@@ -872,7 +880,8 @@ fn bold() -> egui::FontFamily {
 }
 
 /// Uses the system's UI font (Segoe UI on Windows, Arial on the Mac) and its bold weight; egui's
-/// own font stays as the fallback for symbols. Missing files are skipped.
+/// own font stays as the fallback for symbols. Missing files, and fonts whose letters are empty,
+/// are skipped.
 fn setup_fonts(ctx: &egui::Context) {
     #[cfg(windows)]
     let (reg, bld) = ("C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/segoeuib.ttf");
@@ -882,17 +891,26 @@ fn setup_fonts(ctx: &egui::Context) {
     let (reg, bld) = ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf");
     let mut fonts = egui::FontDefinitions::default();
     let fallback = fonts.families.get(&egui::FontFamily::Proportional).cloned().unwrap_or_default();
-    if let Ok(b) = std::fs::read(reg) {
+    if let Some(b) = read_font(reg) {
         fonts.font_data.insert("sys".into(), Arc::new(egui::FontData::from_owned(b)));
         fonts.families.entry(egui::FontFamily::Proportional).or_default().insert(0, "sys".into());
     }
     let mut bold_list = fallback.clone();
-    if let Ok(b) = std::fs::read(bld) {
+    if let Some(b) = read_font(bld) {
         fonts.font_data.insert("sys-bold".into(), Arc::new(egui::FontData::from_owned(b)));
         bold_list.insert(0, "sys-bold".into());
     }
     fonts.families.insert(bold(), bold_list);
     ctx.set_fonts(fonts);
+}
+
+fn read_font(path: &str) -> Option<Vec<u8>> {
+    let data = std::fs::read(path).ok()?;
+    let ok = textcheck::font_ok(&data);
+    if !ok {
+        spe_core::log!("font check: {path} has no usable letters, using the built-in font instead");
+    }
+    ok.then_some(data)
 }
 
 // ---------- small drawing helpers ----------
@@ -1939,7 +1957,7 @@ impl eframe::App for App {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct Args {
     server: Option<String>,
     /// --local, with the port if one was given.
@@ -1952,6 +1970,12 @@ struct Args {
     screenshot: Option<String>,
     /// --finetune: open the FINE-TUNE window at once.
     finetune: bool,
+    /// --software-graphics (Windows): draw with the processor, not the graphics card.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    software: bool,
+    /// --plain-opengl (Windows): egui's own OpenGL drawing instead of wgpu.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    plain_opengl: bool,
 }
 
 fn main() -> eframe::Result {
@@ -1978,12 +2002,17 @@ fn main() -> eframe::Result {
             a.view = Some(View::Small);
         } else if let Some(v) = x.strip_prefix("--scale=") {
             a.scale = v.trim_end_matches('%').parse::<f32>().ok().map(|z| if z > 5.0 { z / 100.0 } else { z });
+        } else if x == "--software-graphics" {
+            a.software = true;
+        } else if x == "--plain-opengl" {
+            a.plain_opengl = true;
         } else if x == "--finetune" {
             a.finetune = true;
         } else if let Some(v) = x.strip_prefix("--screenshot=") {
             a.screenshot = Some(v.to_string());
         }
     }
+    spe_core::logging::set_logger(net::local::log_line);
     pace::yield_to_radio_programs();
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../public/icon-192.png")).ok();
     let mut vp = egui::ViewportBuilder::default()
@@ -1994,8 +2023,44 @@ fn main() -> eframe::Result {
     if let Some(i) = icon {
         vp = vp.with_icon(Arc::new(i));
     }
-    let opts = eframe::NativeOptions { viewport: vp, renderer: eframe::Renderer::Wgpu, ..Default::default() };
+    run(a, vp)
+}
+
+fn start(a: Args, opts: eframe::NativeOptions) -> eframe::Result {
     eframe::run_native("SPE Dash", opts, Box::new(move |cc| Ok(Box::new(App::new(cc, a)))))
+}
+
+#[cfg(not(windows))]
+fn run(a: Args, viewport: egui::ViewportBuilder) -> eframe::Result {
+    start(a, eframe::NativeOptions { viewport, renderer: eframe::Renderer::Wgpu, ..Default::default() })
+}
+
+/// Windows offers several drivers for the same graphics card: use one that shows text.
+#[cfg(windows)]
+fn run(a: Args, viewport: egui::ViewportBuilder) -> eframe::Result {
+    let wgpu_opts = |want, software| {
+        let mut opts = eframe::NativeOptions { viewport: viewport.clone(), renderer: eframe::Renderer::Wgpu, ..Default::default() };
+        if let eframe::egui_wgpu::WgpuSetup::CreateNew(new) = &mut opts.wgpu_options.wgpu_setup {
+            new.native_adapter_selector =
+                Some(Arc::new(move |all, surface| textcheck::pick_adapter(all, surface, Option::as_ref(&want), software)));
+        }
+        opts
+    };
+    let choice = match (a.plain_opengl, a.software) {
+        (true, _) => textcheck::Choice::PlainOpenGl,
+        (_, true) => textcheck::Choice::Wgpu(None),
+        _ => textcheck::choose(),
+    };
+    match choice {
+        textcheck::Choice::Wgpu(want) => start(a.clone(), wgpu_opts(want, a.software)),
+        textcheck::Choice::PlainOpenGl => {
+            let opts = eframe::NativeOptions { viewport: viewport.clone(), renderer: eframe::Renderer::Glow, ..Default::default() };
+            start(a.clone(), opts).or_else(|e| {
+                spe_core::log!("graphics: plain OpenGL didn't start ({e}), drawing with the processor");
+                start(a, wgpu_opts(None, true))
+            })
+        }
+    }
 }
 
 /// The banner line and the hover details for a kept alarm event (see the server's AlarmEvent).
