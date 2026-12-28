@@ -1,6 +1,6 @@
 # SPE Expert Dashboard
 
-[Explore the offline dual PIC32 emulator](#dual-pic32-firmware-emulator) · [Explore Menu Lab](#offline-menu-emulator)
+[Queue a restart during the Morse 73 shutdown](docs/power-sequencing.md) · [Explore the offline dual PIC32 emulator](#dual-pic32-firmware-emulator) · [Explore Menu Lab](#offline-menu-emulator)
 
 A fast, modern remote dashboard for the **SPE Expert 1.3K-FA** linear amplifier. Watch output
 power, SWR, voltage, current and temperature live, and press the amp's keys (OPERATE, TUNE,

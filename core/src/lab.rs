@@ -57,7 +57,11 @@ struct Port {
     uart: std::collections::VecDeque<u8>,
 }
 pub fn open(baud: u32, clock: &mut Clock) -> serialport::Result<Box<dyn SerialPort>> {
-    let mut stream = TcpStream::connect((Ipv4Addr::LOCALHOST, 17332))?;
+    open_at(baud, clock, 17332)
+}
+
+pub(crate) fn open_at(baud: u32, clock: &mut Clock, port: u16) -> serialport::Result<Box<dyn SerialPort>> {
+    let mut stream = TcpStream::connect((Ipv4Addr::LOCALHOST, port))?;
     stream.set_nodelay(true)?;
     stream.set_read_timeout(Some(Duration::from_secs(2)))?;
     stream.set_write_timeout(Some(Duration::from_secs(1)))?;
