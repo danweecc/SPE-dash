@@ -21,6 +21,7 @@ mod finetune;
 mod macwin;
 mod onscreen;
 mod net;
+mod pace;
 mod parent;
 mod sound;
 
@@ -318,6 +319,12 @@ impl App {
         let snd = sound::start();
         let net = Net::start(prefs.target(), settings.clone(), snd.clone(), cc.egui_ctx.clone());
         door::start(&net);
+        // For reports of a slow PC: "Cpu" here means Windows has no usable graphics driver for the
+        // app, and every picture is drawn by the processor.
+        if let Some(g) = &cc.wgpu_render_state {
+            let i = g.adapter.get_info();
+            spe_core::log!("graphics: {} ({:?}, {:?})", i.name, i.backend, i.device_type);
+        }
         if let Some(e) = port_err {
             net.shared.lock().unwrap().flash = Some((format!("local port not saved: {e}"), Instant::now()));
         }
@@ -1245,11 +1252,11 @@ impl eframe::App for App {
         if power >= self.peak {
             self.peak = power;
             self.peak_at = now;
-        } else if now.duration_since(self.peak_at) > Duration::from_millis(1500) {
+        } else if now.duration_since(self.peak_at) >= pace::PEAK_HOLD {
             self.peak = (self.peak - 800.0 * dt).max(power);
         }
-        if self.peak > power {
-            ctx.request_repaint();
+        if let Some(t) = pace::peak_repaint(self.peak, power, now.duration_since(self.peak_at)) {
+            pace::repaint_in(ctx, t);
         }
 
         // Model scales: from the server's per-model profile (newer spe-server), else from the ID.
@@ -1497,7 +1504,7 @@ impl eframe::App for App {
                     let (t, fg, bg) = if tune != TuneView::Idle {
                         // Third state: a TUNE from this window, armed or searching (blinks amber).
                         let ms = chrono::Local::now().timestamp_subsec_millis();
-                        ctx.request_repaint_after(Duration::from_millis((500 - ms % 500) as u64 + 5));
+                        pace::repaint_in(ctx, pace::to_next_half_second(ms));
                         let t = if tune == TuneView::Armed { "ARMED" } else { "TUNING" };
                         if ms < 500 { (t, p.on_amber, p.amber) } else { (t, p.amber_ink, p.panel2) }
                     } else if operate {
@@ -1505,7 +1512,7 @@ impl eframe::App for App {
                     } else {
                         // Blink (1 s cycle) so STANDBY isn't mistaken for OPERATE.
                         let ms = chrono::Local::now().timestamp_subsec_millis();
-                        ctx.request_repaint_after(Duration::from_millis((500 - ms % 500) as u64 + 5));
+                        pace::repaint_in(ctx, pace::to_next_half_second(ms));
                         if ms < 500 { ("STANDBY", p.on_green, p.green) } else { ("STANDBY", p.green_ink, p.panel2) }
                     };
                     let r = chip(ui, t, fg, bg, d.font, if compact { 0.0 } else { 90.0 }, hb, compact && live);
@@ -1977,6 +1984,7 @@ fn main() -> eframe::Result {
             a.screenshot = Some(v.to_string());
         }
     }
+    pace::yield_to_radio_programs();
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../public/icon-192.png")).ok();
     let mut vp = egui::ViewportBuilder::default()
         .with_title("SPE Expert Dashboard")
