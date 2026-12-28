@@ -3269,7 +3269,7 @@ dependencies = [
 
 [[package]]
 name = "spe-core"
-version = "0.5.18"
+version = "0.5.19"
 dependencies = [
  "indexmap",
  "libloading",
@@ -3281,7 +3281,7 @@ dependencies = [
 
 [[package]]
 name = "spe-dash"
-version = "0.5.18"
+version = "0.5.19"
 dependencies = [
  "ab_glyph",
  "chrono",
