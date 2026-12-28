@@ -1224,6 +1224,7 @@ impl eframe::App for App {
         // Opening the port, or waiting for the first answer on it (or after POWER ON).
         let connecting = ws_up && msg["connecting"] == true;
         let shutting = ws_up && matches!(msg["powerState"].as_str(), Some("shutting_down" | "waiting_off"));
+        let lcd_only = ws_up && msg["powerState"] == "lcd_only";
         let queued = shutting && msg["powerOnQueued"] == true;
         let wake_cmd = if queued { "cancel_power_on" } else { "power_on" };
         let wake_label = if queued { "CANCEL ON" } else if shutting { "QUEUE ON" } else { "POWER ON" };
@@ -1312,6 +1313,8 @@ impl eframe::App for App {
                         if local { "STARTING".to_string() } else if ever_up { "NO SERVER".to_string() } else { "CONNECTING".to_string() }
                     } else if released == Some(true) {
                         "NOT CONNECTED".to_string()
+                    } else if lcd_only {
+                        "LCD ONLY".to_string()
                     } else if msg["powerState"] == "unconfirmed" {
                         "UNCONFIRMED".to_string()
                     } else if shutting {
@@ -1522,9 +1525,9 @@ impl eframe::App for App {
                     ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
                         let (fg, bg, ln) = if live { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
                         let r = power_key(ui, key, fg, bg, ln, port_open)
-                            .on_hover_text(if shutting { wake_label } else if live { "Amp is on (click: SWITCH OFF)" } else { "Amp is off (click: POWER ON)" });
+                            .on_hover_text(if shutting { wake_label } else if live || lcd_only { "Amp is on (click: SWITCH OFF)" } else { "Amp is off (click: POWER ON)" });
                         if r.clicked() {
-                            if live && !shutting { self.confirm_off = true } else { self.net.send(wake_cmd) }
+                            if (live || lcd_only) && !shutting { self.confirm_off = true } else { self.net.send(wake_cmd) }
                         }
                     });
                 }
@@ -1763,7 +1766,7 @@ impl eframe::App for App {
                     section(ui, &p, d, |ui| {
                         let g = d.gap * 0.6;
                         ui.spacing_mut().item_spacing = Vec2::new(g, g);
-                        let en = |c: &str| port_open && if c == "power_on" { shutting || !live } else { live && !shutting };
+                        let en = |c: &str| port_open && if lcd_only { c == "switch_off" } else if c == "power_on" { shutting || !live } else { live && !shutting };
                         let fs = d.font - 1.0;
                         let operate = st["operate"] == true;
                         ui.horizontal(|ui| {

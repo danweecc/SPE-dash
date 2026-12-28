@@ -4,6 +4,8 @@
 
 ### Power control
 
+- Show LCD ONLY for validated 2K-FA standby replies without STATUS. Clear RTS before DTR when releasing lines. [External REMOTE ON and reconnect tests](docs/power-sequencing.md#when-a-second-controller-holds-remote-on) cover 37 firmware builds.
+
 - [Queue or cancel a restart during shutdown](docs/power-sequencing.md) from the desktop and web clients. The shared core waits for quiet before pulsing the FA wake lines and checks for fresh replies. Tested against 37 simulated firmware builds.
 
 ### Simulator

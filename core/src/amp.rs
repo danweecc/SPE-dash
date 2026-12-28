@@ -129,12 +129,48 @@ fn reply(ok: Result<(), String>) -> Value {
 struct Shutdown {
     sent: Option<Instant>,
     wake: bool,
+    lcd_guard: bool,
 }
 const OFF_GUARD: Duration = Duration::from_secs(5);
 const OFF_QUIET: Duration = Duration::from_secs(3);
 const OFF_LIMIT: Duration = Duration::from_secs(12);
 
+// FA fallback after a queued wake. Never fabricate dashboard telemetry.
+#[derive(Default)]
+struct BootLcd {
+    request: Option<Instant>,
+    sample: Option<Instant>,
+    confirmed: bool,
+}
+
+impl BootLcd {
+    fn valid(raw: &[u8]) -> bool {
+        raw.len() == protocol::LCD_FRAME_LEN
+            && raw.starts_with(&[0xaa,0xaa,0xaa,0x6a,1,0x95,0xfe,1])
+            && raw[7..369].iter().fold(0u16, |a,&b| a.wrapping_add(b as u16))
+                == u16::from_le_bytes([raw[369],raw[370]])
+    }
+
+    fn accept(&mut self, now: Instant, raw: &[u8]) {
+        let Some(sent) = self.request.take() else { return };
+        if now.saturating_duration_since(sent) > Duration::from_millis(750)
+            || !Self::valid(raw) { return; }
+        let text = protocol::lcd_text(&raw[9..329]).to_ascii_uppercase();
+        if !text.contains("EXPERT 2K-FA") || !text.contains("STANDBY")
+            || !text.contains("BAND") || !text.contains("SWR") || text.contains("SHUTDOWN") {
+            return;
+        }
+        if let Some(first) = self.sample {
+            let age = now.saturating_duration_since(first);
+            if age < Duration::from_millis(300) { return; }
+            self.confirmed = age <= Duration::from_secs(4);
+        }
+        self.sample = Some(now);
+    }
+}
+
 struct Amp {
+    boot_lcd: BootLcd,
     shutdown: Option<Shutdown>,
     // A queued wake requires two distinct polls on the new session.
     confirming_boot: bool,
@@ -397,6 +433,7 @@ impl Amp {
             poll_at: None,
             queue: VecDeque::new(),
             off_watch_until: None,
+            boot_lcd: BootLcd::default(),
             shutdown: None,
             confirming_boot: false,
             unconfirmed: false,
@@ -559,8 +596,9 @@ impl Amp {
             Ok(mut p) => {
                 // The OS may raise DTR on open; lower DTR/RTS so we never hold the amp on
                 // (a held line makes it refuse SWITCH OFF with warning R).
-                let _ = p.write_data_terminal_ready(false);
+                // Clear RTS first. Dropping DTR while RTS is asserted can wake FA.
                 let _ = p.write_request_to_send(false);
+                let _ = p.write_data_terminal_ready(false);
                 self.port = Some(p);
                 self.port_open = true;
                 self.opened_at = Some(Instant::now());
@@ -577,6 +615,7 @@ impl Amp {
     }
 
     fn forget_power(&mut self) {
+        self.boot_lcd = BootLcd::default();
         self.unconfirmed = false;
         self.shutdown = None;
         self.confirming_boot = false;
@@ -709,8 +748,9 @@ impl Amp {
         self.power_steps.clear();
         self.dtr_held = false;
         if let Some(p) = self.port.as_mut() {
-            let _ = p.write_data_terminal_ready(false);
+            // Clear RTS first. Dropping DTR while RTS is asserted can wake FA.
             let _ = p.write_request_to_send(false);
+            let _ = p.write_data_terminal_ready(false);
         }
     }
 
@@ -747,7 +787,7 @@ impl Amp {
     /// Trying to reach the amp: the port is about to be opened, was opened a moment ago or POWER
     /// ON was just sent, and nothing has answered yet.
     fn connecting(&self) -> bool {
-        if self.cfg.port_released || self.online {
+        if self.cfg.port_released || self.online || self.boot_lcd.confirmed {
             return false;
         }
         if !self.port_open {
@@ -818,6 +858,21 @@ impl Amp {
         if self.last_seen_at.is_some_and(|t| self.clock.now().saturating_duration_since(t) > Duration::from_millis(crate::lab::offline_after(&self.cfg.serial_port, self.cfg.offline_after_ms))) {
             self.set_offline();
         }
+        let now = self.clock.now();
+        let fallback = (self.confirming_boot || (self.known == Some(false) && !self.online && !self.power_retrying))
+            && self.boot_sample.is_none()
+            && self.power_on_until.is_some_and(|d| d > now && d.saturating_duration_since(now) <= Duration::from_secs(5));
+        let check_refusal = self.shutdown.as_ref().is_some_and(|s| s.lcd_guard &&
+            s.sent.is_some_and(|t| now.saturating_duration_since(t) >= Duration::from_millis(400)));
+        if (fallback || check_refusal || self.boot_lcd.confirmed) && self.queue.is_empty() && !self.one_k
+            && self.boot_lcd.request.is_none_or(|t| now.saturating_duration_since(t) >= Duration::from_millis(750))
+            && self.boot_lcd.sample.is_none_or(|t| now.saturating_duration_since(t) >= Duration::from_millis(500)) {
+            if self.write(&protocol::packet(protocol::RCU_ON)) {
+                self.boot_lcd.request = Some(now);
+                self.schedule_poll(Some(800));
+                return;
+            }
+        }
         // Keys are for the home protocol: they wait for a try on the other one to end.
         let key = if self.one_k == self.home() { self.queue.pop_front() } else { None };
         let (kind, code, name) = match key {
@@ -887,7 +942,7 @@ impl Amp {
                 self.switch_protocol();
                 return self.schedule_poll(if self.queue.is_empty() { None } else { Some(0) });
             }
-            let starting = self.confirming_boot || ((self.clock.active() || self.known.is_some())
+            let starting = self.boot_lcd.confirmed || self.confirming_boot || ((self.clock.active() || self.known.is_some())
                 && !self.power_retrying && self.power_on_until.is_some_and(|t| self.clock.now() < t));
             self.tried_other = !self.tried_other && !starting && !self.lines_busy();
             if self.tried_other {
@@ -912,6 +967,9 @@ impl Amp {
             }
             self.broadcast_status();
             return Ok(());
+        }
+        if self.boot_lcd.confirmed && name != "switch_off" {
+            return Err("LCD only. No live STATUS telemetry.".into());
         }
         if name == "cancel_power_on" {
             return Err("No queued power-on request".into());
@@ -998,6 +1056,7 @@ impl Amp {
         if self.lines_busy() {
             return Ok(());
         }
+        self.boot_lcd = BootLcd::default();
         self.unconfirmed = false;
         log!("cmd power_on (DTR/RTS sequence for the {})", proto_name(self.home()));
         // The amp is about to answer: poll fast, on its own protocol.
@@ -1026,6 +1085,7 @@ impl Amp {
     /// POWER ON got no answer: the amp may be of the other type (swapped while off, or never seen
     /// yet), which needs another sequence.
     fn power_on_other(&mut self, now: Instant) {
+        self.boot_lcd = BootLcd::default();
         self.power_retry = None;
         if self.online || !self.port_open || !self.power_steps.is_empty() {
             return;
@@ -1282,6 +1342,32 @@ impl Amp {
             }
             Frame::Lcd { tune_led, menu, text, raw } => {
                 *self.stats.lcd_frames.get_or_insert(0) += 1;
+                if self.shutdown.as_ref().is_some_and(|s| s.lcd_guard) && BootLcd::valid(&raw) {
+                    if text.contains("POWER HELD BY REMOTE") {
+                        self.shutdown = None;
+                        self.off_watch_until = None;
+                        self.boot_lcd = BootLcd::default();
+                        self.unconfirmed = true;
+                        self.send_all(json!({"type":"cmd","cmd":"switch_off","ok":false,
+                            "error":"Power held by remote device. Pending wake cancelled."}));
+                        self.broadcast_status();
+                        return;
+                    }
+                    // A still-responsive standby screen is evidence against shutdown.
+                    if text.contains("Standby") && !text.contains("SHUTDOWN") {
+                        self.last_seen_at = Some(self.clock.now());
+                    }
+                }
+                if self.boot_lcd.request.is_some() {
+                    self.boot_lcd.accept(self.clock.now(), &raw);
+                    if self.boot_lcd.confirmed && self.power_on_until.is_some() {
+                        self.power_retry = None;
+                        self.confirming_boot = false;
+                        self.power_on_until = None;
+                        self.broadcast_status();
+                    }
+                    self.schedule_poll(Some(50));
+                }
                 if !self.one_k && self.shutdown.is_none() && !self.confirming_boot
                     && text.contains("SHUTDOWN") {
                     self.begin_shutdown(Some(self.clock.now()));
@@ -1324,6 +1410,7 @@ impl Amp {
 
     fn on_status(&mut self, st: Status) {
         self.unconfirmed = false;
+        self.boot_lcd = BootLcd::default();
         self.stats.frames += 1;
         self.last_seen = epoch_ms();
         self.last_seen_at = Some(self.clock.now());
@@ -1425,7 +1512,9 @@ impl Amp {
     }
 
     fn begin_shutdown(&mut self, sent: Option<Instant>) {
-        self.shutdown = Some(Shutdown { sent, wake: false });
+        let lcd_guard = self.boot_lcd.confirmed;
+        self.boot_lcd = BootLcd::default();
+        self.shutdown = Some(Shutdown { sent, wake: false, lcd_guard });
         self.power_retry = None;
         self.power_on_until = None;
         self.operate_watch = None;
@@ -1441,13 +1530,20 @@ impl Amp {
                 "waiting_off"
             } else { "shutting_down" };
         }
+        if self.boot_lcd.confirmed { return "lcd_only"; }
         if self.unconfirmed { return "unconfirmed"; }
         if self.confirming_boot || (!self.online && self.connecting()) { return "starting"; }
         if self.online { "running" } else { "off" }
     }
 
     fn power_tick(&mut self, now: Instant) {
+        if self.boot_lcd.confirmed && self.boot_lcd.sample.is_some_and(|t|
+                now.saturating_duration_since(t) > Duration::from_secs(4)) {
+            self.boot_lcd = BootLcd::default();
+            self.unconfirmed = true;
+        }
         if self.confirming_boot && self.power_on_until.is_some_and(|d| now >= d) {
+            self.boot_lcd = BootLcd::default();
             self.confirming_boot = false;
             self.boot_sample = None;
             self.unconfirmed = true;
@@ -2412,12 +2508,56 @@ mod tests {
         assert!(amp.port_open && amp.clock.active());
         let limit = Instant::now() + Duration::from_secs(90);
         let start = amp.clock.now();
-        let mut requested = false;
+        let case = std::env::var("SPE_TEST_CASE").unwrap_or_default();
+        let mut reconnected = None;
+        let mut requested = matches!(case.as_str(), "direct" | "refusal");
+        if requested {
+            amp.run_command("power_on").unwrap();
+        }
         let mut off = None;
         loop {
             amp.tick(&mut buf);
+            if case == "usb" && requested && !amp.port_open && reconnected.is_none() {
+                assert!(amp.shutdown.is_none() && amp.power_steps.is_empty());
+                amp.open_port();
+                reconnected = Some(amp.clock.now());
+            }
             assert!(amp.port_open && Instant::now() < limit);
+            if let Some(t) = reconnected {
+                assert!(amp.shutdown.is_none() && amp.power_steps.is_empty());
+                if amp.clock.now().saturating_duration_since(t) >= Duration::from_secs(7) {
+                    assert!(!amp.online);
+                    println!("FINISHED disconnected");
+                    break;
+                }
+                continue;
+            }
             let now = amp.clock.now();
+            if case == "refusal" {
+                if now.duration_since(start) >= Duration::from_secs(16) {
+                    if requested {
+                        assert!(amp.boot_lcd.confirmed);
+                        amp.run_command("switch_off").unwrap();
+                        amp.run_command("power_on").unwrap();
+                        requested = false;
+                    } else if amp.shutdown.is_none() {
+                        assert!(amp.unconfirmed && !amp.confirming_boot && amp.power_steps.is_empty());
+                        println!("FINISHED refused");
+                        break;
+                    }
+                }
+                assert!(now.duration_since(start) < Duration::from_secs(21));
+                continue;
+            }
+            if case == "direct" {
+                if now.duration_since(start) >= Duration::from_secs(16) {
+                    assert_eq!(amp.power_state(), "lcd_only");
+                    assert!(!amp.online);
+                    println!("FINISHED lcd_only");
+                    break;
+                }
+                continue;
+            }
             if off.is_none() && (amp.online || legacy) && amp.shutdown.is_none() {
                 amp.run_command("switch_off").unwrap();
             }
@@ -2433,8 +2573,13 @@ mod tests {
                 }
             }
             if requested && amp.shutdown.is_none() && !amp.confirming_boot {
-                assert_eq!(amp.online, !legacy);
-                assert_eq!(amp.power_state(), if legacy { "unconfirmed" } else { "running" });
+                if legacy && !matches!(case.as_str(), "late" | "overlap") && now.duration_since(start) < Duration::from_secs(16) {
+                    assert!(amp.boot_lcd.confirmed);
+                    continue;
+                }
+                let missing = legacy || matches!(case.as_str(), "overlap" | "late");
+                assert_eq!(amp.online, !missing);
+                assert_eq!(amp.power_state(), if !missing { "running" } else if matches!(case.as_str(), "overlap" | "late") { "unconfirmed" } else { "lcd_only" });
                 println!("FINISHED {}",amp.power_state());
                 break;
             }
@@ -2541,6 +2686,34 @@ mod tests {
             amp.power_tick(amp.clock.now());
             assert!(amp.shutdown.is_none() && amp.power_steps.is_empty() && !amp.confirming_boot);
         }
+    }
+
+    #[test]
+    fn lcd_requires_two_valid_distinct_replies_and_expires() {
+        let (mut amp,t) = power_fixture();
+        amp.shutdown = None;
+        amp.online = false;
+        let mut frame = vec![0; protocol::LCD_FRAME_LEN];
+        frame[..8].copy_from_slice(&[170,170,170,106,1,149,254,1]);
+        for (i,b) in b"EXPERT 2K-FA Standby BAND SWR".iter().enumerate() { frame[10+i] = b-32; }
+        let now = amp.clock.now();
+        amp.boot_lcd.request = Some(now);
+        amp.boot_lcd.accept(now,&frame);
+        assert!(amp.boot_lcd.sample.is_none());
+        let sum = frame[7..369].iter().map(|&v| v as u16).sum::<u16>();
+        frame[369..].copy_from_slice(&sum.to_le_bytes());
+        amp.boot_lcd.request = Some(now);
+        amp.boot_lcd.accept(now,&frame);
+        let later = now + Duration::from_secs(1);
+        amp.boot_lcd.accept(later,&frame);
+        assert!(!amp.boot_lcd.confirmed);
+        amp.boot_lcd.request = Some(later);
+        amp.boot_lcd.accept(later,&frame);
+        assert_eq!(amp.power_state(),"lcd_only");
+        assert!(amp.run_command("power_on").is_err());
+        t.store(6_000_000,std::sync::atomic::Ordering::Relaxed);
+        amp.power_tick(amp.clock.now());
+        assert_eq!(amp.power_state(),"unconfirmed");
     }
 
     #[test]

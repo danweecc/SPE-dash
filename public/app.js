@@ -191,6 +191,7 @@
     const st = m.status || lastStatus;
     lastStatus = st;
     const shutting = ['shutting_down', 'waiting_off'].includes(m.powerState);
+    const lcdOnly = m.powerState === "lcd_only";
     const queued = shutting && m.powerOnQueued;
     const live = m.online && m.status;
     powerCue(m);
@@ -201,6 +202,8 @@
     // NOT CONNECTED: picked in the port list, so other programs can use the port.
     if (m.portReleased) {
       setConn(false, 'NOT CONNECTED', `${portShort(m.serialPort)} is free for other programs to use.\nClick to connect to ${portShort(m.serialPort)} again.`, 'warn');
+    } else if (lcdOnly) {
+      setConn(false, 'LCD ONLY', '2K-FA standby LCD replies confirmed. STATUS telemetry unavailable.', 'warn');
     } else if (m.powerState === 'unconfirmed') {
       setConn(false, 'UNCONFIRMED', 'No verified startup. Check the amplifier before retrying.', 'warn');
     } else if (shutting) {
@@ -228,7 +231,7 @@
       // POWER ON is only useful while the amp is off; every other key needs it on.
       const on = b.dataset.cmd === 'power_on';
       if (on) b.textContent = queued ? 'CANCEL ON' : shutting ? 'QUEUE ON' : 'POWER ON';
-      b.disabled = !m.portOpen || tuningFine || (shutting ? !on : on ? live : !live);
+      b.disabled = !m.portOpen || tuningFine || (lcdOnly ? b.dataset.cmd !== "switch_off" : shutting ? !on : on ? live : !live);
     });
     // Temperature unit: the amp's menu setting isn't in STATUS; the server guesses or is told.
     const tu = $('tempUnit');
