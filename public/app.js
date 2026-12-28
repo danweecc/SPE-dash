@@ -190,6 +190,9 @@
     // A closed port has no status: the last one still sets the model and scales (readings blank).
     const st = m.status || lastStatus;
     lastStatus = st;
+    const shutting = ['shutting_down', 'waiting_off'].includes(m.powerState);
+    const lcdOnly = m.powerState === "lcd_only";
+    const queued = shutting && m.powerOnQueued;
     const live = m.online && m.status;
     powerCue(m);
     linkTrack(m.stats);
@@ -199,6 +202,13 @@
     // NOT CONNECTED: picked in the port list, so other programs can use the port.
     if (m.portReleased) {
       setConn(false, 'NOT CONNECTED', `${portShort(m.serialPort)} is free for other programs to use.\nClick to connect to ${portShort(m.serialPort)} again.`, 'warn');
+    } else if (lcdOnly) {
+      setConn(false, 'LCD ONLY', '2K-FA standby LCD replies confirmed. STATUS telemetry unavailable.', 'warn');
+    } else if (m.powerState === 'unconfirmed') {
+      setConn(false, 'UNCONFIRMED', 'No verified startup. Check the amplifier before retrying.', 'warn');
+    } else if (shutting) {
+      setConn(false, queued ? 'ON QUEUED' : m.powerState === 'waiting_off' ? 'WAITING FOR OFF' : 'SHUTTING DOWN',
+        queued ? 'Power-on will wait for shutdown and a quiet interval.' : 'Press QUEUE ON to restart after shutdown.', 'busy');
     } else if (m.connecting) {
       // Opening the port, or waiting for the first answer on it (or after POWER ON).
       setConn(false, 'CONNECTING', 'Waiting for the amp to answer.', 'busy');
@@ -219,7 +229,9 @@
     const tuningFine = !!(m.fineTune && m.fineTune.running); // the server refuses keys meanwhile
     document.querySelectorAll('button[data-cmd]').forEach((b) => {
       // POWER ON is only useful while the amp is off; every other key needs it on.
-      b.disabled = !m.portOpen || tuningFine || (b.dataset.cmd === 'power_on' ? live : !live);
+      const on = b.dataset.cmd === 'power_on';
+      if (on) b.textContent = queued ? 'CANCEL ON' : shutting ? 'QUEUE ON' : 'POWER ON';
+      b.disabled = !m.portOpen || tuningFine || (lcdOnly ? b.dataset.cmd !== "switch_off" : shutting ? !on : on ? live : !live);
     });
     // Temperature unit: the amp's menu setting isn't in STATUS; the server guesses or is told.
     const tu = $('tempUnit');
@@ -686,7 +698,8 @@
     if (ws && ws.readyState === 1) {
       SpeSound.click(); // hear the press
       userPressAt = performance.now();
-      ws.send(JSON.stringify({ cmd: btn.dataset.cmd }));
+      const cancel = btn.dataset.cmd === 'power_on' && last?.powerOnQueued;
+      ws.send(JSON.stringify({ cmd: cancel ? 'cancel_power_on' : btn.dataset.cmd }));
     }
     btn.classList.add('busy');
     setTimeout(() => btn.classList.remove('busy'), 250);

@@ -123,7 +123,59 @@ fn reply(ok: Result<(), String>) -> Value {
     }
 }
 
+// FA can still answer STATUS during the farewell. A wake that overlaps
+// ON_ALIM release can keep the old CPU in its terminal loop.
+#[derive(Default)]
+struct Shutdown {
+    sent: Option<Instant>,
+    wake: bool,
+    lcd_guard: bool,
+}
+const OFF_GUARD: Duration = Duration::from_secs(5);
+const OFF_QUIET: Duration = Duration::from_secs(3);
+const OFF_LIMIT: Duration = Duration::from_secs(12);
+
+// FA fallback after a queued wake. Never fabricate dashboard telemetry.
+#[derive(Default)]
+struct BootLcd {
+    request: Option<Instant>,
+    sample: Option<Instant>,
+    confirmed: bool,
+}
+
+impl BootLcd {
+    fn valid(raw: &[u8]) -> bool {
+        raw.len() == protocol::LCD_FRAME_LEN
+            && raw.starts_with(&[0xaa,0xaa,0xaa,0x6a,1,0x95,0xfe,1])
+            && raw[7..369].iter().fold(0u16, |a,&b| a.wrapping_add(b as u16))
+                == u16::from_le_bytes([raw[369],raw[370]])
+    }
+
+    fn accept(&mut self, now: Instant, raw: &[u8]) {
+        let Some(sent) = self.request.take() else { return };
+        if now.saturating_duration_since(sent) > Duration::from_millis(750)
+            || !Self::valid(raw) { return; }
+        let text = protocol::lcd_text(&raw[9..329]).to_ascii_uppercase();
+        if !text.contains("EXPERT 2K-FA") || !text.contains("STANDBY")
+            || !text.contains("BAND") || !text.contains("SWR") || text.contains("SHUTDOWN") {
+            return;
+        }
+        if let Some(first) = self.sample {
+            let age = now.saturating_duration_since(first);
+            if age < Duration::from_millis(300) { return; }
+            self.confirmed = age <= Duration::from_secs(4);
+        }
+        self.sample = Some(now);
+    }
+}
+
 struct Amp {
+    boot_lcd: BootLcd,
+    shutdown: Option<Shutdown>,
+    // A queued wake requires two distinct polls on the new session.
+    confirming_boot: bool,
+    unconfirmed: bool,
+    boot_sample: Option<Instant>,
     cfg: Config,
     cfg_path: PathBuf,
     out: Arc<Out>,
@@ -138,6 +190,7 @@ struct Amp {
     opened_at: Option<Instant>,
     /// "connecting" as last sent to the clients.
     connecting_sent: bool,
+    power_sent: &'static str,
     online: bool,
     status: Option<Status>,
     last_seen: u64,
@@ -369,6 +422,7 @@ impl Amp {
             reopen_at: None,
             opened_at: None,
             connecting_sent: false,
+            power_sent: "",
             online: false,
             status: None,
             last_seen: 0,
@@ -379,6 +433,11 @@ impl Amp {
             poll_at: None,
             queue: VecDeque::new(),
             off_watch_until: None,
+            boot_lcd: BootLcd::default(),
+            shutdown: None,
+            confirming_boot: false,
+            unconfirmed: false,
+            boot_sample: None,
             power_steps: VecDeque::new(),
             dtr_held: false,
             tune_led: None,
@@ -537,8 +596,9 @@ impl Amp {
             Ok(mut p) => {
                 // The OS may raise DTR on open; lower DTR/RTS so we never hold the amp on
                 // (a held line makes it refuse SWITCH OFF with warning R).
-                let _ = p.write_data_terminal_ready(false);
+                // Clear RTS first. Dropping DTR while RTS is asserted can wake FA.
                 let _ = p.write_request_to_send(false);
+                let _ = p.write_data_terminal_ready(false);
                 self.port = Some(p);
                 self.port_open = true;
                 self.opened_at = Some(Instant::now());
@@ -554,7 +614,21 @@ impl Amp {
         }
     }
 
+    fn forget_power(&mut self) {
+        self.boot_lcd = BootLcd::default();
+        self.unconfirmed = false;
+        self.shutdown = None;
+        self.confirming_boot = false;
+        self.boot_sample = None;
+        self.off_watch_until = None;
+        self.power_steps.clear();
+        self.power_retry = None;
+        self.power_on_until = None;
+        self.queue.retain(|(_, name)| name != "switch_off");
+    }
+
     fn closed(&mut self) {
+        self.forget_power();
         log!("serial closed");
         if self.clock.active() {
             // A replacement rig starts a different timeline. Never replay old keys or edges.
@@ -674,14 +748,16 @@ impl Amp {
         self.power_steps.clear();
         self.dtr_held = false;
         if let Some(p) = self.port.as_mut() {
-            let _ = p.write_data_terminal_ready(false);
+            // Clear RTS first. Dropping DTR while RTS is asserted can wake FA.
             let _ = p.write_request_to_send(false);
+            let _ = p.write_data_terminal_ready(false);
         }
     }
 
     /// Close the port on request and forget everything about the amp on it.
     fn close_port(&mut self) {
         self.release_lines();
+        self.forget_power();
         self.power_on_until = None;
         self.power_retry = None;
         self.operate_watch = None;
@@ -711,7 +787,7 @@ impl Amp {
     /// Trying to reach the amp: the port is about to be opened, was opened a moment ago or POWER
     /// ON was just sent, and nothing has answered yet.
     fn connecting(&self) -> bool {
-        if self.cfg.port_released || self.online {
+        if self.cfg.port_released || self.online || self.boot_lcd.confirmed {
             return false;
         }
         if !self.port_open {
@@ -782,6 +858,21 @@ impl Amp {
         if self.last_seen_at.is_some_and(|t| self.clock.now().saturating_duration_since(t) > Duration::from_millis(crate::lab::offline_after(&self.cfg.serial_port, self.cfg.offline_after_ms))) {
             self.set_offline();
         }
+        let now = self.clock.now();
+        let fallback = (self.confirming_boot || (self.known == Some(false) && !self.online && !self.power_retrying))
+            && self.boot_sample.is_none()
+            && self.power_on_until.is_some_and(|d| d > now && d.saturating_duration_since(now) <= Duration::from_secs(5));
+        let check_refusal = self.shutdown.as_ref().is_some_and(|s| s.lcd_guard &&
+            s.sent.is_some_and(|t| now.saturating_duration_since(t) >= Duration::from_millis(400)));
+        if (fallback || check_refusal || self.boot_lcd.confirmed) && self.queue.is_empty() && !self.one_k
+            && self.boot_lcd.request.is_none_or(|t| now.saturating_duration_since(t) >= Duration::from_millis(750))
+            && self.boot_lcd.sample.is_none_or(|t| now.saturating_duration_since(t) >= Duration::from_millis(500)) {
+            if self.write(&protocol::packet(protocol::RCU_ON)) {
+                self.boot_lcd.request = Some(now);
+                self.schedule_poll(Some(800));
+                return;
+            }
+        }
         // Keys are for the home protocol: they wait for a try on the other one to end.
         let key = if self.one_k == self.home() { self.queue.pop_front() } else { None };
         let (kind, code, name) = match key {
@@ -793,15 +884,31 @@ impl Amp {
     }
 
     fn send(&mut self, mut req: Pending) {
+        if req.name == "switch_off" {
+            let now = self.clock.now();
+            if let Some(shutdown) = &mut self.shutdown {
+                shutdown.sent = Some(now);
+            }
+            self.off_watch_until = Some(now + Duration::from_millis(2500));
+        }
         req.tries += 1;
         req.sent_at = Instant::now();
         let t = if req.kind == Kind::Cmd { self.cfg.cmd_ack_timeout_ms } else { self.cfg.response_timeout_ms };
         let t = crate::lab::timeout(&self.cfg.serial_port, t, req.kind == Kind::Cmd);
         req.deadline = self.clock.at(req.sent_at) + Duration::from_millis(t);
-        if self.one_k && req.kind == Kind::Cmd {
-            self.write(&proto1k::key_packet(req.code));
+        let written = if self.one_k && req.kind == Kind::Cmd {
+            self.write(&proto1k::key_packet(req.code))
         } else {
-            self.write(&protocol::packet(req.code));
+            self.write(&protocol::packet(req.code))
+        };
+        if !written && req.name == "switch_off" {
+            self.shutdown = None;
+            self.off_watch_until = None;
+            self.schedule_poll(None);
+            self.broadcast_status();
+            self.send_all(json!({"type":"cmd","cmd":"switch_off","ok":false,
+                "error":"OFF write failed. Pending wake cancelled."}));
+            return;
         }
         self.pending = Some(req);
     }
@@ -816,6 +923,9 @@ impl Amp {
             *self.stats.no_ack.get_or_insert(0) += 1;
             log!("cmd {} no ACK after {} tries", req.name, req.tries);
             return self.schedule_poll(Some(0));
+        }
+        if self.shutdown.is_some() && self.queue.is_empty() {
+            return self.schedule_poll(Some(250));
         }
         // Missed reply (the amp drops some requests while streaming LCD frames): retry quickly.
         // Not while it's offline (off): the next poll comes soon enough, and a missed reply
@@ -832,7 +942,8 @@ impl Amp {
                 self.switch_protocol();
                 return self.schedule_poll(if self.queue.is_empty() { None } else { Some(0) });
             }
-            let starting = (self.clock.active() || self.known.is_some()) && !self.power_retrying && self.power_on_until.is_some_and(|t| self.clock.now() < t);
+            let starting = self.boot_lcd.confirmed || self.confirming_boot || ((self.clock.active() || self.known.is_some())
+                && !self.power_retrying && self.power_on_until.is_some_and(|t| self.clock.now() < t));
             self.tried_other = !self.tried_other && !starting && !self.lines_busy();
             if self.tried_other {
                 self.switch_protocol();
@@ -848,7 +959,33 @@ impl Amp {
     }
 
     fn run_command(&mut self, name: &str) -> Result<(), String> {
+        if let Some(off) = &mut self.shutdown {
+            match name {
+                "power_on" => off.wake = true,
+                "switch_off" | "cancel_power_on" => off.wake = false,
+                _ => return Err("Wait for shutdown to finish".into()),
+            }
+            self.broadcast_status();
+            return Ok(());
+        }
+        if self.boot_lcd.confirmed && name != "switch_off" {
+            return Err("LCD only. No live STATUS telemetry.".into());
+        }
+        if name == "cancel_power_on" {
+            return Err("No queued power-on request".into());
+        }
+        if self.confirming_boot {
+            return if name == "power_on" { Ok(()) } else { Err("Waiting for startup confirmation".into()) };
+        }
         if name == "power_on" {
+            // A front-panel OFF may first become visible as a loss of replies.
+            if self.port_open && !self.online && !self.home() && self.last_seen_at.is_some_and(
+                |t| self.clock.now().saturating_duration_since(t) < OFF_QUIET) {
+                self.begin_shutdown(self.last_seen_at);
+                self.shutdown.as_mut().unwrap().wake = true;
+                self.broadcast_status();
+                return Ok(());
+            }
             return self.power_on();
         }
         // The amp's menus aren't shown by the dashboards, and while one is open the amp ignores
@@ -896,7 +1033,9 @@ impl Amp {
         if name == "switch_off" {
             // Holding DTR since POWER ON: the amp would refuse to switch off.
             self.release_lines();
-            self.off_watch_until = Some(Instant::now() + Duration::from_millis(2500));
+            if !self.home() {
+                self.begin_shutdown(None);
+            }
         }
         if self.pending.is_none() {
             self.schedule_poll(Some(0)); // otherwise sent as soon as the current reply arrives
@@ -917,6 +1056,8 @@ impl Amp {
         if self.lines_busy() {
             return Ok(());
         }
+        self.boot_lcd = BootLcd::default();
+        self.unconfirmed = false;
         log!("cmd power_on (DTR/RTS sequence for the {})", proto_name(self.home()));
         // The amp is about to answer: poll fast, on its own protocol.
         if self.one_k != self.home() {
@@ -944,6 +1085,7 @@ impl Amp {
     /// POWER ON got no answer: the amp may be of the other type (swapped while off, or never seen
     /// yet), which needs another sequence.
     fn power_on_other(&mut self, now: Instant) {
+        self.boot_lcd = BootLcd::default();
         self.power_retry = None;
         if self.online || !self.port_open || !self.power_steps.is_empty() {
             return;
@@ -1200,6 +1342,36 @@ impl Amp {
             }
             Frame::Lcd { tune_led, menu, text, raw } => {
                 *self.stats.lcd_frames.get_or_insert(0) += 1;
+                if self.shutdown.as_ref().is_some_and(|s| s.lcd_guard) && BootLcd::valid(&raw) {
+                    if text.contains("POWER HELD BY REMOTE") {
+                        self.shutdown = None;
+                        self.off_watch_until = None;
+                        self.boot_lcd = BootLcd::default();
+                        self.unconfirmed = true;
+                        self.send_all(json!({"type":"cmd","cmd":"switch_off","ok":false,
+                            "error":"Power held by remote device. Pending wake cancelled."}));
+                        self.broadcast_status();
+                        return;
+                    }
+                    // A still-responsive standby screen is evidence against shutdown.
+                    if text.contains("Standby") && !text.contains("SHUTDOWN") {
+                        self.last_seen_at = Some(self.clock.now());
+                    }
+                }
+                if self.boot_lcd.request.is_some() {
+                    self.boot_lcd.accept(self.clock.now(), &raw);
+                    if self.boot_lcd.confirmed && self.power_on_until.is_some() {
+                        self.power_retry = None;
+                        self.confirming_boot = false;
+                        self.power_on_until = None;
+                        self.broadcast_status();
+                    }
+                    self.schedule_poll(Some(50));
+                }
+                if !self.one_k && self.shutdown.is_none() && !self.confirming_boot
+                    && text.contains("SHUTDOWN") {
+                    self.begin_shutdown(Some(self.clock.now()));
+                }
                 self.lcd_menu = Some(menu);
                 self.trip_screen(tune_led, &text);
                 if screen_message(&text).contains("CAT ERROR") {
@@ -1237,9 +1409,23 @@ impl Amp {
     }
 
     fn on_status(&mut self, st: Status) {
+        self.unconfirmed = false;
+        self.boot_lcd = BootLcd::default();
         self.stats.frames += 1;
         self.last_seen = epoch_ms();
         self.last_seen_at = Some(self.clock.now());
+        if self.confirming_boot {
+            if !self.pending.as_ref().is_some_and(|p| p.kind == Kind::Status) { return; }
+            let now = self.clock.now();
+            if self.boot_sample.is_none_or(|first| now.saturating_duration_since(first) < Duration::from_millis(150)) {
+                self.boot_sample.get_or_insert(now);
+                self.pending = None;
+                self.schedule_poll(Some(200));
+                return;
+            }
+            self.confirming_boot = false;
+            self.boot_sample = None;
+        }
         if self.pending.as_ref().is_some_and(|p| p.kind == Kind::Status) {
             self.pending = None;
         } else if self.one_k && self.pending.as_ref().is_some_and(|p| p.kind == Kind::Cmd) {
@@ -1276,7 +1462,10 @@ impl Amp {
             }
         }
         let changed = self.status.as_ref().is_none_or(|s| s.raw != st.raw) || !self.online;
-        if self.off_watch_until.is_some_and(|t| Instant::now() < t) && st.warning == "R" {
+        if (self.shutdown.as_ref().is_some_and(|s| s.sent.is_some()) ||
+            self.off_watch_until.is_some_and(|t| self.clock.now() < t)) && st.warning == "R" {
+            self.shutdown = None;
+            self.broadcast_status();
             self.off_watch_until = None;
             log!("switch_off refused: power held by remote device");
             self.send_all(json!({ "type": "cmd", "cmd": "switch_off", "ok": false,
@@ -1322,8 +1511,75 @@ impl Amp {
         }
     }
 
+    fn begin_shutdown(&mut self, sent: Option<Instant>) {
+        let lcd_guard = self.boot_lcd.confirmed;
+        self.boot_lcd = BootLcd::default();
+        self.shutdown = Some(Shutdown { sent, wake: false, lcd_guard });
+        self.power_retry = None;
+        self.power_on_until = None;
+        self.operate_watch = None;
+        self.lcd_at = None;
+        self.lcd_until = None;
+        self.broadcast_status();
+    }
+
+    fn power_state(&self) -> &'static str {
+        if !self.port_open { return "disconnected"; }
+        if let Some(off) = &self.shutdown {
+            return if off.sent.is_some_and(|t| self.clock.now().saturating_duration_since(t) >= OFF_QUIET) {
+                "waiting_off"
+            } else { "shutting_down" };
+        }
+        if self.boot_lcd.confirmed { return "lcd_only"; }
+        if self.unconfirmed { return "unconfirmed"; }
+        if self.confirming_boot || (!self.online && self.connecting()) { return "starting"; }
+        if self.online { "running" } else { "off" }
+    }
+
+    fn power_tick(&mut self, now: Instant) {
+        if self.boot_lcd.confirmed && self.boot_lcd.sample.is_some_and(|t|
+                now.saturating_duration_since(t) > Duration::from_secs(4)) {
+            self.boot_lcd = BootLcd::default();
+            self.unconfirmed = true;
+        }
+        if self.confirming_boot && self.power_on_until.is_some_and(|d| now >= d) {
+            self.boot_lcd = BootLcd::default();
+            self.confirming_boot = false;
+            self.boot_sample = None;
+            self.unconfirmed = true;
+            self.send_all(json!({"type":"cmd","cmd":"power_on","ok":false,
+                "error":"Startup could not be confirmed. Check the amplifier and other wake sources."}));
+            self.broadcast_status();
+        }
+        let Some(off) = &self.shutdown else { return };
+        let Some(sent) = off.sent else { return };
+        let elapsed = now.saturating_duration_since(sent);
+        let quiet = now.saturating_duration_since(self.last_seen_at.unwrap_or(sent).max(sent));
+        if elapsed >= OFF_LIMIT {
+            self.shutdown = None;
+            self.send_all(json!({"type":"cmd","cmd":"switch_off","ok":false,
+                "error":"Shutdown unconfirmed. Pending wake cancelled."}));
+            self.broadcast_status();
+        } else if elapsed >= OFF_GUARD && quiet >= OFF_QUIET {
+            let wake = off.wake;
+            self.shutdown = None;
+            self.set_offline();
+            self.pending = None;
+            self.parser.clear();
+            self.schedule_poll(Some(0));
+            if wake && self.port_open && self.power_on().is_ok() {
+                // Never fall back to another model's DTR pattern on a queued wake.
+                self.power_retry = None;
+                self.confirming_boot = true;
+                self.boot_sample = None;
+            }
+            self.broadcast_status();
+        }
+    }
+
     fn timers(&mut self, now: Instant) {
         let device_now = self.clock.at(now);
+        self.power_tick(device_now);
         while self.power_steps.front().is_some_and(|s| device_now >= s.0) {
             let (_, dtr, rts) = self.power_steps.pop_front().unwrap();
             if let Some(p) = self.port.as_mut() {
@@ -1364,7 +1620,7 @@ impl Amp {
                 self.trip_done();
             }
         }
-        if self.connecting() != self.connecting_sent {
+        if self.connecting() != self.connecting_sent || self.power_state() != self.power_sent {
             self.broadcast_status();
         }
         // Offline watchdog, independent of polling.
@@ -1395,6 +1651,8 @@ impl Amp {
             "portReleased": self.cfg.port_released,
             // Trying to reach the amp (see connecting); false once it answers or seems to be off.
             "connecting": self.connecting(),
+            "powerState": self.power_state(),
+            "powerOnQueued": self.shutdown.as_ref().is_some_and(|off| off.wake),
             "portHint": self.port_hint,
             "serialPort": self.cfg.serial_port,
             "baud": self.baud_of(shown),
@@ -1583,6 +1841,7 @@ impl Amp {
     fn broadcast_status(&mut self) {
         self.last_broadcast = Instant::now();
         self.connecting_sent = self.connecting();
+        self.power_sent = self.power_state();
         let s = self.snapshot().to_string();
         *self.out.latest.lock().unwrap() = s.clone();
         let _ = self.out.feed.send(s);
@@ -1622,6 +1881,9 @@ impl Amp {
             };
         }
         req["tested"] = json!(self.cfg.tested_firmware);
+        if self.shutdown.is_some() || self.confirming_boot {
+            return fail("Wait for the power transition to finish");
+        }
         if self.port.is_none() || !self.online {
             return fail("the amp is not connected");
         }
@@ -2229,6 +2491,102 @@ mod tests {
         Amp::new(cfg, dir.join("config.json"), out, host)
     }
 
+    // Called by tools/power-lab.py on a disposable loopback simulator.
+    #[test]
+    #[ignore]
+    fn farewell_lab() {
+        let mut amp = test_amp("farewell");
+        amp.cfg.serial_port = "LAB".into();
+        amp.opener = |_, baud, clock| {
+            let port = std::env::var("SPE_TEST_PORT").unwrap().parse().unwrap();
+            crate::lab::open_at(baud, clock, port)
+        };
+        let offset: u64 = std::env::var("SPE_TEST_DELAY").unwrap().parse().unwrap();
+        let legacy = std::env::var_os("SPE_TEST_NO_STATUS").is_some();
+        let mut buf = [0u8; 4096];
+        amp.open_port();
+        assert!(amp.port_open && amp.clock.active());
+        let limit = Instant::now() + Duration::from_secs(90);
+        let start = amp.clock.now();
+        let case = std::env::var("SPE_TEST_CASE").unwrap_or_default();
+        let mut reconnected = None;
+        let mut requested = matches!(case.as_str(), "direct" | "refusal");
+        if requested {
+            amp.run_command("power_on").unwrap();
+        }
+        let mut off = None;
+        loop {
+            amp.tick(&mut buf);
+            if case == "usb" && requested && !amp.port_open && reconnected.is_none() {
+                assert!(amp.shutdown.is_none() && amp.power_steps.is_empty());
+                amp.open_port();
+                reconnected = Some(amp.clock.now());
+            }
+            assert!(amp.port_open && Instant::now() < limit);
+            if let Some(t) = reconnected {
+                assert!(amp.shutdown.is_none() && amp.power_steps.is_empty());
+                if amp.clock.now().saturating_duration_since(t) >= Duration::from_secs(7) {
+                    assert!(!amp.online);
+                    println!("FINISHED disconnected");
+                    break;
+                }
+                continue;
+            }
+            let now = amp.clock.now();
+            if case == "refusal" {
+                if now.duration_since(start) >= Duration::from_secs(16) {
+                    if requested {
+                        assert!(amp.boot_lcd.confirmed);
+                        amp.run_command("switch_off").unwrap();
+                        amp.run_command("power_on").unwrap();
+                        requested = false;
+                    } else if amp.shutdown.is_none() {
+                        assert!(amp.unconfirmed && !amp.confirming_boot && amp.power_steps.is_empty());
+                        println!("FINISHED refused");
+                        break;
+                    }
+                }
+                assert!(now.duration_since(start) < Duration::from_secs(21));
+                continue;
+            }
+            if case == "direct" {
+                if now.duration_since(start) >= Duration::from_secs(16) {
+                    assert_eq!(amp.power_state(), "lcd_only");
+                    assert!(!amp.online);
+                    println!("FINISHED lcd_only");
+                    break;
+                }
+                continue;
+            }
+            if off.is_none() && (amp.online || legacy) && amp.shutdown.is_none() {
+                amp.run_command("switch_off").unwrap();
+            }
+            if let Some(sent) = amp.shutdown.as_ref().and_then(|s| s.sent) {
+                off = Some(sent);
+                if !requested && now >= sent + Duration::from_millis(offset) {
+                    amp.run_command("power_on").unwrap();
+                    amp.run_command("power_on").unwrap();
+                    assert_eq!(amp.snapshot()["powerOnQueued"], true);
+                    assert!(amp.power_steps.is_empty());
+                    println!("QUEUED {}", now.duration_since(start).as_micros());
+                    requested = true;
+                }
+            }
+            if requested && amp.shutdown.is_none() && !amp.confirming_boot {
+                if legacy && !matches!(case.as_str(), "late" | "overlap") && now.duration_since(start) < Duration::from_secs(16) {
+                    assert!(amp.boot_lcd.confirmed);
+                    continue;
+                }
+                let missing = legacy || matches!(case.as_str(), "overlap" | "late");
+                assert_eq!(amp.online, !missing);
+                assert_eq!(amp.power_state(), if !missing { "running" } else if matches!(case.as_str(), "overlap" | "late") { "unconfirmed" } else { "lcd_only" });
+                println!("FINISHED {}",amp.power_state());
+                break;
+            }
+            assert!(now.duration_since(start) < Duration::from_secs(24));
+        }
+    }
+
     #[test]
     fn lab_uses_guest_time_for_power_and_keys() {
         use std::sync::atomic::Ordering;
@@ -2272,6 +2630,99 @@ mod tests {
 
     fn lcd(amp: &mut Amp, text: &str) {
         amp.on_frame(Frame::Lcd { tune_led: false, menu: false, text: text.into(), raw: Vec::new() });
+    }
+
+    fn power_fixture() -> (Amp, Arc<std::sync::atomic::AtomicU64>) {
+        let mut amp = test_amp("power-guard");
+        let (clock,ticks) = crate::lab::Clock::controlled();
+        amp.clock = clock;
+        amp.cfg.serial_port = "LAB".into();
+        amp.port = Some(crate::simamp::open("SIM:power-guard").unwrap());
+        amp.port_open = true;
+        amp.on_status(st13("S","N","N"));
+        amp.run_command("switch_off").unwrap();
+        amp.run_command("power_on").unwrap();
+        assert!(amp.power_steps.is_empty());
+        amp.next();
+        (amp,ticks)
+    }
+
+    #[test]
+    fn farewell_waits_for_silence_then_two_new_polls() {
+        use std::sync::atomic::Ordering::Relaxed;
+        let (mut amp,t) = power_fixture();
+        assert!(amp.run_command("operate").is_err());
+        t.store(2_500_000,Relaxed);
+        amp.on_status(st13("S","N","N"));
+        t.store(5_000_000,Relaxed);
+        amp.power_tick(amp.clock.now());
+        assert_eq!(amp.power_state(),"waiting_off");
+        assert!(amp.power_steps.is_empty());
+        t.store(5_500_000,Relaxed);
+        amp.power_tick(amp.clock.now());
+        assert_eq!(amp.power_state(),"starting");
+        assert!(amp.power_retry.is_none());
+        amp.next();
+        amp.on_status(st13("S","N","N"));
+        assert!(!amp.online);
+        t.store(6_000_000,Relaxed);
+        amp.next();
+        amp.on_status(st13("S","N","N"));
+        assert_eq!(amp.power_state(),"running");
+    }
+
+    #[test]
+    fn no_wake_after_cancel_refusal_disconnect_or_continuing_status() {
+        use std::sync::atomic::Ordering::Relaxed;
+        for case in 0..4 {
+            let (mut amp,t) = power_fixture();
+            match case {
+                0 => amp.run_command("cancel_power_on").unwrap(),
+                1 => amp.on_status(st13("S","R","N")),
+                2 => amp.closed(),
+                _ => { t.store(11_900_000,Relaxed); amp.on_status(st13("S","N","N")); }
+            }
+            t.store(if case == 3 {12_000_000} else {6_000_000},Relaxed);
+            amp.power_tick(amp.clock.now());
+            assert!(amp.shutdown.is_none() && amp.power_steps.is_empty() && !amp.confirming_boot);
+        }
+    }
+
+    #[test]
+    fn lcd_requires_two_valid_distinct_replies_and_expires() {
+        let (mut amp,t) = power_fixture();
+        amp.shutdown = None;
+        amp.online = false;
+        let mut frame = vec![0; protocol::LCD_FRAME_LEN];
+        frame[..8].copy_from_slice(&[170,170,170,106,1,149,254,1]);
+        for (i,b) in b"EXPERT 2K-FA Standby BAND SWR".iter().enumerate() { frame[10+i] = b-32; }
+        let now = amp.clock.now();
+        amp.boot_lcd.request = Some(now);
+        amp.boot_lcd.accept(now,&frame);
+        assert!(amp.boot_lcd.sample.is_none());
+        let sum = frame[7..369].iter().map(|&v| v as u16).sum::<u16>();
+        frame[369..].copy_from_slice(&sum.to_le_bytes());
+        amp.boot_lcd.request = Some(now);
+        amp.boot_lcd.accept(now,&frame);
+        let later = now + Duration::from_secs(1);
+        amp.boot_lcd.accept(later,&frame);
+        assert!(!amp.boot_lcd.confirmed);
+        amp.boot_lcd.request = Some(later);
+        amp.boot_lcd.accept(later,&frame);
+        assert_eq!(amp.power_state(),"lcd_only");
+        assert!(amp.run_command("power_on").is_err());
+        t.store(6_000_000,std::sync::atomic::Ordering::Relaxed);
+        amp.power_tick(amp.clock.now());
+        assert_eq!(amp.power_state(),"unconfirmed");
+    }
+
+    #[test]
+    fn front_panel_farewell_queues_power() {
+        let (mut amp,_) = power_fixture();
+        amp.shutdown = None;
+        lcd(&mut amp,"SHUTDOWN / STORING DATA!");
+        amp.run_command("power_on").unwrap();
+        assert_eq!(amp.snapshot()["powerOnQueued"],true);
     }
 
     #[test]

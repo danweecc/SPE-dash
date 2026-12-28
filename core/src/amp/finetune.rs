@@ -892,6 +892,9 @@ fn keep(path: &std::path::Path, f: impl FnOnce(&mut Vec<Value>)) -> bool {
 
 impl Amp {
     fn fine_tune_refused(&self) -> Option<&'static str> {
+        if self.shutdown.is_some() || self.confirming_boot {
+            return Some("Wait for the power transition to finish");
+        }
         if self.port.is_none() || !self.online {
             return Some("the amp is not connected");
         }
