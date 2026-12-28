@@ -4,7 +4,7 @@
 
 ### App
 
-- Windows: at start, the app checks that text really appears, and switches to another graphics driver or to its built-in font if it doesn't. A user's window showed every panel and key but no text; the cause on that PC is not confirmed. The result is in the local log.
+- Windows: at start, the app checks that text really appears, and switches to another graphics driver or to its built-in font if it doesn't. Cards without Vulkan or DirectX 12 now use simpler OpenGL drawing. A user's window on a GeForce 210 with a 2015 driver showed every panel and key but no text; the cause is not confirmed. `--plain-opengl` and `--software-graphics` choose a way by hand. The result is in the local log.
 
 ## 0.5.18 — 2026-12-28
 

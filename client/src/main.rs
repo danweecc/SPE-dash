@@ -327,6 +327,12 @@ impl App {
             let i = g.adapter.get_info();
             spe_core::log!("graphics: {} ({:?}, {:?})", i.name, i.backend, i.device_type);
         }
+        #[cfg(windows)]
+        if let Some(gl) = &cc.gl {
+            use eframe::glow::HasContext as _;
+            let (name, ver) = unsafe { (gl.get_parameter_string(eframe::glow::RENDERER), gl.get_parameter_string(eframe::glow::VERSION)) };
+            spe_core::log!("graphics: {name} (plain OpenGL, {ver})");
+        }
         if let Some(e) = port_err {
             net.shared.lock().unwrap().flash = Some((format!("local port not saved: {e}"), Instant::now()));
         }
@@ -1951,7 +1957,7 @@ impl eframe::App for App {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct Args {
     server: Option<String>,
     /// --local, with the port if one was given.
@@ -1967,6 +1973,9 @@ struct Args {
     /// --software-graphics (Windows): draw with the processor, not the graphics card.
     #[cfg_attr(not(windows), allow(dead_code))]
     software: bool,
+    /// --plain-opengl (Windows): egui's own OpenGL drawing instead of wgpu.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    plain_opengl: bool,
 }
 
 fn main() -> eframe::Result {
@@ -1995,6 +2004,8 @@ fn main() -> eframe::Result {
             a.scale = v.trim_end_matches('%').parse::<f32>().ok().map(|z| if z > 5.0 { z / 100.0 } else { z });
         } else if x == "--software-graphics" {
             a.software = true;
+        } else if x == "--plain-opengl" {
+            a.plain_opengl = true;
         } else if x == "--finetune" {
             a.finetune = true;
         } else if let Some(v) = x.strip_prefix("--screenshot=") {
@@ -2012,16 +2023,44 @@ fn main() -> eframe::Result {
     if let Some(i) = icon {
         vp = vp.with_icon(Arc::new(i));
     }
-    #[allow(unused_mut)]
-    let mut opts = eframe::NativeOptions { viewport: vp, renderer: eframe::Renderer::Wgpu, ..Default::default() };
-    // Only seen on Windows, which offers several drivers for the same graphics card to fall back on.
-    #[cfg(windows)]
-    let software = a.software;
-    #[cfg(windows)]
-    if let eframe::egui_wgpu::WgpuSetup::CreateNew(new) = &mut opts.wgpu_options.wgpu_setup {
-        new.native_adapter_selector = Some(Arc::new(move |all, surface| textcheck::pick_adapter(all, surface, software)));
-    }
+    run(a, vp)
+}
+
+fn start(a: Args, opts: eframe::NativeOptions) -> eframe::Result {
     eframe::run_native("SPE Dash", opts, Box::new(move |cc| Ok(Box::new(App::new(cc, a)))))
+}
+
+#[cfg(not(windows))]
+fn run(a: Args, viewport: egui::ViewportBuilder) -> eframe::Result {
+    start(a, eframe::NativeOptions { viewport, renderer: eframe::Renderer::Wgpu, ..Default::default() })
+}
+
+/// Windows offers several drivers for the same graphics card: use one that shows text.
+#[cfg(windows)]
+fn run(a: Args, viewport: egui::ViewportBuilder) -> eframe::Result {
+    let wgpu_opts = |want, software| {
+        let mut opts = eframe::NativeOptions { viewport: viewport.clone(), renderer: eframe::Renderer::Wgpu, ..Default::default() };
+        if let eframe::egui_wgpu::WgpuSetup::CreateNew(new) = &mut opts.wgpu_options.wgpu_setup {
+            new.native_adapter_selector =
+                Some(Arc::new(move |all, surface| textcheck::pick_adapter(all, surface, Option::as_ref(&want), software)));
+        }
+        opts
+    };
+    let choice = match (a.plain_opengl, a.software) {
+        (true, _) => textcheck::Choice::PlainOpenGl,
+        (_, true) => textcheck::Choice::Wgpu(None),
+        _ => textcheck::choose(),
+    };
+    match choice {
+        textcheck::Choice::Wgpu(want) => start(a.clone(), wgpu_opts(want, a.software)),
+        textcheck::Choice::PlainOpenGl => {
+            let opts = eframe::NativeOptions { viewport: viewport.clone(), renderer: eframe::Renderer::Glow, ..Default::default() };
+            start(a.clone(), opts).or_else(|e| {
+                spe_core::log!("graphics: plain OpenGL didn't start ({e}), drawing with the processor");
+                start(a, wgpu_opts(None, true))
+            })
+        }
+    }
 }
 
 /// The banner line and the hover details for a kept alarm event (see the server's AlarmEvent).

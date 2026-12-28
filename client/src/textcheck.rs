@@ -2,6 +2,8 @@
 //! key but no text at all. Two things can cause that: a system font whose letters are empty, and a
 //! graphics driver that loses the letters. Fonts are checked before use; each graphics adapter
 //! draws a line of text off screen, which is read back, and the first one that shows it is used.
+//! Without such a Vulkan or DirectX 12 driver, egui's plain OpenGL drawing is used, which asks much
+//! less of an old card's driver than wgpu's.
 
 use ab_glyph::Font as _;
 use eframe::egui::{self, Color32};
@@ -37,28 +39,81 @@ fn describe(a: &wgpu::Adapter) -> String {
     format!("{} ({:?}, {:?}, driver {} {})", i.name, i.backend, i.device_type, i.driver, i.driver_info)
 }
 
-/// The first adapter, in the usual order, that shows text. If none does, the usual first one.
-/// `software`: only adapters that draw with the processor (on Windows, Microsoft's DirectX one).
-pub fn pick_adapter(all: &[wgpu::Adapter], surface: Option<&wgpu::Surface<'_>>, software: bool) -> Result<wgpu::Adapter, String> {
-    let mut list: Vec<_> = all
-        .iter()
-        .filter(|a| surface.is_none_or(|s| a.is_surface_supported(s)))
-        .filter(|a| !software || a.get_info().device_type == wgpu::DeviceType::Cpu)
-        .collect();
+/// How to draw the window.
+#[derive(Debug, PartialEq)]
+pub enum Choice {
+    /// wgpu, on this adapter if one was named.
+    Wgpu(Option<Id>),
+    /// egui's plain OpenGL: the graphics card has no Vulkan or DirectX 12 driver that shows text.
+    PlainOpenGl,
+}
+
+type Id = (wgpu::Backend, String);
+
+fn id(a: &wgpu::Adapter) -> Id {
+    let i = a.get_info();
+    (i.backend, i.name)
+}
+
+fn sorted(all: &[wgpu::Adapter]) -> Vec<&wgpu::Adapter> {
+    let mut list: Vec<_> = all.iter().collect();
     list.sort_by_key(|a| rank(a.get_info().device_type));
-    for a in &list {
+    list
+}
+
+/// Finds the first Vulkan or DirectX 12 driver of a graphics card, in the usual order, that shows
+/// text. wgpu's OpenGL is left out: with a 2026 AMD driver its window stayed blank although it drew
+/// correctly off screen, which this check can't notice. It is used only when WGPU_BACKEND names
+/// drivers. Drawing with the processor is not chosen over OpenGL: it kept several cores busy.
+pub fn choose() -> Choice {
+    let setup = egui_wgpu::WgpuSetupCreateNew::default();
+    let inst = wgpu::Instance::new(&setup.instance_descriptor);
+    let all = inst.enumerate_adapters(setup.instance_descriptor.backends);
+    choose_from(&all, wgpu::Backends::from_env().is_some(), shows_text)
+}
+
+fn choose_from(all: &[wgpu::Adapter], by_hand: bool, check: impl Fn(&wgpu::Adapter) -> Result<(), String>) -> Choice {
+    let mut has_opengl = false;
+    for a in sorted(all) {
+        let i = a.get_info();
+        if i.device_type == wgpu::DeviceType::Cpu {
+            continue;
+        }
+        if i.backend == wgpu::Backend::Gl && !by_hand {
+            has_opengl = true;
+            continue;
+        }
         let t = Instant::now();
-        match shows_text(a) {
+        match check(a) {
             Ok(()) => {
                 spe_core::log!("graphics check: text OK on {} in {} ms", describe(a), t.elapsed().as_millis());
-                return Ok((*a).clone());
+                return Choice::Wgpu(Some(id(a)));
             }
             Err(e) => spe_core::log!("graphics check: {e} on {}", describe(a)),
         }
     }
-    let first = list.first().ok_or("no usable graphics adapter")?;
-    spe_core::log!("graphics check: no adapter passed, using {}", describe(first));
-    Ok((*first).clone())
+    if has_opengl {
+        spe_core::log!("graphics check: no Vulkan or DirectX 12 driver to use, using plain OpenGL");
+        return Choice::PlainOpenGl;
+    }
+    Choice::Wgpu(None)
+}
+
+/// The chosen adapter if the window can use it, else the usual first one. `software`: only
+/// adapters that draw with the processor (on Windows, Microsoft's DirectX one).
+pub fn pick_adapter(
+    all: &[wgpu::Adapter],
+    surface: Option<&wgpu::Surface<'_>>,
+    want: Option<&Id>,
+    software: bool,
+) -> Result<wgpu::Adapter, String> {
+    let list: Vec<_> = sorted(all)
+        .into_iter()
+        .filter(|a| surface.is_none_or(|s| a.is_surface_supported(s)))
+        .filter(|a| !software || a.get_info().device_type == wgpu::DeviceType::Cpu)
+        .collect();
+    let a = list.iter().find(|a| want.is_some_and(|w| *w == id(a))).or(list.first());
+    a.map(|a| (*a).clone()).ok_or_else(|| "no usable graphics adapter".into())
 }
 
 const W: u32 = 256; // 256 * 4 bytes: a row length that needs no padding when read back
