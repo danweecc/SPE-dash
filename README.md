@@ -1,6 +1,6 @@
 # SPE Expert Dashboard
 
-[Queue a restart during the Morse 73 shutdown](docs/power-sequencing.md) · [Explore the offline dual PIC32 emulator](#dual-pic32-firmware-emulator) · [Explore Menu Lab](#offline-menu-emulator)
+[Explore the offline dual PIC32 emulator](#dual-pic32-firmware-emulator) · [Explore Menu Lab](#offline-menu-emulator)
 
 A fast, modern remote dashboard for the **SPE Expert 1.3K-FA** linear amplifier. Watch output
 power, SWR, voltage, current and temperature live, and press the amp's keys (OPERATE, TUNE,
@@ -12,6 +12,22 @@ its power scale, power levels and meters to match. Those models are tested again
 only, not a real amp yet. The original **1K-FA** speaks an older protocol (9600 baud, binary);
 spe-server detects and supports it too, both the first series and the second (firmware 07_07_07_M
 and later), also tested against a simulator only.
+
+## Restarting during shutdown in 0.5.17
+
+If you press **SWITCH OFF** and change your mind while the amplifier plays Morse 73,
+choose **QUEUE ON**. SPE Dash waits for shutdown and a quiet interval before sending
+one wake pulse. **CANCEL ON** withdraws the request. The compact app uses its power
+button for both actions.
+
+Update the server connected to the amplifier and the desktop app. In local mode
+only the app needs updating. The original 1K-FA keeps its [separate power sequence](docs/1k-remote-power-on.md).
+
+**UNCONFIRMED** means SPE Dash could not verify a restart. Check for another controller
+holding REMOTE ON before retrying. **LCD ONLY** means the 2K-FA standby screen
+responded without STATUS telemetry. Meter readings and OPERATE stay unavailable.
+See the [power guide and tests across 37 firmware builds](docs/power-sequencing.md).
+The new restart behaviour was tested in Startup Lab.
 
 > [!IMPORTANT]
 > **Serial port speed.** The server talks to the amp at a fixed speed: **115200 baud, 8N1** for
@@ -25,7 +41,7 @@ and later), also tested against a simulator only.
 > 15_05_15_A_15s for the 1.3K-FA; the 1.5K-FA uses the same firmware line as the 1.3K-FA, and
 > every Taurus is newer). SPE writes release names as day_month_year, so 19_03_13 is March 2013.
 > Older firmware may not answer it: POWER ON works, but the dashboard keeps showing
-> **AMP OFF**. Update the amp's firmware with SPE's Term software (or through SPE support);
+> **AMP OFF**. An older 2K-FA may show **LCD ONLY** after POWER ON. Update the amp's firmware with SPE's Term software (or through SPE support);
 > SPE advises checking the amp's settings after updating from an old release.
 
 > [!NOTE]

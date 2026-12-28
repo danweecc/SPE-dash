@@ -301,7 +301,7 @@ its effect about 60 ms later. Keys are greyed out while the amp is off or the po
 | **BAND −** / **BAND +** | band keys | |
 | **ANT** | ANT | step through the antennas |
 | **POWER L/M/H** | POWER | step through LOW, MID, HIGH |
-| **POWER ON** | (control lines) | only enabled while the amp is off |
+| **POWER ON** | (control lines) | during FA shutdown this becomes QUEUE ON, then CANCEL ON |
 | **SWITCH OFF** | OFF | asks for confirmation first |
 
 Open **MENU → KEYS** in the header for the rest of the front panel (the native app has the same
@@ -370,7 +370,12 @@ refused". Settings you were changing in that menu are not saved.
 - The amp **refuses to switch off while something holds it on**, such as KTerm with the port
   open, or an external controller on the amp's other serial port. It then reports warning R
   ("POWER SWITCH HELD BY REMOTE") and the dashboard shows "OFF refused".
-- After opening the port, the server lowers DTR and RTS (Windows raises DTR when a port is
+- During the Morse 73 shutdown on dual-PIC32 models, **QUEUE ON** requests one restart.
+  **CANCEL ON** withdraws it. A serial disconnect cancels the request. Closing a browser tab does not.
+  If **UNCONFIRMED** appears, check other REMOTE ON sources before retrying. **LCD ONLY**
+  reports a responding 2K-FA standby screen without live STATUS readings. See the
+  [power guide](power-sequencing.md) for timing and limitations.
+- After opening the port, the server lowers RTS before DTR (Windows raises DTR when a port is
   opened), so the dashboard itself never holds the amp on, except a second- or third-series 1K-FA
   after POWER ON (see above).
 
