@@ -755,6 +755,7 @@ Command-line options:
 | `--theme=auto\|dark\|light` | set and remember the theme |
 | `--full`, `--compact`, `--small` | set and remember the layout |
 | `--scale=80` | set and remember the app size in % (50 to 200) |
+| `--software-graphics` | Windows: draw with the processor instead of the graphics card, for a card or driver that doesn't work |
 | `--no-follow` | don't close together with the program that started it |
 | `--screenshot=file.png` | testing: save the window after 4 s and quit |
 

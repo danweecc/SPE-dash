@@ -38,8 +38,13 @@ fn describe(a: &wgpu::Adapter) -> String {
 }
 
 /// The first adapter, in the usual order, that shows text. If none does, the usual first one.
-pub fn pick_adapter(all: &[wgpu::Adapter], surface: Option<&wgpu::Surface<'_>>) -> Result<wgpu::Adapter, String> {
-    let mut list: Vec<_> = all.iter().filter(|a| surface.is_none_or(|s| a.is_surface_supported(s))).collect();
+/// `software`: only adapters that draw with the processor (on Windows, Microsoft's DirectX one).
+pub fn pick_adapter(all: &[wgpu::Adapter], surface: Option<&wgpu::Surface<'_>>, software: bool) -> Result<wgpu::Adapter, String> {
+    let mut list: Vec<_> = all
+        .iter()
+        .filter(|a| surface.is_none_or(|s| a.is_surface_supported(s)))
+        .filter(|a| !software || a.get_info().device_type == wgpu::DeviceType::Cpu)
+        .collect();
     list.sort_by_key(|a| rank(a.get_info().device_type));
     for a in &list {
         let t = Instant::now();

@@ -1964,6 +1964,9 @@ struct Args {
     screenshot: Option<String>,
     /// --finetune: open the FINE-TUNE window at once.
     finetune: bool,
+    /// --software-graphics (Windows): draw with the processor, not the graphics card.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    software: bool,
 }
 
 fn main() -> eframe::Result {
@@ -1990,6 +1993,8 @@ fn main() -> eframe::Result {
             a.view = Some(View::Small);
         } else if let Some(v) = x.strip_prefix("--scale=") {
             a.scale = v.trim_end_matches('%').parse::<f32>().ok().map(|z| if z > 5.0 { z / 100.0 } else { z });
+        } else if x == "--software-graphics" {
+            a.software = true;
         } else if x == "--finetune" {
             a.finetune = true;
         } else if let Some(v) = x.strip_prefix("--screenshot=") {
@@ -2011,8 +2016,10 @@ fn main() -> eframe::Result {
     let mut opts = eframe::NativeOptions { viewport: vp, renderer: eframe::Renderer::Wgpu, ..Default::default() };
     // Only seen on Windows, which offers several drivers for the same graphics card to fall back on.
     #[cfg(windows)]
+    let software = a.software;
+    #[cfg(windows)]
     if let eframe::egui_wgpu::WgpuSetup::CreateNew(new) = &mut opts.wgpu_options.wgpu_setup {
-        new.native_adapter_selector = Some(Arc::new(textcheck::pick_adapter));
+        new.native_adapter_selector = Some(Arc::new(move |all, surface| textcheck::pick_adapter(all, surface, software)));
     }
     eframe::run_native("SPE Dash", opts, Box::new(move |cc| Ok(Box::new(App::new(cc, a)))))
 }
