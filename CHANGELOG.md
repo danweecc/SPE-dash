@@ -1,5 +1,11 @@
 # SPE-dash changelog
 
+## Unreleased
+
+### App
+
+- Windows: at start, the app checks that text really appears, and switches to another graphics driver or to its built-in font if it doesn't. A user's window showed every panel and key but no text; the cause on that PC is not confirmed. The result is in the local log.
+
 ## 0.5.18 — 2026-12-28
 
 ### App

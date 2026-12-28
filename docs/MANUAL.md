@@ -758,7 +758,7 @@ Command-line options:
 | `--no-follow` | don't close together with the program that started it |
 | `--screenshot=file.png` | testing: save the window after 4 s and quit |
 
-The app renders with wgpu (Direct3D on Windows, Metal on the Mac, Vulkan or OpenGL on Linux).
+The app renders with wgpu (Metal on the Mac; on Windows and Linux Vulkan first, then Direct3D 12 on Windows, then OpenGL).
 
 ### Stream Deck keys
 
@@ -1117,6 +1117,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | App in local mode on Linux: "NO RESPONSE", hover says "Permission denied" | add your user to the port's group (hover over the pill for the command, usually `sudo usermod -aG dialout $USER`), then log out and back in |
 | Stream Deck keys show NO APP | start SPE Dash 0.5.16 or newer on the same computer as the Stream Deck. If it is running, another program may hold port 18080: the app's `local.log` ([section 9](#settings-and-log)) then says "no Stream Deck connection yet" |
 | A Stream Deck key shows a yellow triangle | the key did nothing: the amp is off or not connected, or it refused the key. The other words on the keys are explained in [Stream Deck keys](#stream-deck-keys) |
+| Windows app shows its panels and keys but no text | the graphics driver or the Windows font (Segoe UI) isn't drawing the letters. Newer versions check both at start and switch to another driver or font that works; the `graphics check` and `font check` lines in `local.log` ([section 9](#settings-and-log)) say what they found. To choose a driver yourself, close the app and start it from a Command Prompt after `set WGPU_BACKEND=gl` (or `vulkan`, or `dx12`) |
 | Need more detail | the server log: `logs/server.log` next to the program, `C:\ProgramData\SPE Dashboard\logs\` (Windows install), or `journalctl -u spe-server` (Linux). In local mode, the app's `local.log` ([section 9](#settings-and-log)) |
 
 ## Building from source

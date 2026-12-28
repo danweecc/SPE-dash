@@ -24,6 +24,8 @@ mod net;
 mod pace;
 mod parent;
 mod sound;
+#[cfg_attr(not(windows), allow(dead_code))] // the adapter check runs on Windows only
+mod textcheck;
 
 use eframe::egui::{
     self, Align, Align2, Color32, CornerRadius, FontId, Frame, Layout, Margin, RichText, Sense, Stroke, Vec2,
@@ -872,7 +874,8 @@ fn bold() -> egui::FontFamily {
 }
 
 /// Uses the system's UI font (Segoe UI on Windows, Arial on the Mac) and its bold weight; egui's
-/// own font stays as the fallback for symbols. Missing files are skipped.
+/// own font stays as the fallback for symbols. Missing files, and fonts whose letters are empty,
+/// are skipped.
 fn setup_fonts(ctx: &egui::Context) {
     #[cfg(windows)]
     let (reg, bld) = ("C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/segoeuib.ttf");
@@ -882,17 +885,26 @@ fn setup_fonts(ctx: &egui::Context) {
     let (reg, bld) = ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf");
     let mut fonts = egui::FontDefinitions::default();
     let fallback = fonts.families.get(&egui::FontFamily::Proportional).cloned().unwrap_or_default();
-    if let Ok(b) = std::fs::read(reg) {
+    if let Some(b) = read_font(reg) {
         fonts.font_data.insert("sys".into(), Arc::new(egui::FontData::from_owned(b)));
         fonts.families.entry(egui::FontFamily::Proportional).or_default().insert(0, "sys".into());
     }
     let mut bold_list = fallback.clone();
-    if let Ok(b) = std::fs::read(bld) {
+    if let Some(b) = read_font(bld) {
         fonts.font_data.insert("sys-bold".into(), Arc::new(egui::FontData::from_owned(b)));
         bold_list.insert(0, "sys-bold".into());
     }
     fonts.families.insert(bold(), bold_list);
     ctx.set_fonts(fonts);
+}
+
+fn read_font(path: &str) -> Option<Vec<u8>> {
+    let data = std::fs::read(path).ok()?;
+    let ok = textcheck::font_ok(&data);
+    if !ok {
+        spe_core::log!("font check: {path} has no usable letters, using the built-in font instead");
+    }
+    ok.then_some(data)
 }
 
 // ---------- small drawing helpers ----------
@@ -1984,6 +1996,7 @@ fn main() -> eframe::Result {
             a.screenshot = Some(v.to_string());
         }
     }
+    spe_core::logging::set_logger(net::local::log_line);
     pace::yield_to_radio_programs();
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../public/icon-192.png")).ok();
     let mut vp = egui::ViewportBuilder::default()
@@ -1994,7 +2007,13 @@ fn main() -> eframe::Result {
     if let Some(i) = icon {
         vp = vp.with_icon(Arc::new(i));
     }
-    let opts = eframe::NativeOptions { viewport: vp, renderer: eframe::Renderer::Wgpu, ..Default::default() };
+    #[allow(unused_mut)]
+    let mut opts = eframe::NativeOptions { viewport: vp, renderer: eframe::Renderer::Wgpu, ..Default::default() };
+    // Only seen on Windows, which offers several drivers for the same graphics card to fall back on.
+    #[cfg(windows)]
+    if let eframe::egui_wgpu::WgpuSetup::CreateNew(new) = &mut opts.wgpu_options.wgpu_setup {
+        new.native_adapter_selector = Some(Arc::new(textcheck::pick_adapter));
+    }
     eframe::run_native("SPE Dash", opts, Box::new(move |cc| Ok(Box::new(App::new(cc, a)))))
 }
 

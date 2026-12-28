@@ -3282,6 +3282,7 @@ dependencies = [
 name = "spe-dash"
 version = "0.5.18"
 dependencies = [
+ "ab_glyph",
  "chrono",
  "eframe",
  "egui-wgpu",
@@ -3289,6 +3290,7 @@ dependencies = [
  "indexmap",
  "libc",
  "objc2 0.6.5",
+ "pollster",
  "raw-window-handle",
  "rodio",
  "serde",
