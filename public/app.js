@@ -746,14 +746,14 @@
     }
     const r = await (await fetch('/api/port', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ path }) })).json();
-    if (!r.ok) flash(r.error);
+    if (!r.ok || r.warning) flash(r.error || r.warning);
     e.target.blur();
   });
   // Close the port and leave it closed, so another program can use it, or connect again.
   async function releasePort(on) {
     try {
       const r = await (await fetch(`/api/port/${on ? 'release' : 'connect'}`, { method: 'POST' })).json();
-      if (!r.ok) flash(r.error);
+      if (!r.ok || r.warning) flash(r.error || r.warning);
     } catch { flash(`Port not ${on ? 'released' : 'connected'}: server not answering`); }
   }
   $('conn').addEventListener('click', () => { if (last && last.portReleased) releasePort(false); });

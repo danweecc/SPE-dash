@@ -377,6 +377,8 @@ impl Net {
             if v["ok"] != true {
                 let err = v["error"].as_str().unwrap_or(fail).to_string();
                 shared.lock().unwrap().flash = Some((err, Instant::now()));
+            } else if let Some(w) = v["warning"].as_str() {
+                shared.lock().unwrap().flash = Some((w.to_string(), Instant::now()));
             }
             ctx.request_repaint();
         });
@@ -713,6 +715,8 @@ pub mod local {
                     if v["ok"] == false {
                         let err = v["error"].as_str().map(String::from).unwrap_or(format!("{what} failed"));
                         l.key_failed(err);
+                    } else if let Some(w) = v["warning"].as_str() {
+                        l.flash(w.to_string());
                     }
                     false
                 }
