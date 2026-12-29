@@ -123,6 +123,14 @@ fn reply(ok: Result<(), String>) -> Value {
     }
 }
 
+/// The reply to a port change that worked, with a warning for the user when it couldn't be saved.
+fn port_reply(done: Result<Option<String>, String>) -> Value {
+    match done {
+        Ok(Some(w)) => json!({ "ok": true, "warning": w }),
+        r => reply(r.map(|_| ())),
+    }
+}
+
 // FA can still answer STATUS during the farewell. A wake that overlaps
 // ON_ALIM release can keep the old CPU in its terminal loop.
 #[derive(Default)]
@@ -520,12 +528,12 @@ impl Amp {
                         let _ = r.send(v);
                     }
                     Ctl::SwitchPort(path, r) => {
-                        let v = reply(self.switch_port(&path));
+                        let v = port_reply(self.switch_port(&path));
                         let _ = r.send(v);
                     }
                     Ctl::ReleasePort(on, r) => {
-                        self.release_port(on);
-                        let _ = r.send(reply(Ok(())));
+                        let v = port_reply(Ok(self.release_port(on)));
+                        let _ = r.send(v);
                     }
                     Ctl::TempUnit(unit, r) => {
                         let v = reply(self.set_temp_unit(&unit));
@@ -671,8 +679,9 @@ impl Amp {
         }
     }
 
-    /// Switch to another serial port and remember it in the settings file.
-    fn switch_port(&mut self, path: &str) -> Result<(), String> {
+    /// Switch to another serial port and remember it in the settings file. The switch works even
+    /// when it can't be saved: then this returns a warning for the user.
+    fn switch_port(&mut self, path: &str) -> Result<Option<String>, String> {
         let valid = {
             let up = path.to_ascii_uppercase();
             (up.starts_with("COM") && (4..=6).contains(&path.len()) && path[3..].bytes().all(|b| b.is_ascii_digit()))
@@ -686,30 +695,28 @@ impl Amp {
         }
         if path == self.cfg.serial_port {
             if self.port_open {
-                return Ok(());
+                return Ok(None);
             }
             if self.cfg.port_released {
-                self.release_port(false);
-                return Ok(());
+                return Ok(self.release_port(false));
             }
         }
         log!("switching serial port {} -> {path}", self.cfg.serial_port);
         self.close_port();
         self.cfg.serial_port = path.to_string();
-        if let Err(e) = config::save_serial_port(&self.cfg_path, path) {
-            log!("could not save the settings file: {e}");
-        }
-        self.set_released(false);
+        let unsaved = self.port_saved(config::save_serial_port(&self.cfg_path, path));
+        let unsaved = self.set_released(false).or(unsaved);
         self.broadcast_status();
         // give the OS a moment to release the old handle
         self.reopen_at = Some(Instant::now() + Duration::from_millis(300));
-        Ok(())
+        Ok(unsaved)
     }
 
-    /// Release the port so another program can use it (`on`), or connect to it again.
-    fn release_port(&mut self, on: bool) {
+    /// Release the port so another program can use it (`on`), or connect to it again. Returns a
+    /// warning for the user when that couldn't be saved.
+    fn release_port(&mut self, on: bool) -> Option<String> {
         if on == self.cfg.port_released {
-            return;
+            return None;
         }
         let path = &self.cfg.serial_port;
         if on {
@@ -718,20 +725,26 @@ impl Amp {
         } else {
             log!("connecting {path} again");
         }
-        self.set_released(on);
+        let unsaved = self.set_released(on);
         self.reopen_at = None;
         self.broadcast_status();
+        unsaved
     }
 
     /// Remembered in the settings file, so a restart doesn't take the port back.
-    fn set_released(&mut self, on: bool) {
+    fn set_released(&mut self, on: bool) -> Option<String> {
         if on == self.cfg.port_released {
-            return;
+            return None;
         }
         self.cfg.port_released = on;
-        if let Err(e) = config::save_port_released(&self.cfg_path, on) {
-            log!("could not save the settings file: {e}");
-        }
+        self.port_saved(config::save_port_released(&self.cfg_path, on))
+    }
+
+    /// Logs a port choice that couldn't be saved, and words it for the user.
+    fn port_saved(&self, saved: Result<(), String>) -> Option<String> {
+        let e = saved.err()?;
+        log!("could not save the settings file: {e}");
+        Some(format!("Port choice not saved, so it will be lost at the next start: {e}"))
     }
 
     /// POWER ON is using the control lines: the port's speed must not change now, as that can
@@ -2936,6 +2949,15 @@ mod tests {
             online(&mut amp);
             assert!(!amp.cfg.port_released && !config::load(&cfg_path).unwrap().0.port_released);
         }
+        // A choice that can't be saved still works, and the user is told.
+        let ok = port_reply(amp.switch_port("COM7"));
+        assert_eq!((&ok["ok"], &ok["warning"]), (&json!(true), &Value::Null));
+        amp.cfg_path = dir.clone(); // a folder: can't be written as a file
+        for v in [port_reply(amp.switch_port("COM9")), port_reply(Ok(amp.release_port(true))), port_reply(amp.switch_port("COM9"))] {
+            assert!(v["ok"] == true && v["warning"].as_str().unwrap().contains("not saved"), "{v}");
+        }
+        assert_eq!((amp.cfg.serial_port.as_str(), amp.cfg.port_released), ("COM9", false));
+        assert!(port_reply(amp.switch_port("bad name"))["ok"] == false);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

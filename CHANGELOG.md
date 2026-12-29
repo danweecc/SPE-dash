@@ -1,5 +1,9 @@
 # SPE-dash changelog
 
+## Unreleased
+
+- The app and the web page now say so when the chosen serial port can't be saved for the next start, and why. Until now this was only in the log.
+
 ## 0.5.19 — 2026-12-28
 
 ### App
