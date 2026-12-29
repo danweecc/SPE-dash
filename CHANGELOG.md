@@ -4,7 +4,8 @@
 
 ### App and web page
 
-- New setting for people who are sensitive to flashing lights: **STEADY** stops the blinking of STANDBY, ARMED, TUNING, the web page's alarm banner and the fine-tune STOP TRANSMITTING box. App: MENU → SIZE. Web page: MENU → VIEW; it starts steady if the system is set to reduce motion. FLASHING stays the default.
+- New setting for people who are sensitive to flashing lights: **STEADY** stops the blinking of STANDBY, ARMED, TUNING, the web page's alarm banner and the fine-tune STOP TRANSMITTING box. It is under MENU → VIEW. The web page starts steady if the system is set to reduce motion. FLASHING stays the default.
+- App: the SIZE tab in MENU is now called VIEW. It holds the app size, layout, theme, sound and flashing settings.
 
 ## 0.5.19 — 2026-12-28
 

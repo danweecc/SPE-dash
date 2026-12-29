@@ -40,7 +40,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const DEFAULT_SERVER: &str = "http://localhost:8080";
-/// App size limits (MENU > SIZE).
+/// App size limits (MENU > VIEW).
 const SCALE_MIN: f32 = 0.5;
 const SCALE_MAX: f32 = 2.0;
 
@@ -280,7 +280,7 @@ struct App {
     scale_seen: Option<f32>,
     /// The window's width in points while the app size stayed the same (see `rescale`).
     width_pts: f32,
-    /// MENU > SIZE: the slider's value while it is being dragged.
+    /// MENU > VIEW: the slider's value while it is being dragged.
     scale_drag: Option<f32>,
     /// Bottom of the open MENU drop-down (0 when closed): the window is kept at least this tall.
     menu_bottom: f32,
@@ -448,7 +448,7 @@ impl App {
         let en = |c: &str| port_open && live && !c.is_empty();
         let (bw, bh, fs) = (62.0, d.btn_h.max(26.0), d.small + 1.5);
         ui.horizontal(|ui| {
-            for (i, t) in ["KEYS", "AUDIO", "SIZE", "SERVER", "INFO"].into_iter().enumerate() {
+            for (i, t) in ["KEYS", "AUDIO", "VIEW", "SERVER", "INFO"].into_iter().enumerate() {
                 let on = self.menu_tab == i;
                 let (fg, fill, line) = if on { (p.text, p.panel2, p.hover_line) } else { (p.dim, p.panel, p.line) };
                 if button(ui, t, 62.0, bh, fs, fg, fill, line, true, d.radius) {
@@ -672,7 +672,7 @@ impl App {
         });
     }
 
-    /// MENU > SIZE: the app's size (all of it: text, buttons, gaps), for screens where even
+    /// MENU > VIEW: the app's size (all of it: text, buttons, gaps), for screens where even
     /// COMPACT is too big, or for reading from across the room.
     fn view_tab(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, fs: f32, bh: f32) {
         // A slider; the new size is applied when it is let go (applied while dragging, the
@@ -1484,7 +1484,7 @@ impl eframe::App for App {
                     let vl = if small { "SMALL" } else { view.label() };
                     if ui.add_sized([0.0, hb], egui::Button::new(RichText::new(vl).size(fs).color(p.text).family(bold()))
                         .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line)))
-                        .on_hover_text(format!("{} layout (click: {})\nApp size: MENU > SIZE, or Ctrl + / Ctrl − / Ctrl 0", view.label(), view.next().label()))
+                        .on_hover_text(format!("{} layout (click: {})\nApp size: MENU > VIEW, or Ctrl + / Ctrl − / Ctrl 0", view.label(), view.next().label()))
                         .clicked()
                     {
                         self.prefs.set_view(view.next());
