@@ -22,7 +22,7 @@ use tokio::sync::{broadcast, oneshot};
 
 static PUBLIC: Dir = include_dir!("$CARGO_MANIFEST_DIR/../public");
 
-const PREF_KEYS: [&str; 4] = ["spe.theme", "spe.compact", "spe.sound", "spe.swrThr"];
+const PREF_KEYS: [&str; 5] = ["spe.theme", "spe.compact", "spe.sound", "spe.swrThr", "spe.flash"];
 
 #[derive(Clone)]
 struct App {
@@ -285,7 +285,7 @@ async fn window_set(State(app): State<App>, UrlPath(name): UrlPath<String>, body
     StatusCode::NO_CONTENT
 }
 
-// Page settings per launcher (theme, compact, sound, SWR threshold). Kept here because the
+// Page settings per launcher (theme, compact, sound, SWR threshold, flashing). Kept here because the
 // launchers close Chrome from outside, which can lose its not-yet-written local storage.
 async fn prefs_get(State(app): State<App>, UrlPath(name): UrlPath<String>) -> Response {
     if !valid_name(&name) {

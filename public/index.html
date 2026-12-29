@@ -16,7 +16,7 @@ window.speWin = (() => { const k = new URLSearchParams(location.search).get('win
 window.speSavePrefs = () => {
   if (!speWin) return;
   const o = {};
-  for (const k of ['spe.theme', 'spe.compact', 'spe.sound', 'spe.swrThr']) { const v = localStorage.getItem(k); if (v !== null) o[k] = v; }
+  for (const k of ['spe.theme', 'spe.compact', 'spe.sound', 'spe.swrThr', 'spe.flash']) { const v = localStorage.getItem(k); if (v !== null) o[k] = v; }
   fetch('/api/prefs/' + speWin, { method: 'POST', body: JSON.stringify(o), keepalive: true }).catch(() => {});
 };
 if (speWin) {
@@ -29,6 +29,12 @@ if (speWin) {
   } catch (e) { /* server not answering: use what this browser has */ }
 }
 if (localStorage.getItem('spe.compact') === '1') document.documentElement.classList.add('compact');
+// Flashing: 'on' or 'off' (steady colours). Not chosen yet: off if the system asks for reduced motion.
+window.speFlash = {
+  get: () => localStorage.getItem('spe.flash') || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on'),
+  apply() { document.documentElement.classList.toggle('steady', this.get() === 'off'); },
+};
+speFlash.apply();
 // Theme: 'auto' (follow the system, default), 'dark' or 'light'. Applied before first paint.
 window.speTheme = {
   get: () => localStorage.getItem('spe.theme') || 'auto',
@@ -56,12 +62,13 @@ setInterval(() => speTheme.apply(), 5000);
     <button id="compactBtn" class="sound" title="Switch between full-size and compact (half-size) view">COMPACT</button>
     <button id="soundBtn" class="sound" title="Audio alerts">SOUND ON</button>
     <div class="menuwrap">
-      <button id="menuBtn" class="sound" type="button" aria-haspopup="true" aria-expanded="false" title="Tuner and menu keys, audio alerts, temperature units">MENU</button>
+      <button id="menuBtn" class="sound" type="button" aria-haspopup="true" aria-expanded="false" title="Tuner and menu keys, audio alerts, temperature units, flashing on or off">MENU</button>
       <div id="menuPop" class="menupop hidden" role="dialog" aria-label="Menu">
         <div class="tabs">
           <button type="button" data-tab="keys">KEYS</button>
           <button type="button" data-tab="audio">AUDIO</button>
           <button type="button" data-tab="temp">TEMP</button>
+          <button type="button" data-tab="view">VIEW</button>
           <button type="button" data-tab="info">INFO</button>
         </div>
         <div class="tab" data-tab="keys">
@@ -118,6 +125,13 @@ setInterval(() => speTheme.apply(), 5000);
               </select>
               <span id="tempUnitNote"></span>
             </label>
+          </div>
+        </div>
+        <div class="tab" data-tab="view">
+          <div class="dim">Blinking STANDBY, TUNING and warnings</div>
+          <div class="row">
+            <button type="button" data-flash="on">FLASHING</button>
+            <button type="button" data-flash="off">STEADY</button>
           </div>
         </div>
         <div class="tab" data-tab="info">

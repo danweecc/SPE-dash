@@ -174,7 +174,8 @@ working on a 32-key Stream Deck.
 - The amp's own warnings and alarms shown as a banner.
 - Light, dark or follow-the-system theme, and a compact layout for a small corner window.
   The app adds a **SMALL** view (about half of COMPACT's height, for a strip at the screen edge)
-  and an app size setting (MENU → SIZE, 50% to 200%).
+  and an app size setting (MENU → VIEW, 50% to 200%).
+- **STEADY** setting that stops all blinking, for people who are sensitive to flashing lights.
 - Serial port picked from a menu in the page; the choice is saved on the server. On Windows an
   amp in **USB ID mode** (no COM port) is listed by its serial number and opened through FTDI's
   driver.

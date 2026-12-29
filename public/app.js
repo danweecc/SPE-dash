@@ -606,6 +606,23 @@
   });
   showTheme();
 
+  // MENU > VIEW: FLASHING or STEADY. Remembered per browser.
+  const flashBtns = document.querySelectorAll('[data-flash]');
+  const showFlash = () => {
+    speFlash.apply();
+    flashBtns.forEach((b) => {
+      const on = b.dataset.flash === speFlash.get();
+      b.classList.toggle('picked', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  };
+  flashBtns.forEach((b) => b.addEventListener('click', () => {
+    localStorage.setItem('spe.flash', b.dataset.flash);
+    speSavePrefs();
+    showFlash();
+  }));
+  showFlash();
+
   // Remember this window's size and position for app.bat (it opens the page with
   // ?win=<PC name>). There is no "window moved" event, so check every 2 s.
   const winKey = new URLSearchParams(location.search).get('win');

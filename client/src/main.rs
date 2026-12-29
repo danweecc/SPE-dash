@@ -40,7 +40,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const DEFAULT_SERVER: &str = "http://localhost:8080";
-/// App size limits (MENU > SIZE).
+/// App size limits (MENU > VIEW).
 const SCALE_MIN: f32 = 0.5;
 const SCALE_MAX: f32 = 2.0;
 
@@ -203,6 +203,9 @@ struct Prefs {
     /// Kept for older versions of the app: true unless the view is FULL SIZE.
     compact: bool,
     sound: bool,
+    /// Blink the STANDBY, ARMED and TUNING chips and the STOP TRANSMITTING box. Off: steady
+    /// colours, for people who are sensitive to flashing lights.
+    flash: bool,
     swr_thr: f32,
     server: String,
     /// Local mode: open the amp's serial port in this app instead of using a server.
@@ -219,7 +222,7 @@ struct Prefs {
 }
 impl Default for Prefs {
     fn default() -> Self {
-        Self { theme: "auto".into(), view: "full".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None, fine_win: None, scale: 1.0 }
+        Self { theme: "auto".into(), view: "full".into(), compact: false, sound: true, flash: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None, fine_win: None, scale: 1.0 }
     }
 }
 impl Prefs {
@@ -277,7 +280,7 @@ struct App {
     scale_seen: Option<f32>,
     /// The window's width in points while the app size stayed the same (see `rescale`).
     width_pts: f32,
-    /// MENU > SIZE: the slider's value while it is being dragged.
+    /// MENU > VIEW: the slider's value while it is being dragged.
     scale_drag: Option<f32>,
     /// Bottom of the open MENU drop-down (0 when closed): the window is kept at least this tall.
     menu_bottom: f32,
@@ -445,7 +448,7 @@ impl App {
         let en = |c: &str| port_open && live && !c.is_empty();
         let (bw, bh, fs) = (62.0, d.btn_h.max(26.0), d.small + 1.5);
         ui.horizontal(|ui| {
-            for (i, t) in ["KEYS", "AUDIO", "SIZE", "SERVER", "INFO"].into_iter().enumerate() {
+            for (i, t) in ["KEYS", "AUDIO", "VIEW", "SERVER", "INFO"].into_iter().enumerate() {
                 let on = self.menu_tab == i;
                 let (fg, fill, line) = if on { (p.text, p.panel2, p.hover_line) } else { (p.dim, p.panel, p.line) };
                 if button(ui, t, 62.0, bh, fs, fg, fill, line, true, d.radius) {
@@ -669,7 +672,7 @@ impl App {
         });
     }
 
-    /// MENU > SIZE: the app's size (all of it: text, buttons, gaps), for screens where even
+    /// MENU > VIEW: the app's size (all of it: text, buttons, gaps), for screens where even
     /// COMPACT is too big, or for reading from across the room.
     fn view_tab(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, fs: f32, bh: f32) {
         // A slider; the new size is applied when it is let go (applied while dragging, the
@@ -728,6 +731,27 @@ impl App {
                 self.settings.sound.store(!on, Ordering::Relaxed);
             }
         });
+        ui.label(RichText::new("Blinking STANDBY, TUNING and warnings").size(fs).color(p.dim));
+        ui.horizontal(|ui| {
+            for (label, v) in [("FLASHING", true), ("STEADY", false)] {
+                let on = self.prefs.flash == v;
+                let (fg, fill, line) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                if button(ui, label, 84.0, bh, fs, fg, fill, line, true, d.radius) {
+                    self.prefs.flash = v;
+                }
+            }
+        });
+    }
+
+    /// Whether a blinking chip shows its bright side now (1 s cycle). Always, without a redraw for
+    /// the clock, when flashing is switched off.
+    fn lit(&self, ctx: &egui::Context) -> bool {
+        if !self.prefs.flash {
+            return true;
+        }
+        let ms = chrono::Local::now().timestamp_subsec_millis();
+        pace::repaint_in(ctx, pace::to_next_half_second(ms));
+        ms < 500
     }
 
     fn set_scale(&mut self, ctx: &egui::Context, z: f32) {
@@ -1174,7 +1198,7 @@ impl eframe::App for App {
         self.prefs.settings_win = self.amp_settings.win;
         let dark = self.dark_applied.unwrap_or(true);
         self.fine_tune.win = self.prefs.fine_win;
-        self.fine_tune.show(ctx, &self.net, if dark { &DARK } else { &LIGHT });
+        self.fine_tune.show(ctx, &self.net, if dark { &DARK } else { &LIGHT }, self.prefs.flash);
         self.prefs.fine_win = self.fine_tune.win;
         // Closing the app must not leave a fine-tuning running unseen, with the radio transmitting.
         if ctx.input(|i| i.viewport().close_requested()) && self.fine_tune.hold_close(ctx, &self.net) {
@@ -1460,7 +1484,7 @@ impl eframe::App for App {
                     let vl = if small { "SMALL" } else { view.label() };
                     if ui.add_sized([0.0, hb], egui::Button::new(RichText::new(vl).size(fs).color(p.text).family(bold()))
                         .fill(p.panel2).stroke(Stroke::new(1.0_f32, p.line)))
-                        .on_hover_text(format!("{} layout (click: {})\nApp size: MENU > SIZE, or Ctrl + / Ctrl − / Ctrl 0", view.label(), view.next().label()))
+                        .on_hover_text(format!("{} layout (click: {})\nApp size: MENU > VIEW, or Ctrl + / Ctrl − / Ctrl 0", view.label(), view.next().label()))
                         .clicked()
                     {
                         self.prefs.set_view(view.next());
@@ -1521,17 +1545,13 @@ impl eframe::App for App {
                     let operate = st["operate"] == true;
                     let (t, fg, bg) = if tune != TuneView::Idle {
                         // Third state: a TUNE from this window, armed or searching (blinks amber).
-                        let ms = chrono::Local::now().timestamp_subsec_millis();
-                        pace::repaint_in(ctx, pace::to_next_half_second(ms));
                         let t = if tune == TuneView::Armed { "ARMED" } else { "TUNING" };
-                        if ms < 500 { (t, p.on_amber, p.amber) } else { (t, p.amber_ink, p.panel2) }
+                        if self.lit(ctx) { (t, p.on_amber, p.amber) } else { (t, p.amber_ink, p.panel2) }
                     } else if operate {
                         ("OPERATE", Color32::WHITE, p.red)
                     } else {
                         // Blink (1 s cycle) so STANDBY isn't mistaken for OPERATE.
-                        let ms = chrono::Local::now().timestamp_subsec_millis();
-                        pace::repaint_in(ctx, pace::to_next_half_second(ms));
-                        if ms < 500 { ("STANDBY", p.on_green, p.green) } else { ("STANDBY", p.green_ink, p.panel2) }
+                        if self.lit(ctx) { ("STANDBY", p.on_green, p.green) } else { ("STANDBY", p.green_ink, p.panel2) }
                     };
                     let r = chip(ui, t, fg, bg, d.font, if compact { 0.0 } else { 90.0 }, hb, compact && live);
                     if compact && live {

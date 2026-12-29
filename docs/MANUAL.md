@@ -224,8 +224,8 @@ A copy run this way doesn't start with the computer. For that, use the installer
 | **AUTO / DARK / LIGHT** | theme ([section 8](#8-themes-and-compact-view)) |
 | **COMPACT / FULL SIZE** | layout ([section 8](#8-themes-and-compact-view)); the app also has **SMALL** ([section 9](#compact-and-small-views-and-app-size)) |
 | **SOUND ON / OFF** | audio alerts ([section 6](#6-alerts-and-sounds)) |
-| **MENU** | a drop-down with four tabs: **KEYS** (tuner and menu keys, and AMP SETTINGS…), **AUDIO** (alert settings and tests), **TEMP** (temperature units) and **INFO** ([amp information](#amp-information-menu--info)). Keys pressed in it leave it open; click outside it or press Esc to close it |
-| Mode chip | **OPERATE** (red), **STANDBY** (green, blinks after an unexpected drop to STANDBY), **ARMED** / **TUNING** (amber, blinking) |
+| **MENU** | a drop-down with five tabs: **KEYS** (tuner and menu keys, and AMP SETTINGS…), **AUDIO** (alert settings and tests), **TEMP** (temperature units), **VIEW** ([flashing on or off](#flashing)) and **INFO** ([amp information](#amp-information-menu--info)). Keys pressed in it leave it open; click outside it or press Esc to close it |
+| Mode chip | **OPERATE** (red), **STANDBY** (green, blinking), **ARMED** / **TUNING** (amber, blinking). To stop the blinking, see [Flashing](#flashing) |
 | **RX / TX** | red **TX** while the amp is transmitting |
 
 ### Meters
@@ -479,7 +479,7 @@ there are no sound files, no dialogs, and nothing blocks the screen.
 | --- | --- |
 | **High SWR** while transmitting: ATU SWR at or above your threshold (default 2.0), antenna SWR at or above 5.0, or an SWR alarm from the amp | two-tone beep, repeated every second while it lasts |
 | **Amp alarm** (SWR exceeding limits, input overdriving, protection, overheating, combiner) | fast high-low siren, four times |
-| **Dropped to STANDBY** while the amp stays on | three quick beeps, and the STANDBY chip blinks |
+| **Dropped to STANDBY** while the amp stays on | three quick beeps, and the mode chip shows STANDBY |
 | **Amp on** (starts answering) | rising three-note chime |
 | **Amp off** (stops answering, about 4 s after switch-off) | falling three-note chime |
 | **Band change** | short click |
@@ -598,6 +598,17 @@ A star cannot tell you who entered a menu, when, or what was changed. Other stor
 | --- | --- | --- |
 | ![Light theme](images/web-transmit-light.png) | ![Compact dark](images/web-compact.png) | ![Compact light](images/web-compact-light.png) |
 
+### Flashing
+
+The STANDBY, ARMED and TUNING chips blink, and so do the web page's alarm banner and the
+**STOP TRANSMITTING** box in the fine-tune window. If you are sensitive to flashing lights,
+choose **STEADY**: everything keeps its colour and nothing blinks. **FLASHING** brings it back.
+
+- The choice is in **MENU → VIEW**, in the app and on the web page.
+- If your system is set to reduce motion, the web page starts steady.
+
+The choice is remembered per browser (or by the app). Sounds don't change.
+
 ## 9. The native app (SPE Dash)
 
 **SPE Dash** shows the same dashboard in its own window, without a browser. It's written in Rust
@@ -614,7 +625,7 @@ in [local mode](#local-mode-no-server), on the computer wired to the amp.
 - The **MENU** button in the header opens five tabs: **KEYS** (the tuner keys, DISPLAY,
   backlight and [AMP SETTINGS…](#12-amp-settings-set-and-cat); the menu stays open while you
   press, so L and C can be stepped repeatedly), **AUDIO** (SWR threshold and sound tests),
-  **SIZE** ([app size](#compact-and-small-views-and-app-size), layout, theme, sound on/off), **SERVER** (SERVER or LOCAL PORT; the server address, typed and confirmed with CONNECT or
+  **VIEW** ([app size](#compact-and-small-views-and-app-size), layout, theme, sound on/off, [flashing or steady](#flashing)), **SERVER** (SERVER or LOCAL PORT; the server address, typed and confirmed with CONNECT or
   Enter; and the [temperature unit](#temperature-units): AUTO, °C or °F) and **INFO**
   ([amp information](#amp-information-menu--info)).
 - Window size, position and settings are saved by the app (Windows `%APPDATA%\spe-dash\data`,
@@ -645,12 +656,12 @@ lost, only the space the keys took.
 - COMPACT keeps the bars of FULL SIZE, smaller, with the two SWR bars side by side (ATU left,
   ANT right).
 - SMALL is about half of COMPACT's height, for a strip at the edge of the screen: one header
-  row (theme and sound move to **MENU → SIZE**, the footer is left out), and the meters are
+  row (theme and sound move to **MENU → VIEW**, the footer is left out), and the meters are
   one-line bars with the value written on them. From the top: output power (with the peak mark),
   SWR ATU and SWR ANT, the settings row (BAND, INPUT, ANT, ATU, POWER, BANK), then V, I and
   temperature. The window grows while MENU is open, so the whole drop-down shows.
 
-**App size** (MENU → **SIZE**: a slider from 50% to 200%, and **RESET** for 100%) scales the whole
+**App size** (MENU → **VIEW**: a slider from 50% to 200%, and **RESET** for 100%) scales the whole
 app, text, buttons and gaps alike, in any layout, on top of the system's display scaling. The
 window grows or shrinks with it when the slider is let go. **Ctrl +**, **Ctrl −** and **Ctrl 0**
 (⌘ on the Mac) do the same, as in a browser. The size is remembered.
