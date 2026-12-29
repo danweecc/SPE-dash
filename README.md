@@ -147,6 +147,16 @@ software 7.1 or newer (Windows or Mac), and `com.danweecc.spedash.streamDeckPlug
 [Stream Deck keys](docs/MANUAL.md#stream-deck-keys) in the manual. Confirmed
 working on a 32-key Stream Deck.
 
+## Passive thermal logging
+
+In the web dashboard, open **MENU → TEMP**. Optionally enter the ambient temperature in Celsius and a short note about airflow. Choose **START LOG**. During normal use, **STOP LOG** stops recording and **SAVE CSV** downloads the samples. Save before closing the tab or switching to another dashboard. You can also save while recording.
+
+The recorder listens to incoming status messages. It issues no amplifier commands. Each tab stores up to 43,200 rows in memory, approximately one per second during steady operation plus received TX, mode, level, alarm and connection changes. No samples are invented during gaps. Time is the browser arrival time. A stalled connection or background tab can miss short events.
+
+The CSV includes UTC, elapsed milliseconds, model and firmware when known, level, OPERATE, TX, input, band, antenna, forward watts, SWR, voltage, current, three temperature fields and unit metadata. Verify the dashboard unit setting before interpreting temperatures. Auto can guess incorrectly on a warm startup. TX records reported transmission state. The status message supplies neither independent PTT edges nor measured fan RPM. Airflow notes are manual. Empty fields mean unavailable, and some firmware reports zero for unused channels. A disconnected row does not reuse the last readings.
+
+The web assets are embedded when building the server. This feature is specific to the web dashboard. Run the offline Chromium smoke test with `python tools/test_thermal.py` and Playwright installed.
+
 ## Features
 
 - Live meters: output power with peak hold (the scale follows the LOW / MID / HIGH power level),

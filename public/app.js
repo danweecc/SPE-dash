@@ -20,10 +20,11 @@
     ws.onopen = () => { retry = 0; linkSamples = []; };
     ws.onmessage = (e) => {
       const m = JSON.parse(e.data);
-      if (m.type === 'status') render(m);
+      if (m.type === 'status') { thermalLog.receive(m); render(m); }
       else if (m.type === 'cmd' && !m.ok) flash(m.error);
     };
     ws.onclose = () => {
+      thermalLog.receive({});
       setConn(false, 'NO SERVER');
       setTimeout(connect, Math.min(5000, 500 * 2 ** retry++));
     };
