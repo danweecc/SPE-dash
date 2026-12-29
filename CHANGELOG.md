@@ -1,6 +1,6 @@
 # SPE-dash changelog
 
-## Unreleased
+## 0.5.20 — 2026-12-29
 
 ### App and web page
 
