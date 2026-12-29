@@ -607,6 +607,10 @@ choose **STEADY**: everything keeps its colour and nothing blinks. **FLASHING** 
 - The choice is in **MENU → VIEW**, in the app and on the web page.
 - If your system is set to reduce motion, the web page starts steady.
 
+| Web page | Native app |
+| --- | --- |
+| ![MENU → VIEW on the web page](images/web-view.png) | ![MENU → VIEW in the app, STEADY selected](images/native-view.png) |
+
 The choice is remembered per browser (or by the app). Sounds don't change.
 
 ## 9. The native app (SPE Dash)
