@@ -203,6 +203,9 @@ struct Prefs {
     /// Kept for older versions of the app: true unless the view is FULL SIZE.
     compact: bool,
     sound: bool,
+    /// Blink the STANDBY, ARMED and TUNING chips and the STOP TRANSMITTING box. Off: steady
+    /// colours, for people who are sensitive to flashing lights.
+    flash: bool,
     swr_thr: f32,
     server: String,
     /// Local mode: open the amp's serial port in this app instead of using a server.
@@ -219,7 +222,7 @@ struct Prefs {
 }
 impl Default for Prefs {
     fn default() -> Self {
-        Self { theme: "auto".into(), view: "full".into(), compact: false, sound: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None, fine_win: None, scale: 1.0 }
+        Self { theme: "auto".into(), view: "full".into(), compact: false, sound: true, flash: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None, fine_win: None, scale: 1.0 }
     }
 }
 impl Prefs {
@@ -728,6 +731,27 @@ impl App {
                 self.settings.sound.store(!on, Ordering::Relaxed);
             }
         });
+        ui.label(RichText::new("Blinking STANDBY, TUNING and warnings").size(fs).color(p.dim));
+        ui.horizontal(|ui| {
+            for (label, v) in [("FLASHING", true), ("STEADY", false)] {
+                let on = self.prefs.flash == v;
+                let (fg, fill, line) = if on { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                if button(ui, label, 84.0, bh, fs, fg, fill, line, true, d.radius) {
+                    self.prefs.flash = v;
+                }
+            }
+        });
+    }
+
+    /// Whether a blinking chip shows its bright side now (1 s cycle). Always, without a redraw for
+    /// the clock, when flashing is switched off.
+    fn lit(&self, ctx: &egui::Context) -> bool {
+        if !self.prefs.flash {
+            return true;
+        }
+        let ms = chrono::Local::now().timestamp_subsec_millis();
+        pace::repaint_in(ctx, pace::to_next_half_second(ms));
+        ms < 500
     }
 
     fn set_scale(&mut self, ctx: &egui::Context, z: f32) {
@@ -1174,7 +1198,7 @@ impl eframe::App for App {
         self.prefs.settings_win = self.amp_settings.win;
         let dark = self.dark_applied.unwrap_or(true);
         self.fine_tune.win = self.prefs.fine_win;
-        self.fine_tune.show(ctx, &self.net, if dark { &DARK } else { &LIGHT });
+        self.fine_tune.show(ctx, &self.net, if dark { &DARK } else { &LIGHT }, self.prefs.flash);
         self.prefs.fine_win = self.fine_tune.win;
         // Closing the app must not leave a fine-tuning running unseen, with the radio transmitting.
         if ctx.input(|i| i.viewport().close_requested()) && self.fine_tune.hold_close(ctx, &self.net) {
@@ -1521,17 +1545,13 @@ impl eframe::App for App {
                     let operate = st["operate"] == true;
                     let (t, fg, bg) = if tune != TuneView::Idle {
                         // Third state: a TUNE from this window, armed or searching (blinks amber).
-                        let ms = chrono::Local::now().timestamp_subsec_millis();
-                        pace::repaint_in(ctx, pace::to_next_half_second(ms));
                         let t = if tune == TuneView::Armed { "ARMED" } else { "TUNING" };
-                        if ms < 500 { (t, p.on_amber, p.amber) } else { (t, p.amber_ink, p.panel2) }
+                        if self.lit(ctx) { (t, p.on_amber, p.amber) } else { (t, p.amber_ink, p.panel2) }
                     } else if operate {
                         ("OPERATE", Color32::WHITE, p.red)
                     } else {
                         // Blink (1 s cycle) so STANDBY isn't mistaken for OPERATE.
-                        let ms = chrono::Local::now().timestamp_subsec_millis();
-                        pace::repaint_in(ctx, pace::to_next_half_second(ms));
-                        if ms < 500 { ("STANDBY", p.on_green, p.green) } else { ("STANDBY", p.green_ink, p.panel2) }
+                        if self.lit(ctx) { ("STANDBY", p.on_green, p.green) } else { ("STANDBY", p.green_ink, p.panel2) }
                     };
                     let r = chip(ui, t, fg, bg, d.font, if compact { 0.0 } else { 90.0 }, hb, compact && live);
                     if compact && live {

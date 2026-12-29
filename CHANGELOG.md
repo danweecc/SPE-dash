@@ -1,5 +1,11 @@
 # SPE-dash changelog
 
+## Unreleased
+
+### App and web page
+
+- New setting for people who are sensitive to flashing lights: **STEADY** stops the blinking of STANDBY, ARMED, TUNING, the web page's alarm banner and the fine-tune STOP TRANSMITTING box. App: MENU → SIZE. Web page: MENU → VIEW; it starts steady if the system is set to reduce motion. FLASHING stays the default.
+
 ## 0.5.19 — 2026-12-28
 
 ### App

@@ -164,7 +164,7 @@ impl FineTune {
         true
     }
 
-    pub fn show(&mut self, ctx: &egui::Context, net: &Net, p: &Pal) {
+    pub fn show(&mut self, ctx: &egui::Context, net: &Net, p: &Pal, flash: bool) {
         let (m, up, replies) = {
             let mut sh = net.shared.lock().unwrap();
             (sh.msg.clone().unwrap_or_default(), sh.ws_up, std::mem::take(&mut sh.fine_replies))
@@ -214,7 +214,7 @@ impl FineTune {
                     self.open = false;
                 }
             }
-            egui::CentralPanel::default().frame(Frame::new().fill(p.bg).inner_margin(Margin::same(12))).show(ctx, |ui| self.ui(ui, net, p, &m, up));
+            egui::CentralPanel::default().frame(Frame::new().fill(p.bg).inner_margin(Margin::same(12))).show(ctx, |ui| self.ui(ui, net, p, &m, up, flash));
         });
         if running {
             ctx.request_repaint_after(Duration::from_millis(100));
@@ -253,7 +253,7 @@ impl FineTune {
         net.fine_tune(req, false, ui.ctx());
     }
 
-    fn ui(&mut self, ui: &mut egui::Ui, net: &Net, p: &Pal, m: &Value, up: bool) {
+    fn ui(&mut self, ui: &mut egui::Ui, net: &Net, p: &Pal, m: &Value, up: bool, flash: bool) {
         let (f, st) = (&m["fineTune"], &m["status"]);
         let running = f["running"] == true;
         let phase = f["phase"].as_str().unwrap_or("");
@@ -270,14 +270,14 @@ impl FineTune {
             _ if !running && !phase.is_empty() && why.contains("ATU") => message(&Value::Null, why),
             _ => message(f, why),
         };
-        let blink = ui.input(|i| i.time) % 0.5 < 0.25;
+        let bright = !flash || ui.input(|i| i.time) % 0.5 < 0.25;
         let (fill, ink) = match tone {
             Tone::Plain => (p.panel, p.text),
             Tone::Go => (p.ok_bg, p.green_ink),
             Tone::Bad => (p.bad_bg, p.red_ink),
-            Tone::Halt => (if blink { RED } else { DARK_RED }, Color32::WHITE),
+            Tone::Halt => (if bright { RED } else { DARK_RED }, Color32::WHITE),
         };
-        if tone == Tone::Halt {
+        if tone == Tone::Halt && flash {
             ui.ctx().request_repaint_after(Duration::from_millis(100));
         }
         let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 88.0), Sense::hover());
