@@ -1131,6 +1131,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | Stream Deck keys show NO APP | start SPE Dash 0.5.16 or newer on the same computer as the Stream Deck. If it is running, another program may hold port 18080: the app's `local.log` ([section 9](#settings-and-log)) then says "no Stream Deck connection yet" |
 | A Stream Deck key shows a yellow triangle | the key did nothing: the amp is off or not connected, or it refused the key. The other words on the keys are explained in [Stream Deck keys](#stream-deck-keys) |
 | Windows app shows its panels and keys but no text | the graphics driver or the Windows font (Segoe UI) isn't drawing the letters. Newer versions check both at start and switch to another driver, to simpler OpenGL drawing or to a built-in font; the `graphics check` and `font check` lines in `local.log` ([section 9](#settings-and-log)) say what they found. To choose yourself, start the app from a Command Prompt with `--plain-opengl` or `--software-graphics`, or after `set WGPU_BACKEND=dx12` (or `vulkan`) |
+| "Port choice not saved" when picking a port | the port works now but won't be used at the next start: the settings file can't be written. The message names the file. Check that it isn't read-only and that security software doesn't block it |
 | Need more detail | the server log: `logs/server.log` next to the program, `C:\ProgramData\SPE Dashboard\logs\` (Windows install), or `journalctl -u spe-server` (Linux). In local mode, the app's `local.log` ([section 9](#settings-and-log)) |
 
 ## Building from source
@@ -1212,7 +1213,7 @@ scripts and service files), `streamdeck/` (the Stream Deck plugin; the app's sid
 | --- | --- |
 | `GET /api/status` | the latest decoded status as JSON |
 | `GET /api/ports` | the available serial ports |
-| `POST /api/port` with `{"path":"COM3"}` | switch to that port (and save it) |
+| `POST /api/port` with `{"path":"COM3"}` | switch to that port (and save it). If it can't be saved, the reply is still `ok` but carries a `warning`; the same goes for `release` and `connect` below |
 | `POST /api/port/release`, `POST /api/port/connect` | close the port and leave it closed for another program, or open it again (saved; no body needed). The status message carries `portReleased`, and `connecting` while waiting for the amp's first answer |
 | `POST /api/temp-unit` with `{"unit":"auto"}` | temperature unit setting: `auto`, `C` or `F` (saved). The status message carries `tempUnit` (`"C"`, `"F"`, or `null` before a reading) and `tempUnitSetting` |
 | (status message) `alarmEvent` | the latest amp alarm or trip, or `null`: `{at, kind, code, text, warnings, screen}` (see [amp-protocol.md](amp-protocol.md#warnings-alarms-and-trips)) |
