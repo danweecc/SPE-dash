@@ -112,12 +112,15 @@ impl Library {
     /// model, under the shown release's name. The Taurus (_T) and V3 releases have menus of their
     /// own, so those only stand in for each other.
     pub fn nearest(model: &str, firmware: &str) -> Option<Library> {
-        let base = |m: &str| m.split_whitespace().next().unwrap_or("").to_string();
+        // SYSTEM INFO says "1.5K-FA", but "1.5K TAURUS" and "1.0K TAURUS" on a Taurus.
+        let base = |m: &str| m.split_whitespace().next().unwrap_or("").trim_end_matches("-FA").replace("1.0K", "1K");
+        let taurus = |m: &str| m.to_ascii_uppercase().contains("TAURUS");
         let family = |f: &str| if f.ends_with("_T") { 2 } else { f.ends_with("_V3") as u8 };
         let firmware = bare_firmware(firmware).split('/').next().unwrap_or("");
         let day = release_day(firmware)?;
         let mut near: Vec<(i32, Library)> = Self::all().into_iter()
-            .filter(|l| base(&l.model) == base(model) && family(&l.firmware) == family(firmware))
+            .filter(|l| base(&l.model) == base(model) && (!taurus(model) || taurus(&l.model)))
+            .filter(|l| taurus(model) || family(&l.firmware) == family(firmware))
             .filter_map(|l| Some((release_day(&l.firmware)? - day, l)))
             .collect();
         near.sort_by_key(|(d, _)| d.abs());
@@ -239,6 +242,9 @@ mod tests {
             ("1.5K-FA", "01_09_21_A_V3", Some("28_09_21_A_V3"), false), // not 01_07_21_A: V3 menus differ
             ("1.5K-FA", "01_01_26_A_V3", Some("29_07_25_A_V3"), false), // the CAT choices changed
             ("1.5K-FA", "01_01_27_A_T", Some("08_06_26_A_T"), false),
+            ("1.5K TAURUS", "01_01_27_A_T", Some("08_06_26_A_T"), false),
+            ("1.5K TAURUS", "01_04_25_A_T", Some("28_03_25_A_T"), true),
+            ("1.0K TAURUS", "01_01_27_A", Some("08_06_26_A"), false),
             ("1.3K-FA", "01_01_27_A_V3", Some("08_06_26_A_V3"), false),
             ("2K-FA", "01_01_27_A", Some("08_06_26_A"), false),
             ("2K-FA", "01_01_23_A", Some("13_08_20_D"), true),

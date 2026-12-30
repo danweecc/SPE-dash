@@ -643,7 +643,7 @@ impl App {
         } else {
             "Click: TUNE"
         };
-        let pwr_tip = if model == "10K" { "Click: power HALF / FULL" } else { "Click: power L / M / H" };
+        let pwr_tip = if net::half_full(&model) { "Click: power HALF / FULL" } else { "Click: power L / M / H" };
         ui.columns(6, |c| {
             let r = tile(&mut c[0], p, d, "BAND", &dash(s("band")), p.text, p.panel2, en("band_up"));
             if r.clicked() {
@@ -1309,6 +1309,7 @@ impl eframe::App for App {
             "13K" => ([500.0, 900.0, 1300.0], "SPE EXPERT 1.3K-FA", 50.0),
             "15K" => ([500.0, 1000.0, 1500.0], "SPE EXPERT 1.5K-FA", 60.0),
             "15T" => ([500.0, 1000.0, 1500.0], "SPE EXPERT 1.5K-FA TAURUS", 60.0),
+            "10T" => ([500.0, 1000.0, 1000.0], "SPE EXPERT 1K-FA TAURUS", 50.0),
             "20K" => ([500.0, 1000.0, 2000.0], "SPE EXPERT 2K-FA", 80.0),
             _ => ([500.0, 1000.0, 1500.0], "SPE EXPERT", 60.0),
         };
@@ -1870,7 +1871,7 @@ impl eframe::App for App {
                             });
                         };
                         keys(ui, &self.net, &[("INPUT", "input"), ("BAND −", "band_down"), ("BAND +", "band_up"), ("ANT", "antenna"),
-                            (if compact { "POWER" } else if model == "10K" { "POWER HALF/FULL" } else { "POWER L/M/H" }, "power")], p.panel2);
+                            (if compact { "POWER" } else if net::half_full(&model) { "POWER HALF/FULL" } else { "POWER L/M/H" }, "power")], p.panel2);
 
                         ui.horizontal(|ui| {
                             let w = row_w(ui, 2, g);

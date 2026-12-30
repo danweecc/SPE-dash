@@ -218,7 +218,7 @@ A copy run this way doesn't start with the computer. For that, use the installer
 
 | Item | What it shows |
 | --- | --- |
-| **SPE EXPERT 1.3K-FA** | the model the amp reports (1.3K-FA, 1.5K-FA, 1.5K-FA Taurus or 2K-FA); the meters below scale to it |
+| **SPE EXPERT 1.3K-FA** | the model the amp reports (1.3K-FA, 1.5K-FA, 1.5K-FA Taurus, 1K-FA Taurus or 2K-FA); the meters below scale to it |
 | **ONLINE** pill | the link to the amp: green ONLINE, red when the amp doesn't answer or the port is closed (see [section 7](#7-warnings-alarms-and-connection-states)). Hover over it for link statistics: the share of unanswered requests over the last minute and the totals since the server started |
 | Port menu | the serial port the server uses. Open it to pick another; the list is refreshed each time (USB plugged in or out) and the choice is saved |
 | **AUTO / DARK / LIGHT** | theme ([section 8](#8-themes-and-compact-view)) |
@@ -241,6 +241,7 @@ A copy run this way doesn't start with the computer. For that, use the installer
   | 1.5K-FA (and Taurus) | 500 W | 1000 W | 1500 W |
   | 2K-FA | 500 W | 1000 W | 2000 W |
   | 1K-FA | HALF 600 W | | FULL 1000 W |
+  | 1K-FA Taurus | HALF 500 W | | FULL 1000 W |
 - **SWR ANT**: the SWR at the antenna connector. **SWR ATU**: the SWR the amplifier sees after
   the tuner. Both bars run from 1.0 to 3.0, turn amber at 1.5 and red at 2.0. They show `—`
   when the amp isn't transmitting, and `∞` with a full bar when the amp reports an infinite SWR

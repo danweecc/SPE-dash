@@ -759,6 +759,11 @@ pub mod local {
     }
 }
 
+/// Models whose POWER key toggles HALF / FULL instead of L / M / H (1K-FA, 1K-FA Taurus).
+pub fn half_full(model: &str) -> bool {
+    matches!(model, "10K" | "10T")
+}
+
 pub fn vstr(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
