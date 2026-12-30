@@ -52,7 +52,12 @@ pub fn identify<D: Device>(dev: &mut D) -> Result<(Option<Library>, Ident)> {
             let shown = || info.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" / ");
             let fw = shown_release(&info).ok_or_else(|| MenuError::Abort(format!("no firmware version found on SYSTEM INFO: {}", shown())))?;
             let row = info.iter().find_map(|r| r.trim().strip_prefix("EXPERT")).unwrap_or("");
-            let model = row.split_whitespace().next().unwrap_or("").to_string();
+            // "1.5K-FA Rel.17_04_20_E" or "1.5K TAURUS": the model is one word, or two on a Taurus.
+            let mut words = row.split_whitespace();
+            let mut model = words.next().unwrap_or("").to_string();
+            if words.next().is_some_and(|w| w == "TAURUS") {
+                model += " TAURUS";
+            }
             lib = Library::nearest(&model, &fw);
             (fw, lib.as_ref().map_or(model, |l| l.model.clone()))
         }
@@ -415,6 +420,8 @@ mod tests {
         // Newer than any built in: the menus are a guess, and the answer says so.
         let v = run(&mut amp("EXPERT 1.5K-FA", "Rel.01_01_27_A_V3"), &json!({ "action": "identify" }), &mut None, |_, _, _| {});
         assert_eq!((v["ok"].as_bool(), v["nearest"].as_str(), v["tested"].as_bool()), (Some(true), Some("08_06_26_A_V3"), Some(false)), "{v}");
+        let v = run(&mut amp("EXPERT 1.5K TAURUS", "Rel.01_01_27_A_T"), &json!({ "action": "identify" }), &mut None, |_, _, _| {});
+        assert_eq!((v["ok"].as_bool(), v["model"].as_str(), v["nearest"].as_str()), (Some(true), Some("1.5K-FA Taurus"), Some("08_06_26_A_T")), "{v}");
         // Once it passed the test it is like any other.
         let ask = |safe: bool| json!({ "action": "identify", "tested": [{ "model": "1.5K-FA", "firmware": "01_01_27_A_V3", "menus": "08_06_26_A_V3", "safe": safe }] });
         let v = run(&mut amp("EXPERT 1.5K-FA", "Rel.01_01_27_A_V3"), &ask(true), &mut None, |_, _, _| {});

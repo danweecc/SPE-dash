@@ -363,6 +363,18 @@ fn screen_message(text: &str) -> String {
         .join(" / ")
 }
 
+/// The alarm on the amp's SYSTEM WARNING page, from LCD text (`lcd_text`), without the input:
+/// "SYSTEM WARNING / IN1: INPUT OVERDRIVING / DISPLAY / :QUIT" gives "INPUT OVERDRIVING". Empty
+/// for any other screen, and until the page's last row is drawn.
+fn alarm_page(text: &str) -> String {
+    let runs: Vec<&str> = text.split(" / ").map(str::trim).collect();
+    let (Some(top), Some(end)) = (runs.iter().position(|r| *r == "SYSTEM WARNING"), runs.iter().position(|r| r.starts_with("DISPLAY"))) else {
+        return String::new();
+    };
+    let msg = runs.get(top + 1..end).unwrap_or_default().join(" / ");
+    ["IN1:", "IN2:"].iter().find_map(|p| msg.strip_prefix(p)).unwrap_or(&msg).trim().to_string()
+}
+
 /// A tune in progress, from TUNE LED on to off.
 struct TuneRun {
     since: Instant,
@@ -1729,6 +1741,11 @@ impl Amp {
                 self.warn_logged.push((st.warning.clone(), now));
             }
         }
+        // Once the amp has followed OPERATE, only a second press just after it can still be on its
+        // way. Any later drop to STANDBY is the amp's own.
+        if st.operate && !prev_operate {
+            self.mode_cmd_until = self.mode_cmd_until.map(|t| t.min(now + Duration::from_millis(1500)));
+        }
         let commanded = self.mode_cmd_until.is_some_and(|t| now < t) || self.tune_led == Some(true);
         let starting = self.online_at.is_some_and(|t| now.duration_since(t) < STARTUP_GRACE);
         if prev_operate && !st.operate && !commanded && starting {
@@ -1788,8 +1805,17 @@ impl Amp {
             return;
         }
         let msg = screen_message(&t);
+        let page = alarm_page(&t);
         if let Some(e) = self.alarm_event.as_mut() {
             let mut changed = false;
+            // STATUS can keep reporting the first alarm until the amp is switched off, so a later
+            // one of another kind (or the same again) is only on the amp's screen.
+            if e.kind == "trip" && !page.is_empty() {
+                log!("amp ALARM: {page} (from its screen)");
+                e.kind = "alarm";
+                e.text = page;
+                changed = true;
+            }
             if e.message.is_empty() && !msg.is_empty() {
                 log!("amp screen message: {msg}");
                 e.message = msg;
@@ -2791,6 +2817,42 @@ mod tests {
         let normal = "EXPERT 1.3K-FA / Solid State / Fully Automatic / Standby / BAND / ANT / 40m";
         assert_eq!(screen_message(normal), "");
         assert_eq!(screen_message("SETUP OPTIONS / BEEP / START"), "");
+    }
+
+    #[test]
+    fn names_a_second_alarm_from_the_screen() {
+        // As the firmware does in Startup Lab: STATUS still says S when the amp trips on overdrive.
+        assert_eq!(alarm_page("SYSTEM WARNING / IN1: SWR ANTENNA EXCEEDING 5.00 / DISPLAY / :QUIT"), "SWR ANTENNA EXCEEDING 5.00");
+        assert_eq!(alarm_page("SYSTEM WARNING / IN1: INPUT OV"), "", "half drawn");
+        assert_eq!(alarm_page("CAT ERROR / Standby / BAND"), "");
+        let mut amp = test_amp("second-alarm");
+        amp.on_status(st13("O", "N", "S"));
+        amp.online_at = Some(Instant::now() - STARTUP_GRACE);
+        amp.alarm_event = None;
+        amp.on_status(st13("S", "N", "S"));
+        lcd(&mut amp, "SYSTEM WARNING");
+        assert_eq!(amp.alarm_event.as_ref().unwrap().kind, "trip");
+        lcd(&mut amp, "SYSTEM WARNING / IN1: INPUT OVERDRIVING / DISPLAY / :QUIT O");
+        let e = amp.alarm_event.clone().unwrap();
+        assert_eq!((e.kind, e.text.as_str()), ("alarm", "INPUT OVERDRIVING"));
+        assert_eq!(amp.snapshot()["alarmEvent"]["text"], "INPUT OVERDRIVING");
+    }
+
+    #[test]
+    fn a_trip_soon_after_operate_counts() {
+        let mut amp = test_amp("early-trip");
+        amp.on_status(st13("S", "N", "S"));
+        amp.online_at = Some(Instant::now() - STARTUP_GRACE);
+        amp.alarm_event = None;
+        amp.mode_cmd_until = Some(Instant::now() + Duration::from_secs(5));
+        amp.on_status(st13("O", "N", "S"));
+        assert!(amp.mode_cmd_until.unwrap() <= Instant::now() + Duration::from_millis(1500));
+        amp.on_status(st13("S", "N", "S"));
+        assert!(amp.trip_until.is_none(), "a second press may still be on its way");
+        amp.on_status(st13("O", "N", "S"));
+        amp.mode_cmd_until = Some(Instant::now());
+        amp.on_status(st13("S", "N", "S"));
+        assert_eq!(amp.alarm_event.as_ref().unwrap().kind, "trip");
     }
 
     #[test]

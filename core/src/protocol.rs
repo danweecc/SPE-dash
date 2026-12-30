@@ -124,7 +124,8 @@ fn swr(s: &str) -> f64 {
     if s.trim().to_ascii_lowercase().starts_with("inf") { SWR_INF } else { num(s) }
 }
 
-/// The ID field: two digits and a letter: 13K, 15K, 20K, or 15T (1.5K-FA Taurus).
+/// The ID field: two digits and a letter: 13K, 15K, 20K, 15T (1.5K-FA Taurus) or 10T
+/// (1K-FA Taurus).
 fn is_model(s: &str) -> bool {
     let b = s.as_bytes();
     b.len() == 3 && b[0].is_ascii_digit() && b[1].is_ascii_digit() && b[2].is_ascii_uppercase()
@@ -179,6 +180,8 @@ pub fn profile(id: &str) -> Profile {
         "13K" => ("SPE EXPERT 1.3K-FA", 500.0, 900.0, 1300.0, 4, 50.0, true),
         "15K" => ("SPE EXPERT 1.5K-FA", 500.0, 1000.0, 1500.0, 4, 60.0, true),
         "15T" => ("SPE EXPERT 1.5K-FA TAURUS", 500.0, 1000.0, 1500.0, 4, 60.0, true),
+        // Two levels: HALF, sent as L, and FULL, sent as M. It never sends H (firmware 08_06_26_A_T).
+        "10T" => ("SPE EXPERT 1K-FA TAURUS", 500.0, 1000.0, 1000.0, 4, 50.0, true),
         "20K" => ("SPE EXPERT 2K-FA", 500.0, 1000.0, 2000.0, 6, 80.0, true),
         // Unknown ID: scale from its digits (e.g. "18K" -> 1.8 kW), with 2K-FA-style levels.
         _ => {
@@ -332,6 +335,8 @@ pub fn parse_status(text: &str) -> Option<Status> {
         rx_antenna: f[8].into(),
         level: level.into(),
         level_text: match level {
+            "L" if id == "10T" => "HALF",
+            "M" if id == "10T" => "FULL",
             "L" => "LOW",
             "M" => "MID",
             "H" => "HIGH",
@@ -601,6 +606,12 @@ pub mod tests {
         // The 1.5K-FA Taurus reports 15T: it used to be rejected as "not a status".
         let taurus = parse_status(",15T,S,R,A,1,05,1a,0r,H,0000, 0.00, 0.00, 0.0, 0.0, 28,000,000,N,N,").unwrap();
         assert!(taurus.profile.known && taurus.profile.name.contains("TAURUS"));
+        // The 1K-FA Taurus, as its firmware sends it in Startup Lab: M is FULL (1 kW).
+        let t1 = |lv: &str| parse_status(&format!(",10T,S,R,A,1,03,1a,0r,{lv},0000, 0.00, 0.00, 0.0, 0.0, 23,000,000,N,N,")).unwrap();
+        let (half, full) = (t1("L"), t1("M"));
+        assert!(full.profile.known);
+        assert_eq!((full.profile.name.as_str(), full.level_text.as_str(), full.profile.level_watts.mid), ("SPE EXPERT 1K-FA TAURUS", "FULL", 1000.0));
+        assert_eq!((half.level_text.as_str(), half.profile.level_watts.low), ("HALF", 500.0));
         let odd = profile("18K");
         assert!(!odd.known);
         assert_eq!(odd.level_watts.high, 1800.0);

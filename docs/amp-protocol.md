@@ -266,7 +266,7 @@ See [warning cadence and STANDBY by firmware](swr-atu/SWR-report.md).
 | # | Example | Meaning | JSON field(s) |
 | --- | --- | --- | --- |
 | 0 | (empty) | leading comma | |
-| 1 | `13K` | Model ID: two digits and a capital letter. `13K`, `15K`, `15T` (1.5K-FA Taurus), `20K`. An unknown ID is accepted and its meter scales guessed from the digits. | `model`, `profile` |
+| 1 | `13K` | Model ID: two digits and a capital letter. `13K`, `15K`, `15T` (1.5K-FA Taurus), `10T` (1K-FA Taurus), `20K`. An unknown ID is accepted and its meter scales guessed from the digits. | `model`, `profile` |
 | 2 | `S` | `S` STANDBY / `O` OPERATE | `operate` |
 | 3 | `R` | `R` receive / `T` transmit | `tx` |
 | 4 | `A` | Memory bank (`A`, `B`, or `x`) | `bank` |
@@ -695,6 +695,7 @@ The model ID picks the meter scales and power levels sent to the clients with ea
 | `13K` | 1.3K-FA | 500 / 900 / 1300 | 4 | 50 A |
 | `15K` | 1.5K-FA | 500 / 1000 / 1500 | 4 | 60 A |
 | `15T` | 1.5K-FA Taurus | 500 / 1000 / 1500 | 4 | 60 A |
+| `10T` | 1K-FA Taurus | HALF 500 (sent as `L`) / FULL 1000 (sent as `M`) | 4 | 50 A |
 | `20K` | 2K-FA | 500 / 1000 / 2000 | 6 | 80 A |
 
 The dashboard count is a profile default. For the available assignment ports,
