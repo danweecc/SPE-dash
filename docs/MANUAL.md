@@ -184,8 +184,8 @@ After editing `config.json` by hand, restart the server:
   itself, `http://localhost:8080` works.
 - **SPE Dash app**: `spe-dash-setup-<ver>.exe` (Windows, no admin needed), `SPE-Dash-<ver>.dmg`
   (Mac), `spe-dash_<ver>_linux-pc_amd64.deb` (Linux PC) or `spe-dash_<ver>_raspberry-pi_arm64.deb`
-  (Raspberry Pi, 64-bit OS). On Linux the app needs glibc 2.30 or later: Ubuntu 20.04+,
-  Debian 11+, Raspberry Pi OS bullseye or bookworm. After the first start, enter the
+  (Raspberry Pi, 64-bit OS). On Linux, install it with `apt`: see
+  [Installing the app on Linux](#installing-the-app-on-linux). After the first start, enter the
   server's address under **MENU → SERVER** (see [section 9](#9-the-native-app-spe-dash)). On
   the computer wired to the amp, the app can also run with no server at all: see
   [Local mode](#local-mode-no-server).
@@ -197,6 +197,45 @@ Use the server's **IP address** rather than its name if your router's DNS doesn'
 local names. A `.local` name then resolves only through mDNS, which can return an IPv6
 link-local address other computers can't reach, and the page stays blank or shows "refused to
 connect". Reserve the server's IP address in the router so it doesn't change.
+
+### Installing the app on Linux
+
+**What it needs**
+
+- A 64-bit system with a desktop (X11 or Wayland): an Intel or AMD PC, or a 64-bit ARM computer
+  such as a Raspberry Pi.
+- Ubuntu 20.04 or later, Debian 11 or later, Raspberry Pi OS (64-bit) bullseye or later, or another
+  system that uses .deb packages with glibc 2.31 or later (`ldd --version` shows it).
+- A few system packages, which `apt` installs for you: `libasound2` (called `libasound2t64` on newer
+  systems) for sound, and `libx11-6`, `libx11-xcb1`, `libxcursor1`, `libxi6`, `libxkbcommon0` and
+  `libxkbcommon-x11-0` for the window.
+
+**Install or update.** Open a terminal in the folder with the downloaded file and use `apt`:
+
+```bash
+cd ~/Downloads
+sudo apt update
+sudo apt install ./spe-dash_<ver>_linux-pc_amd64.deb        # Linux PC
+sudo apt install ./spe-dash_<ver>_raspberry-pi_arm64.deb    # Raspberry Pi
+```
+
+- Use only the line for your computer, with the version number in place of `<ver>`.
+- Keep the `./` in front of the file name. Without it, `apt` looks for the package on the internet
+  and doesn't find it.
+- A newer version installs over the old one the same way. Your settings are kept.
+- A last line about the download being *performed unsandboxed as root* is harmless.
+
+**Use `apt`, not `dpkg -i`.** `dpkg` doesn't fetch missing packages: it stops with *dependency
+problems*. If that happened, run `sudo apt --fix-broken install`, which fetches them and finishes the
+installation.
+
+Start the app from the applications menu (*SPE Dashboard*), or with `spe-dash` in a terminal. Remove it
+with `sudo apt remove spe-dash`.
+
+**Windows Subsystem for Linux (WSL).** The app works there too, but on a Windows PC the Windows app is
+the better choice. From 0.5.22 the app opens its window through X11 under WSL, because WSL's own
+display program can crash with a Wayland window and take the app with it. For that it needs
+`libxkbcommon-x11-0`, which `apt` installs.
 
 ### Running without installing
 
@@ -1149,7 +1188,8 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | Stream Deck keys show NO APP | start SPE Dash 0.5.16 or newer on the same computer as the Stream Deck. If it is running, another program may hold port 18080: the app's `local.log` ([section 9](#settings-and-log)) then says "no Stream Deck connection yet" |
 | A Stream Deck key shows a yellow triangle | the key did nothing: the amp is off or not connected, or it refused the key. The other words on the keys are explained in [Stream Deck keys](#stream-deck-keys) |
 | Windows app shows its panels and keys but no text | the graphics driver or the Windows font (Segoe UI) isn't drawing the letters. Newer versions check both at start and switch to another driver, to simpler OpenGL drawing or to a built-in font; the `graphics check` and `font check` lines in `local.log` ([section 9](#settings-and-log)) say what they found. To choose yourself, start the app from a Command Prompt with `--plain-opengl` or `--software-graphics`, or after `set WGPU_BACKEND=dx12` (or `vulkan`) |
-| Linux app closes right after it starts | started from a terminal, it says why. "libxkbcommon-x11.so could not be loaded": run `sudo apt install libxkbcommon-x11-0`. "Connection reset by peer" under WSL: WSL's own display program crashed; start the app again. Versions after 0.5.21 avoid both if installed with `apt` |
+| Linux app closes right after it starts | start it with `spe-dash` in a terminal to see why. "libxkbcommon-x11.so could not be loaded": run `sudo apt install libxkbcommon-x11-0`. "Connection reset by peer" under WSL: WSL's own display program crashed; start the app again. Version 0.5.22 avoids both when [installed with `apt`](#installing-the-app-on-linux) |
+| Linux: "dependency problems" while installing | the file was installed with `dpkg -i`, which doesn't fetch missing packages. Run `sudo apt --fix-broken install`, and use [`apt`](#installing-the-app-on-linux) next time |
 | "Port choice not saved" when picking a port | the port works now but won't be used at the next start: the settings file can't be written. The message names the file. Check that it isn't read-only and that security software doesn't block it |
 | Need more detail | the server log: `logs/server.log` next to the program, `C:\ProgramData\SPE Dashboard\logs\` (Windows install), or `journalctl -u spe-server` (Linux). In local mode, the app's `local.log` ([section 9](#settings-and-log)) |
 

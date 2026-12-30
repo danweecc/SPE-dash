@@ -234,6 +234,16 @@ Raspberry Pi files. `armhf` means 32-bit Raspberry Pi OS, which isn't supported:
 64-bit Raspberry Pi OS (Pi 3, 4, 5 and Zero 2 W). The wrong file stops with *package
 architecture (…) does not match system (…)*, and nothing is installed.
 
+**On Linux and Raspberry Pi, install with `apt`**, not `dpkg -i`: it fetches the system packages the
+app needs. In the folder with the downloaded file, for example:
+
+```bash
+sudo apt install ./spe-dash_<ver>_linux-pc_amd64.deb
+```
+
+Keep the `./`. The app needs a 64-bit desktop system: Ubuntu 20.04+, Debian 11+ or Raspberry Pi OS
+bullseye or later. Details: [Installing the app on Linux](docs/MANUAL.md#installing-the-app-on-linux).
+
 **With the server** (any number of dashboards, on any computer, phone or tablet):
 
 1. Install the **server** on the computer connected to the amplifier's USB port. It starts at
