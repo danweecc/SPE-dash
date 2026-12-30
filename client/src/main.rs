@@ -485,9 +485,7 @@ impl App {
                 let sh = self.net.shared.lock().unwrap();
                 let m = sh.msg.clone().unwrap_or_default();
                 let st = &m["status"];
-                if m["powerState"] == "lcd_only" && sh.ws_up {
-                    None
-                } else if !live || !st.is_object() {
+                if !live || !st.is_object() {
                     Some("needs the amp switched on")
                 } else if m["protocol"].as_str().is_some_and(|x| x.starts_with("1K")) {
                     Some("not available for the 1K-FA")
@@ -870,7 +868,7 @@ impl App {
             }
         });
         let one_k = m["protocol"].as_str().is_some_and(|x| x.starts_with("1K"));
-        let ok = (live || m["powerState"] == "lcd_only") && st["operate"] != true && busy.is_none();
+        let ok = live && st["operate"] != true && busy.is_none();
         let label = if busy.as_deref() == Some("identify") {
             "READING…"
         } else if ai.is_null() {

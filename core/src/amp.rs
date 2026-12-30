@@ -159,17 +159,15 @@ impl BootLcd {
                 == u16::from_le_bytes([raw[369],raw[370]])
     }
 
-    fn standby(raw: &[u8]) -> bool {
-        if !Self::valid(raw) { return false; }
-        let text = protocol::lcd_text(&raw[9..329]).to_ascii_uppercase();
-        text.contains("EXPERT 2K-FA") && text.contains("STANDBY")
-            && text.contains("BAND") && text.contains("SWR") && !text.contains("SHUTDOWN")
-    }
-
     fn accept(&mut self, now: Instant, raw: &[u8]) {
         let Some(sent) = self.request.take() else { return };
         if now.saturating_duration_since(sent) > Duration::from_millis(750)
-            || !Self::standby(raw) { return; }
+            || !Self::valid(raw) { return; }
+        let text = protocol::lcd_text(&raw[9..329]).to_ascii_uppercase();
+        if !text.contains("EXPERT 2K-FA") || !text.contains("STANDBY")
+            || !text.contains("BAND") || !text.contains("SWR") || text.contains("SHUTDOWN") {
+            return;
+        }
         if let Some(first) = self.sample {
             let age = now.saturating_duration_since(first);
             if age < Duration::from_millis(300) { return; }
@@ -798,7 +796,6 @@ impl Amp {
         self.queue.clear();
         self.parser.clear();
         self.port_open = false;
-        self.boot_lcd = BootLcd::default();
         self.online = false;
         self.status = None;
         self.last_seen = 0;
@@ -970,21 +967,7 @@ impl Amp {
                 self.switch_protocol();
                 return self.schedule_poll(if self.queue.is_empty() { None } else { Some(0) });
             }
-            // Some early 2K boards answer LCD requests but never send STATUS.
-            // Probe only after a failed STATUS, without delaying protocol selection indefinitely.
-            let now = self.clock.now();
-            if !self.one_k && !self.home() && self.queue.is_empty() && !self.lines_busy()
-                && self.power_on_until.is_none() && !self.boot_lcd.confirmed
-                && self.boot_lcd.request.is_none_or(|t| now.saturating_duration_since(t) >= Duration::from_secs(3))
-                && self.boot_lcd.sample.is_none_or(|t| now.saturating_duration_since(t) >= Duration::from_millis(300))
-                && self.write(&protocol::packet(protocol::RCU_ON)) {
-                self.boot_lcd.request = Some(now);
-                self.schedule_poll(Some(800));
-                return;
-            }
-            let sampling = self.boot_lcd.sample.is_some_and(|t|
-                now.saturating_duration_since(t) < Duration::from_secs(4));
-            let starting = sampling || self.boot_lcd.confirmed || self.confirming_boot || ((self.clock.active() || self.known.is_some())
+            let starting = self.boot_lcd.confirmed || self.confirming_boot || ((self.clock.active() || self.known.is_some())
                 && !self.power_retrying && self.power_on_until.is_some_and(|t| self.clock.now() < t));
             self.tried_other = !self.tried_other && !starting && !self.lines_busy();
             if self.tried_other {
@@ -1720,7 +1703,7 @@ impl Amp {
             "server": self.host.about,
             "fineTune": self.fine_tune,
             // Firmware, series and IP address from SYSTEM INFO, once a settings job has read it.
-            "ampInfo": self.menu_firmware.as_ref().filter(|(m, _)| self.status.as_ref().is_some_and(|s| s.model == *m) || (self.boot_lcd.confirmed && m == "20K")).map(|(_, f)| f.json()),
+            "ampInfo": self.menu_firmware.as_ref().filter(|(m, _)| self.status.as_ref().is_some_and(|s| s.model == *m)).map(|(_, f)| f.json()),
         })
     }
 
@@ -1940,9 +1923,7 @@ impl Amp {
         if self.shutdown.is_some() || self.confirming_boot {
             return fail("Wait for the power transition to finish");
         }
-        let lcd_only = !self.online && !self.one_k && self.boot_lcd.confirmed
-            && self.boot_lcd.sample.is_some_and(|t| self.clock.now().saturating_duration_since(t) <= Duration::from_secs(4));
-        if self.port.is_none() || (!self.online && !lcd_only) {
+        if self.port.is_none() || !self.online {
             return fail("the amp is not connected");
         }
         if self.clock.active() && !self.power_steps.is_empty() {
@@ -1954,11 +1935,11 @@ impl Amp {
         match &self.status {
             Some(st) if st.tx => return fail("the amp is transmitting"),
             Some(st) if st.operate => return fail("put the amp in STANDBY first: its menus do not open in OPERATE"),
-            None if !lcd_only => return fail("no status from the amp yet"),
+            None => return fail("no status from the amp yet"),
             _ => {}
         }
         // A different amp on the port (model in STATUS changed): identify the firmware again.
-        let model = if lcd_only { "20K".to_string() } else { self.status.as_ref().map(|s| s.model.clone()).unwrap_or_default() };
+        let model = self.status.as_ref().map(|s| s.model.clone()).unwrap_or_default();
         log!("settings: {} ({model})", req["action"].as_str().unwrap_or("?"));
         self.pending = None;
         self.poll_at = None;
@@ -1974,27 +1955,9 @@ impl Amp {
         let one_k = self.one_k;
         let mut dev = AmpDev { amp: self, frame: Vec::new(), keys: 0 };
         dev.drain();
-        // Check a fresh settled standby screen before sending even the first key.
-        // No fabricated telemetry. Re-identify the firmware on every LCD-only request.
-        let mut v = if lcd_only {
-            fw = None;
-            match dev.settle() {
-                Ok(f) if BootLcd::standby(&f) => {
-                    req["_lcdOnly"] = json!(true);
-                    crate::menu::jobs::run(&mut dev, &req, &mut fw, progress)
-                }
-                _ => fail("LCD only: fresh 2K-FA standby screen required"),
-            }
-        } else if one_k { dev.identify_1k(&req, &mut fw) } else { crate::menu::jobs::run(&mut dev, &req, &mut fw, progress) };
+        let mut v = if one_k { dev.identify_1k(&req, &mut fw) } else { crate::menu::jobs::run(&mut dev, &req, &mut fw, progress) };
         let last = std::mem::take(&mut dev.frame);
         drop(dev);
-        if lcd_only {
-            self.boot_lcd = BootLcd::default();
-            if BootLcd::standby(&last) {
-                self.boot_lcd.sample = Some(self.clock.now());
-                self.boot_lcd.confirmed = true;
-            }
-        }
         self.menu_firmware = fw.map(|f| (model, f));
         if v["ok"] != true && !last.is_empty() {
             // What the amp showed when the job stopped, for the log.
@@ -2133,9 +2096,6 @@ impl AmpDev<'_> {
                 return Err(crate::menu::MenuError::Abort("serial write failed".into()));
             }
             if let Some(Frame::Lcd { raw, .. }) = self.wait(t, |f| matches!(f, Frame::Lcd { .. }))? {
-                if self.amp.boot_lcd.confirmed && !BootLcd::valid(&raw) {
-                    return Err(crate::menu::MenuError::Abort("invalid LCD-only reply".into()));
-                }
                 *self.amp.stats.lcd_frames.get_or_insert(0) += 1;
                 return Ok(raw);
             }
@@ -2328,11 +2288,8 @@ impl crate::menu::Device for AmpDev<'_> {
         }
         self.keys += 1;
         // The ACK is sometimes dropped although the key acted: the screen is what counts.
-        if self.amp.boot_lcd.confirmed {
-            // These revisions do not acknowledge keys. Still require two settled frames.
-            self.delay(105)?;
-        } else if self.wait(crate::lab::timeout(&self.amp.cfg.serial_port, self.amp.cfg.cmd_ack_timeout_ms, true),
-                            |f| *f == Frame::Ack(key))?.is_none() {
+        let ack = self.wait(crate::lab::timeout(&self.amp.cfg.serial_port, self.amp.cfg.cmd_ack_timeout_ms, true), |f| *f == Frame::Ack(key))?;
+        if ack.is_none() {
             *self.amp.stats.no_ack.get_or_insert(0) += 1;
         }
         let mut f = self.settle()?;

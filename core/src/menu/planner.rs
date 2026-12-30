@@ -6,8 +6,6 @@ use super::library::Library;
 use super::screen::squash;
 use super::{conflict, Changes, Pages, Result, Values};
 
-pub const FAN: &str = "POWER-SUPPLY FAN";
-pub const FAN_MODE: &str = "FAN MODE";
 pub const CONFIG: &str = "OTHER SETTINGS";
 pub const COMBINER: &str = "COMBINER MODE";
 pub const MODES: [&str; 3] = ["REMOTE ANTENNA SWITCH", "SO2R MATRIX ANTENNA SWITCH", COMBINER];
@@ -101,11 +99,6 @@ pub fn validate(lib: &Library, pages: &Pages, complete: bool) -> Result<()> {
             .filter(|st| st.kind == "cycle")
             .map(|st| (stop_key(&st.help, &st.label), st.values.clone().unwrap_or_default().into_iter().collect()))
             .collect();
-        if page == FAN && lib.early_2k() {
-            allowed.insert(FAN_MODE.into(), ["Normal", "Quiet"].map(String::from).into_iter().collect());
-            // Backups made before fan support contained an empty map. Leave it alone.
-            if values.as_ref().is_some_and(|m| m.is_empty()) { continue; }
-        }
         if phase(page) == 2 {
             for port in 5..=ports {
                 allowed.insert(format!("SET ANTENNA {port} AS TUNABLE TYPE"), ["Yes", "No"].iter().map(|s| s.to_string()).collect());
@@ -250,9 +243,6 @@ pub fn choices(lib: &Library) -> indexmap::IndexMap<String, indexmap::IndexMap<S
                     vals.push(c);
                 }
             }
-        }
-        if name == FAN && lib.early_2k() {
-            m.insert(FAN_MODE.into(), vec!["Normal".into(), "Quiet".into()]);
         }
         out.insert(name.to_string(), m);
     }

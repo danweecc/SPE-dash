@@ -70,7 +70,7 @@ pub struct Library {
 macro_rules! libs {
     ($($n:literal),*) => { &[$(include_str!(concat!("../../menu-libs/", $n, ".json"))),*] };
 }
-const LIBS: &[&str] = libs!("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "44");
+const LIBS: &[&str] = libs!("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37");
 
 /// Releases that aren't built in and passed the compatibility test. The dashboards also fetch this
 /// file from GitHub, so a release can be cleared without a new version of SPE Dash.
@@ -100,12 +100,6 @@ impl Tested {
 }
 
 impl Library {
-    pub fn early_2k(&self) -> bool {
-        self.model == "2K-FA" && matches!(self.firmware.as_str(),
-            "14_10_11_D" | "12_05_12_G" | "12_05_12_I" | "12_05_12_Jq" |
-            "10_11_12_B" | "23_11_12_H" | "19_03_13_R")
-    }
-
     /// The release whose menus are used without knowing that they are right.
     pub fn guess(&self) -> Option<&str> {
         self.nearest.as_deref().filter(|_| !self.between_equals && !self.cleared)
@@ -124,10 +118,7 @@ impl Library {
         let family = |f: &str| if f.ends_with("_T") { 2 } else { f.ends_with("_V3") as u8 };
         let firmware = bare_firmware(firmware).split('/').next().unwrap_or("");
         let day = release_day(firmware)?;
-        // Only R is qualified for the new 60 m profile. In particular H is closer
-        // to March 2013 in time but still uses the ten-band May 2011 layout.
         let mut near: Vec<(i32, Library)> = Self::all().into_iter()
-            .filter(|l| l.build != 44 || firmware == l.firmware)
             .filter(|l| base(&l.model) == base(model) && (!taurus(model) || taurus(&l.model)))
             .filter(|l| taurus(model) || family(&l.firmware) == family(firmware))
             .filter_map(|l| Some((release_day(&l.firmware)? - day, l)))
@@ -198,26 +189,6 @@ mod tests {
 
     fn info(model: &str, fw: &str) -> Vec<String> {
         vec!["              SYSTEM INFO".into(), format!("             EXPERT {model}"), format!("             {fw}"), String::new()]
-    }
-
-    #[test]
-    fn early_2k_grid_and_fan_profiles() {
-        for release in ["14_10_11_D", "12_05_12_G", "12_05_12_I", "12_05_12_Jq",
-                        "10_11_12_B", "23_11_12_H", "19_03_13_R"] {
-            let l = Library::find("2K-FA", release).unwrap();
-            assert!(l.early_2k());
-            assert_eq!(l.guess(), None);
-            assert_eq!(l.cleared, release != "19_03_13_R");
-            let march = release == "19_03_13_R";
-            assert_eq!(l.build, if march {44} else {24});
-            let stops = l.stops("SET ANTENNA vs. INPUT 1");
-            assert_eq!(stops.len(), if march {34} else {31});
-            assert_eq!(stops.iter().filter(|s| s.help.ends_with(" ON 60m BAND")).count(), if march {3} else {0});
-            let choices = crate::menu::planner::choices(&l);
-            assert_eq!(choices["POWER-SUPPLY FAN"]["FAN MODE"], ["Normal", "Quiet"]);
-        }
-        assert!(!Library::find("2K-FA", "19_03_13_X").unwrap().early_2k());
-        assert!(!Library::find("2K-FA", "13_08_20_D").unwrap().early_2k());
     }
 
     #[test]

@@ -226,11 +226,5 @@
   "model": "1.5K-FA",
   "firmware": "13_02_19_B",
   "file": "37.json"
- },
- {
-  "build": 44,
-  "model": "2K-FA",
-  "firmware": "19_03_13_R",
-  "file": "44.json"
  }
 ]

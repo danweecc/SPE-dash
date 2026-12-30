@@ -119,7 +119,7 @@
       }));
     }
     $('readFw').textContent = ai ? 'READ FIRMWARE AGAIN' : 'READ FIRMWARE';
-    $('readFw').disabled = m.powerState !== "lcd_only" && (!(m.online && st) || st.operate) || readingFw;
+    $('readFw').disabled = !(m.online && st) || st.operate || readingFw;
   }
   let readingFw = false;
   $('readFw').addEventListener('click', async () => {
@@ -193,7 +193,6 @@
     lastStatus = st;
     const shutting = ['shutting_down', 'waiting_off'].includes(m.powerState);
     const lcdOnly = m.powerState === "lcd_only";
-    $('legacySettings').classList.toggle('hidden', !lcdOnly);
     const queued = shutting && m.powerOnQueued;
     const live = m.online && m.status;
     powerCue(m);
@@ -245,7 +244,7 @@
       (m.server ? `server ${m.server.version}` : 'Node.js server');
     renderInfo(m);
     // AMP SETTINGS only with the amp on and in STANDBY: its menus don't open in OPERATE.
-    const why = tuningFine ? 'fine-tuning is running' : lcdOnly ? '' : !live ? 'needs the amp switched on' : (m.protocol || '').startsWith('1K') ? 'not available for the 1K-FA'
+    const why = tuningFine ? 'fine-tuning is running' : !live ? 'needs the amp switched on' : (m.protocol || '').startsWith('1K') ? 'not available for the 1K-FA'
       : st.tx || st.operate ? 'put the amp in STANDBY first' : '';
     $('settingsLink').classList.toggle('off', !!why);
     $('settingsLink').setAttribute('aria-disabled', String(!!why));
@@ -259,14 +258,12 @@
     document.querySelectorAll('.mval .unit').forEach((u) => { u.hidden = !live; });
     // The mode and TX/RX chips only while the amp answers: hidden when it's off.
     $('opmode').hidden = $('txrx').hidden = !live;
-    if (lcdOnly) $('model').textContent = 'SPE EXPERT 2K-FA';
-    else if (!st) $('model').textContent = 'SPE EXPERT';
     if (!st) return;
     // Full scale follows the selected power level: the model's watts at LOW / MID / MAX.
     const prof = profileOf(st), lw = prof.levelWatts;
     const fs = Math.ceil((lw[st.level] || lw.H) / 100) * 100;
     if (fs !== maxW) { maxW = fs; buildScale(); }
-    $('model').textContent = lcdOnly ? 'SPE EXPERT 2K-FA' : prof.name;
+    $('model').textContent = prof.name;
     // The 1K-FA's and 1K-FA Taurus's power key toggles HALF / FULL.
     const twoLevels = st.model === '10K' || st.model === '10T';
     const pb = document.querySelector('button[data-cmd="power"]');

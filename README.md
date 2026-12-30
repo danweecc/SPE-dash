@@ -317,14 +317,6 @@ and open `http://localhost:8099`. More in the manual's
 
 ## Hardware-aware backup and restore
 
-**Early 2K-FA owners** can use [LCD-only settings mode](docs/early-2k-lcd.md)
-on the seven supported 2011–2013 releases. With the amplifier in Standby,
-wait for **LCD ONLY** and open **AMP SETTINGS**. The dashboard keeps live
-meters and alarm telemetry unavailable because these releases did not send
-STATUS in our simulator. Keep the transmitter idle throughout the job.
-The March 2013 profile includes 60 m. New backups include Normal or Quiet
-power-supply fan mode. These tests used virtual amplifiers only.
-
 [Identify the model, firmware and hardware layout over USB or COM](docs/serial-identification.md)
 
 The desktop app's **Amp settings** panel can back up SET settings and CAT settings

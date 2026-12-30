@@ -202,9 +202,6 @@ pub fn run<D: Device>(dev: D, req: &Value, firmware: &mut Option<Ident>, progres
         }
         return err(MenuError::Conflict(format!("firmware {} on the {} is not in the settings library yet", id.firmware, id.model)));
     };
-    if req["_lcdOnly"] == true && action != "identify" && !lib.early_2k() {
-        return err(MenuError::Conflict("LCD-only settings require a recognized early 2K-FA release".into()));
-    }
     let mut head = json!({ "model": lib.model, "firmware": lib.firmware, "build": lib.build });
     let guess = lib.guess().map(String::from);
     if let Some(n) = &guess {
