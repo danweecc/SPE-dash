@@ -396,6 +396,11 @@ fn write<D: Device>(e: &mut Engine<D>, side: &str, x: &CatInput) -> Result<()> {
     let f = e.scr()?;
     if rows(&f).concat().contains("STORING DATA") {
         e.go_home()?;
+    } else if e.lib.early_2k() && title(&f) == "HOME" {
+        // The 2K can finish the save between LCD polls. Require a settled
+        // home screen here and the exact per-input CAT readback in restore().
+        e.dev.after_store()?;
+        expect(e, "HOME")?;
     } else if radio == "NONE" && confirm_none && title(&f) == "HOME" {
         // Confirm NONE returns directly home; a following report can show stale labels until the
         // save has been reloaded.

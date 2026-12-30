@@ -10,5 +10,41 @@
     "firmware": "09_04_21_B",
     "menus": "13_05_21_A",
     "safe": true
+  },
+  {
+    "model": "2K-FA",
+    "firmware": "14_10_11_D",
+    "menus": "17_05_11_A",
+    "safe": true
+  },
+  {
+    "model": "2K-FA",
+    "firmware": "12_05_12_G",
+    "menus": "17_05_11_A",
+    "safe": true
+  },
+  {
+    "model": "2K-FA",
+    "firmware": "12_05_12_I",
+    "menus": "17_05_11_A",
+    "safe": true
+  },
+  {
+    "model": "2K-FA",
+    "firmware": "12_05_12_Jq",
+    "menus": "17_05_11_A",
+    "safe": true
+  },
+  {
+    "model": "2K-FA",
+    "firmware": "10_11_12_B",
+    "menus": "17_05_11_A",
+    "safe": true
+  },
+  {
+    "model": "2K-FA",
+    "firmware": "23_11_12_H",
+    "menus": "17_05_11_A",
+    "safe": true
   }
 ]

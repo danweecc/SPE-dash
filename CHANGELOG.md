@@ -1,5 +1,14 @@
 # SPE-dash changelog
 
+## Unreleased
+
+- Added [LCD-only settings access](docs/early-2k-lcd.md) for seven early 2K-FA releases.
+  The dashboard requires verified Standby replies, checks SYSTEM INFO and leaves
+  telemetry-dependent controls disabled while STATUS is unavailable.
+- Added a dedicated eleven-band profile for 19_03_13_R and power-supply fan
+  backup and restore for the seven releases. Verify CAT settings by reading
+  them back even when the amplifier finishes saving between LCD polls.
+
 ## 0.5.22 — 2026-12-30
 
 ### App (Linux)

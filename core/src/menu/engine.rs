@@ -15,7 +15,19 @@ use super::keys::{ALLOWED, CAT, DISPLAY as D, INPUT, LEFT as L, RIGHT as R, SET 
 use super::library::Library;
 use super::planner::{phase, proposed, stop_key, validate, COMBINER, CONFIG};
 use super::screen::{cut, focus, rows, rows_g, squash, title};
+use super::planner::{FAN, FAN_MODE};
 use super::{abort, conflict, Changes, Device, MenuError, Pages, Result, Values};
+
+fn fan_mode(frame: &[u8]) -> Result<String> {
+    let lines = rows(frame);
+    let quiet = squash(&lines[2]);
+    let normal = squash(&lines[3]);
+    match (quiet.starts_with("[*] QUIET MODE"), normal.starts_with("[*] NORMAL MODE")) {
+        (true, false) if normal.starts_with("[ ] NORMAL MODE") => Ok("Quiet".into()),
+        (false, true) if quiet.starts_with("[ ] QUIET MODE") => Ok("Normal".into()),
+        _ => abort("unrecognized power-supply fan selection"),
+    }
+}
 
 /// Keep local bypass, derive t/r from policies: antenna '1t'/'1r'/'1' -> '1', 'N'/'NO' -> 'NO'.
 pub fn canon(v: &str) -> String {
@@ -356,7 +368,10 @@ impl<Dv: Device> Engine<Dv> {
     pub fn read_page(&mut self, page: &str) -> Result<(Ring, Values)> {
         let ring = self.walk()?;
         let f = self.scr()?;
-        let vals = self.values_on(&f, page, &ring);
+        let mut vals = self.values_on(&f, page, &ring);
+        if page == FAN && self.lib.early_2k() {
+            vals.insert(FAN_MODE.into(), fan_mode(&f)?);
+        }
         Ok((ring, vals))
     }
 
@@ -592,6 +607,23 @@ impl<Dv: Device> Engine<Dv> {
     pub fn set_page(&mut self, page: &str, ring: &Ring, wanted: &Values) -> Result<Vec<(String, String, String)>> {
         if phase(page) == 4 {
             return self.set_grid(page, ring, wanted);
+        }
+        if page == FAN && self.lib.early_2k() {
+            let Some(target) = wanted.get(FAN_MODE).filter(|_| wanted.len() == 1) else {
+                return conflict("expected one fan setting");
+            };
+            let old = fan_mode(&self.scr()?)?;
+            if old == *target { return Ok(Vec::new()); }
+            let help = match target.as_str() {
+                "Quiet" => "SPINNING ON TX WHILE IN OPERATE",
+                "Normal" => "ALWAYS SPINNING WHILE IN OPERATE",
+                _ => return conflict("unknown fan mode"),
+            };
+            self.move_to(ring, help)?;
+            if self.here()?.1 != help { return abort("fan cursor changed"); }
+            self.key(S)?;
+            if fan_mode(&self.scr()?)? != *target { return abort("fan selection did not change"); }
+            return Ok(vec![(page.into(), FAN_MODE.into(), old)]);
         }
         let mut todo = wanted.clone();
         let mut done = Done::new();
@@ -1212,6 +1244,24 @@ impl<Dv: Device> Engine<Dv> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn early_fan_requires_one_mark_and_both_labels() {
+        fn frame(quiet: &str, normal: &str) -> Vec<u8> {
+            let mut f = vec![0; 371];
+            for (row, text) in [(2, quiet), (3, normal)] {
+                for (col, b) in text.bytes().enumerate() {
+                    f[9 + row * 40 + col] = if b == b'*' { 174 } else { b - 32 };
+                }
+            }
+            f
+        }
+        assert_eq!(fan_mode(&frame("[*] QUIET  MODE (SSB ONLY)", "[ ] NORMAL MODE")).unwrap(), "Quiet");
+        assert_eq!(fan_mode(&frame("[ ] QUIET MODE", "[*] NORMAL MODE (ALL MODES)")).unwrap(), "Normal");
+        assert!(fan_mode(&frame("[*] QUIET MODE", "[*] NORMAL MODE")).is_err());
+        assert!(fan_mode(&frame("[ ] QUIET MODE", "[ ] NORMAL MODE")).is_err());
+        assert!(fan_mode(&frame("[ ] UNKNOWN", "[*] NORMAL MODE")).is_err());
+    }
 
     #[test]
     fn values_from_stop_text() {

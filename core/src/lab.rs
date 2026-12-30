@@ -57,7 +57,13 @@ struct Port {
     uart: std::collections::VecDeque<u8>,
 }
 pub fn open(baud: u32, clock: &mut Clock) -> serialport::Result<Box<dyn SerialPort>> {
-    open_at(baud, clock, 17332)
+    // Isolated loopback ports allow parallel simulator qualification. Never a remote host.
+    let port = match std::env::var("SPE_LAB_PORT") {
+        Ok(s) => s.parse::<u16>().ok().filter(|p| *p >= 1024)
+            .ok_or_else(|| serialport::Error::new(serialport::ErrorKind::InvalidInput, "invalid SPE_LAB_PORT"))?,
+        Err(_) => 17332,
+    };
+    open_at(baud, clock, port)
 }
 
 pub(crate) fn open_at(baud: u32, clock: &mut Clock, port: u16) -> serialport::Result<Box<dyn SerialPort>> {
