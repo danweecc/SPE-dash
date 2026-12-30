@@ -224,7 +224,7 @@ A copy run this way doesn't start with the computer. For that, use the installer
 | **AUTO / DARK / LIGHT** | theme ([section 8](#8-themes-and-compact-view)) |
 | **COMPACT / FULL SIZE** | layout ([section 8](#8-themes-and-compact-view)); the app also has **SMALL** ([section 9](#compact-and-small-views-and-app-size)) |
 | **SOUND ON / OFF** | audio alerts ([section 6](#6-alerts-and-sounds)) |
-| **MENU** | a drop-down with five tabs: **KEYS** (tuner and menu keys, and AMP SETTINGS…), **AUDIO** (alert settings and tests), **TEMP** (temperature units), **VIEW** ([flashing on or off](#flashing)) and **INFO** ([amp information](#amp-information-menu--info)). Keys pressed in it leave it open; click outside it or press Esc to close it |
+| **MENU** | a drop-down with five tabs: **KEYS** (tuner and menu keys, and AMP SETTINGS…), **AUDIO** (alert settings and tests), **TEMP** (temperature units and the [temperature log](#temperature-log)), **VIEW** ([flashing on or off](#flashing)) and **INFO** ([amp information](#amp-information-menu--info)). Keys pressed in it leave it open; click outside it or press Esc to close it |
 | Mode chip | **OPERATE** (red), **STANDBY** (green, blinking), **ARMED** / **TUNING** (amber, blinking). To stop the blinking, see [Flashing](#flashing) |
 | **RX / TX** | red **TX** while the amp is transmitting |
 
@@ -271,6 +271,13 @@ Change it under **MENU → TEMP** on the web page, or **MENU → SERVER** in the
 It is saved on the server (`tempUnit` in its settings file), so every client shows the same. With
 Auto, the page shows what was guessed, e.g. "Auto (guessed °C)", and the server log has a line
 like `temperature unit: °C, guessed from the first reading (31)`.
+
+### Temperature log
+
+The web page can record temperatures, PA voltage, current and RF status while you operate. Open
+**MENU → TEMP**, choose **START LOG**, and later **SAVE CSV**. The log lives only in that browser tab:
+save it before you close the tab. Recording sends nothing to the amp. The native app doesn't have it.
+The CSV fields are in the [README](../README.md#passive-thermal-logging).
 
 ### Information tiles
 

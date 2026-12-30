@@ -1,6 +1,6 @@
 # SPE-dash changelog
 
-## Unreleased
+## 0.5.21 — 2026-12-30
 
 - The web dashboard can save incoming temperature, PA voltage, current and RF status locally under MENU > TEMP. [See the recorder and CSV fields](README.md#passive-thermal-logging). Recording sends no extra commands. Save the CSV before closing the tab.
 
