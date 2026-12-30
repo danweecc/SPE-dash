@@ -48,6 +48,8 @@ libc = "0.2"
 # Linux: both window systems (X11 and Wayland); their libraries are loaded at run time.
 [target.'cfg(target_os = "linux")'.dependencies]
 eframe = { version = "0.33.3", default-features = false, features = ["x11", "wayland"] }
+# Already used by eframe: to ask for X11 under WSL (wsl.rs).
+winit = { version = "0.30", default-features = false, features = ["x11"] }
 
 [profile.release]
 opt-level = 3
