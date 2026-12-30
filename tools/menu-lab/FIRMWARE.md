@@ -1,6 +1,6 @@
 # SPE Expert firmware changelog and hardware guide
 
-Unofficial comparison for owners and SPE-dash developers · 31 application labels and one separate recovery utility
+Unofficial comparison for owners and SPE-dash developers · 31 original application labels, one additional 2019 comparison and one separate recovery utility
 
 [1.3K](#expert-13k-fa--pk2) · [Standard 1.5K](#expert-15k-fa--standard-pk3) · [Taurus 1.5K](#expert-15k-fa-taurus--pk4) · [2K](#expert-2k-fa--pk1) · [1K families](#1k-families)
 
@@ -131,7 +131,17 @@ The confirmed external change is the serial-number reply length. April gave the 
 
 ## Expert 1.5K-FA · standard PK3
 
+### 13 February 2019 · B · Startup Lab stock ID 37
+
+The earliest standard 1.5K-FA application in the collection reached Standby with synthetic identities 15 and 25. The original processors ran together in Startup Lab. SPE-dash settings backup and restore remain unverified for this revision.
+
+The simulated input drive fault cleared OPERATE after 501 ms with bank A COMBINER either off or on. The SWR comparator set the fault flag after 101 ms. A separate software check on the tested identities flagged antenna SWR above 5.00 after 501 consecutive qualifying evaluations with the tuner engaged. These are emulator observations. They do not establish safe drive or physical RF cut-off times.
+
 ### 29 July 2019 · A · build 20
+
+Both processors changed since February. All 73 mapped calibration fields retained their EEPROM addresses and fallback values. The same simulated drive fault now cleared OPERATE after 81 ms with COMBINER off and 201 ms with it on. The SWR comparator set the fault flag at 51 ms and OPERATE cleared at 69 ms. The February antenna-specific warning path could not be identified in July.
+
+July CPU2 accepted Icom CI-V transmit-frequency reports (`1C 03`). After the first such report it ignored ordinary `00` and `03` frequency updates in the replay. The preference carried over to input 2. A fresh boot using the same EEPROM restored ordinary reception. February followed ordinary reports throughout. This distinction concerns incoming CAT traffic and does not imply a change to the menu's address editor.
 
 This [message attachment](https://speexpertamps.groups.io/g/main/attachment/8824/0/29_07_19_A.pk3) has 11 bands, a separate BAND DATA interface and direct Icom baud selection. The RX-only page expands with the remote switch. OFF overwrites the 60 m power triplet on input 1 with input 2's 160 m triplet. The May 2021 sample passes this test. Both accepted 2019 series fixtures took 757 ms to request bias when keyed 500 ms after OPERATE, but 7 ms after a 1600 ms settling interval. This is a different effect from the November 2021 PK2 band-change delay.
 
