@@ -677,3 +677,337 @@
 24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,input2-ICOM-open,is>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
 24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>s>sd,no writes observed,0,0,0,,,
 24,2K-FA,17_05_11_A.pk1,ICOM opens baud rate directly,input2-baud-confirm,is>s>ss,net change,88,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",NONE-select,s>>s>>>>>>>s,no writes observed,0,0,0,,"IF 'NONE' IS SELECTED, IT IS MANDATORY",NO [*]
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",NONE-no-save,s>>s>>>>>>>s>>s,no writes observed,0,0,0,,,
+25,1K Taurus,08_06_26_A_T.pk5,"CI-V editor · Taurus, cable behavior unverified",NONE-yes-save,s>>s>>>>>>>s>s>s,net change,111,1,1,08029=00->07,,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,5,2,2,080DA=00->3F 080DC=00->02,SETUP OPTIONS vs. INPUT 1,EXIT
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,5,0,0,,SETUP OPTIONS vs. INPUT 1,EXIT
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,CAT-selector-exit,s>s<<s,no writes observed,0,0,0,,,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,DISPLAY-quit,s>>>ss,no writes observed,0,0,0,,,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,DISPLAY-defaults,s>>>si,net change,2,2,2,07FFF=08->10 08000=6E->71,DISPLAY SETTINGS,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,DISPLAY-down-up,s>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,antenna-last-item,ss<s,same-value writes,22,0,0,,SET ANTENNA vs. INPUT 1,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,ANTENNA
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,ANTENNA
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,beep-revert-exit,s>>>>ssds<s,same-value writes,5,0,0,,SETUP OPTIONS vs. INPUT 1,EXIT
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,beep-later-exit,s>>>>sds<srs,net change,5,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,ANTENNA
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,input1-ICOM-open,s>ss,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>ssd,no writes observed,0,0,0,,,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,input1-baud-confirm,s>sss,net change,94,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,input2-ICOM-open,is>ss,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>ssd,no writes observed,0,0,0,,,
+26,2K-FA,16_03_16_A_3s.pk1,ICOM opens baud rate directly,input2-baud-confirm,is>sss,net change,94,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,7,2,2,080DA=00->3F 080DC=00->02,SETUP OPTIONS vs. INPUT 1,EXIT
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,7,0,0,,SETUP OPTIONS vs. INPUT 1,EXIT
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,CAT-selector-exit,s>s<<s,no writes observed,0,0,0,,,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,DISPLAY-quit,s>>>ss,no writes observed,0,0,0,,,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,DISPLAY-defaults,s>>>si,net change,2,2,2,07FFF=08->10 08000=6E->71,DISPLAY SETTINGS,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,DISPLAY-down-up,s>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,antenna-last-item,ss<s,same-value writes,22,0,0,,SET ANTENNA vs. INPUT 1,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,ANTENNA
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,ANTENNA
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,beep-revert-exit,s>>>>ssds<s,same-value writes,7,0,0,,SETUP OPTIONS vs. INPUT 1,EXIT
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,beep-later-exit,s>>>>sds<srs,net change,7,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,ANTENNA
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,input1-ICOM-open,s>ss,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>ssd,no writes observed,0,0,0,,,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,input1-baud-confirm,s>sss,net change,99,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,input2-ICOM-open,is>ss,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>ssd,no writes observed,0,0,0,,,
+27,2K-FA,11_10_17_C_3s.pk1,ICOM opens baud rate directly,input2-baud-confirm,is>sss,net change,99,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",NONE-select,s>>s>>>>>>>s,no writes observed,0,0,0,,"IF 'NONE' IS SELECTED, IT IS MANDATORY",NO [*]
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",NONE-no-save,s>>s>>>>>>>s>>s,no writes observed,0,0,0,,,
+28,1.5K-FA Taurus,02_05_24_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",NONE-yes-save,s>>s>>>>>>>s>s>s,net change,111,1,1,08029=00->07,,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,113,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
+29,1.5K-FA,17_04_20_E.pk3,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,113,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,113,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
+30,1.5K-FA,09_04_21_B.pk3,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,113,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,113,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
+31,1.5K-FA,17_04_20_A.pk3,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,113,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,113,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
+32,1.5K-FA,30_09_20_D.pk3,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,113,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,input1-ICOM-open,s>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>s>sd,no writes observed,0,0,0,,,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,input1-baud-confirm,s>>s>ss,net change,113,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,input2-ICOM-open,is>>s>s,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>s>sd,no writes observed,0,0,0,,,
+33,1.5K-FA,02_12_20_C.pk3,ICOM opens baud rate directly,input2-baud-confirm,is>>s>ss,net change,113,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",NONE-select,s>>s>>>>>>>s,no writes observed,0,0,0,,"IF 'NONE' IS SELECTED, IT IS MANDATORY",NO [*]
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",NONE-no-save,s>>s>>>>>>>s>>s,no writes observed,0,0,0,,,
+34,1.5K-FA Taurus,28_03_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",NONE-yes-save,s>>s>>>>>>>s>s>s,net change,111,1,1,08029=00->07,,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",NONE-select,s>>s>>>>>>>s,no writes observed,0,0,0,,"IF 'NONE' IS SELECTED, IT IS MANDATORY",NO [*]
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",NONE-no-save,s>>s>>>>>>>s>>s,no writes observed,0,0,0,,,
+35,1.5K-FA Taurus,29_04_25_A_T.pk4,"CI-V editor · Taurus, cable behavior unverified",NONE-yes-save,s>>s>>>>>>>s>s>s,net change,111,1,1,08029=00->07,,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,initial-SET-exit,s<s,net change,16,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,repeat-SET-exit,s<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,CAT-selector-exit,s>>s<s,no writes observed,0,0,0,,,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,CONFIG-save,ss<s,same-value writes,16,0,0,,OTHER SETTINGS,SAVE
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,temp-save,s>>>>>>>s<s,same-value writes,16,0,0,,TEMPERATURE AND FANS,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,beep-revert-exit,s>>>>>ssds<s,same-value writes,16,0,0,,SETUP OPTIONS vs. INPUT 1,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,beep-later-exit,s>>>>>sds<srs,net change,16,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input1-preview-DISPLAY,s>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 1,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input1-disable-reload,s>>ssisrs>>ss,net change,1,1,1,080E4=00->FF,SET CIV ADDRESS ON INPUT 1,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input1-01-reload,s>>ss>srs>>ss,net change,1,1,1,080E4=00->01,SET CIV ADDRESS ON INPUT 1,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input1-01-decrement,s>>ss>srs>>ss<s,net change,2,2,1,080E4=00->FF,SET CAT BAUD-RATE ON INPUT 1,1200
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input1-same-address-save,s>>ss>srs>>sss,net change,2,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,1200
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input1-baud-confirm,s>>ss>ss,net change,112,1,1,080E4=00->01,SET CAT BAUD-RATE ON INPUT 1,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input2-preview-DISPLAY,is>>ss>ds>>ss,no writes observed,0,0,0,,SET CIV ADDRESS ON INPUT 2,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input2-disable-reload,is>>ssisris>>ss,net change,1,1,1,080E5=00->FF,SET CIV ADDRESS ON INPUT 2,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input2-01-reload,is>>ss>sris>>ss,net change,1,1,1,080E5=00->01,SET CIV ADDRESS ON INPUT 2,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input2-01-decrement,is>>ss>sris>>ss<s,net change,2,2,1,080E5=00->FF,SET CAT BAUD-RATE ON INPUT 2,1200
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input2-same-address-save,is>>ss>sris>>sss,net change,2,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,1200
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,input2-baud-confirm,is>>ss>ss,net change,112,1,1,080E5=00->01,SET CAT BAUD-RATE ON INPUT 2,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,NONE-select,s>>s>>>>>>>s,no writes observed,0,0,0,,"IF 'NONE' IS SELECTED, IT IS MANDATORY",NO [*]
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,NONE-no-save,s>>s>>>>>>>s>>s,no writes observed,0,0,0,,,
+36,1.5K-FA,29_07_25_A_V3.pk3,CI-V editor · SPE two-way generation,NONE-yes-save,s>>s>>>>>>>s>s>s,net change,111,1,1,08029=00->07,,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,initial-SET-exit,s<s,net change,14,1,1,080E2=00->3F,SETUP OPTIONS vs. INPUT 1,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,repeat-SET-exit,s<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,CAT-report-cycle,ccc,no writes observed,0,0,0,,,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,SET-browse-DISPLAY,s><d,no writes observed,0,0,0,,,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,CAT-selector-exit,s>>s<<s,no writes observed,0,0,0,,,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,DISPLAY-quit,s>>>>ss,no writes observed,0,0,0,,,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,DISPLAY-defaults,s>>>>si,same-value writes,2,0,0,,DISPLAY SETTINGS,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,DISPLAY-down-up,s>>>>slL,changed then restored,2,2,0,,DISPLAY SETTINGS,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,antenna-last-item,s>s<s,same-value writes,22,0,0,,"SET ANTENNA ON BANK ""A""",SAVE
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,CONFIG-save,ss<s,same-value writes,14,0,0,,OTHER SETTINGS,SAVE
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,temp-save,s>>>>>>>s<s,same-value writes,14,0,0,,TEMPERATURE AND FANS,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,beep-DISPLAY-reenter,s>>>>>sds,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,beep-DISPLAY-reload,s>>>>>sdrs,no writes observed,0,0,0,,SETUP OPTIONS vs. INPUT 1,CONFIG
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,beep-revert-exit,s>>>>>ssds<s,same-value writes,14,0,0,,SETUP OPTIONS vs. INPUT 1,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,beep-later-exit,s>>>>>sds<srs,net change,14,1,1,00001=00->02,SETUP OPTIONS vs. INPUT 1,CONFIG
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,input1-ICOM-open,s>>ss,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 1,1200
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,input1-ICOM-DISPLAY,s>>ssd,no writes observed,0,0,0,,,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,input1-baud-confirm,s>>sss,net change,113,1,1,08029=00->01,SET CAT BAUD-RATE ON INPUT 1,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,input2-ICOM-open,is>>ss,no writes observed,0,0,0,,SET CAT BAUD-RATE ON INPUT 2,1200
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,input2-ICOM-DISPLAY,is>>ssd,no writes observed,0,0,0,,,
+37,1.5K-FA,13_02_19_B.pk3,ICOM opens baud rate directly,input2-baud-confirm,is>>sss,net change,113,1,1,08044=00->01,SET CAT BAUD-RATE ON INPUT 2,

@@ -70,7 +70,7 @@ pub struct Library {
 macro_rules! libs {
     ($($n:literal),*) => { &[$(include_str!(concat!("../../menu-libs/", $n, ".json"))),*] };
 }
-const LIBS: &[&str] = libs!("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24");
+const LIBS: &[&str] = libs!("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37");
 
 /// Releases that aren't built in and passed the compatibility test. The dashboards also fetch this
 /// file from GitHub, so a release can be cleared without a new version of SPE Dash.
@@ -152,7 +152,11 @@ impl Library {
         if !hits.is_empty() {
             // "1.5K-FA Taurus" -> "1.5K-FA": the screen shows the base model.
             let base = |m: &str| m.split_whitespace().next().unwrap_or("").to_string();
-            hits.retain(|l| base(&l.model) == base(shown_model));
+            hits.retain(|l| match shown_model {
+                "1.5K TAURUS" => l.model == "1.5K-FA Taurus",
+                "1.0K TAURUS" => l.model == "1K Taurus",
+                _ => base(&l.model) == base(shown_model),
+            });
         }
         if hits.len() == 1 { hits.pop() } else { None }
     }
@@ -173,7 +177,7 @@ fn release_day(firmware: &str) -> Option<i32> {
 
 fn bare_firmware(s: &str) -> &str {
     let s = s.trim();
-    [".pk1", ".pk2", ".pk3", ".pk4"].iter().find_map(|x| s.strip_suffix(x)).unwrap_or(s)
+    [".pk1", ".pk2", ".pk3", ".pk4", ".pk5"].iter().find_map(|x| s.strip_suffix(x)).unwrap_or(s)
 }
 
 #[cfg(test)]
@@ -210,21 +214,30 @@ mod tests {
     }
 
     #[test]
-    fn surveyed_15k_releases_are_cleared() {
-        for (shown, menus) in [("17_04_20_E/8m", "29_07_19_A"), ("09_04_21_B", "13_05_21_A")] {
-            let lib = Library::nearest("1.5K-FA", shown).unwrap();
-            assert_eq!(lib.nearest.as_deref(), Some(menus));
-            assert!(lib.cleared);
+    fn previously_surveyed_releases_have_exact_libraries() {
+        for (shown, build) in [("17_04_20_E/8m", 29), ("09_04_21_B", 30)] {
+            let lib = Library::for_system_info(&info("1.5K-FA", shown)).unwrap();
+            assert_eq!(lib.build, build);
+            assert!(lib.nearest.is_none());
         }
+        for (model, fw, id) in [
+            ("1.5K TAURUS", "28_03_25_A_T", 34),
+            ("1.5K TAURUS", "29_04_25_A_T", 35),
+            ("1.0K TAURUS", "08_06_26_A", 25),
+            ("2K-FA", "08_06_26_A", 5),
+        ] {
+            assert_eq!(Library::for_system_info(&info(model, fw)).unwrap().build, id);
+        }
+        assert!(Library::for_system_info(&info("1.0K TAURUS", "08_06_26_A_T")).is_none());
     }
 
     #[test]
     fn an_unlisted_release_uses_the_nearest_menus() {
         for (model, shown, want, sure) in [
-            ("1.5K-FA", "17_04_20_E/8m", Some("29_07_19_A"), true), // a user's amp
-            ("1.5K-FA", "01_03_21_A", Some("13_05_21_A"), true),
+            ("1.5K-FA", "01_05_20_A/8m", Some("17_04_20_E"), true),
+            ("1.5K-FA", "01_03_21_A", Some("09_04_21_B"), true),
             ("1.5K-FA", "01_09_21_A_V3", Some("28_09_21_A_V3"), false), // not 01_07_21_A: V3 menus differ
-            ("1.5K-FA", "01_01_24_A_V3", Some("24_01_24_A_V3"), false), // the CAT choices changed
+            ("1.5K-FA", "01_01_26_A_V3", Some("29_07_25_A_V3"), false), // the CAT choices changed
             ("1.5K-FA", "01_01_27_A_T", Some("08_06_26_A_T"), false),
             ("1.3K-FA", "01_01_27_A_V3", Some("08_06_26_A_V3"), false),
             ("2K-FA", "01_01_27_A", Some("08_06_26_A"), false),
@@ -241,7 +254,7 @@ mod tests {
             }
         }
         assert!(Library::find("1.5K-FA", "29_07_19_A").unwrap().nearest.is_none());
-        assert_eq!(Library::find("1.5K-FA", "17_04_20_E").unwrap().build, 20);
+        assert_eq!(Library::find("1.5K-FA", "17_04_20_E").unwrap().build, 29);
     }
 
     #[test]

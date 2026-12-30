@@ -35,8 +35,8 @@ def audit():
                             if r<0xe000 and len(v)>1}
                 changes=sorted(int(k,16) for k in n.report()['changes']
                                if int(k,16) in power_range(i))
-                count=6 if i in (9,11) else 3 if i in (10,20) or (series==1 and b["model"]=="1.3K-FA") else 0
-                start=0x821e if i in (9,10,11,20) else 0x8221
+                count=6 if i in (9,11) else 3 if i in (10,20,26,27,29,31,37) or (series==1 and b["model"]=="1.3K-FA") else 0
+                start=0x821e if i in (9,10,11,20,26,27,29,31,37) else 0x8221
                 assert changes==list(range(start,start+count)),(i,series,changes)
                 assert len(collisions)==count,(i,collisions)
                 assert len(set(w)&set(power_range(i)))==(60 if i==24 else 72 if i in (9,11) or start==0x8221 and count else 66)

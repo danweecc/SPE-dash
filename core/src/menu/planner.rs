@@ -108,7 +108,7 @@ pub fn validate(lib: &Library, pages: &Pages, complete: bool) -> Result<()> {
         // unlisted release (lib.nearest) either is right: go by whether the amp showed the page.
         let expands = match lib.nearest {
             Some(_) => !two && values.as_ref().is_some_and(|v| !v.is_empty()),
-            None => matches!(lib.build, 12..=14 | 20),
+            None => matches!(lib.build, 12..=14 | 20 | 29 | 31..=33 | 37),
         };
         let expanded_rx = expands && phase(page)==3 && !enabled.is_empty();
         if expanded_rx {
@@ -209,7 +209,7 @@ pub fn proposed(lib: &Library, current: &Pages, changes: &Changes) -> Result<()>
         let names: Vec<String> = pages.keys().cloned().collect();
         for pg in names {
             let touched = changes.keys().any(|c| c.0 == pg);
-            if phase(&pg) == 3 && enabled && (lib.nearest.is_some() || !matches!(lib.build, 12..=14 | 20)) && !touched {
+            if phase(&pg) == 3 && enabled && (lib.nearest.is_some() || !matches!(lib.build, 12..=14 | 20 | 29 | 31..=33 | 37)) && !touched {
                 pages.insert(pg.clone(), Some(Values::new()));
             }
             if matches!(phase(&pg), 2 | 3) && !enabled {

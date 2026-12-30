@@ -11,7 +11,7 @@ FILES = """
 VERSION CHANGELOG.md README.md requirements.txt package_lab.py
 hardware.py verify_identity.py verify_transition.py identity.csv verify_limits.py verify_memory.py FIRMWARE.md memory.csv limits.csv frequency-changes.csv
 atu.py atu_panel.py atu-bands.csv verify_atu.py test_atu_panel.py ATU.md
-panel.py emulator.py eeprom.py builds.json graph.py spe-font.bin legacy.json
+panel.py emulator.py eeprom.py builds.json graph.py render_atlas.py MENU-PROFILES.md spe-font.bin legacy.json
 one_grid.py one_k.py status_1k.py verify_1k.py test_selector.py
 verify_display.py verify_eeprom.py verify_events.py verify_graph.py
 SPE-1K-behavior.md SPE-DISPLAY-tests.csv SPE-EEPROM.html SPE-EEPROM.md

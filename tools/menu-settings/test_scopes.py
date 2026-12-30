@@ -126,9 +126,9 @@ def run(build):
         assert result['verified_before_lock'] == (['2'] if e.two and CONFIG in lib['pages'] else [])
         assert e.current_scope() == target['active']
         e = restart()
-        # The 2011 2K starts on input 1 after a cold boot. Re-select the
+        # These early 2K profiles start on input 1 after a cold boot. Re-select the
         # previously verified volatile input before comparing persistent data.
-        if build == 24:
+        if build in (24,26,27):
             e.select_scope(target['active'])
         assert e.read_all(allow_unlock=True) == target
         if e.two and CONFIG in lib["pages"]:

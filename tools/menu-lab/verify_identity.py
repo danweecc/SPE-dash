@@ -58,7 +58,7 @@ def audit():
             assert 'CAT SETTING' in rows(step('c'))[0]
             info=rows(step('c'))
             assert 'Standby' in str(rows(step('c')))
-            grid=rows(step('ss' if i in (9,11,24) else 's>s'))
+            grid=rows(step('ss' if i in (9,11,24,26,27) else 's>s'))
             assert 'SET ANTENNA' in grid[0]
             assert 'Standby' in str(rows(step('d')))
             bands=sorted(map(int,re.findall(r'(\d+) m:', ' '.join(grid[1:5]))))

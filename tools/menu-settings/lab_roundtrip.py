@@ -3,7 +3,7 @@
 import json, tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from lab import LabDevice
+from lab import LabDevice, E
 from engine import Engine
 
 
@@ -54,6 +54,6 @@ def trial(i):
 
 if __name__ == "__main__":
     with ProcessPoolExecutor(4) as pool:
-        rows = list(pool.map(trial, range(25)))
-    Path("lab-roundtrip.json").write_text(json.dumps(rows, indent=1) + "\n")
+        rows = list(pool.map(trial, range(len(E.builds))))
+    Path("lab-roundtrip.json").write_text(json.dumps(rows, indent=1) + "\n", newline="\n")
     assert all(row.get("match") for row in rows)

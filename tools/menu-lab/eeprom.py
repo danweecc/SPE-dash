@@ -145,6 +145,6 @@ class EEPROM:
 
 def profile(i):
     if i in (0,15,22,23):return 'CI-V editor · before SPE two-way cutover'
-    if i in (1,2,7,8,16,17,18,19):return 'CI-V editor · SPE two-way generation'
-    if i==6:return 'CI-V editor · Taurus, cable behavior unverified'
+    if i in (1,2,7,8,16,17,18,19,36):return 'CI-V editor · SPE two-way generation'
+    if i in (6,25,28,34,35):return 'CI-V editor · Taurus, cable behavior unverified'
     return 'ICOM opens baud rate directly'

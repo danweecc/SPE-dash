@@ -58,7 +58,7 @@ def validate(lib, pages, *, complete=False):
             # First-series 1.3K exposes a fourth row in the rightmost column.
             for ordinal in ('1st', '2nd'):
                 allowed[f'SET {ordinal} ANTENNA ON 4m BAND'] = set()
-        expanded_rx = lib["build"] in (12,13,14,20) and enabled and phase(page)==3
+        expanded_rx = lib["build"] in (12,13,14,20,29,31,32,33,37) and enabled and phase(page)==3
         if expanded_rx:
             for port in (5,6):
                 allowed[f'SET ANTENNA {port} AS RX-ONLY'] = {'Yes','No'}
@@ -119,7 +119,7 @@ def proposed(lib, current, changes):
     if lib['model'] != '2K-FA':
         enabled = 'on' in config.values()
         for pg, vals in pages.items():
-            if phase(pg) == 3 and enabled and lib["build"] not in (12,13,14,20) and not any(p == pg for p, k in changes):
+            if phase(pg) == 3 and enabled and lib["build"] not in (12,13,14,20,29,31,32,33,37) and not any(p == pg for p, k in changes):
                 pages[pg] = {}
             if phase(pg) in (2,3) and not enabled:
                 for key in list(vals):

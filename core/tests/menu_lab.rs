@@ -233,7 +233,7 @@ fn scopes_build(build: usize) {
     assign(&mut e, mixed);
     let expected = [row(&mut e, a), row(&mut e, b)];
     assert!(expected[0] != expected[1] && expected[1].contains("1b"));
-    if e.two && build != 24 {
+    if e.two && lib.pages.contains_key(CONFIG) {
         e.select_scope(a).unwrap();
         e.apply(&ch(&[(CONFIG, COMBINER, "on")])).unwrap();
         assert!(matches!(e.read_all(false), Err(MenuError::Unavailable(_))), "locked input accepted");
@@ -246,7 +246,7 @@ fn scopes_build(build: usize) {
     let prior = std::fs::read(&path).unwrap();
     assert!(e.restore_all(&invalid, true, 4).unwrap_err().is_conflict(), "incomplete scope accepted");
     assert_eq!(prior, std::fs::read(&path).unwrap());
-    if e.two && build != 24 {
+    if e.two && lib.pages.contains_key(CONFIG) {
         assert!(e.combiner().unwrap());
         e.apply(&ch(&[(CONFIG, COMBINER, "off")])).unwrap();
     }
@@ -268,23 +268,23 @@ fn scopes_build(build: usize) {
     if wide {
         assert!(!row(&mut e, a).contains('5'), "policy save in B should erase hidden 5/6 in A");
     }
-    if e.two && build != 24 {
+    if e.two && lib.pages.contains_key(CONFIG) {
         e.select_scope(a).unwrap();
         e.apply(&ch(&[(CONFIG, COMBINER, "on")])).unwrap();
     }
     let mut e = restart();
     let result = e.restore_all(&target, true, 4).unwrap();
-    assert_eq!(result.verified_before_lock, if e.two && build != 24 { vec!["2".to_string()] } else { vec![] });
+    assert_eq!(result.verified_before_lock, if e.two && lib.pages.contains_key(CONFIG) { vec!["2".to_string()] } else { vec![] });
     assert_eq!(e.current_scope().unwrap(), target.active);
     let mut e = restart();
-    if build == 24 { e.select_scope(&target.active).unwrap(); }
+    if matches!(build, 24 | 26 | 27) { e.select_scope(&target.active).unwrap(); }
     assert_eq!(e.read_all(true).unwrap(), target);
-    if e.two && build != 24 {
+    if e.two && lib.pages.contains_key(CONFIG) {
         assert!(e.combiner().unwrap());
         e.apply(&ch(&[(CONFIG, COMBINER, "off")])).unwrap();
     }
     assert_eq!([row(&mut e, a), row(&mut e, b)], expected);
-    if e.two && build != 24 {
+    if e.two && lib.pages.contains_key(CONFIG) {
         let open_target = e.read_all(false).unwrap();
         assert_eq!(open_target.active, "2");
         assign(&mut e, &["3", "2", "1"]);
@@ -413,7 +413,7 @@ fn cat_build(build: usize) -> usize {
     assert_eq!(start().restore_cat(&one, false).unwrap().changed, vec!["1".to_string()]);
     verify(&one);
     change(&saved);
-    if e.two && build != 24 {
+    if e.two && lib.pages.contains_key(CONFIG) {
         start().apply(&ch(&[(CONFIG, COMBINER, "on")])).unwrap();
         reject(&icom);
         start().restore_cat(&icom, true).unwrap();

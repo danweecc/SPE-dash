@@ -14,7 +14,7 @@ for f in sorted(Path('lib').glob('*.json'), key=lambda p: int(p.stem)):
     lib = json.loads(f.read_text(encoding='utf8'))
     lib['cat'] = lab.profile(lib['build'])
     name = f"{lib['build']}.json"
-    (out / name).write_text(json.dumps(lib, indent=1) + '\n', encoding='utf8')
+    (out / name).write_text(json.dumps(lib, indent=1) + '\n', encoding='utf8', newline='\n')
     index.append({'build': lib['build'], 'model': lib['model'], 'firmware': lib['firmware'], 'file': name})
-(out / 'index.json').write_text(json.dumps(index, indent=1) + '\n', encoding='utf8')
+(out / 'index.json').write_text(json.dumps(index, indent=1) + '\n', encoding='utf8', newline='\n')
 print(len(index), 'libraries written to', out)

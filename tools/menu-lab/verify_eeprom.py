@@ -6,12 +6,12 @@ from eeprom import profile
 
 def check_antenna_tables(i,a,path):
     """Save distinct 160 m assignments, then reopen each table from disk."""
-    two=i in (4,5,10,24)
+    two=i in (4,5,10,24,26,27)
     size=20 if i==24 else 24 if i in (9,11) else 22
     def enter(side):
         n=EEPROM(i,a,path)
         step=new(i,bank_b=bool(side and not two),eeprom=n)[1]
-        route=('i' if two and side else '')+('ss' if i in (9,11,24) else 's>s')
+        route=('i' if two and side else '')+('ss' if i in (9,11,24,26,27) else 's>s')
         b=step(route)
         assert not n.report()['byte_requests'], (i,side)
         return n,step,rows(b)[1].split('20 m:' if i==24 else '30 m:')[0]
@@ -42,14 +42,14 @@ def verify(out):
             seed=fresh()
             boot(seed)('s<s')
             assert seed.report()['byte_requests']
-            two=i in (4,5,10,24)
-            older=i in (9,11,24)
-            civ=i in (0,1,2,6,7,8,15,16,17,18,19,22,23)
+            two=i in (4,5,10,24,26,27)
+            older=i in (9,11,24,26,27)
+            civ=i in (0,1,2,6,7,8,15,16,17,18,19,22,23,25,28,34,35,36)
             p='s'+'>'*(1 if older else 2)+'s'
-            icom=p+('>' if i in (3,12,13,14,20,21,24) else '')+'s'
+            icom=p+('>' if i in (3,12,13,14,20,21,24,29,30,31,32,33) else '')+'s'
             beep='s'+'>'*(4 if older else 5)
             display='s'+'>'*(3 if older else 4)+'s'
-            exitcat=p+('<<' if (older or two) and i!=24 else '<')+'s'
+            exitcat=p+('<<' if ((older or two) and i!=24) or i==37 else '<')+'s'
             def case(name,seq,expected=None,cold=False):
                 n=fresh()
                 if not cold:n.cells=seed.cells.copy()

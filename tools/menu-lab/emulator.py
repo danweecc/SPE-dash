@@ -1,10 +1,10 @@
 """Offline SPE menu emulator with optional virtual EEPROM."""
 from eeprom import EEPROM
 from hardware import apply_series, compatibility
-import argparse, hashlib, json, zipfile
+import os, argparse, hashlib, json, zipfile
 from pathlib import Path
 from unicorn import Uc,UC_ARCH_MIPS,UC_MODE_MIPS32,UC_HOOK_CODE
-from unicorn.mips_const import UC_MIPS_REG_GP,UC_MIPS_REG_RA,UC_MIPS_REG_SP,UC_MIPS_REG_PC,UC_MIPS_REG_V0,UC_MIPS_REG_A0
+from unicorn.mips_const import UC_MIPS_REG_S2,UC_MIPS_REG_GP,UC_MIPS_REG_RA,UC_MIPS_REG_SP,UC_MIPS_REG_PC,UC_MIPS_REG_V0,UC_MIPS_REG_A0
 base=Path(__file__).resolve().parent
 VERSION=(base/'VERSION').read_text().strip()
 builds=json.loads((base/'builds.json').read_text())
@@ -12,6 +12,12 @@ def firmware(a,archive=None):
  if archive is None:
   local=base/'firmware'/a['file']
   if local.is_file():return local.read_bytes()
+  folder=os.environ.get('SPE_MENU_FIRMWARE')
+  if folder:
+   for candidate in Path(folder).rglob(a['file']):
+    if candidate.is_file() and candidate.name==a['file']:
+     data=candidate.read_bytes()
+     if hashlib.sha256(data).hexdigest()==a['sha256']:return data
   archive=base/'SPE-firmware-reference.zip'
   if not archive.is_file():raise FileNotFoundError(f"Place {a['file']} in {base/'firmware'} or select a 1K-FA behavioral profile.")
  with zipfile.ZipFile(archive) as z:return z.read(a['path'])
@@ -51,6 +57,8 @@ def new(i,archive=None,bank_b=False,eeprom=None,*,series=None):
  def keys(seq):
   w.clear()
   for s in seq:
+   # February 2019 prepares this bank pointer at 0x15974 before polling keys.
+   if i==37:cpu.reg_write(UC_MIPS_REG_S2,cpu.reg_read(UC_MIPS_REG_GP)-0x7e14)
    cpu.reg_write(UC_MIPS_REG_V0,0x100+events[s]);call(a['start'],a['end'])
   call(a['lcd'])
   raw=bytes(cpu.mem_read(a['output'],371))

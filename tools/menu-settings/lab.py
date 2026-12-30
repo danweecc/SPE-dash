@@ -101,5 +101,5 @@ def profile(build):
         'option': option,
         'choices': choices,
         'confirm_none': 'Confirm NONE' in graph,
-        'civ_max': (0xBF if E.builds[build]['model'].endswith('Taurus') else 0xAF) if civ else 0,
+        'civ_max': (0xBF if build in (6, 25) else 0xAF) if civ else 0,
     }

@@ -55,10 +55,14 @@ def compatibility(i,cpu):
     if i in SERIES and i not in SERIES_RAM:
         value=cpu.mem_read(419,1)[0]
         if value in SERIES[i]:series=SERIES[i].index(value)+1
-    slots=(12 if i in (9,11) else 10 if i==24 else 11 if i in (4,5,10) else
-           cpu.mem_read(422 if i==6 else 418,1)[0])
+    slots=(12 if i in (9,11) else 10 if i==24 else 11 if i in (4,5,10,26,27) else
+           cpu.mem_read(422 if i in (6,25,34,35) else 418,1)[0])
     note='Power table passed the tested load and OFF round trip.'
-    if i==24:
+    if i in (26,27,29,31,37):
+        note='Power RAM overlap. OFF rewrote 0x821E-0x8220 in the synthetic power-table test.'
+    elif i>=25:
+        note='Power table passed the default synthetic OFF test. Other hardware variants unverified.'
+    elif i==24:
         note='2011 uses a different EEPROM layout. The two 30-byte tables passed the tested OFF round trip.'
     elif i==20:
         note='Power RAM overlap on input 1 (60 m) and input 2 (160 m).'

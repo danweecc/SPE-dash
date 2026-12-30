@@ -2,6 +2,14 @@
 
 Menu Lab has its own version, independent of SPE-dash, the protocol revision and the amplifier firmware date. The panel title, VERSION file and command-line version identify the installed code.
 
+## 1.4.0 (2026-12-30)
+
+- Added profiles 25 through 37, including February 2019 standard 1.5K-FA, both early 2K-FA third-series images and 1K Taurus. The [inventory](MENU-PROFILES.md) groups all 38 package labels by model and date. Three labels duplicate other images by SHA-256.
+- Rebuilt CAT and SET trees and replayed 23,466 LCD frames. SPE-dash source now includes matching libraries for all profiles, with Taurus identification and separate Icom choices for the 2025 and 2026 menus.
+- Expanded the EEPROM study to 1,012 procedures and the DISPLAY study to 1,262 checks. OFF can rewrite power settings on profiles 26, 27, 29, 31 and 37 as well as previously documented versions. See [the firmware guide](FIRMWARE.md).
+- Verified both banks or inputs in simulation. The 2016 and 2017 2K profiles return to input 1 on a simulated cold start. Some older 1.5K menus retain an expanded RX page when the remote switch is enabled.
+- ATU replay remains limited to profiles 0 through 10. Profile 6 uses a separate temporary RAM seed for manual adjustments. The package contains no vendor firmware.
+
 ## 1.3.0 (2026-12-24)
 
 - Add 14 historical CAT and SET profiles, including the 2011 2K and 2015 1.3K. The original 11 retain ATU replay. The original 1K remains a behavioral simulator.

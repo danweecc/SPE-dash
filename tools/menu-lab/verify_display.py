@@ -16,7 +16,7 @@ def test(i):
     k('x')
     ref=n.cells.copy()
     n,k=machine()
-    k('s'+'>'*(4 if i in (9,11,24) else 5)+'sd')
+    k('s'+'>'*(4 if i in (9,11,24,26,27) else 5)+'sd')
     assert not n.report()['byte_requests']
     assert 'SHUTDOWN' in str(rows(k('x')))
     assert 'BEEP    On' in str(rows(new(i,eeprom=n)[1]('s')))
@@ -27,8 +27,8 @@ def test(i):
         if path.startswith(('B','i')) or title in ('STORING DATA','STANDBY') or 'INPUT 2' in title:continue
         edits=['']
         if title.startswith('SETUP'):
-            edits+=['>'*j+'s' for j in ([4,5] if i in (9,11,24) else [5,6,7] if i in (4,5,10) else [5,6])]
-        elif title.startswith(('OTHER','STORAGE')):edits+=['s' if i in (4,5,10) else '>s']
+            edits+=['>'*j+'s' for j in ([4,5] if i in (9,11,24,26,27) else [5,6,7] if i in (4,5,10) else [5,6])]
+        elif title.startswith(('OTHER','STORAGE')):edits+=['s' if i in (4,5,10,26,27) else '>s']
         elif title.endswith(' PORT') or title.startswith(('SET CAT','SET CIV','SET YAESU','SET TEN')):edits+=['>']
         elif title.startswith(('CAT MODE','CAT CABLE','Confirm NONE')):edits+=['>s']
         elif title.startswith('TEMPERATURE'):edits+=['s','>s']
@@ -49,9 +49,9 @@ def test(i):
             count=n.report()['byte_requests']
             changed=before[9:329]!=after[9:329]
             label=focus(before) or title
-            match='—'
-            off='—'
-            delta='—'
+            match='â€”'
+            off='â€”'
+            delta='â€”'
             if home:
                 shutdown=k('x')
                 assert 'SHUTDOWN' in str(rows(shutdown))
@@ -63,11 +63,17 @@ def test(i):
             result=('stayed or nested' if not home else 'write before return' if count else
                     'OFF differs' if delta!='none' else 'reopen differs' if match!='same' else
                     'returned' if not edit else 'preview cleared' if changed else 'cursor only or unverified')
-            yield [i,builds[i]['file'],title,path,edit or '—',label,entry,count,
+            yield [i,builds[i]['file'],title,path,edit or 'â€”',label,entry,count,
                    'standby' if home else desc(display),match,off,delta,result]
+
+def batch(i):
+    return list(test(i))
 
 if __name__=='__main__':
     with open(sys.argv[1],'x',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f)
         w.writerow('build firmware page path edit focus entry_writes edit_and_display_writes destination reopen OFF_requests OFF_delta_addresses result'.split())
-        for i in range(len(builds)):w.writerows(test(i))
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(4) as pool:
+            for cases in pool.map(batch, range(len(builds))):
+                w.writerows(cases)

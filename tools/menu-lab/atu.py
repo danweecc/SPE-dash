@@ -116,6 +116,10 @@ class Lab:
         self.scratch = EEPROM(i,a)
         self.scratch.cells = nv.cells.copy()
         self.cpu,press,_ = new(i,eeprom=self.scratch)
+        # Manual replay needs the adjustment-enabled fixture on June 2026 Taurus.
+        # Keep the menu identification seed and persistent EEPROM unchanged.
+        if i == 6:
+            self.cpu.mem_write(424, bytes([0]))
         press('s>>s' if i==9 else 's>>>s')
         self.state = self.cpu.context_save()
         self.ram = bytes(self.cpu.mem_read(0,65536))

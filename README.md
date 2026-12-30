@@ -380,18 +380,18 @@ The source checkout includes a read-only virtual EEPROM decoder and a persistent
 
 ## Offline menu emulator
 
-**[Download SPE Menu Lab v1.3.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.3.0/SPE-menu-lab-v1.3.0-tools.zip)**
-· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.3.0)
+**[Download SPE Menu Lab v1.4.0 (ZIP)](https://github.com/danweecc/SPE-dash/releases/download/menu-lab-v1.4.0/SPE-menu-lab-v1.4.0-tools.zip)**
+· [Release notes and checksum](https://github.com/danweecc/SPE-dash/releases/tag/menu-lab-v1.4.0)
 · [Source and documentation](tools/menu-lab/)
 · [Menu Lab changelog](tools/menu-lab/CHANGELOG.md)
 
-Menu Lab supports 25 firmware profiles for CAT and SET. ATU replay covers the original 11.
+Menu Lab supports 38 firmware profiles for CAT and SET. ATU replay covers the original 11.
 
 SPE Menu Lab is a standalone tool for exploring the Expert **CAT** and **SET** menus and **ATU memories**.
 Press virtual front-panel keys, inspect the LCD and see which actions change stored
 settings. It runs offline, without a dashboard server, serial port or amplifier.
 
-The [firmware inventory by model](tools/startup-lab/FIRMWARE-REGISTER.md) lists 31 packages and their SPE-dash settings support.
+The [firmware inventory by model](tools/menu-lab/MENU-PROFILES.md) lists the 38 profiles by date and their SPE-dash version keys. The ZIP includes a browsable atlas with 23,466 LCD frame examples. Live menu replay requires matching local firmware.
 
 The [amplifier firmware changelog](tools/menu-lab/FIRMWARE.md) compares releases by
 model and flags [power settings that can overwrite one another](tools/menu-lab/FIRMWARE.md#power-setting-reliability).
@@ -444,12 +444,12 @@ protocol guides. Their simulated saves cannot establish what a physical 1K-FA wr
 ### Supply firmware for the other models
 
 The public ZIP contains **no amplifier firmware**. To replay the menu code for a
-**1.3K-FA, 1.5K-FA, 1.5K-FA Taurus or 2K-FA**, you only need the image for the
+**1K Taurus, 1.3K-FA, 1.5K-FA, 1.5K-FA Taurus or 2K-FA**, you only need the image for the
 build you want to explore.
 
 1. Find your model and exact filename in the [supported firmware index](tools/menu-lab/SPE-firmware-index.csv).
    Use a matching update file from SPE or your own archive. Extract the `.pk1`,
-   `.pk2`, `.pk3` or `.pk4` file if it came in a ZIP.
+   `.pk2`, `.pk3`, `.pk4` or `.pk5` file if it came in a ZIP.
 2. Create a folder named `firmware` beside `panel.py`. Copy the file directly into
    that folder, keeping its original name. For example, the June 2026 1.3K-FA build
    uses `firmware/08_06_26_A_V3.pk2`.
@@ -460,7 +460,7 @@ build you want to explore.
 If you already have a Menu Lab `SPE-firmware-reference.zip`, you can instead
 place it unopened beside `panel.py`. An individual file in `firmware` takes precedence.
 
-When upgrading to v1.3.0, keep older virtual EEPROM files separate. Start a new
+When upgrading from a version before v1.3.0, keep older virtual EEPROM files separate. Start a new
 image for the selected build and series, then check the antenna, CAT and power
 settings. The band count changed for some profiles.
 

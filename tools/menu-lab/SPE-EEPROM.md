@@ -4,12 +4,12 @@ Open **SPE-EEPROM.html** for a step-by-step comparison. Start with build 7 and r
 
 ## What qualifies for an inspection
 
-The HTML viewer retains the original 303 comparisons. Of 678 controlled procedures in the expanded CSV, 294 issued no observed writes, 138 issued only same-value writes, 25 changed and restored bytes and 221 ended with different bytes. These counts describe the selected experiments. They do not measure the probability of a safe exit.
+The HTML viewer retains the original 303 comparisons. Of 1,012 controlled procedures in the expanded CSV, 444 issued no observed writes, 210 issued only same-value writes, 38 changed and restored bytes and 320 ended with different bytes. These counts describe the selected experiments. They do not measure the probability of a safe exit.
 
 | Procedure | Observation | Consequence |
 |---|---|---|
-| CAT report cycle, SET browse then DISPLAY, CAT selector EXIT, DISPLAY settings SET quit | No observed EEPROM writes in the tested starting states across all 25 images | Candidates for further read-only validation. Check the actual page, focus, input and return screen each time. |
-| SET top-level EXIT | 8 requests on the 2K builds and 2018 1.3K, 14 on May 2021 1.5K, 16 on the others | Exclude from zero-write inspection. Even a clean repeat called the writer. |
+| CAT report cycle, SET browse then DISPLAY, CAT selector EXIT, DISPLAY settings SET quit | No observed EEPROM writes in the tested starting states across all 38 profiles | Candidates for further read-only validation. Check the actual page, focus, input and return screen each time. |
+| SET top-level EXIT | 5 to 16 byte requests on a repeat EXIT across 38 profiles | Exclude from zero-write inspection. Even a clean repeat called the writer. |
 | CONFIG SAVE and TEMP/FANS SAVE where tested | Same-value writes after baseline preparation | Restoring values before SAVE can preserve data while still writing. |
 | BEEP toggle then DISPLAY | No write. Reopening SET shows On. Reload before saving returns Off. Later SET EXIT saves On at byte 00001, changing 00 to 02 in this fixture. | DISPLAY can leave an edit in RAM. A later operation can commit it. |
 | DISPLAY light down then up | 07FFF changes from 08 to 07 and back to 08 | Two immediate writes. A snapshot comparison alone misses them. |
@@ -25,11 +25,11 @@ The release boundary comes from the SPE notice supplied with this investigation.
 
 | Package indices | ICOM selection in the synthetic test | Interpretation |
 |---|---|---|
-| 3, 9, 11–14, 20, 21 | Earlier 1.3K and 1.5K images go to baud selection | No intermediate address editor on this route |
+| 3, 9, 11–14, 20, 21, 29–33, 37 | Earlier 1.3K and 1.5K images go to baud selection | No intermediate address editor on this route |
 | 0, 15, 22, 23 | Early V3 firmware has the CI-V editor and DISABLED | Predates the notice. The editor cannot establish two-way behavior. |
-| 1, 2, 7, 8, 16–19 | 2022–2026 1.3K / 1.5K samples have the editor | In the two-way generation identified by SPE |
-| 6 | June 2026 Taurus has the editor | Tested separately. No inference about the physical cable |
-| 4, 5, 10, 24 | 2011, 2020 and 2026 2K go to baud selection | Do not apply the 1.3K date rule to 2K |
+| 1, 2, 7, 8, 16–19, 36 | 2022–2026 1.3K / 1.5K samples have the editor | In the two-way generation identified by SPE |
+| 6, 25, 28, 34, 35 | Taurus profiles have the editor | Tested separately. No inference about the physical cable |
+| 4, 5, 10, 24, 26, 27 | 2011 to 2026 2K go to baud selection | Do not apply the 1.3K date rule to 2K |
 
 The menu executes each package's own handlers. No date rule inserts or hides a screen. Build 16 is the September 2022 1.3K release. See [the comparison](FIRMWARE.md) for the input-specific flag checks. The simulator does not model ICOM serial traffic, cable detection or carrier timing. The original 1K has a separate behavioral simulation without firmware-backed EEPROM tests.
 

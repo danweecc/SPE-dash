@@ -1,4 +1,4 @@
-file,model,date,source,bytes,pages,sha256,path
+﻿file,model,date,source,bytes,pages,sha256,path
 09_11_21_B_V3.pk2,1.3K-FA,2021-11-09,User-supplied file,168151,41,d346c94d86a638c0a2a7ed7906d24931a2d2ed5593f7e4e9f8464b3ba630719c,firmware/1.3K-FA/09_11_21_B_V3.pk2
 15_04_26_A_V3.pk2,1.3K-FA,2026-04-15,User-supplied file,172252,42,f8a3cb035409a5c74494b91ece8326ead65a630f73dbdcdd19314014d6a95510,firmware/1.3K-FA/15_04_26_A_V3.pk2
 24_01_24_A_V3.pk3,1.5K-FA,2024-01-24,User-supplied file,172252,42,de674f5a5096b2c9e7bcb6a6b7ab31085c669430ca0dbd9ce4f75016e35ef284,firmware/1.5K-FA/24_01_24_A_V3.pk3
@@ -24,3 +24,16 @@ file,model,date,source,bytes,pages,sha256,path
 28_09_21_A_V3.pk3,1.5K-FA,2021-09-28,https://speexpertamps.groups.io/g/main/files/28_09_21_A_V3.pk3,168151,41,ad1241e4cfd47e668539b70277d9355dc7ff445f39f5936829296990f081b30e,firmware/1.5K-FA/28_09_21_A_V3.pk3
 18_10_21_B_V3.pk3,1.5K-FA,2021-10-18,https://speexpertamps.groups.io/g/main/files/18_10_21_B_V3.zip,168151,41,053e338863692b2213342b7ce2fc0b58abcf9d1b65b8361bdea714983a9092b9,firmware/1.5K-FA/18_10_21_B_V3.pk3
 17_05_11_A.pk1,2K-FA,2011-05-17,https://speexpertamps.groups.io/g/main/files/SPE%202K-FA/Firmware_2K_FA_17_05_11_A.zip,114838,28,ad0bf68bb74e1105588b9aba76517e4171505acb86bab9e2ad1aad3cbbb11106,firmware/2K-FA/17_05_11_A.pk1
+08_06_26_A_T.pk5,1K Taurus,2026-06-08,Local research collection,176353,43,c551e8b1e1d4ebecbbe643345d9ffb2d37fe65c73cfcd1f12a134abcf7ca8a55,firmware/1K Taurus/08_06_26_A_T.pk5
+16_03_16_A_3s.pk1,2K-FA,2016-03-16,Local research collection,131242,32,26cc16f455faebfdb894e28c96ec17bfd579d443fe5773e9942cbf7d261a2ced,firmware/2K-FA/16_03_16_A_3s.pk1
+11_10_17_C_3s.pk1,2K-FA,2017-10-11,Local research collection,135343,33,d7b4d4b18a6eee3bb76fd3cbfdba833b5e8e069f54a933c2e17aed8903001300,firmware/2K-FA/11_10_17_C_3s.pk1
+02_05_24_A_T.pk4,1.5K-FA Taurus,2024-05-02,Local research collection,172252,42,3bbf95a263b8a78603d23504011eaa3591b485be62f7a9899bb98b857ef8a558,firmware/1.5K-FA Taurus/02_05_24_A_T.pk4
+17_04_20_E.pk3,1.5K-FA,2020-04-17,Local research collection,159949,39,114f2db4db6d87c01e080bd64eda118b71f5ab2d8a08f4bc33d73df354079fb6,firmware/1.5K-FA/17_04_20_E.pk3
+09_04_21_B.pk3,1.5K-FA,2021-04-09,Local research collection,164050,40,acb4eaa937223127e810fd538b697d93286174616248675d50a30cbeb277c2d0,firmware/1.5K-FA/09_04_21_B.pk3
+17_04_20_A.pk3,1.5K-FA,2020-04-17,Local research collection,159949,39,649e799a23da58c8499682110a0a726530a4550fee25d314b2bbd6e8680a7e49,firmware/1.5K-FA/17_04_20_A.pk3
+30_09_20_D.pk3,1.5K-FA,2020-09-30,Local research collection,159949,39,4fbd42a17e29af5cf35b5195983523036e3ddc227f4f0bc62c1adeb3a25dc42e,firmware/1.5K-FA/30_09_20_D.pk3
+02_12_20_C.pk3,1.5K-FA,2020-12-02,Local research collection,159949,39,5904dd070b1ead2928fd25fb3fc850dd007497e998314d05e9eb9c7b1820fd39,firmware/1.5K-FA/02_12_20_C.pk3
+28_03_25_A_T.pk4,1.5K-FA Taurus,2025-03-28,Local research collection,172252,42,c2e84856f764b6363c2a01e53c96702cd09302c254288f44f01b165b83f1bb81,firmware/1.5K-FA Taurus/28_03_25_A_T.pk4
+29_04_25_A_T.pk4,1.5K-FA Taurus,2025-04-29,Local research collection,172252,42,28e05dc72c3ced3521a5de83fd728cd00ca9118ef374b4b78a9d102c7be9b31e,firmware/1.5K-FA Taurus/29_04_25_A_T.pk4
+29_07_25_A_V3.pk3,1.5K-FA,2025-07-29,Local research collection,172252,42,ccb5f34d5ebe74aaf426aa870255197e226f86748bf843f12bba1b60ebbe7467,firmware/1.5K-FA/29_07_25_A_V3.pk3
+13_02_19_B.pk3,1.5K-FA,2019-02-13,Local research collection,155848,38,108b15124d92812917485616ebedb6757d8f4f331784b6fd65c1bf837952f46c,firmware/1.5K-FA/13_02_19_B.pk3

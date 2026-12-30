@@ -1,10 +1,10 @@
 from emulator import *
 import collections
 def build(i):
- a=builds[i];c,key,w=new(i)
+ a=builds[i];nv=EEPROM(i,a);c,key,w=new(i,eeprom=nv)
  pages={};examples={};errors=collections.Counter();vis=set()
- def snapshot():return c.context_save(),bytes(c.mem_read(0,65536))
- def restore(st):c.context_restore(st[0]);c.mem_write(0,st[1])
+ def snapshot():return c.context_save(),bytes(c.mem_read(0,65536)),nv.cells.copy()
+ def restore(st):c.context_restore(st[0]);c.mem_write(0,st[1]);nv.cells=st[2].copy();nv.mark()
  def title(b):
   r=rows(b)
   if 'STORING DATA' in str(r):return 'STORING DATA'
@@ -73,7 +73,7 @@ def build(i):
  init=snapshot()
  for ch in ['c','s','is']:
   restore(init);explore(key(ch),ch)
- for path in ['ic','is','is'+('>' if i in (9,11,24) else '>>')+'s','is'+('' if i in (9,11,24) else '>')+'s','d','dd','ddd','dddd']:
+ for path in ['ic','is','is'+('>' if i in (9,11,24,26,27) else '>>')+'s','is'+('' if i in (9,11,24,26,27) else '>')+'s','d','dd','ddd','dddd']:
   restore(init)
   try:
    b=key(path)
@@ -82,10 +82,11 @@ def build(i):
  if 'bank' in a:
   restore(init);c.mem_write(a['bank'],bytes([1]))
   initB=snapshot()
-  for j in ([0,2,8,9] if i in (9,11,24) else [1,3,9,10]):
+  for j in ([0,2,8,9] if i in (9,11,24,26,27) else [1,3,9,10]):
    restore(initB)
    path='s'+'>'*j+'s';explore(key(path),'B'+path)
  print(i,len(pages),sum(len(p['frames'])for p in pages.values()),list(errors)[:7],flush=True)
+ if errors:raise RuntimeError((i, errors))
  (base/f'graph{i}.json').write_text(json.dumps(pages))
 if __name__=='__main__':
  import sys

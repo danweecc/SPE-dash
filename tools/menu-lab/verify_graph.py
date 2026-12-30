@@ -6,16 +6,16 @@ def check(archive=None):
   errors=[];count=0
   for bank in [False,True]:
    if bank and 'bank'not in a:continue
-   c,key,w=new(i,archive,bank)
+   nv=EEPROM(i,a);c,key,w=new(i,archive,bank,nv)
    tree={}
    for path in records:
     if path.startswith('B')!=bank:continue
     branch=tree
     for ch in path.lstrip('B'):branch=branch.setdefault(ch,{})
    def walk(branch,path):
-    state=c.context_save();ram=bytes(c.mem_read(0,65536))
+    cells=nv.cells.copy();state=c.context_save();ram=bytes(c.mem_read(0,65536))
     for ch,child in branch.items():
-     c.context_restore(state);c.mem_write(0,ram)
+     nv.cells=cells.copy();nv.mark();c.context_restore(state);c.mem_write(0,ram)
      b=key(ch);route=path+ch
      if route in records and records[route]!=b:errors.append(route)
      if child:walk(child,route)

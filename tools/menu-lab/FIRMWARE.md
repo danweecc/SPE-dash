@@ -4,6 +4,10 @@ Unofficial comparison for owners and SPE-dash developers · 38 application label
 
 [1.3K](#expert-13k-fa--pk2) · [Standard 1.5K](#expert-15k-fa--standard-pk3) · [Taurus 1.5K](#expert-15k-fa-taurus--pk4) · [2K](#expert-2k-fa--pk1) · [1K families](#1k-families)
 
+[Menu Lab 1.4 profile list](MENU-PROFILES.md) covers all 38 labels. Earlier survey and identification limitations below refer to the dashboard version tested at the time. Current SPE-dash source includes exact menu libraries for these profiles. A successful survey alone cannot establish safe restore behaviour.
+
+**Power settings and OFF.** In seeded virtual EEPROM tests, OFF rewrote three bytes at `0x821E–0x8220` on profiles 26, 27, 29, 31 and 37. The observed RAM overlap involved the following three bytes on 26 and 27 and the range `0x8224–0x8226` on the other three. See [the seeded comparisons](memory.csv). Keep an original backup and compare both inputs after shutdown. These results apply to simulation.
+
 [Original 31 package names, sources and SHA-256](../startup-lab/firmware-index-31.csv) · [CAT choices](../startup-lab/CAT-29.md) · [Upgrade outcomes by pair](../startup-lab/migration-summary.csv) · [Hardware series](../startup-lab/HARDWARE-CYCLES.md) · [ATU limits](../startup-lab/atu-ranges-29.csv)
 
 Revisions run from oldest to newest within each model. Same-day variants appear in letter order. Their release sequence is unknown. Build numbers are stable Startup Lab identifiers. The original studies retain their own sample sizes.
@@ -310,6 +314,6 @@ The alternate 2021 intervals come from synthetic branch tests. The November imag
 
 ## Evidence and open questions
 
-The [firmware index](SPE-firmware-index.csv) identifies the 25 Menu Lab inputs. For the original 11 profiles, the [changes between sampled releases](frequency-changes.csv) list every affected range. The [ATU table](atu-bands.csv) gives the model-specific records. The [EEPROM procedures](procedures.csv) and [DISPLAY tests](SPE-DISPLAY-tests.csv) cover menu behavior. The bundled historical atlas predates the series selector and can show a different band count. Use live simulated screens when series matters. A graph capture can omit unsupported transitions, including INPUT on DISPLAY SETTINGS.
+The [firmware index](SPE-firmware-index.csv) identifies the 38 Menu Lab inputs. For the original 11 profiles, the [changes between sampled releases](frequency-changes.csv) list every affected range. The [ATU table](atu-bands.csv) gives the model-specific records. The [EEPROM procedures](procedures.csv) and [DISPLAY tests](SPE-DISPLAY-tests.csv) cover menu behavior. The bundled atlas uses a single capture context per profile and can show a different band count. Use live simulated screens when series matters. A graph capture can omit unsupported transitions, including INPUT on DISPLAY SETTINGS.
 
 The [29-build index](../startup-lab/firmware-index-29.csv) extends the Menu Lab archive. The [EEPROM recovery primer](../startup-lab/CAT-29.md#spe-recovery-primer) is separate. It reports 06_08_18_A/primer and contains only CPU1 pages. We still lack the normal 21_09_22_A_V3 standard PK3, intermediate 2K revisions and additional Taurus releases. The [owners' group](https://speexpertamps.groups.io/g/main/files) requires a signed-in member session. Preserve the original package, model, release shown on SYSTEM INFO, hardware series, source and SHA-256 when contributing evidence. Do not infer installation compatibility from a filename, an archive listing or successful emulation.

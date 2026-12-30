@@ -401,15 +401,15 @@ mod tests {
     }
 
     #[test]
-    fn an_unlisted_release_is_identified_with_the_nearest_library() {
+    fn identify_exact_and_nearest_libraries() {
         // As a user's 1.5K-FA shows it (26 Dec 2026).
         let mut dev = amp("EXPERT 1.5K-FA", "Rel.17_04_20_E/8m");
         let mut fw = None;
         for _ in 0..2 {
             let v = run(&mut dev, &json!({ "action": "identify" }), &mut fw, |_, _, _| {});
-            assert_eq!((v["ok"].as_bool(), v["build"].as_u64(), v["firmware"].as_str()), (Some(true), Some(20), Some("17_04_20_E")), "{v}");
-            assert!(v["nearest"].is_null(), "same menus before and after: {v}");
-            assert_eq!(v["info"]["firmware"], "17_04_20_E/8m");
+            assert_eq!((v["ok"].as_bool(), v["build"].as_u64(), v["firmware"].as_str()), (Some(true), Some(29), Some("17_04_20_E")), "{v}");
+            assert!(v["nearest"].is_null(), "exact library: {v}");
+            assert_eq!(v["info"]["firmware"], "17_04_20_E");
         }
         assert_eq!(dev.keys, 3, "the second one is from memory");
         // Newer than any built in: the menus are a guess, and the answer says so.

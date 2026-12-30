@@ -148,5 +148,83 @@
   "model": "2K-FA",
   "firmware": "17_05_11_A",
   "file": "24.json"
+ },
+ {
+  "build": 25,
+  "model": "1K Taurus",
+  "firmware": "08_06_26_A",
+  "file": "25.json"
+ },
+ {
+  "build": 26,
+  "model": "2K-FA",
+  "firmware": "16_03_16_A",
+  "file": "26.json"
+ },
+ {
+  "build": 27,
+  "model": "2K-FA",
+  "firmware": "11_10_17_C",
+  "file": "27.json"
+ },
+ {
+  "build": 28,
+  "model": "1.5K-FA Taurus",
+  "firmware": "02_05_24_A_T",
+  "file": "28.json"
+ },
+ {
+  "build": 29,
+  "model": "1.5K-FA",
+  "firmware": "17_04_20_E",
+  "file": "29.json"
+ },
+ {
+  "build": 30,
+  "model": "1.5K-FA",
+  "firmware": "09_04_21_B",
+  "file": "30.json"
+ },
+ {
+  "build": 31,
+  "model": "1.5K-FA",
+  "firmware": "17_04_20_A",
+  "file": "31.json"
+ },
+ {
+  "build": 32,
+  "model": "1.5K-FA",
+  "firmware": "30_09_20_D",
+  "file": "32.json"
+ },
+ {
+  "build": 33,
+  "model": "1.5K-FA",
+  "firmware": "02_12_20_C",
+  "file": "33.json"
+ },
+ {
+  "build": 34,
+  "model": "1.5K-FA Taurus",
+  "firmware": "28_03_25_A_T",
+  "file": "34.json"
+ },
+ {
+  "build": 35,
+  "model": "1.5K-FA Taurus",
+  "firmware": "29_04_25_A_T",
+  "file": "35.json"
+ },
+ {
+  "build": 36,
+  "model": "1.5K-FA",
+  "firmware": "29_07_25_A_V3",
+  "file": "36.json"
+ },
+ {
+  "build": 37,
+  "model": "1.5K-FA",
+  "firmware": "13_02_19_B",
+  "file": "37.json"
  }
 ]

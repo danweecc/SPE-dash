@@ -937,16 +937,17 @@ display flip through its menus.
 
 What it knows about each firmware comes from the firmware itself. The menu pages, which
 settings each page has, the values each one can take, and how each page is saved were taken
-from SPE's firmware by emulating it. These firmware versions are known:
+from SPE's firmware by emulating it. The current source includes 38 menu profiles. Older executable releases may include fewer profiles.
 
-| Model | Firmware |
+| Model | Firmware package labels in date order |
 | --- | --- |
-| 1.3K-FA | 14_10_15_A, 31_07_18_C_15s, 30_09_20_D, 02_12_20_C, 09_03_21_B, 09_11_21_B_V3, 09_11_21_C_V3, 21_09_22_A_V3, 19_09_23_A_V3, 26_07_24_A_V3, 22_10_24_A_V3, 15_04_26_A_V3, 08_06_26_A_V3 |
-| 1.5K-FA | 29_07_19_A, 13_05_21_A, 01_07_21_A, 28_09_21_A_V3, 18_10_21_B_V3, 24_01_24_A_V3, 08_06_26_A_V3 |
-| 1.5K-FA Taurus | 08_06_26_A_T |
-| 2K-FA | 17_05_11_A, 13_08_20_A, 13_08_20_D, 08_06_26_A |
+| 1.3K-FA | 14_10_15_A_15s, 31_07_18_C_15s, 30_09_20_D, 02_12_20_C, 09_03_21_A, 09_11_21_B_V3, 09_11_21_C_V3, 21_09_22_A_V3, 19_09_23_A_V3, 26_07_24_A_V3, 22_10_24_A_V3, 15_04_26_A_V3, 08_06_26_A_V3 |
+| 1.5K-FA | 13_02_19_B, 29_07_19_A, 17_04_20_A, 17_04_20_E, 30_09_20_D, 02_12_20_C, 09_04_21_B, 13_05_21_A, 01_07_21_A, 28_09_21_A_V3, 18_10_21_B_V3, 24_01_24_A_V3, 29_07_25_A_V3, 08_06_26_A_V3 |
+| 1.5K-FA Taurus | 02_05_24_A_T, 28_03_25_A_T, 29_04_25_A_T, 08_06_26_A_T |
+| 1K Taurus | 08_06_26_A_T |
+| 2K-FA | 17_05_11_A, 16_03_16_A_3s, 11_10_17_C_3s, 13_08_20_A, 13_08_20_D, 08_06_26_A |
 
-See the [complete research inventory by model](../tools/startup-lab/FIRMWARE-REGISTER.md) for exact matches, surveyed versions and gaps.
+See [the menu profile index](../tools/menu-lab/MENU-PROFILES.md) for exact dashboard version keys. Both banks or inputs were read in simulation. Switching scope can itself write settings. Check [the EEPROM study](../tools/menu-lab/SPE-EEPROM.md) before treating an inspection as read-only.
 
 The [downloadable list](../core/menu-libs/cleared.json) also records two 1.5K-FA menu checks.
 SPE-dash 0.5.16 surveyed seven pages in Startup Lab with synthetic identity values 15 and 25.
@@ -954,7 +955,7 @@ Both matched with no CPU1 EEPROM writes during the survey. The 17_04_20_E menus 
 29_07_19_A and 09_04_21_B matched 13_05_21_A. These checks cover the active bank and input.
 They do not establish firmware installation compatibility or verify restore writes.
 
-**What TEST COMPATIBILITY checks.** SPE-dash walks the settings pages for the active bank and reads the current CAT configuration. A pass cannot verify every radio choice or predict which other settings a SAVE might reset. The [firmware revision notes](../tools/menu-lab/FIRMWARE.md#expert-15k-fa--standard-pk3) document two examples from Startup Lab.
+**What TEST COMPATIBILITY checks.** SPE-dash walks the settings pages for the active bank and reads the current CAT configuration. A pass cannot verify every radio choice or predict which other settings a SAVE might reset. The [firmware revision notes](../tools/menu-lab/FIRMWARE.md#expert-15k-fa--standard-pk3) document two examples from Startup Lab using an earlier dashboard. Current source includes dedicated libraries for those versions.
 
 - September and December 2020 standard 1.5K-FA firmware passed the survey with May 2021 menus. Their CONFIG saves affected the RX assignment differently.
 - July 2025 standard V3 passed the survey with June 2026 menus. The earlier firmware lacks the polling/passive selection. Avoid relying on that mapping for CAT changes. The March and April 2025 Taurus builds stopped at identification before the survey.

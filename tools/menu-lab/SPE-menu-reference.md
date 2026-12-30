@@ -4,11 +4,11 @@ This is an offline companion to SPE-menu-atlas.html. Choose the exact package in
 
 ## Leaving without changing the configuration
 
-**OFF saves pending settings. DISPLAY is page-specific.** On all 11 images, BEEP → DISPLAY → OFF persisted the edit through a virtual reload. Shutdown requested 107 to 134 byte writes in this experiment. Never use OFF to discard edits. Even EXIT on the top-level setup screen led to STORING DATA on all eleven tested builds.
+**OFF saves pending settings. DISPLAY is page-specific.** The BEEP edit survived DISPLAY and OFF in the virtual reload test. Never use OFF to discard edits. Even a repeated top-level EXIT requested 5 to 16 byte writes across the 38 profiles.
 
 ### What one DISPLAY event does
 
-The companion SPE-DISPLAY-tests.csv contains 379 offline checks. Each starts with three CAT events and synthetic state. For a return to standby we compared two independent branches. One reopened the same page and compared the full character and highlight grid. The other issued OFF immediately and compared the resulting virtual EEPROM with a clean standby → OFF control. A cleared preview means the visible edit disappeared on reopening, no monitored edit or DISPLAY write occurred and the OFF images matched. These results apply to the stated edit only.
+The companion SPE-DISPLAY-tests.csv contains 1,262 offline checks. Each starts with three CAT events and synthetic state. For a return to standby we compared two independent branches. One reopened the same page and compared the full character and highlight grid. The other issued OFF immediately and compared the resulting virtual EEPROM with a clean standby → OFF control. A cleared preview means the visible edit disappeared on reopening, no monitored edit or DISPLAY write occurred and the OFF images matched. These results apply to the stated edit only.
 
 | Tested page or edit | DISPLAY result |
 |---|---|
@@ -40,7 +40,7 @@ The CSV separates entry writes from edit and DISPLAY writes. A matching OFF imag
 
 The 1.3K and 1.5K Third Series manuals on p. 29 and the Taurus manual on p. 30 describe holding the physical DISPLAY key for more than one second to leave programming without applying edits. The 2K manual on p. 26 describes DISPLAY without specifying a duration. The original 1K has its own exit rules. Check the applicable edition. A serial key event has no demonstrated equivalence to a physical long press. A page may also intercept DISPLAY.
 
-In all eleven simulations we toggled BEEP from Off to On, issued a single DISPLAY event, then reopened SET. The screen showed On. Toggling twice before leaving restored Off. This records immediate RAM behaviour with peripherals stubbed. It does not contradict a long-press procedure or establish persistence after a real reboot. On the tested June 2026 1.3K, changing the CI-V address from 00h to 01h and using DISPLAY before SET returned to 00h on re-entry. Confirming the address with SET first called the storage routine and reopening after DISPLAY on the rate page showed 01h. A late exit cannot be assumed to undo an earlier confirmation.
+In the original eleven simulations we toggled BEEP from Off to On, issued a single DISPLAY event, then reopened SET. The screen showed On. Toggling twice before leaving restored Off. This records immediate RAM behaviour with peripherals stubbed. It does not contradict a long-press procedure or establish persistence after a real reboot. On the tested June 2026 1.3K, changing the CI-V address from 00h to 01h and using DISPLAY before SET returned to 00h on re-entry. Confirming the address with SET first called the storage routine and reopening after DISPLAY on the rate page showed 01h. A late exit cannot be assumed to undo an earlier confirmation.
 
 ## Reading the trees
 
@@ -104,160 +104,40 @@ The Series III manual contains a System Info illustration labelled Second Series
 
 Each row shows an observed result from a fresh branch of the simulation. Counts refer to calls, not physical bytes or fields. The first selected item can vary. Use the atlas for both inputs, the displayed options and cursor-level results.
 
-### 1.3K-FA · 08_06_26_A_V3.pk2
+### 1.3K-FA · 14_10_15_A_15s.pk2
 
-Build 7 · 32 page groups · 621 frame examples
+Build 11 · 24 page groups · 585 frame examples
 
 | SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
 |---|---|
-| CONFIG | OTHER SETTINGS |
 | ANTENNA | SET ANTENNA ON BANK "A" |
 | CAT | SET CAT INTERFACE ON INPUT 1 |
 | MANUAL TUNE | MANUAL TUNE ON BANK "A" |
 | DISPLAY | DISPLAY SETTINGS |
 | BEEP    Off | Same page · BEEP    On |
 | START   Oprt | Same page · START   Stby |
-| TEMP/FANS | TEMPERATURE AND FANS |
+| TEMP.   °F | Same page · TEMP.   °C |
 | ALARMS LOG | ALARMS LOG |
-| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
-| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
-| EXIT | STORING DATA (16 writer calls) |
+| TUN ANT | TUNABLE ANTENNAS |
+| RX  ANT | RX-ONLY ANTENNA |
+| CONFIG | STORAGE MANAGEMENT |
+| EXIT | STORING DATA (6 writer calls) |
 
 | SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
 |---|---|
-| ICOM | SET CIV ADDRESS ON INPUT 1 |
-| KENWOOD | CAT MODE ON INPUT 1 |
-| YAESU | SET YAESU MODEL ON INPUT 1 |
-| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
-| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
-| ELECRAFT | CAT MODE ON INPUT 1 |
-| BAND DATA | STORING DATA (118 writer calls) |
-| NONE | Confirm NONE |
-| EXIT | STANDBY |
-
-**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
-
-- All entries → CAT MODE ON INPUT 1
-
-**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
-
-- All entries → CAT MODE ON INPUT 1
-
-| Local action | Result | DISPLAY from the same starting point |
-|---|---|---|
-| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
-| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
-| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
-| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (24 writer calls) | STANDBY |
-| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
-| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (118 writer calls) | STANDBY |
-| CAT MODE ON INPUT 1 · SAVE · SET | SET CAT BAUD-RATE ON INPUT 1 | STANDBY |
-| Confirm NONE · NO [*] · SET | No visible change | No visible change |
-| Confirm NONE · SAVE with YES checked · SET | STANDBY (118 writer calls) | — |
-| Confirm NONE · SAVE · SET | STANDBY | No visible change |
-| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
-| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
-| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
-| ALARMS LOG · Page · SET | STANDBY | No visible change |
-| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
-| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
-| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
-
-
-### 1.3K-FA · 15_04_26_A_V3.pk2
-
-Build 1 · 32 page groups · 621 frame examples
-
-| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
-|---|---|
-| CONFIG | OTHER SETTINGS |
-| ANTENNA | SET ANTENNA ON BANK "A" |
-| CAT | SET CAT INTERFACE ON INPUT 1 |
-| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
-| DISPLAY | DISPLAY SETTINGS |
-| BEEP    Off | Same page · BEEP    On |
-| START   Oprt | Same page · START   Stby |
-| TEMP/FANS | TEMPERATURE AND FANS |
-| ALARMS LOG | ALARMS LOG |
-| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
-| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
-| EXIT | STORING DATA (16 writer calls) |
-
-| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
-|---|---|
-| ICOM | SET CIV ADDRESS ON INPUT 1 |
-| KENWOOD | CAT MODE ON INPUT 1 |
-| YAESU | SET YAESU MODEL ON INPUT 1 |
-| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
-| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
-| ELECRAFT | CAT MODE ON INPUT 1 |
-| BAND DATA | STORING DATA (118 writer calls) |
-| NONE | Confirm NONE |
-| EXIT | STANDBY |
-
-**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
-
-- All entries → CAT MODE ON INPUT 1
-
-**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
-
-- All entries → CAT MODE ON INPUT 1
-
-| Local action | Result | DISPLAY from the same starting point |
-|---|---|---|
-| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
-| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
-| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
-| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (24 writer calls) | STANDBY |
-| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
-| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (118 writer calls) | STANDBY |
-| CAT MODE ON INPUT 1 · SAVE · SET | SET CAT BAUD-RATE ON INPUT 1 | STANDBY |
-| Confirm NONE · NO [*] · SET | No visible change | No visible change |
-| Confirm NONE · SAVE with YES checked · SET | STANDBY (118 writer calls) | — |
-| Confirm NONE · SAVE · SET | STANDBY | No visible change |
-| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
-| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
-| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
-| ALARMS LOG · Page · SET | STANDBY | No visible change |
-| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
-| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
-| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
-
-
-### 1.3K-FA · 09_11_21_B_V3.pk2
-
-Build 0 · 29 page groups · 608 frame examples
-
-| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
-|---|---|
-| CONFIG | OTHER SETTINGS |
-| ANTENNA | SET ANTENNA ON BANK "A" |
-| CAT | SET CAT INTERFACE ON INPUT 1 |
-| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
-| DISPLAY | DISPLAY SETTINGS |
-| BEEP    Off | Same page · BEEP    On |
-| START   Oprt | Same page · START   Stby |
-| TEMP/FANS | TEMPERATURE AND FANS |
-| ALARMS LOG | ALARMS LOG |
-| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
-| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
-| EXIT | STORING DATA (16 writer calls) |
-
-| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
-|---|---|
-| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
 | KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
 | YAESU | SET YAESU MODEL ON INPUT 1 |
 | TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
 | FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
 | ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
-| BAND DATA | STORING DATA (118 writer calls) |
-| NONE | STORING DATA (118 writer calls) |
 | EXIT | STANDBY |
+| NONE | STORING DATA (100 writer calls) |
 
-**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991, BAND-DATA
 
-- All entries → SET CAT BAUD-RATE ON INPUT 1
+- FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991 → SET CAT BAUD-RATE ON INPUT 1
+- BAND-DATA → STORING DATA (100 writer calls)
 
 **TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
 
@@ -267,22 +147,20 @@ Build 0 · 29 page groups · 608 frame examples
 |---|---|---|
 | CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
 | SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
-| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
 | SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (24 writer calls) | STANDBY |
-| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
-| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (118 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (100 writer calls) | STANDBY |
 | MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
 | DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
-| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
-| ALARMS LOG · Page · SET | STANDBY | No visible change |
-| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
-| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
-| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | STANDBY |
+| TUNABLE ANTENNAS · SAVE · SET | STORING DATA (54 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS |
+| RX-ONLY ANTENNA · SAVE · SET | STORING DATA (54 writer calls) | STANDBY |
+| STORAGE MANAGEMENT · SAVE · SET | STORING DATA (6 writer calls) | STANDBY |
 
 
 ### 1.3K-FA · 31_07_18_C_15s.pk2
 
-Build 9 · 26 page groups · 590 frame examples
+Build 9 · 26 page groups · 591 frame examples
 
 | SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
 |---|---|
@@ -336,9 +214,525 @@ Build 9 · 26 page groups · 590 frame examples
 | STORAGE MANAGEMENT · SAVE · SET | STORING DATA (8 writer calls) | STANDBY |
 
 
-### 1.5K-FA · 08_06_26_A_V3.pk3
+### 1.3K-FA · 30_09_20_D.pk2
 
-Build 8 · 32 page groups · 621 frame examples
+Build 12 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (113 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (113 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (113 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.3K-FA · 02_12_20_C.pk2
+
+Build 13 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (113 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (113 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (113 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.3K-FA · 09_03_21_A.pk2
+
+Build 14 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (113 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (113 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (113 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.3K-FA · 09_11_21_B_V3.pk2
+
+Build 0 · 29 page groups · 611 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | STORING DATA (111 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.3K-FA · 09_11_21_C_V3.pk2
+
+Build 15 · 29 page groups · 611 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | STORING DATA (111 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.3K-FA · 21_09_22_A_V3.pk2
+
+Build 16 · 30 page groups · 616 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.3K-FA · 19_09_23_A_V3.pk2
+
+Build 17 · 30 page groups · 616 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.3K-FA · 26_07_24_A_V3.pk2
+
+Build 18 · 30 page groups · 616 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.3K-FA · 22_10_24_A_V3.pk2
+
+Build 19 · 30 page groups · 616 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.3K-FA · 15_04_26_A_V3.pk2
+
+Build 1 · 32 page groups · 624 frame examples
 
 | SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
 |---|---|
@@ -363,7 +757,7 @@ Build 8 · 32 page groups · 621 frame examples
 | TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
 | FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
 | ELECRAFT | CAT MODE ON INPUT 1 |
-| BAND DATA | STORING DATA (118 writer calls) |
+| BAND DATA | STORING DATA (111 writer calls) |
 | NONE | Confirm NONE |
 | EXIT | STANDBY |
 
@@ -377,28 +771,592 @@ Build 8 · 32 page groups · 621 frame examples
 
 | Local action | Result | DISPLAY from the same starting point |
 |---|---|---|
-| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
-| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
 | OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
-| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (24 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
 | SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
-| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (118 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
 | CAT MODE ON INPUT 1 · SAVE · SET | SET CAT BAUD-RATE ON INPUT 1 | STANDBY |
 | Confirm NONE · NO [*] · SET | No visible change | No visible change |
-| Confirm NONE · SAVE with YES checked · SET | STANDBY (118 writer calls) | — |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
 | Confirm NONE · SAVE · SET | STANDBY | No visible change |
 | MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
 | DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
 | TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
 | ALARMS LOG · Page · SET | STANDBY | No visible change |
-| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
 | TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
-| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
 
 
-### 1.5K-FA · 24_01_24_A_V3.pk3
+### 1.3K-FA · 08_06_26_A_V3.pk2
 
-Build 2 · 30 page groups · 613 frame examples
+Build 7 · 32 page groups · 624 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | CAT MODE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | CAT MODE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → CAT MODE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → CAT MODE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| CAT MODE ON INPUT 1 · SAVE · SET | SET CAT BAUD-RATE ON INPUT 1 | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 13_02_19_B.pk3
+
+Build 37 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (113 writer calls) |
+| EXIT | STANDBY |
+| NONE | STORING DATA (113 writer calls) |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (113 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 29_07_19_A.pk3
+
+Build 20 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (113 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (113 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (113 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 17_04_20_A.pk3
+
+Build 31 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (113 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (113 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (113 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 17_04_20_E.pk3
+
+Build 29 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (113 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (113 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (113 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 30_09_20_D.pk3
+
+Build 32 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (113 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (113 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (113 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 02_12_20_C.pk3
+
+Build 33 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (113 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (113 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (113 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 09_04_21_B.pk3
+
+Build 30 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (113 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (113 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (113 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 13_05_21_A.pk3
+
+Build 3 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (109 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (109 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (109 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 01_07_21_A.pk3
+
+Build 21 · 28 page groups · 607 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (14 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| NONE | STORING DATA (109 writer calls) |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (109 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (109 writer calls) | STANDBY |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (58 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 28_09_21_A_V3.pk3
+
+Build 22 · 29 page groups · 611 frame examples
 
 | SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
 |---|---|
@@ -423,8 +1381,8 @@ Build 2 · 30 page groups · 613 frame examples
 | TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
 | FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
 | ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
-| BAND DATA | STORING DATA (118 writer calls) |
-| NONE | Confirm NONE |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | STORING DATA (111 writer calls) |
 | EXIT | STANDBY |
 
 **YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
@@ -437,27 +1395,24 @@ Build 2 · 30 page groups · 613 frame examples
 
 | Local action | Result | DISPLAY from the same starting point |
 |---|---|---|
-| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
-| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
 | OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
-| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (24 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
 | SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
-| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (118 writer calls) | STANDBY |
-| Confirm NONE · NO [*] · SET | No visible change | No visible change |
-| Confirm NONE · SAVE with YES checked · SET | STANDBY (118 writer calls) | — |
-| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
 | MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
 | DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
 | TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
 | ALARMS LOG · Page · SET | STANDBY | No visible change |
-| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
 | TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
-| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
 
 
-### 1.5K-FA · 13_05_21_A.pk3
+### 1.5K-FA · 18_10_21_B_V3.pk3
 
-Build 3 · 28 page groups · 607 frame examples
+Build 23 · 29 page groups · 611 frame examples
 
 | SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
 |---|---|
@@ -471,22 +1426,22 @@ Build 3 · 28 page groups · 607 frame examples
 | TEMP/FANS | TEMPERATURE AND FANS |
 | ALARMS LOG | ALARMS LOG |
 | TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
-| RX  ANT | RX-ONLY ANTENNA ON BANK "A" |
-| EXIT | STORING DATA (14 writer calls) |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
 
 | SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
 |---|---|
-| NONE | STORING DATA (33 writer calls) |
-| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
 | KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
 | YAESU | SET YAESU MODEL ON INPUT 1 |
 | TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
 | FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
 | ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
-| BAND DATA | STORING DATA (33 writer calls) |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | STORING DATA (111 writer calls) |
 | EXIT | STANDBY |
 
-**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
 
 - All entries → SET CAT BAUD-RATE ON INPUT 1
 
@@ -498,22 +1453,377 @@ Build 3 · 28 page groups · 607 frame examples
 |---|---|---|
 | CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
 | System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
-| OTHER SETTINGS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
-| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA | STANDBY |
-| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (33 writer calls) | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
 | MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
 | DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
-| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
-| ALARMS LOG · Page · SET | STANDBY | Operating time |
-| Operating time · Page · SET | STANDBY | ALARMS LOG |
-| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
 | TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
-| RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (14 writer calls) | STANDBY |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 24_01_24_A_V3.pk3
+
+Build 2 · 30 page groups · 616 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 29_07_25_A_V3.pk3
+
+Build 36 · 30 page groups · 616 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.5K-FA · 08_06_26_A_V3.pk3
+
+Build 8 · 32 page groups · 624 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | CAT MODE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | CAT MODE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → CAT MODE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → CAT MODE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| CAT MODE ON INPUT 1 · SAVE · SET | SET CAT BAUD-RATE ON INPUT 1 | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.5K-FA Taurus · 02_05_24_A_T.pk4
+
+Build 28 · 30 page groups · 616 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.5K-FA Taurus · 28_03_25_A_T.pk4
+
+Build 34 · 30 page groups · 616 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 1.5K-FA Taurus · 29_04_25_A_T.pk4
+
+Build 35 · 30 page groups · 616 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
 
 
 ### 1.5K-FA Taurus · 08_06_26_A_T.pk4
 
-Build 6 · 32 page groups · 621 frame examples
+Build 6 · 32 page groups · 624 frame examples
 
 | SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
 |---|---|
@@ -538,7 +1848,7 @@ Build 6 · 32 page groups · 621 frame examples
 | TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
 | FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
 | ELECRAFT | CAT CABLE TYPE INPUT 1 |
-| BAND DATA | STORING DATA (118 writer calls) |
+| BAND DATA | STORING DATA (111 writer calls) |
 | NONE | Confirm NONE |
 | EXIT | STANDBY |
 
@@ -552,28 +1862,254 @@ Build 6 · 32 page groups · 621 frame examples
 
 | Local action | Result | DISPLAY from the same starting point |
 |---|---|---|
-| CAT SETTING REPORT · Page · CAT | SYSTEM INFO | STANDBY |
-| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
 | OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
-| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (24 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
 | SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
-| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (118 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
 | CAT CABLE TYPE INPUT 1 · SAVE · SET | SET CAT BAUD-RATE ON INPUT 1 | STANDBY |
 | Confirm NONE · NO [*] · SET | No visible change | No visible change |
-| Confirm NONE · SAVE with YES checked · SET | STANDBY (118 writer calls) | — |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
 | Confirm NONE · SAVE · SET | STANDBY | No visible change |
 | MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
 | DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
 | TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
 | ALARMS LOG · Page · SET | STANDBY | No visible change |
-| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
 | TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
-| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (64 writer calls) | STANDBY |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
 
 
-### 2K-FA · 08_06_26_A.pk1
+### 1K Taurus · 08_06_26_A_T.pk5
 
-Build 5 · 25 page groups · 658 frame examples
+Build 25 · 32 page groups · 624 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| CONFIG | OTHER SETTINGS |
+| ANTENNA | SET ANTENNA ON BANK "A" |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE ON BANK "A" |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP/FANS | TEMPERATURE AND FANS |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS ON BANK "A" |
+| RX  ANT | RX-ALSO/RX-ONLY ANTENNA ON BANK "A" |
+| EXIT | STORING DATA (16 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CIV ADDRESS ON INPUT 1 |
+| KENWOOD | CAT CABLE TYPE INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | CAT CABLE TYPE INPUT 1 |
+| BAND DATA | STORING DATA (111 writer calls) |
+| NONE | Confirm NONE |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991/FTDX
+
+- All entries → CAT CABLE TYPE INPUT 1
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → CAT CABLE TYPE INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTING REPORT · Page · CAT | System info (simulated calibration flag) | STANDBY |
+| System info (simulated calibration flag) · Page · CAT | STANDBY | STANDBY |
+| OTHER SETTINGS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| SET ANTENNA ON BANK "A" · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CIV ADDRESS ON INPUT 1 · Page · SET | SET CAT BAUD-RATE ON INPUT 1 (1 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (111 writer calls) | STANDBY |
+| CAT CABLE TYPE INPUT 1 · SAVE · SET | SET CAT BAUD-RATE ON INPUT 1 | STANDBY |
+| Confirm NONE · NO [*] · SET | No visible change | No visible change |
+| Confirm NONE · SAVE with YES checked · SET | STANDBY (111 writer calls) | — |
+| Confirm NONE · SAVE · SET | STANDBY | No visible change |
+| MANUAL TUNE ON BANK "A" · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| TEMPERATURE AND FANS · SAVE · SET | STORING DATA (16 writer calls) | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | No visible change |
+| TUNABLE ANTENNAS ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS ON BANK "A" |
+| RX-ALSO/RX-ONLY ANTENNA ON BANK "A" · SAVE · SET | STORING DATA (60 writer calls) | STANDBY |
+
+
+### 2K-FA · 17_05_11_A.pk1
+
+Build 24 · 23 page groups · 634 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ANTENNA | SET ANTENNA vs. INPUT 1 |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP.   °F | Same page · TEMP.   °C |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNEABLE ANTENNAS |
+| RX  ANT | RX-ONLY ANTENNA |
+| FAN NOISE | POWER-SUPPLY FAN |
+| EXIT | STORING DATA (5 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| SPE | SET CAT BAUD-RATE ON INPUT 1 |
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| NONE | STORING DATA (88 writer calls) |
+| EXIT | STANDBY |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FT450/950, FT2000/9000, BAND-DATA
+
+- FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FT450/950, FT2000/9000 → SET CAT BAUD-RATE ON INPUT 1
+- BAND-DATA → STORING DATA (88 writer calls)
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTINGS REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| SET ANTENNA vs. INPUT 1 · SAVE SETTINGS AND EXIT · SET | STORING DATA (20 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (88 writer calls) | STANDBY |
+| MANUAL TUNE · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | STANDBY |
+| TUNEABLE ANTENNAS · SAVE · SET | STORING DATA (45 writer calls) | STANDBY |
+| TUNEABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNEABLE ANTENNAS |
+| RX-ONLY ANTENNA · SAVE · SET | STORING DATA (45 writer calls) | STANDBY |
+| POWER-SUPPLY FAN · SAVE · SET | STORING DATA (5 writer calls) | STANDBY |
+
+
+### 2K-FA · 16_03_16_A_3s.pk1
+
+Build 26 · 23 page groups · 646 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ANTENNA | SET ANTENNA vs. INPUT 1 |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP.   °F | Same page · TEMP.   °C |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS |
+| RX  ANT | RX-ONLY ANTENNA |
+| FAN NOISE | POWER-SUPPLY FAN |
+| EXIT | STORING DATA (5 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| NONE | STORING DATA (94 writer calls) |
+| EXIT | STANDBY |
+| SPE | SET CAT BAUD-RATE ON INPUT 1 |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991, BAND-DATA
+
+- FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991 → SET CAT BAUD-RATE ON INPUT 1
+- BAND-DATA → STORING DATA (94 writer calls)
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTINGS REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| SET ANTENNA vs. INPUT 1 · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (94 writer calls) | STANDBY |
+| MANUAL TUNE · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | STANDBY |
+| TUNABLE ANTENNAS · SAVE · SET | STORING DATA (49 writer calls) | STANDBY |
+| TUNABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS |
+| RX-ONLY ANTENNA · SAVE · SET | STORING DATA (49 writer calls) | STANDBY |
+| POWER-SUPPLY FAN · SAVE · SET | STORING DATA (5 writer calls) | STANDBY |
+
+
+### 2K-FA · 11_10_17_C_3s.pk1
+
+Build 27 · 24 page groups · 647 frame examples
+
+| SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ANTENNA | SET ANTENNA vs. INPUT 1 |
+| CAT | SET CAT INTERFACE ON INPUT 1 |
+| MANUAL TUNE | MANUAL TUNE |
+| DISPLAY | DISPLAY SETTINGS |
+| BEEP    Off | Same page · BEEP    On |
+| START   Oprt | Same page · START   Stby |
+| TEMP.   °F | Same page · TEMP.   °C |
+| ALARMS LOG | ALARMS LOG |
+| TUN ANT | TUNABLE ANTENNAS |
+| RX  ANT | RX-ONLY ANTENNA |
+| FAN NOISE | POWER-SUPPLY FAN |
+| EXIT | STORING DATA (7 writer calls) |
+
+| SET CAT INTERFACE ON INPUT 1 | SET on the highlighted entry |
+|---|---|
+| ICOM | SET CAT BAUD-RATE ON INPUT 1 |
+| KENWOOD | SET CAT BAUD-RATE ON INPUT 1 |
+| YAESU | SET YAESU MODEL ON INPUT 1 |
+| TEN-TEC | SET TEN-TEC MODEL ON INPUT 1 |
+| FLEX-RADIO | SET CAT BAUD-RATE ON INPUT 1 |
+| ELECRAFT | SET CAT BAUD-RATE ON INPUT 1 |
+| NONE | STORING DATA (99 writer calls) |
+| EXIT | STANDBY |
+| SPE | SET CAT BAUD-RATE ON INPUT 1 |
+
+**YAESU** · FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991, BAND-DATA
+
+- FT100, FT757 GX2, FT817/847, FT840/890, FT897, FT900, FT920, FT990, FT1000, FT1000 MP1, FT1000 MP2, FT1000 MP3, FTxxxx 2007+, FT991 → SET CAT BAUD-RATE ON INPUT 1
+- BAND-DATA → STORING DATA (99 writer calls)
+
+**TEN-TEC** · OMNI VII, ORION I/II, JUPITER, ARGONAUT V
+
+- All entries → SET CAT BAUD-RATE ON INPUT 1
+
+| Local action | Result | DISPLAY from the same starting point |
+|---|---|---|
+| CAT SETTINGS REPORT · Page · CAT | SYSTEM INFO | STANDBY |
+| SYSTEM INFO · Page · CAT | STANDBY | STANDBY |
+| SET ANTENNA vs. INPUT 1 · SAVE SETTINGS AND EXIT · SET | STORING DATA (22 writer calls) | STANDBY |
+| SET CAT BAUD-RATE ON INPUT 1 · 1200 · SET | STORING DATA (99 writer calls) | STANDBY |
+| MANUAL TUNE · Page · SET | STANDBY | STANDBY |
+| DISPLAY SETTINGS · Page · SET | STANDBY | STANDBY |
+| ALARMS LOG · Page · SET | STANDBY | Operating time |
+| Operating time · Page · SET | STANDBY | ALARMS LOG |
+| TUNABLE ANTENNAS · SAVE · SET | STORING DATA (51 writer calls) | STANDBY |
+| TUNABLE ANTENNAS PORT · 1200 · SET | STORING DATA (1 writer calls) | TUNABLE ANTENNAS |
+| RX-ONLY ANTENNA · SAVE · SET | STORING DATA (51 writer calls) | STANDBY |
+| POWER-SUPPLY FAN · SAVE · SET | STORING DATA (7 writer calls) | STANDBY |
+
+
+### 2K-FA · 13_08_20_A.pk1
+
+Build 10 · 25 page groups · 657 frame examples
 
 | SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
 |---|---|
@@ -631,7 +2167,7 @@ Build 5 · 25 page groups · 658 frame examples
 
 ### 2K-FA · 13_08_20_D.pk1
 
-Build 4 · 25 page groups · 658 frame examples
+Build 4 · 25 page groups · 657 frame examples
 
 | SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
 |---|---|
@@ -687,9 +2223,9 @@ Build 4 · 25 page groups · 658 frame examples
 | POWER-SUPPLY FAN · SAVE · SET | STORING DATA (8 writer calls) | STANDBY |
 
 
-### 2K-FA · 13_08_20_A.pk1
+### 2K-FA · 08_06_26_A.pk1
 
-Build 10 · 25 page groups · 658 frame examples
+Build 5 · 25 page groups · 657 frame examples
 
 | SETUP OPTIONS vs. INPUT 1 | SET on the highlighted entry |
 |---|---|
@@ -749,6 +2285,6 @@ Build 10 · 25 page groups · 658 frame examples
 - [SPE original 1K download index](https://www.spetlc.com/en/download-1kfa-2.html) · [Series I manual pp. 19–21](https://www.spetlc.com/images/download/1K-FA/serie1/EXPERT1K-FA-EN.pdf#page=19) · [Series II manual](https://www.spetlc.com/images/download/1K-FA/serie2/EXPERT1K-FA-EN-v2.0.pdf#page=48) · [Series III Rev 3.2 pp. 47–64](https://www.spetlc.com/images/download/1K-FA/serie3/EXPERT1K-FA-EN-rev.3.2.pdf#page=47)
 - [Original programmer guide](https://www.spetlc.com/images/download/1K-FA/Expert-Protocol-EN.pdf) · [Rev 2.0 programmer guide](https://www.spetlc.com/images/download/1K-FA/EXPERT_Protocol_2.pdf)
 - [1.3K manual](https://www.spetlc.com/images/download/1.3K-FA/User.Manual.EXPERT.1.3K-FA-EN-rev.3.2.Third.Series.pdf#page=29) · [1.5K manual](https://www.spetlc.com/images/download/1.5K-FA/User.Manual.EXPERT.1.5K-FA-EN-rev.3.2.Third.Series.pdf#page=29) · [Taurus manual](https://www.spetlc.com/images/download/1.5K-FA_Taurus/User.Manual.EXPERT.1.5K-TAURUS.EN-rev.1.2.pdf#page=30) · [2K manual](https://www.spetlc.com/images/download/2K-FA/EXPERT2K-FA-EN-rev.3.0.pdf#page=26)
-- [Expert Amps USA LAN Box downloads](https://expertamps.com/products/SPE-LAN-Box-Downloard-Info-c204641758) and the eleven packages identified by digest in SPE-firmware-index.csv. The local package archive is separate.
+- [Expert Amps USA LAN Box downloads](https://expertamps.com/products/SPE-LAN-Box-Downloard-Info-c204641758) and the 38 package labels identified by digest in SPE-firmware-index.csv. The local package archive is separate.
 
 Examples cover reachable normal configuration pages in the tested profiles. They do not exhaust value permutations, option hardware, all 4 m or external switch variants, alarm contents, RF states, hidden service pages or live polling and persistence. The simulated system page can show invalid calibration, a different series or a zero serial as an artefact of synthetic RAM. Do not use this as a diagnosis. Some INPUT events on the display adjustment screen wait for unmodelled hardware. The original 1K examples are inferred and codes are revision-specific. No 1K firmware was available. No amplifier was connected.
