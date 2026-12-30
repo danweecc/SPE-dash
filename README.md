@@ -149,6 +149,8 @@ working on a 32-key Stream Deck.
 
 ## Passive thermal logging
 
+![Web dashboard TEMP menu after recording three example status samples offline](docs/thermal-log.png)
+
 In the web dashboard, open **MENU → TEMP**. Optionally enter the ambient temperature in Celsius and a short note about airflow. Choose **START LOG**. During normal use, **STOP LOG** stops recording and **SAVE CSV** downloads the samples. Save before closing the tab or switching to another dashboard. You can also save while recording.
 
 The recorder listens to incoming status messages. It issues no amplifier commands. Each tab stores up to 43,200 rows in memory, approximately one per second during steady operation plus received TX, mode, level, alarm and connection changes. No samples are invented during gaps. Time is the browser arrival time. A stalled connection or background tab can miss short events.
