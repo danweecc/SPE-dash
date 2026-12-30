@@ -8,6 +8,8 @@ Unofficial comparison for owners and SPE-dash developers · 38 application label
 
 Revisions run from oldest to newest within each model. Same-day variants appear in letter order. Their release sequence is unknown. Build numbers are stable Startup Lab identifiers. The original studies retain their own sample sizes.
 
+> **Simulation limits.** Startup Lab uses theoretical hardware models based on schematics, component data and firmware analysis. They have not been validated against physical amplifiers. A firmware comparison value tells us what the code checks. The actual power, SWR or temperature that triggers it can differ from the simulated reading. Use these estimates for firmware testing only. They cannot establish calibration values or safe operating limits.
+
 ### Before comparing releases
 
 1. Record the complete SYSTEM INFO display and the active antenna grids. A missing series label does not establish First Series.
