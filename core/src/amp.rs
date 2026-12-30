@@ -1741,6 +1741,11 @@ impl Amp {
                 self.warn_logged.push((st.warning.clone(), now));
             }
         }
+        // Once the amp has followed OPERATE, only a second press just after it can still be on its
+        // way. Any later drop to STANDBY is the amp's own.
+        if st.operate && !prev_operate {
+            self.mode_cmd_until = self.mode_cmd_until.map(|t| t.min(now + Duration::from_millis(1500)));
+        }
         let commanded = self.mode_cmd_until.is_some_and(|t| now < t) || self.tune_led == Some(true);
         let starting = self.online_at.is_some_and(|t| now.duration_since(t) < STARTUP_GRACE);
         if prev_operate && !st.operate && !commanded && starting {
@@ -2831,6 +2836,23 @@ mod tests {
         let e = amp.alarm_event.clone().unwrap();
         assert_eq!((e.kind, e.text.as_str()), ("alarm", "INPUT OVERDRIVING"));
         assert_eq!(amp.snapshot()["alarmEvent"]["text"], "INPUT OVERDRIVING");
+    }
+
+    #[test]
+    fn a_trip_soon_after_operate_counts() {
+        let mut amp = test_amp("early-trip");
+        amp.on_status(st13("S", "N", "S"));
+        amp.online_at = Some(Instant::now() - STARTUP_GRACE);
+        amp.alarm_event = None;
+        amp.mode_cmd_until = Some(Instant::now() + Duration::from_secs(5));
+        amp.on_status(st13("O", "N", "S"));
+        assert!(amp.mode_cmd_until.unwrap() <= Instant::now() + Duration::from_millis(1500));
+        amp.on_status(st13("S", "N", "S"));
+        assert!(amp.trip_until.is_none(), "a second press may still be on its way");
+        amp.on_status(st13("O", "N", "S"));
+        amp.mode_cmd_until = Some(Instant::now());
+        amp.on_status(st13("S", "N", "S"));
+        assert_eq!(amp.alarm_event.as_ref().unwrap().kind, "trip");
     }
 
     #[test]

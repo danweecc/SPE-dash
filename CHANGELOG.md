@@ -9,7 +9,7 @@
 - AMP SETTINGS and READ FIRMWARE know 13 more firmware versions: five more 1.5K-FA releases from 2020 and 2021, the 1.5K-FA of February 2019 and July 2025, the 1.5K-FA Taurus of May 2024, March 2025 and April 2025, the 1K-FA Taurus of June 2026, and the 2K-FA of March 2016 and October 2017. Tested with SPE's firmware running in Startup Lab and Menu Lab, not on real amps. The February 2019 version was checked in Menu Lab only.
 - 1.5K-FA Taurus: AMP SETTINGS works. The Taurus calls itself "1.5K TAURUS" on its screen, which up to 0.5.20 was not matched to any firmware, so its settings could not be read. A Taurus version that isn't built in now uses the nearest Taurus version's menus and offers the compatibility test.
 - 1K-FA Taurus: shown by its name, with HALF (500 W) and FULL (1000 W). It was shown as "SPE EXPERT 10T", with FULL as MID on a 500 W scale.
-- A second alarm is now named. Many firmware versions keep reporting the first alarm until the amp is switched off, so when the amp tripped again for another reason the banner said "no alarm reported". The cause is now read from the amp's SYSTEM WARNING screen.
+- A second alarm is now named. Many firmware versions keep reporting the first alarm until the amp is switched off, so when the amp tripped again for another reason the banner said "no alarm reported". The cause is now read from the amp's SYSTEM WARNING screen. A trip within 5 seconds of pressing OPERATE is no longer missed.
 
 ## 0.5.20 — 2026-12-29
 
