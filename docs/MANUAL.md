@@ -14,7 +14,7 @@ Contents
 6. [Alerts and sounds](#6-alerts-and-sounds)
 7. [Warnings, alarms and connection states](#7-warnings-alarms-and-connection-states) · [Standby asterisk](#standby-asterisk)
 8. [Themes and compact view](#8-themes-and-compact-view)
-9. [The native app (SPE Dash)](#9-the-native-app-spe-dash) · [Stream Deck keys](#stream-deck-keys)
+9. [The native app (SPE Dash)](#9-the-native-app-spe-dash) · [Stream Deck keys](#stream-deck-keys) · [Ulanzi keys](#ulanzi-keys)
 10. [The dashboard in its own browser window](#10-the-dashboard-in-its-own-browser-window)
 11. [Server settings](#11-server-settings)
 12. [Amp settings (SET and CAT)](#12-amp-settings-set-and-cat)
@@ -52,7 +52,7 @@ Or, with only one computer and no server:
   itself, with the server's own serial code, and no server is needed. It's one dashboard on the
   computer wired to the amp: no web page and no other clients.
 
-A [Stream Deck](#stream-deck-keys) can press OPERATE / STANDBY and the power level through the
+A [Stream Deck](#stream-deck-keys) or an [Ulanzi D100H](#ulanzi-keys) can press OPERATE / STANDBY and the power level through the
 **SPE Dash** app on the same computer, whichever of the two ways that app is connected.
 
 The amp's USB port is a serial port: `COM3` or similar on Windows, `/dev/ttyUSB0` on Linux,
@@ -192,6 +192,8 @@ After editing `config.json` by hand, restart the server:
 - **Stream Deck plugin** (optional, Windows and Mac):
   `com.danweecc.spedash.streamDeckPlugin`, for the computer that has the Stream Deck and the SPE
   Dash app. See [Stream Deck keys](#stream-deck-keys).
+- **Ulanzi Studio plugin** (optional, Windows and Mac): `com.ulanzi.spedash.ulanziPlugin.zip`, for
+  the computer that runs Ulanzi Studio and the SPE Dash app. See [Ulanzi keys](#ulanzi-keys).
 
 Use the server's **IP address** rather than its name if your router's DNS doesn't answer for
 local names. A `.local` name then resolves only through mDNS, which can return an IPv6
@@ -863,6 +865,38 @@ A yellow triangle means the key did nothing. Words other than the amp's state:
 The app listens for the plugin on 127.0.0.1 port 18080. Other computers can't reach it, and
 connections from web pages are refused. With two copies of SPE Dash open, the first has the keys.
 
+### Ulanzi keys
+
+The same two keys for the Ulanzi D100H, the dial with seven keys around it, through a plugin for
+Ulanzi Studio. **Not tried on a real D100H yet**, only against Ulanzi's own simulator.
+
+| Key | Press |
+| --- | --- |
+| **Operate / Standby** | switches between OPERATE and STANDBY. A second press before the amp has switched is ignored, since it would switch back |
+| **Power Level** | the next level: LOW, MID, HIGH (HALF and FULL on a 1K-FA) |
+
+**The D100H's keys have no display**, so look at SPE Dash to see what the amp did. If a press did
+nothing, the plugin asks Ulanzi Studio to show a message with the reason, such as "the amp isn't on".
+
+**Setting up:**
+
+1. Quit Ulanzi Studio completely (its icon near the clock too).
+2. Unzip `com.ulanzi.spedash.ulanziPlugin.zip` (on the [release page](https://github.com/danweecc/SPE-dash/releases/latest))
+   into Ulanzi Studio's plugin folder, so that the folder `com.ulanzi.spedash.ulanziPlugin` is
+   directly inside it:
+   - Windows: `%APPDATA%\Ulanzi\UlanziDeck\Plugins`
+   - Mac: `~/Library/Application Support/Ulanzi/UlanziDeck/Plugins`
+3. Start Ulanzi Studio and drag the two keys from the **SPE Dash** group onto keys of the D100H.
+   They can't go on the dial.
+
+There is nothing to set. Ulanzi Studio and the SPE Dash app (0.5.16 or newer) must both be running
+on that computer: without Ulanzi Studio the D100H goes back to its own volume and media keys. To
+update the plugin, quit Ulanzi Studio and replace the folder.
+
+Ulanzi's decks with displays on the keys (D200, D200H, D200X) can use the plugin too, also untested.
+Their keys should show the amp's state and the same words as the
+[Stream Deck keys](#stream-deck-keys).
+
 ## 10. The dashboard in its own browser window
 
 For a dashboard in its own window, use the [native app](#9-the-native-app-spe-dash). To use Chrome
@@ -1163,7 +1197,8 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 - Keep the server on your home network. Don't forward port 8080 from your router to the internet.
 - For remote access from outside, use a VPN into your home network.
 - To allow only the server computer itself, set `"httpHost": "127.0.0.1"`.
-- The SPE Dash app listens on 127.0.0.1 port 18080 for the [Stream Deck plugin](#stream-deck-keys).
+- The SPE Dash app listens on 127.0.0.1 port 18080 for the
+  [Stream Deck](#stream-deck-keys) and [Ulanzi](#ulanzi-keys) plugins.
   Only programs on the same computer can reach it, web pages are refused, and it takes only the
   OPERATE / STANDBY and power level keys.
 
@@ -1187,6 +1222,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | App in local mode on Linux: "NO RESPONSE", hover says "Permission denied" | add your user to the port's group (hover over the pill for the command, usually `sudo usermod -aG dialout $USER`), then log out and back in |
 | Stream Deck keys show NO APP | start SPE Dash 0.5.16 or newer on the same computer as the Stream Deck. If it is running, another program may hold port 18080: the app's `local.log` ([section 9](#settings-and-log)) then says "no Stream Deck connection yet" |
 | A Stream Deck key shows a yellow triangle | the key did nothing: the amp is off or not connected, or it refused the key. The other words on the keys are explained in [Stream Deck keys](#stream-deck-keys) |
+| Ulanzi keys do nothing | Ulanzi Studio and SPE Dash 0.5.16 or newer must both be running on that computer. If the **SPE Dash** group isn't in Ulanzi Studio, check the folder in [Ulanzi keys](#ulanzi-keys), then quit and start Ulanzi Studio |
 | Windows app shows its panels and keys but no text | the graphics driver or the Windows font (Segoe UI) isn't drawing the letters. Newer versions check both at start and switch to another driver, to simpler OpenGL drawing or to a built-in font; the `graphics check` and `font check` lines in `local.log` ([section 9](#settings-and-log)) say what they found. To choose yourself, start the app from a Command Prompt with `--plain-opengl` or `--software-graphics`, or after `set WGPU_BACKEND=dx12` (or `vulkan`) |
 | Linux app closes right after it starts | start it with `spe-dash` in a terminal to see why. "libxkbcommon-x11.so could not be loaded": run `sudo apt install libxkbcommon-x11-0`. "Connection reset by peer" under WSL: WSL's own display program crashed; start the app again. Version 0.5.22 avoids both when [installed with `apt`](#installing-the-app-on-linux) |
 | Linux: "dependency problems" while installing | the file was installed with `dpkg -i`, which doesn't fetch missing packages. Run `sudo apt --fix-broken install`, and use [`apt`](#installing-the-app-on-linux) next time |
@@ -1207,7 +1243,7 @@ You need Rust from [rustup.rs](https://rustup.rs) for the server and the app.
 | Windows installers | `installers\windows\build-windows.cmd` | needs Rust, the VS C++ tools and Inno Setup 6 |
 | Linux installers | `bash installers/linux/build-linux.sh` | on Ubuntu or WSL; run `setup-build-tools.sh` once. Makes the four .deb files, named `…_linux-pc_amd64.deb` and `…_raspberry-pi_arm64.deb` |
 | Mac installers | `bash installers/mac/build-mac-installers.sh` | makes the .pkg and the .dmg |
-| Stream Deck plugin | in `streamdeck/`: `npm install`, `npm test`, `npm run pack` | needs Node.js 24; one file in `streamdeck/dist` for Windows and Mac |
+| Stream Deck and Ulanzi plugins | in `streamdeck/`: `npm install`, `npm test`, `npm run pack` | needs Node.js 24; two files in `streamdeck/dist`, both for Windows and Mac |
 
 The build scripts keep the build folders outside the project folder, and strip local paths
 from the binaries. Versions come from `server/Cargo.toml` and `client/Cargo.toml`; the app
@@ -1263,8 +1299,8 @@ Based on the SPE Expert Application Programmer's Guide (Rev. 1.1):
 Source layout: `server/src/` (`protocol.rs` frames and codes, `amp.rs` serial loop, `web.rs`
 HTTP and WebSocket, `config.rs` settings), `client/src/` (the native app), `public/` (the web
 page), `lib/protocol.js` (used by the scripts in `tools/`), `installers/` (installer
-scripts and service files), `streamdeck/` (the Stream Deck plugin; the app's side is
-`client/src/door.rs`).
+scripts and service files), `streamdeck/` (the Stream Deck and Ulanzi plugins; the
+app's side is `client/src/door.rs`).
 
 ## 17. HTTP API
 

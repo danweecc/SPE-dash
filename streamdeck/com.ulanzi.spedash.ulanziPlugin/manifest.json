@@ -1,0 +1,51 @@
+{
+  "Name": "SPE Dash",
+  "Description": "Keys for an SPE Expert amplifier, through the SPE Dash app running on this computer.",
+  "Author": "Daniel Wee",
+  "Version": "0.1.0",
+  "UUID": "com.ulanzi.ulanzistudio.spedash",
+  "Type": "JavaScript",
+  "Icon": "imgs/plugin.png",
+  "Category": "SPE Dash",
+  "CategoryIcon": "imgs/category.svg",
+  "CodePath": "bin/plugin.js",
+  "Software": {
+    "MinVersion": "2.1.4"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "11"
+    }
+  ],
+  "Actions": [
+    {
+      "Name": "Operate / Standby",
+      "UUID": "com.ulanzi.ulanzistudio.spedash.operate",
+      "Icon": "imgs/operate.svg",
+      "Tooltip": "Switches between OPERATE and STANDBY",
+      "Controllers": ["Keypad"],
+      "Devices": [],
+      "SupportedInMultiActions": false,
+      "DisableAutomaticStates": true,
+      "state": 0,
+      "States": [{ "Name": "Default", "Image": "imgs/key.png" }]
+    },
+    {
+      "Name": "Power Level",
+      "UUID": "com.ulanzi.ulanzistudio.spedash.level",
+      "Icon": "imgs/level.svg",
+      "Tooltip": "Steps through LOW, MID and HIGH (HALF and FULL on a 1K-FA)",
+      "Controllers": ["Keypad"],
+      "Devices": [],
+      "SupportedInMultiActions": false,
+      "DisableAutomaticStates": true,
+      "state": 0,
+      "States": [{ "Name": "Default", "Image": "imgs/key.png" }]
+    }
+  ]
+}
