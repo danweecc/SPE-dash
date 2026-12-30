@@ -13,7 +13,7 @@ const thermalLog = (() => {
     return '"' + s.replaceAll('"', '""') + '"';
   }
   function update() {
-    count.textContent = rows.length + (recording ? ' · recording' : ' · stopped');
+    count.textContent = rows.length + (recording ? ' Â· recording' : ' Â· stopped');
     start.textContent = recording ? 'STOP LOG' : 'START LOG';
     save.disabled = !rows.length;
   }
