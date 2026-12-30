@@ -58,6 +58,7 @@ EOF
   dpkg-deb --root-owner-group -Zxz --build "$P" "$DIST/spe-server_${SV}_${FOR}_$ARCH.deb"
 
   # ---------- app: glibc 2.31+, ALSA for sound; X11/Wayland and GPU libraries load at run time ----------
+  # The X11 ones are required: without libxkbcommon-x11 the app stops at start on X11.
   # Linked against this machine's libasound.so, which itself needs a newer glibc: allowed,
   # because at run time the target's own libasound (matching its glibc) is used.
   (cd "$ROOT/client" && \
@@ -76,8 +77,8 @@ Architecture: $ARCH
 Maintainer: SPE Dashboard <nobody@localhost>
 Section: hamradio
 Priority: optional
-Depends: libc6 (>= 2.31), libasound2 | libasound2t64
-Recommends: libegl1, libvulkan1, libxkbcommon-x11-0, libwayland-client0, fonts-dejavu-core
+Depends: libc6 (>= 2.31), libasound2 | libasound2t64, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0
+Recommends: libegl1, libvulkan1, libwayland-client0, fonts-dejavu-core
 Description: SPE Expert amplifier dashboard app ($LABEL)
  Shows the amplifier's status and keys from an SPE dashboard server
  (spe-server) on this machine or the network. Set the server under MENU > SERVER.

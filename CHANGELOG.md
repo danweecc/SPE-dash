@@ -1,5 +1,12 @@
 # SPE-dash changelog
 
+## 0.5.22 — 2026-12-30
+
+### App (Linux)
+
+- Under WSL the app now opens its window through X11. Before, it quit in roughly one of 10 starts ("Connection reset by peer"), because WSL's own display program crashed while the window opened.
+- The installer now requires the X11 libraries the app needs, such as `libxkbcommon-x11-0`. Without that one, the app quit at every start on X11 systems. Install with `apt`, which fetches them: [Installing the app on Linux](docs/MANUAL.md#installing-the-app-on-linux).
+
 ## 0.5.21 — 2026-12-30
 
 - The web dashboard can save incoming temperature, PA voltage, current and RF status locally under MENU > TEMP. [See the recorder and CSV fields](README.md#passive-thermal-logging). Recording sends no extra commands. Save the CSV before closing the tab.

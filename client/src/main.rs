@@ -26,6 +26,8 @@ mod parent;
 mod sound;
 #[cfg_attr(not(windows), allow(dead_code))] // the adapter check runs on Windows only
 mod textcheck;
+#[cfg(target_os = "linux")]
+mod wsl;
 
 use eframe::egui::{
     self, Align, Align2, Color32, CornerRadius, FontId, Frame, Layout, Margin, RichText, Sense, Stroke, Vec2,
@@ -2053,7 +2055,15 @@ fn start(a: Args, opts: eframe::NativeOptions) -> eframe::Result {
 
 #[cfg(not(windows))]
 fn run(a: Args, viewport: egui::ViewportBuilder) -> eframe::Result {
-    start(a, eframe::NativeOptions { viewport, renderer: eframe::Renderer::Wgpu, ..Default::default() })
+    #[allow(unused_mut)] // changed on Linux only
+    let mut opts = eframe::NativeOptions { viewport, renderer: eframe::Renderer::Wgpu, ..Default::default() };
+    #[cfg(target_os = "linux")]
+    if wsl::use_x11() {
+        opts.event_loop_builder = Some(Box::new(|b| {
+            winit::platform::x11::EventLoopBuilderExtX11::with_x11(b);
+        }));
+    }
+    start(a, opts)
 }
 
 /// Windows offers several drivers for the same graphics card: use one that shows text.

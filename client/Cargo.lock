@@ -3269,7 +3269,7 @@ dependencies = [
 
 [[package]]
 name = "spe-core"
-version = "0.5.21"
+version = "0.5.22"
 dependencies = [
  "indexmap",
  "libloading",
@@ -3281,7 +3281,7 @@ dependencies = [
 
 [[package]]
 name = "spe-dash"
-version = "0.5.21"
+version = "0.5.22"
 dependencies = [
  "ab_glyph",
  "chrono",
@@ -3301,6 +3301,7 @@ dependencies = [
  "ureq",
  "wgpu",
  "windows-sys 0.59.0",
+ "winit",
 ]
 
 [[package]]
