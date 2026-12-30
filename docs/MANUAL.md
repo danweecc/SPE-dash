@@ -954,7 +954,12 @@ Both matched with no CPU1 EEPROM writes during the survey. The 17_04_20_E menus 
 29_07_19_A and 09_04_21_B matched 13_05_21_A. These checks cover the active bank and input.
 They do not establish firmware installation compatibility or verify restore writes.
 
-Other versions work too. When the listed versions just before and after yours have the same menus,
+**What TEST COMPATIBILITY checks.** SPE-dash walks the settings pages for the active bank and reads the current CAT configuration. A pass cannot verify every radio choice or predict which other settings a SAVE might reset. The [firmware revision notes](../tools/menu-lab/FIRMWARE.md#expert-15k-fa--standard-pk3) document two examples from Startup Lab.
+
+- September and December 2020 standard 1.5K-FA firmware passed the survey with May 2021 menus. Their CONFIG saves affected the RX assignment differently.
+- July 2025 standard V3 passed the survey with June 2026 menus. The earlier firmware lacks the polling/passive selection. Avoid relying on that mapping for CAT changes. The March and April 2025 Taurus builds stopped at identification before the survey.
+
+When the listed versions just before and after yours have the same menus,
 yours is taken to have them as well (17_04_20_E on the 1.5K-FA, for example). Otherwise the
 dashboard uses the menus of the nearest version for the same model and says so next to the firmware
 version. It first looks for your version on a

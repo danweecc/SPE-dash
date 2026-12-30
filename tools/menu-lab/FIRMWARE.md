@@ -137,6 +137,8 @@ The confirmed external change is the serial-number reply length. April gave the 
 
 The earliest standard 1.5K-FA application in the collection reached Standby with synthetic identities 15 and 25. The original processors ran together in Startup Lab. SPE-dash settings backup and restore remain unverified for this revision.
 
+**SPE-dash settings.** The July 2019 library passed all seven SPE-dash checks for identities 15 and 25. Separate CAT save samples for both inputs and SET probes on both banks matched July.
+
 The simulated input drive fault cleared OPERATE after 501 ms with bank A COMBINER either off or on. The SWR comparator set the fault flag after 101 ms. A separate software check on the tested identities flagged antenna SWR above 5.00 after 501 consecutive qualifying evaluations with the tuner engaged. These are emulator observations. They do not establish safe drive or physical RF cut-off times.
 
 ### 29 July 2019 · A · build 20
@@ -151,6 +153,8 @@ This [message attachment](https://speexpertamps.groups.io/g/main/attachment/8824
 
 Compared with July 2019, 29 P0 and 30 RF entries changed. Revision A already carries the P5/R5 tables seen later on V3. Cold MAX correction fell to seven counts. The drive countdown retained progress through clear intervals of up to 40 simulated ms in the paired test.
 
+**SPE-dash settings.** SPE-dash selected July 2019. The active-page survey and separate CAT and SET samples matched that library's reference build.
+
 ### 17 April 2020 · E · build 29
 
 [Detailed 2019–2021 comparison and simulator trials](../startup-lab/PK3-31.md)
@@ -163,9 +167,13 @@ The synthetic identity 15 displayed /15s. Identity 25 displayed /8m and Second S
 
 The P3/R3 tables match April E. Cold MAX correction rose to 20 counts and P1 changed from 80/166/230 to 95/175/235. This package shares its bytes with the September PK2.
 
+**SPE-dash settings.** SPE-dash selected May 2021 and the read survey passed. The CONFIG save probes matched July 2019. May 2021 additionally reset an RX setting in these tests.
+
 ### 2 December 2020 · C · build 33
 
 The defaults, cold correction and drive timers match September D. This package shares its bytes with the December PK2.
+
+**SPE-dash settings.** As in September, the survey passed with the May 2021 library, but CONFIG saves had different RX side effects.
 
 ### 9 April 2021 · B · build 30
 
@@ -195,6 +203,8 @@ This is the first available standard PK3 in our later identity format. It can le
 
 The P0 and RF defaults, P1 codes, cold MAX correction and accepted identity samples match January 2024. The Icom editor still reaches AFh.
 
+**SPE-dash settings.** SPE-dash selected June 2026 V3. The active-page check passed even though July lacks its polling/passive menu. The sampled CAT choices match January 2024 V3.
+
 ### 8 June 2026 · A V3 · build 8
 
 Compared with January 2024, the CAT mode screen offers polling or passive operation for applicable radio families. The Bluetooth indication is present. The serial reply uses the corrected binary length. The frequency ranges are unchanged. This package is byte-identical to build 7, while the model and band-count branches depend on hardware identity.
@@ -209,9 +219,13 @@ This earlier [Taurus comparison](../startup-lab/TAURUS-DIFF.md) provides our PK4
 
 Compared with May 2024, **58 of 73 defaults changed**. These include 29 P0 and 26 RF entries, current gain 69 to 108, P1 MID 175 to 195 and voltage gain 1010 to 995. P0 index 4 changed from 55/100/160 to 61/91/128. T7 holds 110 through input 20 and reaches 120 by 30, unlike the July 2019 PK3 curve with the same ten-count cold reduction.
 
+**SPE-dash settings.** SPE-dash could not select a library for this Taurus release. The sampled CAT choices match January 2024 standard PK3. The June 2026 Taurus cable selector is absent.
+
 ### 29 April 2025 · A T · build 35
 
 CPU1 now accepted both 61 and 62 in the identity trials. CPU2 was byte-identical to March. Calibration remained P7/R7 with curve T7.
+
+**SPE-dash settings.** Neither tested identity selected a library. This release retains the March CAT layout and AFh address limit.
 
 ### 8 June 2026 · A T · build 6
 
