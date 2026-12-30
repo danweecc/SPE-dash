@@ -1,10 +1,12 @@
 # SPE Expert firmware changelog and hardware guide
 
-Unofficial comparison for owners and SPE-dash developers · 31 original application labels, one additional 2019 comparison and one separate recovery utility
+Unofficial comparison for owners and SPE-dash developers · 38 application labels and one separate recovery utility
 
 [1.3K](#expert-13k-fa--pk2) · [Standard 1.5K](#expert-15k-fa--standard-pk3) · [Taurus 1.5K](#expert-15k-fa-taurus--pk4) · [2K](#expert-2k-fa--pk1) · [1K families](#1k-families)
 
-[Package names, sources and SHA-256](../startup-lab/firmware-index-31.csv) · [CAT choices](../startup-lab/CAT-29.md) · [Upgrade outcomes by pair](../startup-lab/migration-summary.csv) · [Hardware series](../startup-lab/HARDWARE-CYCLES.md) · [ATU limits](../startup-lab/atu-ranges-29.csv)
+[Original 31 package names, sources and SHA-256](../startup-lab/firmware-index-31.csv) · [CAT choices](../startup-lab/CAT-29.md) · [Upgrade outcomes by pair](../startup-lab/migration-summary.csv) · [Hardware series](../startup-lab/HARDWARE-CYCLES.md) · [ATU limits](../startup-lab/atu-ranges-29.csv)
+
+Revisions run from oldest to newest within each model. Same-day variants appear in letter order. Their release sequence is unknown. Build numbers are stable Startup Lab identifiers. The original studies retain their own sample sizes.
 
 ### Before comparing releases
 
@@ -131,7 +133,7 @@ The confirmed external change is the serial-number reply length. April gave the 
 
 ## Expert 1.5K-FA · standard PK3
 
-### 13 February 2019 · B · Startup Lab stock ID 37
+### 13 February 2019 · B · build 37
 
 The earliest standard 1.5K-FA application in the collection reached Standby with synthetic identities 15 and 25. The original processors ran together in Startup Lab. SPE-dash settings backup and restore remain unverified for this revision.
 
@@ -145,11 +147,25 @@ July CPU2 accepted Icom CI-V transmit-frequency reports (`1C 03`). After the fir
 
 This [message attachment](https://speexpertamps.groups.io/g/main/attachment/8824/0/29_07_19_A.pk3) has 11 bands, a separate BAND DATA interface and direct Icom baud selection. The RX-only page expands with the remote switch. OFF overwrites the 60 m power triplet on input 1 with input 2's 160 m triplet. The May 2021 sample passes this test. Both accepted 2019 series fixtures took 757 ms to request bias when keyed 500 ms after OPERATE, but 7 ms after a 1600 ms settling interval. This is a different effect from the November 2021 PK2 band-change delay.
 
+### 17 April 2020 · A · build 31
+
+Compared with July 2019, 29 P0 and 30 RF entries changed. Revision A already carries the P5/R5 tables seen later on V3. Cold MAX correction fell to seven counts. The drive countdown retained progress through clear intervals of up to 40 simulated ms in the paired test.
+
 ### 17 April 2020 · E · build 29
 
 [Detailed 2019–2021 comparison and simulator trials](../startup-lab/PK3-31.md)
 
+The normal drive gap timer fell from 40 in revision A to 2 in E. In a simulated trial with a 3 ms clear interval after 45 active ms, A flagged the fault at 81 ms and E at 129 ms.
+
 The synthetic identity 15 displayed /15s. Identity 25 displayed /8m and Second Series. The seven-page dashboard survey matched July 2019. CPU2 matches April and May 2021 byte for byte. The normal input-power countdown loaded 80 and the separate SWR countdown loaded 50. The LOW, MID and MAX P1 fallback codes were 80, 166 and 230.
+
+### 30 September 2020 · D · build 32
+
+The P3/R3 tables match April E. Cold MAX correction rose to 20 counts and P1 changed from 80/166/230 to 95/175/235. This package shares its bytes with the September PK2.
+
+### 2 December 2020 · C · build 33
+
+The defaults, cold correction and drive timers match September D. This package shares its bytes with the December PK2.
 
 ### 9 April 2021 · B · build 30
 
@@ -175,6 +191,10 @@ All 607 non-identity LCD paths matched September A. The radio choices, address l
 
 This is the first available standard PK3 in our later identity format. It can leave October 2021 B unable to identify the unit. The Icom address editor and the FT991/FTDX label are present. The tested MAX timer changes level after 3,000 ticks. As on the 1.3K, 1837–1839 kHz moves from row 6 to 5. The serial reply can still stop at a binary zero. All three simulated series retain separate power-table storage in the tested layouts.
 
+### 29 July 2025 · A V3 · build 36
+
+The P0 and RF defaults, P1 codes, cold MAX correction and accepted identity samples match January 2024. The Icom editor still reaches AFh.
+
 ### 8 June 2026 · A V3 · build 8
 
 Compared with January 2024, the CAT mode screen offers polling or passive operation for applicable radio families. The Bluetooth indication is present. The serial reply uses the corrected binary length. The frequency ranges are unchanged. This package is byte-identical to build 7, while the model and band-count branches depend on hardware identity.
@@ -185,9 +205,17 @@ Compared with January 2024, the CAT mode screen offers polling or passive operat
 
 This earlier [Taurus comparison](../startup-lab/TAURUS-DIFF.md) provides our PK4 baseline. The first identity fixture reached Standby. The second displayed Wrong Firmware. The Icom editor reaches AFh. Applicable radios proceed without a cable-choice screen. At 14.050 MHz with the TR0003 sweep the simulated search issued 625 relay configurations including repeats.
 
+### 28 March 2025 · A T · build 34
+
+Compared with May 2024, **58 of 73 defaults changed**. These include 29 P0 and 26 RF entries, current gain 69 to 108, P1 MID 175 to 195 and voltage gain 1010 to 995. P0 index 4 changed from 55/100/160 to 61/91/128. T7 holds 110 through input 20 and reaches 120 by 30, unlike the July 2019 PK3 curve with the same ten-count cold reduction.
+
+### 29 April 2025 · A T · build 35
+
+CPU1 now accepted both 61 and 62 in the identity trials. CPU2 was byte-identical to March. Calibration remained P7/R7 with curve T7.
+
 ### 8 June 2026 · A T · build 6
 
-Both simulated series now start. The CAT cable screen offers standard RTX-only or Y-cable operation on applicable radios and the Icom editor extends to BFh. The serial-number reply now preserves binary zeros. The accessory IP display refreshes immediately and a Bluetooth indicator is present. The sampled MAX timer uses 60,000 ticks.
+Both simulated series still start, as in April 2025. The CAT cable screen offers standard RTX-only or Y-cable operation on applicable radios and the Icom editor extends to BFh. The serial-number reply now preserves binary zeros. The accessory IP display refreshes immediately and a Bluetooth indicator is present. The sampled MAX timer uses 60,000 ticks.
 
 The ATU intervals and 625-transition replay agree with May. Detector scaling and admission of mismatched loads changed. With identical ADC samples the two June series reported SWR 1.40 and 1.19. Use the [corrected detector results](../startup-lab/DETECTOR-29.md) for mismatch comparisons.
 
