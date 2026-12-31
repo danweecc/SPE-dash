@@ -3,6 +3,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { zipSync } from 'fflate';
 
 const DIR = 'com.ulanzi.spedash.ulanziPlugin';
+// The download's name; the folder inside keeps the plugin's ID.
+const OUT = 'dist/SPE-Dash-Ulanzi.zip';
 const files = {};
 for (const f of readdirSync(DIR, { recursive: true, withFileTypes: true })) {
   if (!f.isFile()) continue;
@@ -10,5 +12,5 @@ for (const f of readdirSync(DIR, { recursive: true, withFileTypes: true })) {
   files[path] = readFileSync(path);
 }
 mkdirSync('dist', { recursive: true });
-writeFileSync(`dist/${DIR}.zip`, zipSync(files));
-console.log(`dist/${DIR}.zip`, Object.keys(files));
+writeFileSync(OUT, zipSync(files));
+console.log(OUT, Object.keys(files));

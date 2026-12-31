@@ -190,9 +190,9 @@ After editing `config.json` by hand, restart the server:
   the computer wired to the amp, the app can also run with no server at all: see
   [Local mode](#local-mode-no-server).
 - **Stream Deck plugin** (optional, Windows and Mac):
-  `com.danweecc.spedash.streamDeckPlugin`, for the computer that has the Stream Deck and the SPE
+  `SPE-Dash-Stream-Deck.streamDeckPlugin`, for the computer that has the Stream Deck and the SPE
   Dash app. See [Stream Deck keys](#stream-deck-keys).
-- **Ulanzi Studio plugin** (optional, Windows and Mac): `com.ulanzi.spedash.ulanziPlugin.zip`, for
+- **Ulanzi Studio plugin** (optional, Windows and Mac): `SPE-Dash-Ulanzi.zip`, for
   the computer that runs Ulanzi Studio and the SPE Dash app. See [Ulanzi keys](#ulanzi-keys).
 
 Use the server's **IP address** rather than its name if your router's DNS doesn't answer for
@@ -875,7 +875,7 @@ What the keys look like in STANDBY and OPERATE, and at LOW and HIGH power:
 | **Power Level** | the next level: LOW, MID, HIGH (HALF and FULL on a 1K-FA) |
 
 **Setting up:** install the Stream Deck software 7.1 or newer (Windows 10 or macOS 12 and up), open
-`com.danweecc.spedash.streamDeckPlugin` (on the [release page](https://github.com/danweecc/SPE-dash/releases/latest)), and drag the keys from the **SPE Dash** group onto the deck.
+`SPE-Dash-Stream-Deck.streamDeckPlugin` (on the [release page](https://github.com/danweecc/SPE-dash/releases/latest)), and drag the keys from the **SPE Dash** group onto the deck.
 There is nothing to set. The plugin talks to the SPE Dash app on the same computer, and the app
 passes the keys on over its own connection: to a server here or elsewhere, or in local mode straight
 to the amp. So the app has to be running; the web page can't do this.
@@ -909,7 +909,7 @@ nothing, the plugin asks Ulanzi Studio to show a message with the reason, such a
 **Setting up:**
 
 1. Quit Ulanzi Studio completely (its icon near the clock too).
-2. Unzip `com.ulanzi.spedash.ulanziPlugin.zip` (on the [release page](https://github.com/danweecc/SPE-dash/releases/latest))
+2. Unzip `SPE-Dash-Ulanzi.zip` (on the [release page](https://github.com/danweecc/SPE-dash/releases/latest))
    into Ulanzi Studio's plugin folder, so that the folder `com.ulanzi.spedash.ulanziPlugin` is
    directly inside it:
    - Windows: `%APPDATA%\Ulanzi\UlanziDeck\Plugins`

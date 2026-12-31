@@ -142,14 +142,14 @@ steps through LOW, MID and HIGH. Both show the current state and work while the 
 ![Stream Deck keys](docs/images/stream-deck-keys.png)
 
 You need SPE Dash 0.5.16 or newer running on the computer with the Stream Deck, the Stream Deck
-software 7.1 or newer (Windows or Mac), and `com.danweecc.spedash.streamDeckPlugin` from the
+software 7.1 or newer (Windows or Mac), and `SPE-Dash-Stream-Deck.streamDeckPlugin` from the
 [Releases](../../releases) page: open it, then drag the keys onto the deck. Details:
 [Stream Deck keys](docs/MANUAL.md#stream-deck-keys) in the manual. Confirmed
 working on a 32-key Stream Deck.
 
 ### Ulanzi D100H keys
 
-The same two keys for an Ulanzi D100H, through `com.ulanzi.spedash.ulanziPlugin.zip` for Ulanzi
+The same two keys for an Ulanzi D100H, through `SPE-Dash-Ulanzi.zip` for Ulanzi
 Studio (Windows or Mac). The D100H's keys have no display, so the state shows only in SPE Dash.
 Not tried on a real D100H yet. Setting up: [Ulanzi keys](docs/MANUAL.md#ulanzi-keys) in the manual.
 
@@ -231,8 +231,8 @@ Download the installers from the [Releases](../../releases) page. There are two 
 | Linux PC (Intel/AMD) | `spe-server_<ver>_linux-pc_amd64.deb` | `spe-dash_<ver>_linux-pc_amd64.deb` |
 | Raspberry Pi (64-bit OS) | `spe-server_<ver>_raspberry-pi_arm64.deb` | `spe-dash_<ver>_raspberry-pi_arm64.deb` |
 
-Optional, for a Stream Deck (Windows and Mac): `com.danweecc.spedash.streamDeckPlugin`, see
-[Stream Deck keys](#stream-deck-keys). For an Ulanzi D100H: `com.ulanzi.spedash.ulanziPlugin.zip`,
+Optional, for a Stream Deck (Windows and Mac): `SPE-Dash-Stream-Deck.streamDeckPlugin`, see
+[Stream Deck keys](#stream-deck-keys). For an Ulanzi D100H: `SPE-Dash-Ulanzi.zip`,
 see [Ulanzi D100H keys](#ulanzi-d100h-keys).
 
 **Linux PC or Raspberry Pi?** The file name says which: `linux-pc_amd64` is for ordinary PCs and
