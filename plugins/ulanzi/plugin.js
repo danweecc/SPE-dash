@@ -6,8 +6,8 @@
 // Studio listens on, started with the arguments "address port language". A key placed on a deck is
 // known by uuid (which action), key (where) and actionid (which placement).
 import WebSocket from 'ws';
-import { Link } from './link.js';
-import { Operate, Level, follow } from './keys.js';
+import { Link } from '../shared/link.js';
+import { Operate, Level, follow } from '../shared/keys.js';
 
 const UUID = 'com.ulanzi.ulanzistudio.spedash';
 const [address = '127.0.0.1', port = '3906'] = process.argv.slice(2);

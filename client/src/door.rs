@@ -1,4 +1,4 @@
-//! The door for the Stream Deck and Ulanzi plugins (streamdeck/): a WebSocket on 127.0.0.1 that shows
+//! The door for the Stream Deck and Ulanzi plugins (plugins/): a WebSocket on 127.0.0.1 that shows
 //! the amp's state and takes a few keys, passed on over whatever connection the app has (a server or
 //! the amp's own port). Other computers can't reach it, and web pages are turned away.
 //!

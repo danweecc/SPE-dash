@@ -1,8 +1,8 @@
 // The Stream Deck plugin for SPE Dash: OPERATE/STANDBY and power level, shown and pressed
 // through the app running on the same computer.
 import streamDeck, { SingletonAction } from '@elgato/streamdeck';
-import { Link } from './link.js';
-import { Operate, Level, follow } from './keys.js';
+import { Link } from '../shared/link.js';
+import { Operate, Level, follow } from '../shared/keys.js';
 
 const UUID = 'com.danweecc.spedash';
 const link = new Link();

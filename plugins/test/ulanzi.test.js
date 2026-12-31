@@ -6,9 +6,9 @@ import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { app, AMP } from './app.js';
-import { sleep } from './host.js';
+import { sleep } from './streamdeck-host.js';
 
-const DIR = fileURLToPath(new URL('../com.ulanzi.spedash.ulanziPlugin/', import.meta.url));
+const DIR = fileURLToPath(new URL('../ulanzi/com.ulanzi.spedash.ulanziPlugin/', import.meta.url));
 const ID = 'com.ulanzi.ulanzistudio.spedash';
 
 /** Starts the plugin as Studio does, with both keys on a D100H (reported as "Dial"). */
