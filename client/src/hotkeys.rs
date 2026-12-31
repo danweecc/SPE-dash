@@ -9,38 +9,43 @@ use eframe::egui;
 use global_hotkey::hotkey::HotKey;
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use std::collections::{BTreeMap, HashMap};
-use std::sync::mpsc::{channel, Receiver, RecvTimeoutError};
+use std::sync::mpsc::{channel, Receiver};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Action {
     /// OPERATE / STANDBY, whichever it isn't in.
-    Mode,
-    /// STANDBY, never OPERATE.
-    Standby,
+    Operate,
     Tune,
-    Power,
-    Antenna,
-    Input,
+    /// POWER ON, or SWITCH OFF when pressed twice.
+    OnOff,
+    /// A key with nothing special about it: the server's name for it.
+    Key(&'static str),
 }
 
-/// (action, name in the settings file, name on screen, letter of the default combination)
-pub const ACTIONS: [(Action, &str, &str, char); 6] = [
-    (Action::Mode, "operate", "OPERATE / STANDBY", 'O'),
-    (Action::Standby, "standby", "GO STANDBY", 'S'),
-    (Action::Tune, "tune", "TUNE", 'T'),
-    (Action::Power, "power", "POWER LEVEL", 'P'),
-    (Action::Antenna, "antenna", "ANTENNA", 'A'),
-    (Action::Input, "input", "INPUT", 'I'),
+/// (action, name in the settings file, name on screen, letter of the default combination). Only the
+/// two used most have one: a combination held here is lost to other programs.
+pub const ACTIONS: [(Action, &str, &str, Option<char>); 8] = [
+    (Action::Operate, "operate", "OPERATE / STANDBY", Some('O')),
+    (Action::Key("power"), "level", "POWER LEVEL", Some('P')),
+    (Action::Key("band_down"), "band_down", "BAND −", None),
+    (Action::Key("band_up"), "band_up", "BAND +", None),
+    (Action::Key("input"), "input", "INPUT", None),
+    (Action::Key("antenna"), "antenna", "ANT", None),
+    (Action::Tune, "tune", "TUNE", None),
+    (Action::OnOff, "on_off", "AMP ON / OFF", None),
 ];
 
 const ALT: &str = if cfg!(target_os = "macos") { "Option" } else { "Alt" };
 
 /// How long OPERATE or STANDBY may take. The server leaves an open amp menu first if it has to.
 const MODE_WAIT: Duration = Duration::from_secs(8);
+/// How long an amp may take to answer after POWER ON.
+const ON_WAIT: Duration = Duration::from_secs(10);
+/// Switching off takes a second press within this time, in place of the window's question.
+const OFF_CONFIRM: Duration = Duration::from_secs(3);
 
 #[derive(Serialize, Deserialize, Clone, Default, PartialEq)]
 #[serde(default)]
@@ -55,7 +60,7 @@ impl Saved {
     pub fn combo(&self, i: usize) -> String {
         let (_, name, _, letter) = ACTIONS[i];
         // Three modifiers: Ctrl+Alt alone is AltGr, which types letters on many keyboards.
-        self.keys.get(name).cloned().unwrap_or_else(|| format!("Ctrl+{ALT}+Shift+{letter}"))
+        self.keys.get(name).cloned().unwrap_or_else(|| letter.map_or(String::new(), |l| format!("Ctrl+{ALT}+Shift+{l}")))
     }
     pub fn set(&mut self, i: usize, combo: String) {
         self.keys.insert(ACTIONS[i].1.into(), combo);
@@ -245,100 +250,90 @@ struct Pending {
     want: bool,
     until: Instant,
     fails: u64,
-    /// GO STANDBY was pressed before the amp got to OPERATE.
-    then_standby: bool,
 }
 
 #[derive(Default)]
 struct Keys {
     pending: Option<Pending>,
-}
-
-/// The amp's status if it can take a key now; else why not. The rules of the app's own buttons.
-fn status(sh: &Shared) -> Result<&Value, &'static str> {
-    let Some(m) = sh.msg.as_ref().filter(|_| sh.ws_up) else { return Err("SPE Dash isn't connected to its server") };
-    if m["portOpen"] != true {
-        Err("the amp's port isn't open")
-    } else if matches!(m["powerState"].as_str(), Some("shutting_down" | "waiting_off")) {
-        Err("the amp is switching off")
-    } else if m["online"] != true || !m["status"].is_object() {
-        Err("the amp isn't on")
-    } else {
-        Ok(&m["status"])
-    }
+    /// POWER ON was pressed: until when to wait for the amp.
+    on_until: Option<Instant>,
+    /// Switching off was asked for once: until when a second press confirms it.
+    off_until: Option<Instant>,
 }
 
 impl Keys {
-    fn mode(&mut self, sh: &Shared, want: bool, now: Instant) -> &'static str {
-        self.pending = Some(Pending { want, until: now + MODE_WAIT, fails: sh.key_fail.0, then_standby: false });
-        "operate"
-    }
-
     /// The key to press for a hotkey: none if there is nothing to do, or why it can't be pressed.
     fn hotkey(&mut self, a: Action, sh: &Shared, now: Instant) -> Result<Option<&'static str>, &'static str> {
-        self.tick(sh, now);
-        let st = status(sh)?;
-        let operate = st["operate"] == true;
-        Ok(match a {
-            Action::Mode if self.pending.is_some() => None,
-            Action::Mode => Some(self.mode(sh, !operate, now)),
-            Action::Standby => match &mut self.pending {
-                Some(p) => {
-                    p.then_standby = p.want;
-                    None
+        let Some(m) = sh.msg.as_ref().filter(|_| sh.ws_up) else { return Err("SPE Dash isn't connected to its server") };
+        if m["portOpen"] != true {
+            return Err("the amp's port isn't open");
+        }
+        let power = m["powerState"].as_str().unwrap_or_default();
+        if matches!(power, "shutting_down" | "waiting_off") {
+            return Err("the amp is still switching off");
+        }
+        let live = m["online"] == true && m["status"].is_object();
+        let confirmed = self.off_until.take().is_some_and(|t| now < t);
+        if a == Action::OnOff {
+            if live || power == "lcd_only" {
+                self.on_until = None;
+                if confirmed {
+                    return Ok(Some("switch_off"));
                 }
-                None if operate => Some(self.mode(sh, false, now)),
-                None => None,
-            },
-            Action::Tune => {
-                if sh.tune == TuneView::Idle && operate {
-                    return Err("TUNE works only in STANDBY");
-                }
-                if sh.tune == TuneView::Idle && st["tx"] == true {
-                    return Err("stop transmitting before TUNE");
-                }
-                Some("tune")
+                self.off_until = Some(now + OFF_CONFIRM);
+                return Err("press it again within 3 seconds to switch the amp OFF");
             }
-            Action::Power => Some("power"),
-            Action::Antenna => Some("antenna"),
-            Action::Input => Some("input"),
-        })
-    }
-
-    /// Follows a pending OPERATE or STANDBY; returns the key to press for a GO STANDBY that waited.
-    fn tick(&mut self, sh: &Shared, now: Instant) -> Option<&'static str> {
-        let p = self.pending.as_ref()?;
-        let Ok(st) = status(sh) else {
-            self.pending = None;
-            return None;
-        };
-        if (st["operate"] == true) == p.want {
-            let again = p.then_standby;
-            self.pending = None;
-            return again.then(|| self.mode(sh, false, now));
+            if self.on_until.is_some_and(|t| now < t) {
+                return Ok(None);
+            }
+            // The amp may be on and just hasn't answered yet.
+            if m["connecting"] == true {
+                return Err("still connecting to the amp");
+            }
+            self.on_until = Some(now + ON_WAIT);
+            return Ok(Some("power_on"));
         }
-        if now >= p.until || (sh.key_fail.0 != p.fails && sh.key_fail.1.starts_with("OPERATE")) {
-            self.pending = None;
+        if !live {
+            return Err("the amp isn't on");
         }
-        None
+        let operate = m["status"]["operate"] == true;
+        if let Action::Key(k) = a {
+            return Ok(Some(k));
+        }
+        if a == Action::Tune {
+            // While a tune runs, TUNE cancels it.
+            return if sh.tune != TuneView::Idle {
+                Ok(Some("tune"))
+            } else if operate {
+                Err("TUNE works only in STANDBY")
+            } else if m["status"]["tx"] == true {
+                Err("stop transmitting before TUNE")
+            } else {
+                Ok(Some("tune"))
+            };
+        }
+        let waiting = self.pending.as_ref().is_some_and(|p| {
+            let failed = sh.key_fail.0 != p.fails && sh.key_fail.1.starts_with("OPERATE");
+            operate != p.want && now < p.until && !failed
+        });
+        if waiting {
+            return Ok(None);
+        }
+        self.pending = Some(Pending { want: !operate, until: now + MODE_WAIT, fails: sh.key_fail.0 });
+        Ok(Some("operate"))
     }
 }
 
 fn run(rx: Receiver<Action>, shared: &Mutex<Shared>, presser: &Presser, ctx: &egui::Context) {
     let mut keys = Keys::default();
-    loop {
-        let wait = if keys.pending.is_some() { Duration::from_millis(50) } else { Duration::from_secs(3600) };
-        let r = match rx.recv_timeout(wait) {
-            // macOS gives a combination to every program that asks for it, so two copies of the app
-            // would both press the key: only the one that has the Stream Deck's port acts.
-            Ok(_) if cfg!(target_os = "macos") && !crate::door::owned() => continue,
-            Ok(a) => {
-                let r = keys.hotkey(a, &shared.lock().unwrap(), Instant::now());
-                r.map_err(|e| format!("Hotkey {}: {e}", ACTIONS.iter().find(|x| x.0 == a).map_or("", |x| x.2)))
-            }
-            Err(RecvTimeoutError::Timeout) => Ok(keys.tick(&shared.lock().unwrap(), Instant::now())),
-            Err(RecvTimeoutError::Disconnected) => return,
-        };
+    for a in rx {
+        // macOS gives a combination to every program that asks for it, so two copies of the app
+        // would both press the key: only the one that has the Stream Deck's port acts.
+        if cfg!(target_os = "macos") && !crate::door::owned() {
+            continue;
+        }
+        let r = keys.hotkey(a, &shared.lock().unwrap(), Instant::now());
+        let r = r.map_err(|e| format!("Hotkey {}: {e}", ACTIONS.iter().find(|x| x.0 == a).map_or("", |x| x.2)));
         match r {
             Ok(Some(cmd)) => {
                 spe_core::log!("hotkey: {cmd}");
@@ -361,19 +356,20 @@ mod tests {
     use global_hotkey::hotkey::Modifiers;
     use serde_json::json;
 
-    fn amp(operate: bool, tx: bool) -> Shared {
-        Shared {
-            ws_up: true,
-            msg: Some(json!({ "online": true, "portOpen": true, "status": { "operate": operate, "tx": tx } })),
-            ..Default::default()
-        }
+    /// `power`: the server's powerState.
+    fn amp(power: &str, operate: bool) -> Shared {
+        let msg = json!({ "online": power == "running", "portOpen": true, "connecting": power == "starting",
+            "powerState": power, "status": { "operate": operate } });
+        Shared { ws_up: true, msg: Some(msg), ..Default::default() }
     }
 
     #[test]
     fn every_default_can_be_registered() {
         let s = Saved::default();
         assert!(!s.on);
-        for i in 0..ACTIONS.len() {
+        let given: Vec<_> = (0..ACTIONS.len()).filter(|&i| !s.combo(i).is_empty()).map(|i| ACTIONS[i].1).collect();
+        assert_eq!(given, ["operate", "level"]);
+        for i in 0..2 {
             let k: HotKey = s.combo(i).parse().unwrap();
             assert_eq!(k.mods, Modifiers::CONTROL | Modifiers::ALT | Modifiers::SHIFT);
             assert_eq!(s.used_by(i, &s.combo(i)), None);
@@ -403,46 +399,64 @@ mod tests {
     #[test]
     fn operate_is_pressed_once_until_it_works() {
         let (mut k, t) = (Keys::default(), Instant::now());
-        assert_eq!(k.hotkey(Action::Mode, &amp(false, false), t), Ok(Some("operate")));
-        assert_eq!(k.hotkey(Action::Mode, &amp(false, false), t), Ok(None));
+        let (standby, operate) = (amp("running", false), amp("running", true));
+        assert_eq!(k.hotkey(Action::Operate, &standby, t), Ok(Some("operate")));
+        assert_eq!(k.hotkey(Action::Operate, &standby, t), Ok(None));
         // The amp is in OPERATE: the next press goes back.
-        assert_eq!(k.hotkey(Action::Mode, &amp(true, false), t), Ok(Some("operate")));
+        assert_eq!(k.hotkey(Action::Operate, &operate, t), Ok(Some("operate")));
         // It never worked: allowed again after a while, or at once when the server says so.
-        assert_eq!(k.hotkey(Action::Mode, &amp(true, false), t + MODE_WAIT), Ok(Some("operate")));
-        let mut sh = amp(true, false);
+        assert_eq!(k.hotkey(Action::Operate, &operate, t + MODE_WAIT), Ok(Some("operate")));
+        let mut sh = amp("running", true);
         sh.key_fail = (1, "OPERATE refused".into());
-        assert_eq!(k.hotkey(Action::Mode, &sh, t + MODE_WAIT), Ok(Some("operate")));
+        assert_eq!(k.hotkey(Action::Operate, &sh, t + MODE_WAIT), Ok(Some("operate")));
     }
 
     #[test]
-    fn go_standby_never_goes_to_operate() {
+    fn switching_off_takes_two_presses() {
+        let (mut k, t, s) = (Keys::default(), Instant::now(), Duration::from_secs(1));
+        let on = amp("running", false);
+        assert!(k.hotkey(Action::OnOff, &on, t).is_err());
+        assert_eq!(k.hotkey(Action::OnOff, &on, t + s), Ok(Some("switch_off")));
+        // Too late, or another hotkey in between: asks again.
+        assert!(k.hotkey(Action::OnOff, &on, t).is_err());
+        assert!(k.hotkey(Action::OnOff, &on, t + 4 * s).is_err());
+        assert_eq!(k.hotkey(Action::Key("power"), &on, t + 5 * s), Ok(Some("power")));
+        assert!(k.hotkey(Action::OnOff, &on, t + 6 * s).is_err());
+        // While it goes off, a press doesn't turn it on again.
+        assert!(k.hotkey(Action::OnOff, &amp("shutting_down", false), t + 7 * s).is_err());
+    }
+
+    #[test]
+    fn switching_on_takes_one_press() {
         let (mut k, t) = (Keys::default(), Instant::now());
-        assert_eq!(k.hotkey(Action::Standby, &amp(false, false), t), Ok(None));
-        assert_eq!(k.hotkey(Action::Standby, &amp(true, false), t), Ok(Some("operate")));
-        assert_eq!(k.hotkey(Action::Standby, &amp(true, false), t), Ok(None));
-        assert_eq!(k.tick(&amp(false, false), t), None);
-        // Pressed right after OPERATE: waits for OPERATE, then goes back.
-        assert_eq!(k.hotkey(Action::Mode, &amp(false, false), t), Ok(Some("operate")));
-        assert_eq!(k.hotkey(Action::Standby, &amp(false, false), t), Ok(None));
-        assert_eq!(k.tick(&amp(false, false), t), None);
-        assert_eq!(k.tick(&amp(true, false), t), Some("operate"));
-        assert_eq!(k.tick(&amp(false, false), t), None);
-        assert!(k.pending.is_none());
+        assert!(k.hotkey(Action::OnOff, &amp("starting", false), t).is_err());
+        assert_eq!(k.hotkey(Action::OnOff, &amp("off", false), t), Ok(Some("power_on")));
+        assert_eq!(k.hotkey(Action::OnOff, &amp("starting", false), t), Ok(None));
+        // It's on: never off with the press that was meant to turn it on.
+        assert!(k.hotkey(Action::OnOff, &amp("running", false), t).is_err());
+        assert_eq!(k.hotkey(Action::OnOff, &amp("off", false), t + ON_WAIT), Ok(Some("power_on")));
     }
 
     #[test]
     fn refused_when_the_buttons_would_be() {
         let (mut k, t) = (Keys::default(), Instant::now());
-        assert!(k.hotkey(Action::Power, &Shared::default(), t).is_err());
-        assert!(k.hotkey(Action::Tune, &amp(true, false), t).is_err());
-        assert!(k.hotkey(Action::Tune, &amp(false, true), t).is_err());
-        assert_eq!(k.hotkey(Action::Tune, &amp(false, false), t), Ok(Some("tune")));
-        // While a tune runs, TUNE cancels it.
-        let mut sh = amp(false, true);
+        for a in [Action::Operate, Action::Key("power"), Action::OnOff] {
+            assert!(k.hotkey(a, &Shared::default(), t).is_err());
+        }
+        assert!(k.hotkey(Action::Operate, &amp("off", false), t).is_err());
+        assert!(k.hotkey(Action::Key("power"), &amp("off", false), t).is_err());
+        assert!(k.hotkey(Action::Operate, &amp("shutting_down", true), t).is_err());
+    }
+
+    #[test]
+    fn tune_only_when_the_amp_takes_it() {
+        let (mut k, t) = (Keys::default(), Instant::now());
+        assert_eq!(k.hotkey(Action::Tune, &amp("running", false), t), Ok(Some("tune")));
+        assert!(k.hotkey(Action::Tune, &amp("running", true), t).is_err());
+        let mut sh = amp("running", false);
+        sh.msg.as_mut().unwrap()["status"]["tx"] = json!(true);
+        assert!(k.hotkey(Action::Tune, &sh, t).is_err());
         sh.tune = TuneView::Armed;
         assert_eq!(k.hotkey(Action::Tune, &sh, t), Ok(Some("tune")));
-        let mut sh = amp(true, false);
-        sh.msg.as_mut().unwrap()["powerState"] = json!("shutting_down");
-        assert!(k.hotkey(Action::Mode, &sh, t).is_err());
     }
 }

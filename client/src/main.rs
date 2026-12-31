@@ -656,7 +656,7 @@ impl App {
                 let (t, fg, fill, line) = if picking {
                     ("PRESS THE KEYS…", p.amber_ink, p.warn_bg, p.warn_line)
                 } else if combo.is_empty() {
-                    ("none", p.dim, p.panel2, p.line)
+                    ("not assigned", p.dim, p.panel2, p.line)
                 } else if on && self.hotkeys.problems[i].is_some() {
                     (combo.as_str(), p.red_ink, p.panel2, p.danger_line)
                 } else {

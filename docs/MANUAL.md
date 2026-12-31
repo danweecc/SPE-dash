@@ -834,14 +834,14 @@ background or minimised. They are off at first. Open **MENU → KEYS → HOTKEYS
 | Hotkey | At first (on a Mac: Option for Alt) | What it does |
 | --- | --- | --- |
 | **OPERATE / STANDBY** | Ctrl+Alt+Shift+O | switches between the two. A second press before the amp has switched is ignored, since it would switch back |
-| **GO STANDBY** | Ctrl+Alt+Shift+S | STANDBY only; does nothing if the amp is there already |
-| **TUNE** | Ctrl+Alt+Shift+T | as the TUNE key: works in STANDBY and without a signal, and cancels a tune that is running |
 | **POWER LEVEL** | Ctrl+Alt+Shift+P | the next level: LOW, MID, HIGH (HALF and FULL on a 1K-FA) |
-| **ANTENNA** | Ctrl+Alt+Shift+A | the next antenna |
-| **INPUT** | Ctrl+Alt+Shift+I | the next input |
+| **BAND −**, **BAND +** | not assigned | the next band down or up |
+| **INPUT**, **ANT** | not assigned | the next input or antenna |
+| **TUNE** | not assigned | as the TUNE key: works in STANDBY and without a signal, and cancels a tune that is running |
+| **AMP ON / OFF** | not assigned | switches the amp on. To switch it **off, press twice** within 3 seconds: the first press gives the warning sound and a message, so a slip doesn't turn the amp off |
 
-- **To change one**, click its combination and press the new keys. **×** removes it, **DEFAULT KEYS**
-  brings all six back. A combination needs Ctrl, Alt or (on a Mac) Cmd, except F13 to F24, which some
+- **To assign or change one**, click its combination (or *not assigned*) and press the new keys. **×** removes it, **DEFAULT KEYS**
+  goes back to the table above. A combination needs Ctrl, Alt or (on a Mac) Cmd, except F13 to F24, which some
   foot pedals and macro keyboards send.
 - While hotkeys are on, **other programs don't get these combinations**. One that another program
   already holds is shown in red. Press OFF and ON after closing that program.

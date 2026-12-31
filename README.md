@@ -195,7 +195,7 @@ The web assets are embedded when building the server. This feature is specific t
   with SPE's Term, for example), and connect again with one click. No need to stop the server.
 - Clear link status: **ONLINE**, **AMP OFF** (port fine, amp switched off; the readings are left
   empty) or **NO RESPONSE** (port missing or held by another program; hover for the reason).
-- **Hotkeys** in the app: press OPERATE / STANDBY, TUNE and more from any program
+- **Hotkeys** in the app: press OPERATE / STANDBY, power level and more from any program
   ([setting up](docs/MANUAL.md#hotkeys)).
 - **Stream Deck keys** for OPERATE / STANDBY and power level, through the app
   ([setting up](docs/MANUAL.md#stream-deck-keys)).
