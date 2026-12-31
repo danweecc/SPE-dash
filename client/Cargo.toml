@@ -1,6 +1,6 @@
 [package]
 name = "spe-dash"
-version = "0.5.22"
+version = "0.5.23"
 edition = "2021"
 description = "Native dashboard window for the SPE Expert amplifier server (no browser)"
 
@@ -23,6 +23,7 @@ wgpu = "27"
 # Both already used by eframe: the start-up check that text appears (textcheck.rs).
 ab_glyph = "0.2"
 pollster = "0.4"
+global-hotkey = "0.11"
 
 [target.'cfg(windows)'.dependencies]
 # egui's own plain OpenGL drawing, for old cards where wgpu's shows no text (textcheck.rs).
