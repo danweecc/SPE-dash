@@ -147,6 +147,12 @@ software 7.1 or newer (Windows or Mac), and `com.danweecc.spedash.streamDeckPlug
 [Stream Deck keys](docs/MANUAL.md#stream-deck-keys) in the manual. Confirmed
 working on a 32-key Stream Deck.
 
+### Ulanzi D100H keys
+
+The same two keys for an Ulanzi D100H, through `com.ulanzi.spedash.ulanziPlugin.zip` for Ulanzi
+Studio (Windows or Mac). The D100H's keys have no display, so the state shows only in SPE Dash.
+Not tried on a real D100H yet. Setting up: [Ulanzi keys](docs/MANUAL.md#ulanzi-keys) in the manual.
+
 ## Passive thermal logging
 
 ![Web dashboard TEMP menu after recording three example status samples offline](docs/thermal-log.png)
@@ -226,7 +232,8 @@ Download the installers from the [Releases](../../releases) page. There are two 
 | Raspberry Pi (64-bit OS) | `spe-server_<ver>_raspberry-pi_arm64.deb` | `spe-dash_<ver>_raspberry-pi_arm64.deb` |
 
 Optional, for a Stream Deck (Windows and Mac): `com.danweecc.spedash.streamDeckPlugin`, see
-[Stream Deck keys](#stream-deck-keys).
+[Stream Deck keys](#stream-deck-keys). For an Ulanzi D100H: `com.ulanzi.spedash.ulanziPlugin.zip`,
+see [Ulanzi D100H keys](#ulanzi-d100h-keys).
 
 **Linux PC or Raspberry Pi?** The file name says which: `linux-pc_amd64` is for ordinary PCs and
 laptops with an Intel or AMD processor; `raspberry-pi_arm64` is for a Raspberry Pi running the

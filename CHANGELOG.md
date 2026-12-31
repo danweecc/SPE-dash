@@ -1,10 +1,14 @@
 # SPE-dash changelog
 
-## Unreleased
+## 0.5.23 — 2026-12-31
 
 ### App
 
 - **Hotkeys**: key combinations that press the amp's keys while another program is in front, for OPERATE / STANDBY and power level, and if you assign them, band, input, antenna, TUNE and amp on/off. Off until switched on under MENU → KEYS → HOTKEYS…, where the combinations can be changed. Windows, Mac, and Linux under X11 (not Wayland). [Hotkeys](docs/MANUAL.md#hotkeys).
+
+### Ulanzi Studio plugin (new)
+
+- OPERATE / STANDBY and power level on the keys of an Ulanzi D100H, through the SPE Dash app (0.5.16 or newer) on the same computer. Not tried on a real D100H or in Ulanzi Studio itself yet. [Ulanzi keys](docs/MANUAL.md#ulanzi-keys).
 
 ## 0.5.22 — 2026-12-30
 
