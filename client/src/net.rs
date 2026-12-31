@@ -40,6 +40,8 @@ pub struct Shared {
     pub ws_up: bool,
     pub ever_up: bool,
     pub flash: Option<(String, Instant)>,
+    /// The flash message whose warning sound was already played (see Presser::refused).
+    pub flash_cued: Option<Instant>,
     /// How many keys have failed, and why the last one did (told to the Stream Deck).
     pub key_fail: (u64, String),
     pub last_change: Option<chrono::DateTime<chrono::Local>>,
@@ -177,6 +179,17 @@ impl Presser {
         }
         *self.settings.last_press.lock().unwrap() = Some(Instant::now());
         let _ = self.req_tx.send(Req::Cmd(cmd.to_string()));
+    }
+
+    /// A key that can't be pressed now: says why. The sound is played here, not when the message is
+    /// drawn, so it is heard with the window minimised too.
+    pub fn refused(&self, sh: &mut Shared, why: String) {
+        let now = Instant::now();
+        sh.flash = Some((why, now));
+        sh.flash_cued = Some(now);
+        if self.settings.sound.load(Ordering::Relaxed) {
+            let _ = self.snd.send(Cue::Warn);
+        }
     }
 }
 

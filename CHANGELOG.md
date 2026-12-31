@@ -1,5 +1,11 @@
 # SPE-dash changelog
 
+## Unreleased
+
+### App
+
+- **Hotkeys**: key combinations that press the amp's keys while another program is in front, for OPERATE / STANDBY, GO STANDBY, TUNE, power level, antenna and input. Off until switched on under MENU → KEYS → HOTKEYS…, where the combinations can be changed. Windows, Mac, and Linux under X11 (not Wayland). [Hotkeys](docs/MANUAL.md#hotkeys).
+
 ## 0.5.22 — 2026-12-30
 
 ### App (Linux)

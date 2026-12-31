@@ -14,7 +14,7 @@ Contents
 6. [Alerts and sounds](#6-alerts-and-sounds)
 7. [Warnings, alarms and connection states](#7-warnings-alarms-and-connection-states) · [Standby asterisk](#standby-asterisk)
 8. [Themes and compact view](#8-themes-and-compact-view)
-9. [The native app (SPE Dash)](#9-the-native-app-spe-dash) · [Stream Deck keys](#stream-deck-keys)
+9. [The native app (SPE Dash)](#9-the-native-app-spe-dash) · [Hotkeys](#hotkeys) · [Stream Deck keys](#stream-deck-keys)
 10. [The dashboard in its own browser window](#10-the-dashboard-in-its-own-browser-window)
 11. [Server settings](#11-server-settings)
 12. [Amp settings (SET and CAT)](#12-amp-settings-set-and-cat)
@@ -674,7 +674,7 @@ in [local mode](#local-mode-no-server), on the computer wired to the amp.
   click. The app also has a third, **SMALL** view and an app size setting
   ([below](#compact-and-small-views-and-app-size)).
 - The **MENU** button in the header opens five tabs: **KEYS** (the tuner keys, DISPLAY,
-  backlight and [AMP SETTINGS…](#12-amp-settings-set-and-cat); the menu stays open while you
+  backlight, [AMP SETTINGS…](#12-amp-settings-set-and-cat) and [HOTKEYS…](#hotkeys); the menu stays open while you
   press, so L and C can be stepped repeatedly), **AUDIO** (SWR threshold and sound tests),
   **VIEW** ([app size](#compact-and-small-views-and-app-size), layout, theme, sound on/off, [flashing or steady](#flashing)), **SERVER** (SERVER or LOCAL PORT; the server address, typed and confirmed with CONNECT or
   Enter; and the [temperature unit](#temperature-units): AUTO, °C or °F) and **INFO**
@@ -823,6 +823,34 @@ Command-line options:
 | `--screenshot=file.png` | testing: save the window after 4 s and quit |
 
 The app renders with wgpu (Metal on the Mac; Vulkan or Direct3D 12 on Windows; Vulkan or OpenGL on Linux). On Windows cards with neither, egui's plain OpenGL drawing is used.
+
+### Hotkeys
+
+Key combinations that press the amp's keys from any program: while you log, or with SPE Dash in the
+background or minimised. They are off at first. Open **MENU → KEYS → HOTKEYS…** and press **ON**.
+
+![The HOTKEYS page](images/native-hotkeys.png)
+
+| Hotkey | At first (on a Mac: Option for Alt) | What it does |
+| --- | --- | --- |
+| **OPERATE / STANDBY** | Ctrl+Alt+Shift+O | switches between the two. A second press before the amp has switched is ignored, since it would switch back |
+| **GO STANDBY** | Ctrl+Alt+Shift+S | STANDBY only; does nothing if the amp is there already |
+| **TUNE** | Ctrl+Alt+Shift+T | as the TUNE key: works in STANDBY and without a signal, and cancels a tune that is running |
+| **POWER LEVEL** | Ctrl+Alt+Shift+P | the next level: LOW, MID, HIGH (HALF and FULL on a 1K-FA) |
+| **ANTENNA** | Ctrl+Alt+Shift+A | the next antenna |
+| **INPUT** | Ctrl+Alt+Shift+I | the next input |
+
+- **To change one**, click its combination and press the new keys. **×** removes it, **DEFAULT KEYS**
+  brings all six back. A combination needs Ctrl, Alt or (on a Mac) Cmd, except F13 to F24, which some
+  foot pedals and macro keyboards send.
+- While hotkeys are on, **other programs don't get these combinations**. One that another program
+  already holds is shown in red. Press OFF and ON after closing that program.
+- A hotkey clicks like the app's own keys. If the amp can't take it (it is off, or TUNE in OPERATE),
+  you hear the warning sound and SPE Dash shows why. Both need SOUND ON to be heard.
+- The app has to be running, connected to its server or in local mode. With two copies open, the
+  first has the hotkeys.
+- **Linux**: only in an X11 (Xorg) session. Wayland doesn't let programs have system-wide hotkeys, and
+  the page says so.
 
 ### Stream Deck keys
 
@@ -1185,6 +1213,7 @@ amplifier on and off, put it into OPERATE, and change bands and antennas.
 | App in local mode: "NO RESPONSE", hover says "Access is denied" or "Device or resource busy" | another program (the server, KTerm, VSPE) has the port. Close it, or share the port through a splitter. See [Sharing the port](#sharing-the-port) |
 | USB ID port: "NO RESPONSE", hover says "device busy" | another program (SPE's Term, the server or the app in local mode) has the amp open through D2XX. Only one program can use it in USB ID mode. See [USB ID mode](#usb-id-mode-ftdi-d2xx-windows) |
 | App in local mode on Linux: "NO RESPONSE", hover says "Permission denied" | add your user to the port's group (hover over the pill for the command, usually `sudo usermod -aG dialout $USER`), then log out and back in |
+| A hotkey does nothing | check that **MENU → KEYS → HOTKEYS…** is ON and the combination isn't red (another program has it). See [Hotkeys](#hotkeys) |
 | Stream Deck keys show NO APP | start SPE Dash 0.5.16 or newer on the same computer as the Stream Deck. If it is running, another program may hold port 18080: the app's `local.log` ([section 9](#settings-and-log)) then says "no Stream Deck connection yet" |
 | A Stream Deck key shows a yellow triangle | the key did nothing: the amp is off or not connected, or it refused the key. The other words on the keys are explained in [Stream Deck keys](#stream-deck-keys) |
 | Windows app shows its panels and keys but no text | the graphics driver or the Windows font (Segoe UI) isn't drawing the letters. Newer versions check both at start and switch to another driver, to simpler OpenGL drawing or to a built-in font; the `graphics check` and `font check` lines in `local.log` ([section 9](#settings-and-log)) say what they found. To choose yourself, start the app from a Command Prompt with `--plain-opengl` or `--software-graphics`, or after `set WGPU_BACKEND=dx12` (or `vulkan`) |
@@ -1264,7 +1293,7 @@ Source layout: `server/src/` (`protocol.rs` frames and codes, `amp.rs` serial lo
 HTTP and WebSocket, `config.rs` settings), `client/src/` (the native app), `public/` (the web
 page), `lib/protocol.js` (used by the scripts in `tools/`), `installers/` (installer
 scripts and service files), `streamdeck/` (the Stream Deck plugin; the app's side is
-`client/src/door.rs`).
+`client/src/door.rs`; hotkeys are in `client/src/hotkeys.rs`).
 
 ## 17. HTTP API
 

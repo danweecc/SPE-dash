@@ -17,6 +17,7 @@ mod amp_settings;
 mod door;
 mod drive;
 mod finetune;
+mod hotkeys;
 #[cfg(target_os = "macos")]
 mod macwin;
 mod onscreen;
@@ -42,6 +43,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const DEFAULT_SERVER: &str = "http://localhost:8080";
+/// MENU page opened from KEYS, not a tab of its own.
+const HOTKEYS_TAB: usize = 5;
 /// App size limits (MENU > VIEW).
 const SCALE_MIN: f32 = 0.5;
 const SCALE_MAX: f32 = 2.0;
@@ -221,10 +224,12 @@ struct Prefs {
     /// App size: scales everything (text, buttons, gaps) on top of the system's display scaling.
     /// 1.0 = normal. MENU > VIEW, or Ctrl + / Ctrl - / Ctrl 0 as in a browser.
     scale: f32,
+    /// System-wide key combinations (MENU > KEYS > HOTKEYS).
+    hotkeys: hotkeys::Saved,
 }
 impl Default for Prefs {
     fn default() -> Self {
-        Self { theme: "auto".into(), view: "full".into(), compact: false, sound: true, flash: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None, fine_win: None, scale: 1.0 }
+        Self { theme: "auto".into(), view: "full".into(), compact: false, sound: true, flash: true, swr_thr: 2.0, server: DEFAULT_SERVER.into(), local: false, alarm_seen: 0, settings_win: None, fine_win: None, scale: 1.0, hotkeys: Default::default() }
     }
 }
 impl Prefs {
@@ -292,6 +297,7 @@ struct App {
     close_menu: bool,
     /// The amp's current alarm or warning text, hidden with a click until it changes.
     banner_hidden: Option<String>,
+    hotkeys: hotkeys::Hotkeys,
 }
 
 impl App {
@@ -349,7 +355,10 @@ impl App {
         if follow {
             parent::watch(cc.egui_ctx.clone());
         }
+        let mut hotkeys = hotkeys::Hotkeys::new(&net, &cc.egui_ctx);
+        hotkeys.sync(&prefs.hotkeys);
         Self {
+            hotkeys,
             server_edit: prefs.server.clone(),
             prefs,
             net,
@@ -451,10 +460,11 @@ impl App {
         let (bw, bh, fs) = (62.0, d.btn_h.max(26.0), d.small + 1.5);
         ui.horizontal(|ui| {
             for (i, t) in ["KEYS", "AUDIO", "VIEW", "SERVER", "INFO"].into_iter().enumerate() {
-                let on = self.menu_tab == i;
+                let on = self.menu_tab == i || (i == 0 && self.menu_tab == HOTKEYS_TAB);
                 let (fg, fill, line) = if on { (p.text, p.panel2, p.hover_line) } else { (p.dim, p.panel, p.line) };
                 if button(ui, t, 62.0, bh, fs, fg, fill, line, true, d.radius) {
                     self.menu_tab = i;
+                    self.hotkeys.picking = None;
                 }
             }
         });
@@ -503,6 +513,10 @@ impl App {
             if button(ui, "FINE-TUNE ATU…", bw * 5.0 + g * 3.0, bh, fs, p.text, p.panel2, p.line, live, d.radius) {
                 self.fine_tune.open_window();
                 ui.close_menu();
+            }
+            if button(ui, "HOTKEYS…", bw * 5.0 + g * 3.0, bh, fs, p.text, p.panel2, p.line, true, d.radius) {
+                self.menu_tab = HOTKEYS_TAB;
+                self.hotkeys.note.clear();
             }
             if let Some(w) = why {
                 ui.label(RichText::new(format!("AMP SETTINGS: {w}")).size(fs - 1.0).color(p.dim));
@@ -603,8 +617,75 @@ impl App {
                     }
                 }
             });
+        } else if self.menu_tab == HOTKEYS_TAB {
+            self.hotkeys_tab(ui, p, d, fs, bh);
         } else {
             self.info_tab(ui, p, d, live, fs, bh);
+        }
+    }
+
+    /// MENU > KEYS > HOTKEYS: key combinations that work while another program is in front.
+    fn hotkeys_tab(&mut self, ui: &mut egui::Ui, p: &Pal, d: &Dims, fs: f32, bh: f32) {
+        const W: f32 = 326.0;
+        self.hotkeys.pick(ui.ctx(), &mut self.prefs.hotkeys);
+        let text = |ui: &mut egui::Ui, t: &str, c: Color32| {
+            ui.scope(|ui| {
+                ui.set_max_width(W);
+                ui.add(egui::Label::new(RichText::new(t).size(fs - 1.0).color(c)).wrap());
+            });
+        };
+        ui.label(RichText::new("Press the amp's keys from any program").size(fs).color(p.dim));
+        let usable = self.hotkeys.unavailable.is_none();
+        let on = self.prefs.hotkeys.on && usable;
+        ui.horizontal(|ui| {
+            for (label, v) in [("OFF", false), ("ON", true)] {
+                let (fg, fill, line) = if on == v { (p.green_ink, p.ok_bg, p.ok_line) } else { (p.text, p.panel2, p.line) };
+                if button(ui, label, 62.0, bh, fs, fg, fill, line, usable, d.radius) {
+                    self.prefs.hotkeys.on = v;
+                    self.hotkeys.picking = None;
+                    self.hotkeys.note.clear();
+                }
+            }
+        });
+        for (i, (_, _, label, _)) in hotkeys::ACTIONS.iter().enumerate() {
+            ui.horizontal(|ui| {
+                let (r, _) = ui.allocate_exact_size(Vec2::new(130.0, bh), Sense::hover());
+                ui.painter().text(r.left_center(), Align2::LEFT_CENTER, label, FontId::proportional(fs), p.text);
+                let picking = self.hotkeys.picking == Some(i);
+                let combo = self.prefs.hotkeys.combo(i);
+                let (t, fg, fill, line) = if picking {
+                    ("PRESS THE KEYS…", p.amber_ink, p.warn_bg, p.warn_line)
+                } else if combo.is_empty() {
+                    ("none", p.dim, p.panel2, p.line)
+                } else if on && self.hotkeys.problems[i].is_some() {
+                    (combo.as_str(), p.red_ink, p.panel2, p.danger_line)
+                } else {
+                    (combo.as_str(), if on { p.text } else { p.dim }, p.panel2, p.line)
+                };
+                if button(ui, t, 160.0, bh, fs, fg, fill, line, on, d.radius) {
+                    self.hotkeys.picking = if picking { None } else { Some(i) };
+                    self.hotkeys.note.clear();
+                }
+                if button(ui, "×", 28.0, bh, fs, p.text, p.panel2, p.line, on && !combo.is_empty(), d.radius) {
+                    self.prefs.hotkeys.set(i, String::new());
+                    self.hotkeys.picking = None;
+                }
+            });
+            if let Some(e) = self.hotkeys.problems[i].as_ref().filter(|_| on) {
+                text(ui, &format!("{}: {e}", self.prefs.hotkeys.combo(i)), p.red_ink);
+            }
+        }
+        if button(ui, "DEFAULT KEYS", W, bh, fs, p.text, p.panel2, p.line, on && !self.prefs.hotkeys.keys.is_empty(), d.radius) {
+            self.prefs.hotkeys.keys.clear();
+            self.hotkeys.picking = None;
+            self.hotkeys.note.clear();
+        }
+        if let Some(why) = &self.hotkeys.unavailable {
+            text(ui, why, p.amber_ink);
+        } else if !self.hotkeys.note.is_empty() {
+            text(ui, &self.hotkeys.note, p.amber_ink);
+        } else {
+            text(ui, "Click a combination to change it, × to remove it. While hotkeys are on, other programs don't get these keys.", p.dim);
         }
     }
 
@@ -1195,6 +1276,10 @@ impl eframe::App for App {
             self.layer_pinned = macwin::pin_layer(_frame);
         }
         let new_w = self.rescale(ctx);
+        if !self.menu_open {
+            self.hotkeys.picking = None;
+        }
+        self.hotkeys.sync(&self.prefs.hotkeys);
         self.amp_settings.win = self.prefs.settings_win;
         self.amp_settings.show(ctx, &self.net);
         self.prefs.settings_win = self.amp_settings.win;
@@ -1233,7 +1318,7 @@ impl eframe::App for App {
         let (compact, small) = (view != View::Full, view == View::Small);
         let d = match view { View::Full => &FULL, View::Compact => &COMPACT, View::Small => &SMALL };
 
-        let (msg, ws_up, ever_up, flash, last_change, ports, ports_note, tune, tune_result, link, flash_at) = {
+        let (msg, ws_up, ever_up, flash, last_change, ports, ports_note, tune, tune_result, link, flash_at, flash_cued) = {
             let mut sh = self.net.shared.lock().unwrap();
             if sh.flash.as_ref().is_some_and(|(_, t)| t.elapsed() > Duration::from_secs(5)) {
                 sh.flash = None;
@@ -1253,10 +1338,11 @@ impl eframe::App for App {
                 sh.tune_result.as_ref().map(|(t, ok, _)| (t.clone(), *ok)),
                 sh.msg.as_ref().map(|m| sh.link.describe(m)),
                 sh.flash.as_ref().map(|f| f.1),
+                sh.flash_cued,
             )
         };
         // A refused command or failed request shows a flash message: sound the warning once for each.
-        if flash_at.is_some() && flash_at != self.flash_heard {
+        if flash_at.is_some() && flash_at != self.flash_heard && flash_at != flash_cued {
             self.net.cue(Cue::Warn);
         }
         if flash_at.is_some() {

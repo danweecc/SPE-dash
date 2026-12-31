@@ -10,7 +10,7 @@
 use crate::net::{vstr, Net, Shared};
 use serde_json::{json, Value};
 use std::net::{TcpListener, TcpStream};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tungstenite::handshake::server::{ErrorResponse, Request, Response};
@@ -19,6 +19,14 @@ use tungstenite::Message;
 /// Not the server's 8080, so both can run on one computer. The plugin has the same number.
 pub const PORT: u16 = 18080;
 const MAX_CLIENTS: usize = 8;
+
+/// This copy of the app has the port.
+static OWNED: AtomicBool = AtomicBool::new(false);
+
+/// Whether this is the copy of the app that the Stream Deck talks to: the first one opened.
+pub fn owned() -> bool {
+    OWNED.load(Ordering::Relaxed)
+}
 
 /// Where a key goes: the same way as one pressed in the window.
 type Press = Arc<dyn Fn(&str) + Send + Sync>;
@@ -40,6 +48,7 @@ pub fn start(net: &Net) {
             }
             std::thread::sleep(Duration::from_secs(2));
         };
+        OWNED.store(true, Ordering::Relaxed);
         serve(l, shared, press);
     });
 }

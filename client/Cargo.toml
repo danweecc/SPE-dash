@@ -23,6 +23,7 @@ wgpu = "27"
 # Both already used by eframe: the start-up check that text appears (textcheck.rs).
 ab_glyph = "0.2"
 pollster = "0.4"
+global-hotkey = "0.11"
 
 [target.'cfg(windows)'.dependencies]
 # egui's own plain OpenGL drawing, for old cards where wgpu's shows no text (textcheck.rs).
