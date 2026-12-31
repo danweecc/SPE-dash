@@ -1272,7 +1272,7 @@ You need Rust from [rustup.rs](https://rustup.rs) for the server and the app.
 | Windows installers | `installers\windows\build-windows.cmd` | needs Rust, the VS C++ tools and Inno Setup 6 |
 | Linux installers | `bash installers/linux/build-linux.sh` | on Ubuntu or WSL; run `setup-build-tools.sh` once. Makes the four .deb files, named `…_linux-pc_amd64.deb` and `…_raspberry-pi_arm64.deb` |
 | Mac installers | `bash installers/mac/build-mac-installers.sh` | makes the .pkg and the .dmg |
-| Stream Deck and Ulanzi plugins | in `streamdeck/`: `npm install`, `npm test`, `npm run pack` | needs Node.js 24; two files in `streamdeck/dist`, both for Windows and Mac |
+| Stream Deck and Ulanzi plugins | in `plugins/`: `npm install`, `npm test`, `npm run pack` | needs Node.js 24; two files in `plugins/dist`, both for Windows and Mac |
 
 The build scripts keep the build folders outside the project folder, and strip local paths
 from the binaries. Versions come from `server/Cargo.toml` and `client/Cargo.toml`; the app
@@ -1328,8 +1328,8 @@ Based on the SPE Expert Application Programmer's Guide (Rev. 1.1):
 Source layout: `server/src/` (`protocol.rs` frames and codes, `amp.rs` serial loop, `web.rs`
 HTTP and WebSocket, `config.rs` settings), `client/src/` (the native app), `public/` (the web
 page), `lib/protocol.js` (used by the scripts in `tools/`), `installers/` (installer
-scripts and service files), `streamdeck/` (the Stream Deck and Ulanzi plugins; the
-app's side is `client/src/door.rs`; hotkeys are in `client/src/hotkeys.rs`).
+scripts and service files), `plugins/` (`streamdeck/` and `ulanzi/`, and what they share in
+`shared/`; the app's side is `client/src/door.rs`; hotkeys are in `client/src/hotkeys.rs`).
 
 ## 17. HTTP API
 

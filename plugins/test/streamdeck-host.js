@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 
-const DIR = fileURLToPath(new URL('../com.danweecc.spedash.sdPlugin/', import.meta.url));
+const DIR = fileURLToPath(new URL('../streamdeck/com.danweecc.spedash.sdPlugin/', import.meta.url));
 const ID = 'com.danweecc.spedash';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WebSocketServer } from 'ws';
 import { app, AMP } from './app.js';
-import { host, sleep } from './host.js';
+import { host, sleep } from './streamdeck-host.js';
 
 test('keys follow the amp and press it', async (t) => {
   const a = await app({ ...AMP });
