@@ -32,6 +32,12 @@ export function operateFace(s, busy) {
 const WORDS = { LOW: 'LOW', MID: 'MID', MEDIUM: 'MID', HIGH: 'HIGH', HALF: 'HALF', FULL: 'FULL' };
 const LEVEL = { L: 'LOW', M: 'MID', H: 'HIGH' };
 const BARS = { LOW: '#30b158', HALF: '#30b158', MID: AMBER, HIGH: '#ff453a', FULL: '#ff453a' };
+/** A number the amp steps through: the antenna or the input. Apps before 0.5.24 don't send it. */
+export function numberFace(s, field, head) {
+  const no = away(s) || (s[field] === undefined ? 'UPDATE' : null);
+  return no ? { head, word: no, color: GREY } : { head, word: s[field] || '?' };
+}
+
 export function levelFace(s) {
   const no = away(s);
   if (no) return { head: 'POWER', word: no, color: GREY };

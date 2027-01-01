@@ -1,5 +1,11 @@
 # SPE-dash changelog
 
+## 0.5.24 — not released yet
+
+### Ulanzi Studio plugin 0.2.0
+
+- New keys: **Antenna** and **Input** step to the amp's next antenna or input. They need the app of this version too. Not tried on a real D100H yet. [Ulanzi keys](docs/MANUAL.md#ulanzi-keys).
+
 ## 0.5.23 — 2026-12-31
 
 ### App

@@ -149,7 +149,7 @@ working on a 32-key Stream Deck.
 
 ### Ulanzi D100H keys
 
-The same two keys for an Ulanzi D100H, through `SPE-Dash-Ulanzi.zip` for Ulanzi
+The same two keys for an Ulanzi D100H, plus **Antenna** and **Input**, through `SPE-Dash-Ulanzi.zip` for Ulanzi
 Studio (Windows or Mac). The D100H's keys have no display, so the state shows only in SPE Dash.
 Not tried on a real D100H yet. Setting up: [Ulanzi keys](docs/MANUAL.md#ulanzi-keys) in the manual.
 

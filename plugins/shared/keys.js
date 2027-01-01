@@ -1,6 +1,6 @@
-// What the two keys do when pressed: shared by the Stream Deck and Ulanzi Studio plugins, which
-// only show the pictures and pass the presses on.
-import { svg, operateFace, levelFace } from './faces.js';
+// What the keys do when pressed: shared by the Stream Deck and Ulanzi Studio plugins, which only
+// show the pictures and pass the presses on. Antenna and Input are only in the Ulanzi plugin.
+import { svg, operateFace, levelFace, numberFace } from './faces.js';
 
 /** The app needs up to 2.5 s to find the amp ignoring OPERATE, then tries once more. */
 const OPERATE_MS = 7000;
@@ -27,9 +27,9 @@ class AmpKey {
     return false;
   }
   /** Follows a press until it has worked, failed or taken too long. */
-  wait(ms) {
+  wait(ms, why = 'no reaction from the amp') {
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.fail('no reaction from the amp'), ms);
+    this.timer = setTimeout(() => this.fail(why), ms);
   }
   get waiting() { return this.timer !== undefined; }
   done() {
@@ -72,6 +72,33 @@ export class Level extends AmpKey {
     this.#from = this.link.state.level;
     this.wait(3000);
   }
+}
+
+/** Steps to the amp's next antenna or input. */
+class Next extends AmpKey {
+  #from = '';
+
+  constructor(link, out, field, head) {
+    super(link, out);
+    this.field = field;
+    this.head = head;
+  }
+  face() { return numberFace(this.link.state, this.field, this.head); }
+  settled() { return !this.link.state?.online || this.link.state[this.field] !== this.#from; }
+  press() {
+    const s = this.link.state;
+    if (s?.online && s[this.field] === undefined) return this.out.alert('this key needs SPE Dash 0.5.24 or newer');
+    if (!this.send({ cmd: this.field })) return;
+    this.#from = s[this.field];
+    // Not a fault: the band may have only one antenna.
+    this.wait(3000, `the ${this.field} didn't change`);
+  }
+}
+export class Antenna extends Next {
+  constructor(link, out) { super(link, out, 'antenna', 'ANT'); }
+}
+export class Input extends Next {
+  constructor(link, out) { super(link, out, 'input', 'INPUT'); }
 }
 
 /** Keeps the keys in step with the app. */

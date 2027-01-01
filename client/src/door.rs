@@ -3,8 +3,8 @@
 //! the amp's own port). Other computers can't reach it, and web pages are turned away.
 //!
 //! Out: {"type":"status", "link", "online", "portOpen", "connecting", "tx", "operate", "level",
-//!       "levelText", "model"} on every change, and {"type":"error","error"} when a key fails.
-//! In:  {"cmd":"operate"|"power"}; "operate" may carry "want": true
+//!       "levelText", "antenna", "input", "model"} on every change, and {"type":"error","error"} when a key fails.
+//! In:  {"cmd":"operate"|"power"|"antenna"|"input"}; "operate" may carry "want": true
 //!      (OPERATE) or false (STANDBY), refused when the amp is there already: the key is a toggle.
 
 use crate::net::{vstr, Net, Shared};
@@ -83,6 +83,15 @@ fn check(req: &Request, res: Response) -> Result<Response, ErrorResponse> {
     Err(r)
 }
 
+/// What the plugins may press. TUNE, switching off and the menu keys need eyes on the window.
+const KEYS: [&str; 4] = ["operate", "power", "antenna", "input"];
+
+/// The transmit antenna, with the receive one if the amp has one in use, as in the window.
+fn antenna(st: &Value) -> String {
+    let (tx, rx) = (vstr(&st["txAntenna"]), vstr(&st["rxAntenna"]));
+    if rx.is_empty() || rx == "0r" { tx } else { format!("{tx}/{rx}") }
+}
+
 /// What the plugin needs of the app's state.
 fn view(sh: &Shared) -> Value {
     let m = sh.msg.as_ref().filter(|_| sh.ws_up);
@@ -99,6 +108,8 @@ fn view(sh: &Shared) -> Value {
         "operate": st["operate"] == true,
         "level": vstr(&st["level"]),
         "levelText": vstr(&st["levelText"]),
+        "antenna": antenna(&st),
+        "input": vstr(&st["input"]),
         "model": vstr(&st["model"]),
     })
 }
@@ -106,7 +117,7 @@ fn view(sh: &Shared) -> Value {
 /// Why a key can't be pressed now; the rules of the app's own buttons.
 fn refusal(v: &Value, req: &Value) -> Option<String> {
     let cmd = req["cmd"].as_str().unwrap_or("");
-    if !["operate", "power"].contains(&cmd) {
+    if !KEYS.contains(&cmd) {
         return Some(format!("unknown command {cmd}"));
     }
     let why = if v["link"] != true {
@@ -174,7 +185,8 @@ mod tests {
 
     fn amp(operate: bool) -> Option<Value> {
         Some(json!({ "type": "status", "online": true, "portOpen": true,
-            "status": { "operate": operate, "level": "L", "levelText": "LOW", "model": "13K", "tx": false } }))
+            "status": { "operate": operate, "level": "L", "levelText": "LOW", "model": "13K", "tx": false,
+                "txAntenna": 2, "rxAntenna": "0r", "input": 1 } }))
     }
 
     #[test]
@@ -220,6 +232,16 @@ mod tests {
         assert_eq!(ask(Some("{\"cmd\":\"operate\",\"want\":true}"))["error"], "OPERATE refused");
         shared.lock().unwrap().msg = amp(true);
         assert_eq!(ask(None)["operate"], true);
-        assert_eq!(*keys.lock().unwrap(), ["operate"]);
+        assert_eq!((&v["antenna"], &v["input"]), (&json!("2"), &json!("1")));
+        for k in ["antenna", "input"] {
+            ws.send(Message::Text(json!({ "cmd": k }).to_string())).unwrap();
+        }
+        for _ in 0..100 {
+            if keys.lock().unwrap().len() < 3 {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        }
+        assert_eq!(*keys.lock().unwrap(), ["operate", "antenna", "input"]);
+        assert_eq!(antenna(&json!({ "txAntenna": 1, "rxAntenna": "3r" })), "1/3r");
     }
 }
