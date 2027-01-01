@@ -1,6 +1,6 @@
 # SPE-dash changelog
 
-## 0.5.24 — not released yet
+## 0.5.24 — 2027-01-01
 
 ### Ulanzi Studio plugin 0.2.0
 
