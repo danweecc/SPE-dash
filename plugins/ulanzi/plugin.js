@@ -1,4 +1,4 @@
-// The Ulanzi Studio plugin for SPE Dash: the same two keys as the Stream Deck plugin. Made for the
+// The Ulanzi Studio plugin for SPE Dash: the Stream Deck plugin's keys, antenna and input. Made for the
 // D100H, whose keys have no display: there the pictures show only in Ulanzi Studio's window, so a
 // press that did nothing also gives a message. Decks with displays (D200 family) show the pictures.
 //
@@ -7,7 +7,7 @@
 // known by uuid (which action), key (where) and actionid (which placement).
 import WebSocket from 'ws';
 import { Link } from '../shared/link.js';
-import { Operate, Level, follow } from '../shared/keys.js';
+import { Operate, Level, Antenna, Input, follow } from '../shared/keys.js';
 
 const UUID = 'com.ulanzi.ulanzistudio.spedash';
 const [address = '127.0.0.1', port = '3906'] = process.argv.slice(2);
@@ -44,7 +44,8 @@ class StudioKey {
   }
 }
 
-const keys = [new StudioKey('operate', Operate), new StudioKey('level', Level)];
+const keys = [new StudioKey('operate', Operate), new StudioKey('level', Level),
+  new StudioKey('antenna', Antenna), new StudioKey('input', Input)];
 const find = (m) => keys.find((k) => k.uuid === m?.uuid);
 
 studio.on('open', () => send({ code: 0, cmd: 'connected', uuid: UUID }));

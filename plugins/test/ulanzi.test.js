@@ -11,14 +11,15 @@ import { sleep } from './streamdeck-host.js';
 const DIR = fileURLToPath(new URL('../ulanzi/com.ulanzi.spedash.ulanziPlugin/', import.meta.url));
 const ID = 'com.ulanzi.ulanzistudio.spedash';
 
-/** Starts the plugin as Studio does, with both keys on a D100H (reported as "Dial"). */
+/** Starts the plugin as Studio does, with all keys on a D100H (reported as "Dial"). */
 async function studio(appPort) {
   const wss = new WebSocketServer({ port: 0, host: '127.0.0.1' });
   await once(wss, 'listening');
   const child = spawn(process.env.PLUGIN_NODE || process.execPath, ['bin/plugin.js', '127.0.0.1', String(wss.address().port), 'en', '3.4.4'],
     { cwd: DIR, env: { ...process.env, SPE_DASH_PORT: String(appPort) }, stdio: ['ignore', 'inherit', 'inherit'] });
   const [ws] = await once(wss, 'connection');
-  const slots = { operate: { uuid: `${ID}.operate`, key: '0_0', actionid: 'a1' }, level: { uuid: `${ID}.level`, key: '1_0', actionid: 'a2' } };
+  const slots = { operate: { uuid: `${ID}.operate`, key: '0_0', actionid: 'a1' }, level: { uuid: `${ID}.level`, key: '1_0', actionid: 'a2' },
+    antenna: { uuid: `${ID}.antenna`, key: '2_0', actionid: 'a3' }, input: { uuid: `${ID}.input`, key: '0_1', actionid: 'a4' } };
   const h = { ws, child, slots, shows: {}, draws: 0, alerts: [], toasts: [], echoes: [], hello: null };
   ws.on('message', (d) => {
     const m = JSON.parse(d);
@@ -100,6 +101,31 @@ test('Ulanzi keys follow the amp and press it', async (t) => {
   h.press('operate');
   await sleep(100);
   assert.deepEqual(h.toasts.splice(0), ["SPE Dash: the app isn't running"]);
+});
+
+test('antenna and input step, and say so when nothing changed', async (t) => {
+  const a = await app({ ...AMP });
+  const h = await studio(a.port);
+  t.after(() => { h.close(); a.close(); });
+  await h.until('antenna', 'ANT 1');
+  await h.until('input', 'INPUT 1');
+  h.press('antenna');
+  h.press('input');
+  await sleep(100);
+  assert.deepEqual(a.got.splice(0), [{ cmd: 'antenna' }, { cmd: 'input' }]);
+  a.set({ antenna: '2/3r' });
+  await h.until('antenna', 'ANT 2/3r');
+  for (const t0 = Date.now(); !h.toasts.length && Date.now() - t0 < 5000;) await sleep(50);
+  assert.deepEqual(h.toasts.splice(0), ["SPE Dash: the input didn't change"]);
+  assert.deepEqual(h.alerts.splice(0), ['a4']);
+
+  // An app from before these keys: nothing is sent.
+  a.say({ ...AMP, antenna: undefined, input: undefined });
+  await h.until('antenna', 'ANT UPDATE');
+  h.press('antenna');
+  await sleep(100);
+  assert.deepEqual(h.toasts.splice(0), ['SPE Dash: this key needs SPE Dash 0.5.24 or newer']);
+  assert.equal(a.got.length, 0);
 });
 
 test('the Ulanzi plugin ends with Studio', async () => {

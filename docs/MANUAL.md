@@ -895,13 +895,16 @@ connections from web pages are refused. With two copies of SPE Dash open, the fi
 
 ### Ulanzi keys
 
-The same two keys for the Ulanzi D100H, the dial with seven keys around it, through a plugin for
-Ulanzi Studio. **Not tried on a real D100H yet**, only against Ulanzi's own simulator.
+Keys for the Ulanzi D100H, the dial with seven keys around it, through a plugin for Ulanzi Studio. **Not tried on a real D100H yet**, only against Ulanzi's own simulator.
 
 | Key | Press |
 | --- | --- |
 | **Operate / Standby** | switches between OPERATE and STANDBY. A second press before the amp has switched is ignored, since it would switch back |
 | **Power Level** | the next level: LOW, MID, HIGH (HALF and FULL on a 1K-FA) |
+| **Antenna** | the next antenna. If the antenna stays the same, for example because the band has only one, a message says so |
+| **Input** | the next input |
+
+**Antenna** and **Input** need SPE Dash 0.5.24 or newer.
 
 **The D100H's keys have no display**, so look at SPE Dash to see what the amp did. If a press did
 nothing, the plugin asks Ulanzi Studio to show a message with the reason, such as "the amp isn't on".
@@ -914,16 +917,16 @@ nothing, the plugin asks Ulanzi Studio to show a message with the reason, such a
    directly inside it:
    - Windows: `%APPDATA%\Ulanzi\UlanziDeck\Plugins`
    - Mac: `~/Library/Application Support/Ulanzi/UlanziDeck/Plugins`
-3. Start Ulanzi Studio and drag the two keys from the **SPE Dash** group onto keys of the D100H.
+3. Start Ulanzi Studio and drag the keys you want from the **SPE Dash** group onto keys of the D100H.
    They can't go on the dial.
 
 There is nothing to set. Ulanzi Studio and the SPE Dash app (0.5.16 or newer) must both be running
 on that computer: without Ulanzi Studio the D100H goes back to its own volume and media keys. To
-update the plugin, quit Ulanzi Studio and replace the folder.
+update the plugin, quit Ulanzi Studio and replace the folder; new keys then appear in the group.
 
 Ulanzi's decks with displays on the keys (D200, D200H, D200X) can use the plugin too, also untested.
 Their keys should show the amp's state and the same words as the
-[Stream Deck keys](#stream-deck-keys).
+[Stream Deck keys](#stream-deck-keys). UPDATE on Antenna or Input means the app is too old for them.
 
 ## 10. The dashboard in its own browser window
 

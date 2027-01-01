@@ -17,4 +17,4 @@ export async function app(state) {
   });
   return a;
 }
-export const AMP = { type: 'status', link: true, online: true, portOpen: true, connecting: false, tx: false, operate: false, level: 'L', levelText: 'LOW', model: '13K' };
+export const AMP = { type: 'status', link: true, online: true, portOpen: true, connecting: false, tx: false, operate: false, level: 'L', levelText: 'LOW', antenna: '1', input: '1', model: '13K' };
